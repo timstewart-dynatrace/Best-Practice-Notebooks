@@ -1,6 +1,6 @@
 # M2S-06: Step 6 — Integrate: Reconnect Integrations
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 6 of 9 | **Phase:** Upgrade | **Step:** Integrate | **Created:** March 2026 | **Last Updated:** 12/16/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 6 of 9 | **Phase:** Upgrade | **Step:** Integrate | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 With OneAgents reporting to SaaS and configurations migrated, the next challenge is ensuring every external system that depends on Dynatrace is reconnected. Dashboards need updated links, alerting channels need validation, CI/CD pipelines need new API endpoints, and ITSM integrations need reconfiguration. This notebook provides a systematic approach to reconnecting every integration point.
 
@@ -97,7 +97,7 @@ curl -s "https://{tenant}.apps.dynatrace.com/platform/document/v1/documents?filt
 
 This lists dashboards built on the new Dashboards app. Classic dashboards migrated by the Upgrade Assistant are listed in the classic **Dashboards (classic)** page and the classic Dashboards API (`/api/config/v1/dashboards`, `ReadConfig` scope). Alternatively, open each app in the SaaS UI and compare against your Managed dashboard inventory.
 
-> <sub>**Sources:** [Platform tokens (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens) — *"Platform tokens are directly usable with the APIs offered by the Dynatrace platform services."*; [Document SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-document/) — *"Regular users can only access documents owned by them or shared with them"*; *"The admin-access can be enabled on a per-request basis, by setting the optional request parameter admin-access to true."*; *"Unique user id derived from Authorization header."*; [List documents (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-document-v1/documents-get) — *"You can request a maximum of 1000 result entries. If this parameter is omitted, the default value of 20 will be used."*; *"You get a nextPageKey parameter in the return value of this method to use here."*</sub>
+> <sub>**Sources:** [Platform tokens (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens) — *"Platform tokens are directly usable with the APIs offered by the Dynatrace platform services."*; [Document SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-document/) — *"Regular users can only access documents owned by them or shared with them"*; *"The admin-access can be enabled on a per-request basis, by setting the optional request parameter admin-access to true."*; *"Unique user id derived from Authorization header."*; [List documents (DT docs)](https://docs.dynatrace.com/latest/reference/platform-document-v1/documents-get) — *"You can request a maximum of 1000 result entries. If this parameter is omitted, the default value of 20 will be used."*; *"You get a nextPageKey parameter in the return value of this method to use here."*</sub>
 
 ### URL Format Changes
 
@@ -237,7 +237,7 @@ After updating CI/CD configurations, trigger a test deployment and verify that d
 
 Deployment events are identified by **`event.type == "CUSTOM_DEPLOYMENT"`**. `CUSTOM_DEPLOYMENT` is an event *type*; filtering on `event.kind` instead never matches, and returns an empty result that looks exactly like a pipeline that sent nothing. The two queries below were executed successfully against a live tenant, but that tenant held no deployment events, so they were confirmed to run, not confirmed to return rows. The field names come from the documentation and the semantic dictionary. Your first real test deployment is the positive check.
 
-> <sub>**Sources:** [Davis events model (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/davis) — `event.type`: *"The unique type identifier of a given event. Must be one of:"* (the list includes `CUSTOM_DEPLOYMENT`). **Dictionary:** `event.kind` (`stable`), `deployment.release_version` (`stable`), `deployment.release_stage` (`stable`); no row for `event.deployment.*`, read 11/26/2026 (control: the same filter returned `deployment.release_*` rows).</sub>
+> <sub>**Sources:** [Davis events model (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/davis) — `event.type`: *"The unique type identifier of a given event. Must be one of:"* (the list includes `CUSTOM_DEPLOYMENT`). **Dictionary:** `event.kind` (`stable`), `deployment.release_version` (`stable`), `deployment.release_stage` (`stable`); no row for `event.deployment.*`, read 11/26/2026 (control: the same filter returned `deployment.release_*` rows).</sub>
 
 ```dql
 // Verify deployment events are being received from CI/CD pipelines
@@ -335,7 +335,7 @@ Extensions provide monitoring for technologies not covered by OneAgent auto-inst
 | **Credential Vault** | Extension credentials must be re-entered in SaaS Credentials Vault |
 | **Monitoring configuration** | Extension monitoring configurations need recreation in SaaS |
 
-> <sub>**Sources:** [Extensions end-of-support announcements (DT docs)](https://docs.dynatrace.com/latest/news/end-of-support-news/extensions) — *"EF1 JMX and PMI extensions reach end of support on July 1, 2027. After this date, they will no longer be supported in SaaS environments."*; [OneAgent end-of-support announcements (DT docs)](https://docs.dynatrace.com/latest/news/end-of-support-news/oneagent) — *"Note that JMX and PMI Extensions Framework 1.0 are supported past March 2025 but are deprecated."*; [Managed 1.348 (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-348) — *"The deprecation notice for JMX/PMI EF1 no longer applies to Dynatrace Managed and has been removed."*; [Extensions (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extensions) — *"Run SQL monitoring extensions on Kubernetes using Dynatrace Operator."*</sub>
+> <sub>**Sources:** [Extensions end-of-support announcements (DT docs)](https://docs.dynatrace.com/latest/news/end-of-support-news/extensions) — *"EF1 JMX and PMI extensions reach end of support on July 1, 2027. After this date, they will no longer be supported in SaaS environments."*; [OneAgent end-of-support announcements (DT docs)](https://docs.dynatrace.com/latest/news/end-of-support-news/oneagent) — *"Note that JMX and PMI Extensions Framework 1.0 are supported past March 2025 but are deprecated."*; [Managed 1.348 (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-348) — *"The deprecation notice for JMX/PMI EF1 no longer applies to Dynatrace Managed and has been removed."*; [Extensions (DT docs)](https://docs.dynatrace.com/latest/ingest/extensions) — *"Run SQL monitoring extensions on Kubernetes using Dynatrace Operator."*</sub>
 
 ### Cloud Integration Verification
 
@@ -349,7 +349,7 @@ Cloud platform integrations (AWS, Azure, GCP) require reconfiguration in SaaS be
 
 > <sub>**Sources:** [GCP Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/latest/ingest/google-cloud-platform) — *"Dynatrace authenticates with service account impersonation—no credentials are stored or managed."*; *"It is unique to your Dynatrace environment and can't be reused across environments."*</sub>
 
-This table covers classic cloud integrations. Dynatrace also documents an upgrade from classic to new cloud connections in the Clouds app ([Upgrade from classic to latest cloud connections (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/cloud-platform-monitoring/clouds-app/upgrade-guide-cloud-connections)): *"New connections add their own authentication and don't reuse the classic credentials"*, and *"Metric keys for cloud resources change"*. The two queries below use the key format that page gives for new connections (`cloud.aws.<service>.<metric>.By.<dimension>` and `cloud.azure.<namespace>.<metric>`). To see which connection feeds them, add `by:{dt.da.source}`: new connections report `aws-metric-poller` or `azure-metric-poller`.
+This table covers classic cloud integrations. Dynatrace also documents an upgrade from classic to new cloud connections in the Clouds app ([Upgrade from classic to latest cloud connections (DT docs)](https://docs.dynatrace.com/latest/best-practices/upgrade-infra-observability-and-security/cloud-connections)): *"New connections add their own authentication and don't reuse the classic credentials"*, and *"Metric keys for cloud resources change"*. The two queries below use the key format that page gives for new connections (`cloud.aws.<service>.<metric>.By.<dimension>` and `cloud.azure.<namespace>.<metric>`). To see which connection feeds them, add `by:{dt.da.source}`: new connections report `aws-metric-poller` or `azure-metric-poller`.
 
 After reconfiguring cloud integrations, verify metrics are flowing:
 
@@ -419,7 +419,7 @@ Most organizations have scripts and tools that call Dynatrace APIs for automatio
 | **Configuration API v1** | `https://{managed}/e/{env-id}/api/config/v1/...` | `https://{tenant}.live.dynatrace.com/api/config/v1/...` |
 | **Cluster API** | `https://{managed}/api/cluster/v2/...` | N/A — use Account Management API instead |
 
-> **Important:** The Cluster Management API does not exist in SaaS. Scripts that use cluster-level APIs (user management, environment provisioning, license management) must be rewritten to use the [Account Management API](https://docs.dynatrace.com/docs/dynatrace-api/account-management-api) or the SaaS UI.
+> **Important:** The Cluster Management API does not exist in SaaS. Scripts that use cluster-level APIs (user management, environment provisioning, license management) must be rewritten to use the [Account Management API](https://docs.dynatrace.com/latest/reference/account-management-api) or the SaaS UI.
 
 ### Common Script Types to Audit
 
@@ -476,9 +476,9 @@ curl -s "https://{tenant}.live.dynatrace.com/api/v2/apiTokens/lookup" \
   -d '{"token": "{SAAS_TOKEN}"}' | jq '.scopes'
 ```
 
-> **Deprecation — Dynatrace API 1.348 (rollout start 10/12/2026, staged tenant rollout).** The API 1.348 changelog marks the whole `/apiTokens` endpoint family deprecated — *"The following endpoints are deprecated"*, covering `GET` and `POST /apiTokens`, `POST /apiTokens/lookup` and the per-token `GET`/`PUT`/`DELETE`. No successor is named. Deprecated endpoints keep working during the deprecation period, so the scope check above (`POST /api/v2/apiTokens/lookup`) and the classic token it inspects remain the working path — re-check the [API 1.348 changelog (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-348) for a successor before building new automation on `/apiTokens/lookup`.
+> **Deprecation — Dynatrace API 1.348 (rollout start 10/12/2026, staged tenant rollout).** The API 1.348 changelog marks the whole `/apiTokens` endpoint family deprecated — *"The following endpoints are deprecated"*, covering `GET` and `POST /apiTokens`, `POST /apiTokens/lookup` and the per-token `GET`/`PUT`/`DELETE`. No successor is named. Deprecated endpoints keep working during the deprecation period, so the scope check above (`POST /api/v2/apiTokens/lookup`) and the classic token it inspects remain the working path — re-check the [API 1.348 changelog (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-348) for a successor before building new automation on `/apiTokens/lookup`.
 
-> **Deprecation — Dynatrace API 1.349 (rollout start 10/27/2026, staged tenant rollout).** The API 1.349 changelog marks the Environment API v2 problem endpoints (`GET /problems`, `GET /problems/{problemId}` and the problem-comment endpoints) and `GET /events`, `GET /events/{eventId}` deprecated. No successor is named. Reporting scripts and ITSM integrations that poll these endpoints are affected, so check the [API 1.349 changelog (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-349) — *"/problems GET /problems Deprecated GET /problems/{problemId} Deprecated"*; *"Environment API v2 /events GET /events Deprecated"* — before you repoint them.
+> **Deprecation — Dynatrace API 1.349 (rollout start 10/27/2026, staged tenant rollout).** The API 1.349 changelog marks the Environment API v2 problem endpoints (`GET /problems`, `GET /problems/{problemId}` and the problem-comment endpoints) and `GET /events`, `GET /events/{eventId}` deprecated. No successor is named. Reporting scripts and ITSM integrations that poll these endpoints are affected, so check the [API 1.349 changelog (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-349) — *"/problems GET /problems Deprecated GET /problems/{problemId} Deprecated"*; *"Environment API v2 /events GET /events Deprecated"* — before you repoint them.
 
 <a id="synthetic-monitor-migration"></a>
 
@@ -486,7 +486,7 @@ curl -s "https://{tenant}.live.dynatrace.com/api/v2/apiTokens/lookup" \
 
 `synthetic-monitor` and `synthetic-location` are supported Configuration as Code types and are not on the upgrade guide's manual-migration list, so check the deploy results for your monitors before recreating any. Monitors on private locations need the new locations below; recreate only monitors the migration did not deploy.
 
-> <sub>**Sources:** [Migrate configuration (DT Managed docs)](https://docs.dynatrace.com/managed/upgrade/up-execute-upgrade/up-migrate-cfg) — *"To ensure a complete configuration migration, you need to check and manually migrate the additional settings listed below."* (synthetic monitors are not listed); [Monaco supported configuration (DT Managed docs)](https://docs.dynatrace.com/managed/deliver/configuration-as-code/monaco/reference/supported-configuration) — *"Synthetic monitors API - POST a monitor"*, *"Synthetic locations API - POST a location"*. **Derived:** the check-first step combines both.</sub>
+> <sub>**Sources:** [Migrate configuration (DT Managed docs)](https://docs.dynatrace.com/managed/best-practices/up-execute-upgrade/up-migrate-cfg) — *"To ensure a complete configuration migration, you need to check and manually migrate the additional settings listed below."* (synthetic monitors are not listed); [Monaco supported configuration (DT Managed docs)](https://docs.dynatrace.com/managed/operate/reference/supported-configuration) — *"Synthetic monitors API - POST a monitor"*, *"Synthetic locations API - POST a location"*. **Derived:** the check-first step combines both.</sub>
 
 ### If You Must Recreate a Monitor
 
@@ -588,12 +588,12 @@ Do not proceed to Step 7 (Enable) until all items are confirmed.
 
 ### Additional Resources
 
-- [SaaS Upgrade Assistant Documentation](https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant)
-- [Automations (Workflows) Documentation](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows)
-- [Extensions 2.0 Documentation](https://docs.dynatrace.com/docs/ingest-from/extensions)
-- [Cloud Integrations Overview](https://docs.dynatrace.com/docs/ingest-from)
-- [Synthetic Monitoring Documentation](https://docs.dynatrace.com/docs/observe/digital-experience-classic/synthetic-monitoring-classic)
-- [Account Management API](https://docs.dynatrace.com/docs/dynatrace-api/account-management-api)
+- [SaaS Upgrade Assistant Documentation](https://docs.dynatrace.com/managed/best-practices/saas-upgrade-assistant/overview)
+- [Automations (Workflows) Documentation](https://docs.dynatrace.com/latest/operate/workflows-overview)
+- [Extensions 2.0 Documentation](https://docs.dynatrace.com/latest/ingest/extensions)
+- [Cloud Integrations Overview](https://docs.dynatrace.com/latest/ingest)
+- [Synthetic Monitoring Documentation](https://docs.dynatrace.com/classic/observe/synthetic)
+- [Account Management API](https://docs.dynatrace.com/latest/reference/account-management-api)
 
 ---
 

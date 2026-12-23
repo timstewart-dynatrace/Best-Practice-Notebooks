@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ORGNZ-07: Advanced Permission Patterns</h1>
 <blockquote>
-<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
+<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers advanced permission patterns including record-level permissions, field-based access, and combining multiple access control mechanisms for enterprise-scale data governance.</p>
@@ -325,7 +325,7 @@ For environments where SVG doesn't render
 </table>
 <p>A condition only restricts the tables listed for it. <code>storage:log.source</code> is the natural condition for audit-log access — it scopes <code>storage:logs:read</code> to named log sources without a dedicated bucket.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail (DT docs)</a> — supported record-level fields and the tables each applies to, read 11/28/2026; <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-350">SaaS 1.350 release notes (DT docs)</a> — <em>&quot;The storage:smartscape:read permission now supports storage:type as a condition field, letting administrators scope Smartscape node access by node type.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail">Permissions in Grail (DT docs)</a> — supported record-level fields and the tables each applies to, read 11/28/2026; <a href="https://docs.dynatrace.com/latest/news/saas/sprint-350">SaaS 1.350 release notes (DT docs)</a> — <em>&quot;The storage:smartscape:read permission now supports storage:type as a condition field, letting administrators scope Smartscape node access by node type.&quot;</em></sub></p>
 </blockquote>
 <p><a id="record-level-policy-examples"></a></p>
 <h2>Record-Level Policy Examples</h2>
@@ -399,7 +399,7 @@ For environments where SVG doesn't render
 </code></pre>
 <p>Grant this only to groups that need the fields; everyone else keeps <code>storage:spans:read</code> and does not see them. To mask PII <em>values</em> rather than hide whole fields, mask at capture or ingest (OneAgent or OpenPipeline masking) — see <strong>FAQ-24</strong> § 4 for OneAgent masking and <strong>OPLOGS-08</strong> for OpenPipeline masking.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail">Permissions in Grail (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="combined-permission-patterns"></a></p>
 <h2>Combined Permission Patterns</h2>
@@ -457,7 +457,7 @@ Layer 3: Sensitive fields (optional, only for groups that need them)
 </code></pre>
 <blockquote>
 <p>MATCH() supports <code>*</code> wildcards at any position, but only on conditions whose operator list includes it. The IAM policy reference lists it for <code>storage:dt.security_context</code> on <code>storage:logs:read</code> and <code>storage:spans:read</code>, and also for <code>environment:management-zone</code>, but not for any condition of <code>storage:entities:read</code>. For Classic entity access (hosts, services), use <code>startsWith</code> per component type. The context format is <code>comp:&lt;component&gt;/bu:&lt;business-unit&gt;/app:&lt;application&gt;</code> — place the transversal dimension first so <code>startsWith</code> cuts correctly. See <strong>IAM-05: Boundary Design</strong> for the full two-domain pattern.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policystatement-syntax">IAM policy statement syntax (DT docs)</a> — <em>&quot;you can place * anywhere in a pattern&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements reference (DT docs)</a>. <strong>Derived:</strong> the operator lists come from the reference's per-permission conditions; re-read 11/29/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policystatement-syntax">IAM policy statement syntax (DT docs)</a> — <em>&quot;you can place * anywhere in a pattern&quot;</em>; <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements reference (DT docs)</a>. <strong>Derived:</strong> the operator lists come from the reference's per-permission conditions; re-read 11/29/2026.</sub></p>
 </blockquote>
 <p><a id="policy-boundaries"></a></p>
 <h2>Policy Boundaries</h2>
@@ -539,7 +539,7 @@ storage:azure.subscription = &quot;eu-subscription-id&quot;
 </code></pre>
 <p>This boundary can then be applied alongside any policy (logs access, metrics access, etc.). Each line restricts only the permissions it applies to, so confirm the effective access on a test group.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries">Policy boundaries (DT docs)</a> — all quotes in this section, read 10/14/2026; the two multi-boundary quotes re-read 12/21/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries">Policy boundaries (DT docs)</a> — all quotes in this section, read 10/14/2026; the two multi-boundary quotes re-read 12/21/2026.</sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Tip:</strong> Use boundaries when you have the same set of conditions (e.g., &quot;production only&quot; or &quot;EU region only&quot;) that need to apply to multiple policies. This avoids duplicating conditions across every policy definition.</p>
@@ -648,9 +648,9 @@ fetch logs, from:-1h
 </ul>
 <h2>References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/advanced-permission-setup">Configure advanced permissions with security context</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries">Policy boundaries</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/setup/advanced-permission-setup">Configure advanced permissions with security context</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries">Policy boundaries</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference</a></li>
 <li><a href="https://www.dynatrace.com/news/blog/enhance-data-management-with-grail-ultimate-guide-to-custom-buckets-and-security-policies/">Enhance data management with Grail</a></li>
 </ul>
 <hr />

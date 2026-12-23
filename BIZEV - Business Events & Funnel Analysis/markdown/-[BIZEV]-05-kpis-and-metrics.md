@@ -1,6 +1,6 @@
 # BIZEV-05: KPIs and Metrics
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 12/19/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -189,9 +189,9 @@ OpenPipeline matchers accept **double-quoted** strings only — `event.type == '
 | DQL on bizevents | Seconds | Event retention (default 35 days) | Custom alerts and SLOs on a `makeTimeseries` query | Scans event data |
 | Extracted metrics | Sub-second | Metric retention (15 months included, extendable to 10 years) | Native Dynatrace Intelligence/SLO | Pre-aggregated |
 
-> <sub>**Sources:** [Alert from business events or flow (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability/alert-from-business-events-or-flow) — *"Since Anomaly Detection is deprecated, we recommend configuring custom alerts in Settings instead"*, *"The query must return a timeseries."*; [Create SLO (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives/create-slo) — *"For event-based or log-based data, use the makeTimeseries command for deriving the sli field."*</sub>
+> <sub>**Sources:** [Alert from business events or flow (DT docs)](https://docs.dynatrace.com/latest/observe/business-observability/alert-from-business-events-or-flow) — *"Since Anomaly Detection is deprecated, we recommend configuring custom alerts in Settings instead"*, *"The query must return a timeseries."*; [Create SLO (DT docs)](https://docs.dynatrace.com/latest/operate/create-slo) — *"For event-based or log-based data, use the makeTimeseries command for deriving the sli field."*</sub>
 
-> **Classic-pipeline variant — the bridge to classic dashboards.** Alongside the OpenPipeline path shown here, Dynatrace documents business-event metric extraction via the classic pipeline (Settings > Business Observability > Metric extraction). Rules there emit metrics keyed with the `bizevents.` prefix (up to 50 dimensions) that are readable in Data Explorer, classic dashboards, and classic metric-event alerting — useful when report consumers still live in the classic (Gen2) experience. It is closing, though — per [Business event metric extraction via classic pipeline (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability/bo-event-processing/bo-metric-extraction): *"For new accounts created from September 2026, classic pipeline is not available. Use OpenPipeline to process your data."* and *"Processing with the classic pipeline will be deactivated in a future release."* Existing classic rules stop producing metrics once that deactivation reaches your environment, so build new extraction on the OpenPipeline path; either way the output is an ordinary metric. See **BIZEV-07: Gen2 vs Gen3 — Business Events Without (or Before) the Full Move** for the full hybrid-adoption pattern.
+> **Classic-pipeline variant — the bridge to classic dashboards.** Alongside the OpenPipeline path shown here, Dynatrace documents business-event metric extraction via the classic pipeline (Settings > Business Observability > Metric extraction). Rules there emit metrics keyed with the `bizevents.` prefix (up to 50 dimensions) that are readable in Data Explorer, classic dashboards, and classic metric-event alerting — useful when report consumers still live in the classic (Gen2) experience. It is closing, though — per [Business event metric extraction via classic pipeline (DT docs)](https://docs.dynatrace.com/latest/observe/business-events/bo-event-processing/bo-metric-extraction): *"For new accounts created from September 2026, classic pipeline is not available. Use OpenPipeline to process your data."* and *"Processing with the classic pipeline will be deactivated in a future release."* Existing classic rules stop producing metrics once that deactivation reaches your environment, so build new extraction on the OpenPipeline path; either way the output is an ordinary metric. See **BIZEV-07: Gen2 vs Gen3 — Business Events Without (or Before) the Full Move** for the full hybrid-adoption pattern.
 
 ```dql
 // If you have extracted business metrics, query them with timeseries
@@ -291,11 +291,11 @@ In this notebook, you learned:
 
 ### References
 
-- [Dynatrace Business Analytics](https://docs.dynatrace.com/docs/observe/business-observability)
-- [Metric extraction stage in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/extraction/metric-extraction) — *"The Counter metric processor increments a counter by 1 for each matching record."*
-- [DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/dql-matcher-in-openpipeline)
-- [Metrics FAQ (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/faq) — *"Grail metrics come with 15 months of included retention at 1-minute granularity by default. This retention can be increased to up to 10 years."*
-- [DQL structuring commands (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/structuring-commands)
+- [Dynatrace Business Analytics](https://docs.dynatrace.com/latest/observe)
+- [Metric extraction stage in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/metric-extraction) — *"The Counter metric processor increments a counter by 1 for each matching record."*
+- [DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/dql-matcher-in-openpipeline)
+- [Metrics FAQ (DT docs)](https://docs.dynatrace.com/latest/observe/metrics/faq) — *"Grail metrics come with 15 months of included retention at 1-minute granularity by default. This retention can be increased to up to 10 years."*
+- [DQL structuring commands (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/structuring-commands)
 
 ---
 

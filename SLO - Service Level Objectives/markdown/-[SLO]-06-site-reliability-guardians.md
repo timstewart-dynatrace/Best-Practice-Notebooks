@@ -1,6 +1,6 @@
 # SLO-06: Site Reliability Guardians
 
-> **Series:** SLO — Service Level Objectives | **Notebook:** 6 of 7 | **Created:** August 2026 | **Last Updated:** 12/13/2026
+> **Series:** SLO — Service Level Objectives | **Notebook:** 6 of 7 | **Created:** August 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -29,7 +29,7 @@ An SLO answers *"is this service reliable over time?"* — evaluated continuousl
 | **Tooling (as code)** | Terraform with the `dynatrace-oss/dynatrace` provider, or Monaco |
 | **Prior reading** | SLO-01 (SLI/SLO fundamentals), SLO-02 (writing DQL SLI queries — the same DQL skill authors guardian objectives) |
 
-> <sub>**Sources:** [Site Reliability Guardian (DT docs)](https://docs.dynatrace.com/docs/deliver/site-reliability-guardian), permissions table re-read 12/13/2026.</sub>
+> <sub>**Sources:** [Site Reliability Guardian (DT docs)](https://docs.dynatrace.com/latest/operate/site-reliability-guardian-overview), permissions table re-read 12/13/2026.</sub>
 
 <a id="what"></a>
 ## 1. What a Guardian Validates
@@ -57,7 +57,7 @@ Both guardian types share the same mechanics: a named group of **objectives**, e
 For environments where SVG doesn't render
 -->
 
-> <sub>**Sources:** [Site Reliability Guardian (DT docs)](https://docs.dynatrace.com/docs/deliver/site-reliability-guardian), [Site Reliability Guardian concepts (DT docs)](https://docs.dynatrace.com/latest/operate/srg-concepts).</sub>
+> <sub>**Sources:** [Site Reliability Guardian (DT docs)](https://docs.dynatrace.com/latest/operate/site-reliability-guardian-overview), [Site Reliability Guardian concepts (DT docs)](https://docs.dynatrace.com/latest/operate/srg-concepts).</sub>
 
 <a id="objectives"></a>
 ## 2. Objectives, Thresholds, and the Result Model
@@ -97,7 +97,7 @@ Each objective resolves to one of five states, and **the guardian's overall resu
 
 Two objective queries below, live-verified against the validation tenant, in the shape a guardian would actually run them — a short window, since a guardian validates one change, not a rolling reliability posture.
 
-> <sub>**Sources:** [Add Site Reliability Guardian objective (DT docs)](https://docs.dynatrace.com/docs/deliver/site-reliability-guardian/reference) — under a *Deprecated* badge: *"If you want to reference a Classic SLO, you need to create a Classic SLO first and then the SRG allows you to select it."* [Site Reliability Guardian concepts (DT docs)](https://docs.dynatrace.com/latest/operate/srg-concepts) — *"The Dynatrace Intelligence threshold analyzer requires a minimum of 5 validations before auto-adaptive thresholds take effect; during this learning phase, the objective validation returns an info state."* Read 10/12/2026; re-read 12/09/2026.</sub>
+> <sub>**Sources:** [Add Site Reliability Guardian objective (DT docs)](https://docs.dynatrace.com/latest/operate/site-reliability-guardian-reference) — under a *Deprecated* badge: *"If you want to reference a Classic SLO, you need to create a Classic SLO first and then the SRG allows you to select it."* [Site Reliability Guardian concepts (DT docs)](https://docs.dynatrace.com/latest/operate/srg-concepts) — *"The Dynatrace Intelligence threshold analyzer requires a minimum of 5 validations before auto-adaptive thresholds take effect; during this learning phase, the objective validation returns an info state."* Read 10/12/2026; re-read 12/09/2026.</sub>
 
 **Error rate — lower is good (`LESS_THAN_OR_EQUAL` comparison):**
 
@@ -160,7 +160,7 @@ The Monaco example on the Site Reliability Guardian as code page parameterizes t
 
 This is ordinary Workflow mechanics — event trigger, filter condition, action — covered in general by the **WFLOW series**. What's specific to guardians is the action type and the fact that its result (Pass / Warning / Fail) is what a CI/CD pipeline reads back to decide whether to proceed (§6).
 
-> <sub>**Sources:** [Set up automated release validation with Site Reliability Guardian (DT docs)](https://docs.dynatrace.com/docs/deliver/quality-gates) — updated Jul 20, 2026, read 10/14/2026. [Site Reliability Guardian as code (DT docs)](https://docs.dynatrace.com/docs/deliver/site-reliability-guardian/config-as-code-srg) — the `eventFilters` example; updated Aug 23, 2026, read 10/14/2026.</sub>
+> <sub>**Sources:** [Set up automated release validation with Site Reliability Guardian (DT docs)](https://docs.dynatrace.com/latest/operate/quality-gates) — updated Jul 20, 2026, read 10/14/2026. [Site Reliability Guardian as code (DT docs)](https://docs.dynatrace.com/latest/operate/config-as-code-srg) — the `eventFilters` example; updated Aug 23, 2026, read 10/14/2026.</sub>
 
 <a id="as-code"></a>
 ## 5. Guardians as Code
@@ -245,7 +245,7 @@ The guardian mechanics above only pay off wired into a pipeline. The shape is co
 
 **Results query.** After the guardian completes a validation, *"Dynatrace emits a validation finished SDLC event"*. The release-validation tutorial reads it with the query below: `validation.result` is the guardian's overall result, and `dt.srg.validation.summary` holds the per-objective results. For one row per objective, filter on `event.type == "validation.objective"` instead. Replace `payment-api` with your guardian's tag. This query runs on the validation tenant but returns no rows there, because that tenant has no guardian validations, so it has not been checked against real guardian output.
 
-> <sub>**Sources:** [Set up automated release validation with Site Reliability Guardian (DT docs)](https://docs.dynatrace.com/docs/deliver/quality-gates) — the results query, read 10/14/2026; `from:` added here. Executed 10/14/2026: no error, notifications `[]`, 0 rows; the same tenant held 10.1M events and 0 `SDLC_EVENT` records over 30 days.</sub>
+> <sub>**Sources:** [Set up automated release validation with Site Reliability Guardian (DT docs)](https://docs.dynatrace.com/latest/operate/quality-gates) — the results query, read 10/14/2026; `from:` added here. Executed 10/14/2026: no error, notifications `[]`, 0 rows; the same tenant held 10.1M events and 0 `SDLC_EVENT` records over 30 days.</sub>
 
 ```dql
 // Guardian validation results — the release-validation tutorial's query
@@ -297,7 +297,7 @@ In this notebook you learned:
 | SLO-06 | Site Reliability Guardians | Point-in-time deployment validation gates, complementary to ongoing SLOs |
 | SLO-07 | Upgrading Classic SLOs | Inventory every Classic SLO, translate its SLI to DQL, prove the new query selects the same services, then move dependents |
 
-> <sub>**Sources:** [Site Reliability Guardian (DT docs)](https://docs.dynatrace.com/docs/deliver/site-reliability-guardian), [Create a Site Reliability Guardian (DT docs)](https://docs.dynatrace.com/docs/deliver/site-reliability-guardian/create-srg), [Add Site Reliability Guardian objective (DT docs)](https://docs.dynatrace.com/docs/deliver/site-reliability-guardian/reference), [Site Reliability Guardian as code (DT docs)](https://docs.dynatrace.com/docs/deliver/site-reliability-guardian/config-as-code-srg), [dynatrace_site_reliability_guardian resource (Dynatrace provider docs)](https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs/resources/site_reliability_guardian). Terraform schema and the objective/threshold model fetched at source 08/31/2026; the two DQL objective queries in §2 were executed against the validation tenant the same day. On 10/12/2026 the error-rate objective was rewritten to count failures (it had measured the share of requests slower than 500 ms) and re-executed, and the `REFERENCE_SLO`, auto-adaptive and permissions statements were re-read against the pages above; the SLO-docs quote in §7 is from [Service-Level Objectives (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives). The `dtctl` note in §5 is a dated check (`dtctl` 0.40.0, `dtctl get --help`, `dtctl apply --help` (its examples include updating a settings object) and `dtctl get settings --schema app:dynatrace.site.reliability.guardian:guardians`, 09/28/2026); the schema ID is the one the Site Reliability Guardian as code page's Monaco example uses.</sub>
+> <sub>**Sources:** [Site Reliability Guardian (DT docs)](https://docs.dynatrace.com/latest/operate/site-reliability-guardian-overview), [Create a Site Reliability Guardian (DT docs)](https://docs.dynatrace.com/latest/operate/create-srg), [Add Site Reliability Guardian objective (DT docs)](https://docs.dynatrace.com/latest/operate/site-reliability-guardian-reference), [Site Reliability Guardian as code (DT docs)](https://docs.dynatrace.com/latest/operate/config-as-code-srg), [dynatrace_site_reliability_guardian resource (Dynatrace provider docs)](https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs/resources/site_reliability_guardian). Terraform schema and the objective/threshold model fetched at source 08/31/2026; the two DQL objective queries in §2 were executed against the validation tenant the same day. On 10/12/2026 the error-rate objective was rewritten to count failures (it had measured the share of requests slower than 500 ms) and re-executed, and the `REFERENCE_SLO`, auto-adaptive and permissions statements were re-read against the pages above; the SLO-docs quote in §7 is from [Service-Level Objectives (DT docs)](https://docs.dynatrace.com/latest/operate/service-level-objectives-overview). The `dtctl` note in §5 is a dated check (`dtctl` 0.40.0, `dtctl get --help`, `dtctl apply --help` (its examples include updating a settings object) and `dtctl get settings --schema app:dynatrace.site.reliability.guardian:guardians`, 09/28/2026); the schema ID is the one the Site Reliability Guardian as code page's Monaco example uses.</sub>
 
 ---
 

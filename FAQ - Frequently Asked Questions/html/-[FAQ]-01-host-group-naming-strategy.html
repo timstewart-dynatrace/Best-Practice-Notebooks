@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-01: Why you need a good Host Group naming strategy</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 01 — Host Group Naming Strategy | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 01 — Host Group Naming Strategy | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS.</strong> Written for the latest Dynatrace, where host-group dimensions belong in primary Grail tags.</p>
@@ -287,8 +287,8 @@ For environments where SVG doesn't render
 <li><sub><a href="https://docs.dynatrace.com/docs/shortlink/host-groups">Host groups (DT docs)</a> — a Dynatrace Classic page: <em>&quot;When the same process is running in two different host groups, Dynatrace will create one process group for each host group. This means you can also configure process groups differently depending on which host group they run in. Consequently, services are also grouped per host group.&quot;</em> and <em>&quot;You can define alerting thresholds and OneAgent update settings on a per-host-group basis.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/shortlink/process-groups">Process groups and process group instances (DT docs)</a></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/shortlink/oneagentctl">oneagentctl (DT docs)</a> — <em>&quot;Using <code>--set-host-group</code> requires restart of OneAgent, as well as restart of all the monitored services&quot;</em>; <em>&quot;Changing the host group assignments results in recalculation of process group IDs, which impacts data aggregation.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags">Primary Grail fields and tags (DT docs)</a> — <em>&quot;Define record-level and bucket-level access policies based on primary Grail fields such as dt.host_group.id&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/platform/upgrade/foundations/tags-difference-classic">Classic auto-tagging vs primary Grail tags (DT docs)</a> — <em>&quot;Management zones are not supported by any platform feature or Dynatrace app. They remain available only on classic pages for backward compatibility.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/administer/tags/primary-tags">Primary Grail fields and tags (DT docs)</a> — <em>&quot;Define record-level and bucket-level access policies based on primary Grail fields such as dt.host_group.id&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/best-practices/foundations/tags-difference-classic">Classic auto-tagging vs primary Grail tags (DT docs)</a> — <em>&quot;Management zones are not supported by any platform feature or Dynatrace app. They remain available only on classic pages for backward compatibility.&quot;</em></sub></li>
 <li><sub><strong>Derived:</strong> the shared service baseline in the single-group case follows from services being grouped per host group.</sub></li>
 </ul>
 </blockquote>
@@ -332,10 +332,10 @@ For environments where SVG doesn't render
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/advanced-permission-setup">Advanced permission setup (DT docs)</a> — the recommendation quoted above</sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/manage/tags/tags-security-context">Configure security context (DT docs)</a> — the security-context sentence quoted above</sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/semantic-dictionary/tags/permission">Permission fields — semantic dictionary (DT docs)</a></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/manage/identity-access-management">Identity &amp; access management (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/operate/setup/advanced-permission-setup">Advanced permission setup (DT docs)</a> — the recommendation quoted above</sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/administer/tags/tags-security-context">Configure security context (DT docs)</a> — the security-context sentence quoted above</sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/tags/permission">Permission fields — semantic dictionary (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/administer/iam-overview">Identity &amp; access management (DT docs)</a></sub></li>
 <li><sub><strong>Dictionary:</strong> <code>dt.host_group.id</code> (<code>stable</code>, tags <code>permission</code>, <code>primary-field</code>), read 10/02/2026.</sub></li>
 </ul>
 </blockquote>
@@ -369,7 +369,7 @@ For environments where SVG doesn't render
 For environments where SVG doesn't render
 -->
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags">Primary Grail fields and tags (DT docs)</a> — <em>&quot;Dynatrace also enriches them on all derived signals, including Davis events and problems&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/upgrade/foundations/tags-difference-classic">Classic auto-tagging vs primary Grail tags (DT docs)</a> — <em>&quot;Route alerts on the primary fields and tags carried by the alert events themselves.&quot;</em>; <a href="https://docs.dynatrace.com/docs/shortlink/alerting-profiles">Alerting profiles (DT docs)</a> — <em>&quot;Problem notification is a Dynatrace Classic concept. Use simple workflows to send notifications about problems.&quot;</em>; alerting profile scope is management-zone filter + severity-rule tag matching, <a href="https://docs.dynatrace.com/docs/shortlink/host-groups">Host groups (DT docs)</a>. Live check 10/02/2026: <code>fetch dt.davis.problems, from:-7d | filter isNotNull(dt.host_group.id)</code> returned problems whose <code>type(dt.host_group.id)</code> is <code>array</code>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/tags/primary-tags">Primary Grail fields and tags (DT docs)</a> — <em>&quot;Dynatrace also enriches them on all derived signals, including Davis events and problems&quot;</em>; <a href="https://docs.dynatrace.com/latest/best-practices/foundations/tags-difference-classic">Classic auto-tagging vs primary Grail tags (DT docs)</a> — <em>&quot;Route alerts on the primary fields and tags carried by the alert events themselves.&quot;</em>; <a href="https://docs.dynatrace.com/docs/shortlink/alerting-profiles">Alerting profiles (DT docs)</a> — <em>&quot;Problem notification is a Dynatrace Classic concept. Use simple workflows to send notifications about problems.&quot;</em>; alerting profile scope is management-zone filter + severity-rule tag matching, <a href="https://docs.dynatrace.com/docs/shortlink/host-groups">Host groups (DT docs)</a>. Live check 10/02/2026: <code>fetch dt.davis.problems, from:-7d | filter isNotNull(dt.host_group.id)</code> returned problems whose <code>type(dt.host_group.id)</code> is <code>array</code>.</sub></p>
 </blockquote>
 <p><a id="operations"></a></p>
 <h2>5. Consideration #4: Operational Efficiency and Troubleshooting</h2>
@@ -561,7 +561,7 @@ For environments where SVG doesn't render
 <li><strong>Bridging an existing naming scheme:</strong> an Ingest enrichment configuration rule can derive primary tags from the parts of the host-group name or host name, without touching hosts (FAQ-02 § 3.3).</li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/upgrade/foundations/tags-difference-classic">Classic auto-tagging vs primary Grail tags (DT docs)</a> — the host-group-name passage quoted above; <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-347">What's new in Dynatrace SaaS 1.347 (DT docs)</a> — the Datacenter sentence quoted above; <a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags">Primary Grail fields and tags (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/best-practices/foundations/tags-difference-classic">Classic auto-tagging vs primary Grail tags (DT docs)</a> — the host-group-name passage quoted above; <a href="https://docs.dynatrace.com/latest/news/saas/sprint-347">What's new in Dynatrace SaaS 1.347 (DT docs)</a> — the Datacenter sentence quoted above; <a href="https://docs.dynatrace.com/latest/administer/tags/primary-tags">Primary Grail fields and tags (DT docs)</a>.</sub></p>
 </blockquote>
 <h3>Anti-Patterns</h3>
 <ul>

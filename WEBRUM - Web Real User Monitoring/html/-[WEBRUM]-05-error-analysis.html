@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WEBRUM-05: Error Analysis</h1>
 <blockquote>
-<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
+<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>JavaScript errors are among the most impactful issues affecting web application user experience. A single unhandled exception can break page functionality, prevent form submissions, or cause entire features to stop working. Dynatrace RUM captures JavaScript errors, XHR/fetch errors, and custom errors in real-time, enabling you to quantify error impact on real users.</p>
@@ -232,7 +232,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/web-frontends/new-javascript-api">New RUM JavaScript API (DT docs)</a> — <em>&quot;Send custom exception/error events using sendExceptionEvent&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/digital-experience/web-frontends/new-javascript-api">New RUM JavaScript API (DT docs)</a> — <em>&quot;Send custom exception/error events using sendExceptionEvent&quot;</em></sub></p>
 </blockquote>
 <h3>Error Data Model</h3>
 <p>Error events are <code>user.events</code> records with <code>characteristics.has_error == true</code>:</p>
@@ -272,11 +272,11 @@ sub { font-size: .8em; vertical-align: baseline; }
 </table>
 <p>The classic names <code>error.message</code>, <code>action.name</code> and <code>sessionId</code> read null on New RUM data.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events/errors">Errors — semantic dictionary (DT docs)</a> — <em>&quot;The error reason. RUM JavaScript reports a pre-defined set of values.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events-errors">Errors — semantic dictionary (DT docs)</a> — <em>&quot;The error reason. RUM JavaScript reports a pre-defined set of values.&quot;</em></sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Synthetic and bot traffic.</strong> These queries count every user event, including synthetic monitors and bots (<code>dt.rum.user_type</code> = <code>synthetic</code> / <code>robot</code>). To limit them to real users, add <code>| filter dt.rum.user_type == &quot;real_user&quot;</code> after the <code>fetch</code>.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events">User events — semantic dictionary (DT docs)</a> — <em>&quot;The user event was produced by a bot user.&quot;</em>, <em>&quot;The user event was produced by a synthetic test.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events">User events — semantic dictionary (DT docs)</a> — <em>&quot;The user event was produced by a bot user.&quot;</em>, <em>&quot;The user event was produced by a synthetic test.&quot;</em></sub></p>
 </blockquote>
 <pre><code class="language-dql">// Error / navigation vocabulary corrected 08/12/2026 (New RUM):
 //   filter type == &quot;Error&quot;  -&gt; filter characteristics.has_error == true  (11,909 events; identical
@@ -367,7 +367,7 @@ fetch user.events, from:-24h
 <p>Error messages often contain variable data (stack traces, URLs, IDs). Grouping by error message helps identify the most frequent issues.</p>
 <blockquote>
 <p><strong>Error grouping changed in SaaS 1.348 (rollout from 10/12/2026, staged).</strong> The grouping logic for RUM errors, pages, views and user actions now follows an updated specification. Existing error groups may be reorganized after the upgrade. <code>error.display_name</code> is no longer written for web or mobile, and for mobile events an <code>error.name</code> reported through the API now drives grouping. The queries below group by <code>error.type</code>, <code>exception.message</code> and <code>error.reason</code>, so they are not affected. Review your own dashboards, alerts and queries that filter on specific error-group names or on <code>error.display_name</code>. If the new grouping does not fit, the same release adds OpenPipeline custom grouping processors for the error, page, view and user_action namespaces.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">What's new in SaaS 1.348 (DT docs)</a> — <em>&quot;Additionally error.display_name won’t be written for web and mobile anymore.&quot;</em>, <em>&quot;Existing error groups may be reorganized after the upgrade, because volatile or previously restricted name fields are now processed differently.&quot;</em>; re-read 11/11/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-348">What's new in SaaS 1.348 (DT docs)</a> — <em>&quot;Additionally error.display_name won’t be written for web and mobile anymore.&quot;</em>, <em>&quot;Existing error groups may be reorganized after the upgrade, because volatile or previously restricted name fields are now processed differently.&quot;</em>; re-read 11/11/2026.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Top 15 errors by frequency — the most common error messages
 fetch user.events, from:-24h
@@ -495,9 +495,9 @@ fetch user.sessions, from:-24h
 </ul>
 <h3>References</h3>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/web-applications/additional-configuration/configure-errors">Configure error detection for web applications (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/rum-concepts/user-actions">User actions in RUM Classic (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events">User events — semantic dictionary (DT docs)</a> — <em>&quot;Used for internal optimization when storing the data and not intended for query usage.&quot;</em></li>
+<li><a href="https://docs.dynatrace.com/classic/observe/rum/configure/configure-errors">Configure error detection for web applications (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/classic/observe/rum/rum-concepts/user-actions">User actions in RUM Classic (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events">User events — semantic dictionary (DT docs)</a> — <em>&quot;Used for internal optimization when storing the data and not intended for query usage.&quot;</em></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

@@ -1,6 +1,6 @@
 # M2S-02: Step 2 — Strategize: Define Your Migration Approach
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 2 of 9 | **Phase:** Plan | **Step:** Strategize | **Created:** March 2026 | **Last Updated:** 12/09/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 2 of 9 | **Phase:** Plan | **Step:** Strategize | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 With your discovery complete, it's time to turn inventory into action. This notebook helps you select a migration approach, sequence your operations, assess risks, and build a timeline that earns stakeholder confidence.
 
@@ -181,7 +181,7 @@ Regardless of which approach you choose, the migration must follow this exact 11
 | **10** | **Cutover** — Full switch to SaaS | Formal declaration that SaaS is the primary platform | Step 9: Optimize |
 | **11** | **Decommission** — Managed environment | Only after full validation and parallel observation period | Step 9: Optimize |
 
-> **Important:** Steps 4 and 5 are where the [SaaS Upgrade Assistant](https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant) does the heavy lifting. Export from Managed, upload to SaaS, review, and deploy — most configurations migrate automatically.
+> **Important:** Steps 4 and 5 are where the [SaaS Upgrade Assistant](https://docs.dynatrace.com/managed/best-practices/saas-upgrade-assistant/overview) does the heavy lifting. Export from Managed, upload to SaaS, review, and deploy — most configurations migrate automatically.
 
 ### Critical Dependencies
 
@@ -203,7 +203,7 @@ These are the non-obvious factors that derail migrations when overlooked.
 | Consideration | Detail |
 |---------------|--------|
 | **Dual licensing** | You will run both Managed and SaaS in parallel during migration — coordinate with your Dynatrace account team early |
-| **Contract alignment** | Confirm the Managed license model: host units or the Dynatrace Platform Subscription (DPS). A Managed account can be on DPS too: *"With DPS for Hybrid, you can share one Dynatrace Platform Subscription (DPS) license with any combination of Managed and SaaS accounts."* ([DPS for Hybrid (DT docs)](https://docs.dynatrace.com/docs/license/dps-for-hybrid)) |
+| **Contract alignment** | Confirm the Managed license model: host units or the Dynatrace Platform Subscription (DPS). A Managed account can be on DPS too: *"With DPS for Hybrid, you can share one Dynatrace Platform Subscription (DPS) license with any combination of Managed and SaaS accounts."* ([DPS for Hybrid (DT docs)](https://docs.dynatrace.com/latest/administer/license/dps-for-hybrid)) |
 | **Timing** | Begin licensing discussions at least 4 weeks before migration start |
 
 ### Data Continuity
@@ -239,8 +239,8 @@ These are the non-obvious factors that derail migrations when overlooked.
 |---------------|--------|
 | **Security approvals** | Firewall change requests may require weeks of lead time |
 | **SSO/SAML configuration** | IdP must sign the **entire SAML message**, not just the assertion — Microsoft Entra signs only the assertion by default (M2S-04 § 3) |
-| **SSO federation** | Dynatrace documents **SAML 2.0** federation (plus SCIM provisioning) for SaaS, and LDAP directories via SCIM ([Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/upgrade/up-information): *"SSO with SAML/SCIM; LDAP via SCIM"*) — confirm your IdP can federate via SAML |
-| **Outbound email (SMTP)** | SaaS sends email only through the Dynatrace email service, no custom SMTP ([Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/upgrade/up-information)) — route to an internal relay via a webhook or Workflow action if required |
+| **SSO federation** | Dynatrace documents **SAML 2.0** federation (plus SCIM provisioning) for SaaS, and LDAP directories via SCIM ([Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/best-practices/up-information): *"SSO with SAML/SCIM; LDAP via SCIM"*) — confirm your IdP can federate via SAML |
+| **Outbound email (SMTP)** | SaaS sends email only through the Dynatrace email service, no custom SMTP ([Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/best-practices/up-information)) — route to an internal relay via a webhook or Workflow action if required |
 | **API token rotation** | New tokens needed for SaaS — update all automation and integrations |
 | **Data residency** | Confirm SaaS tenant region meets compliance requirements |
 
@@ -428,7 +428,7 @@ When building your high-level migration plan, ensure these items are addressed:
 
 In community practice, migration teams describe a consistent pattern — treat the numbers as a planning heuristic, not a Dynatrace figure:
 
-> **Most configuration migrates through the [SaaS Upgrade Assistant](https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant); the small remainder takes most of the manual effort.** The "90/10" shorthand is folklore, not a documented ratio — your own Upgrade Assistant review screen gives the real split.
+> **Most configuration migrates through the [SaaS Upgrade Assistant](https://docs.dynatrace.com/managed/best-practices/saas-upgrade-assistant/overview); the small remainder takes most of the manual effort.** The "90/10" shorthand is folklore, not a documented ratio — your own Upgrade Assistant review screen gives the real split.
 
 ### What Typically Migrates Through the Upgrade Assistant
 

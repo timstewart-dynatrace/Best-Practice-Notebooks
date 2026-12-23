@@ -73,9 +73,9 @@ That is why Dynatrace's metadata best practice says to *"Resolve enrichment gaps
 
 > <sub>**Sources:**</sub>
 > - <sub>[Implicit propagation of tagging and management-zone rules (DT docs)](https://docs.dynatrace.com/classic/administer/tags-and-metadata-classic/basic-concepts/implicit-propagation-of-tagging-and-management-zone-rules) — *"Auto-tagging, management-zone, and service naming rules are evaluated asynchronously against recently observed entities."*</sub>
-> - <sub>[Management-zone rules (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management-classic/permission-management/management-zones/management-zone-rules) — *"Note that users automatically get access to logs and metrics associated with entities that are included within their assigned management zones."*</sub>
-> - <sub>[Best practices for metadata enrichment (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-02-post-ingest-enrichment/metadata-enrichment) — *"In Dynatrace Classic, observability signals were tightly coupled to entities through management zones."* and *"each data point is treated independently and must carry its own metadata."*</sub>
-> - <sub>[Differences between classic auto-tagging and primary Grail tags (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/tags-difference-classic) — *"You query, route, and filter the data directly, without detours through the topology."*</sub>
+> - <sub>[Management-zone rules (DT docs)](https://docs.dynatrace.com/classic/administer/management-zones/management-zone-rules) — *"Note that users automatically get access to logs and metrics associated with entities that are included within their assigned management zones."*</sub>
+> - <sub>[Best practices for metadata enrichment (DT docs)](https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-02-post-ingest-enrichment/metadata-enrichment) — *"In Dynatrace Classic, observability signals were tightly coupled to entities through management zones."* and *"each data point is treated independently and must carry its own metadata."*</sub>
+> - <sub>[Differences between classic auto-tagging and primary Grail tags (DT docs)](https://docs.dynatrace.com/latest/best-practices/foundations/tags-difference-classic) — *"You query, route, and filter the data directly, without detours through the topology."*</sub>
 
 <a id="what-carries-forward"></a>
 ## 2. What Carries Forward and What Does Not
@@ -117,9 +117,9 @@ Read that as a statement about **enrichment**, not about the whole migration. Th
 Classic constructs do not need to be removed first. Dynatrace answers *"Can I run classic auto-tagging and primary Grail tags at the same time?"* with *"Yes. They don't conflict."* — auto-tags keep serving classic pages while primary tags serve Grail. The guide's last step is to *"Keep any auto-tagging rules still required for Dynatrace Classic pages."* MZ2POL-06 covers the parallel run.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Differences between classic auto-tagging and primary Grail tags (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/tags-difference-classic) — *"Management zones are not supported by any platform feature or Dynatrace app."* and *"supersedes approximately 80% of classic auto-tagging and management-zone use cases."*</sub>
-> - <sub>[What's new in Dynatrace SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"Unlike the previous Service naming rules, which applied only to the UI, names set through OpenPipeline are written to the underlying data."* and *"To rename dt.service.name, use OpenPipeline to add a span processing renaming step."*</sub>
-> - <sub>[Upgrade OneAgent classic auto-tagging to primary Grail tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/migrate/upgrade-from-oneagent-tagging-classic) — *"Auto-tagging rules and management zones are not evaluated for Grail data and are not used in any app."*</sub>
+> - <sub>[Differences between classic auto-tagging and primary Grail tags (DT docs)](https://docs.dynatrace.com/latest/best-practices/foundations/tags-difference-classic) — *"Management zones are not supported by any platform feature or Dynatrace app."* and *"supersedes approximately 80% of classic auto-tagging and management-zone use cases."*</sub>
+> - <sub>[What's new in Dynatrace SaaS 1.351 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-351) — *"Unlike the previous Service naming rules, which applied only to the UI, names set through OpenPipeline are written to the underlying data."* and *"To rename dt.service.name, use OpenPipeline to add a span processing renaming step."*</sub>
+> - <sub>[Upgrade OneAgent classic auto-tagging to primary Grail tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/migrate/upgrade-from-oneagent-tagging-classic) — *"Auto-tagging rules and management zones are not evaluated for Grail data and are not used in any app."*</sub>
 > - <sub>**Derived:** "the other 20% is rule logic no single field reproduces" pairs the 80% statement with the rule-operator limits catalogued in MZ2POL-11.</sub>
 
 <a id="vocabulary"></a>
@@ -145,7 +145,7 @@ In conversation, "Grail tags" usually means primary Grail tags. Two details keep
 
 FAQ-26 §2 has the full table, including signal-local fields and ownership tags, and FAQ-02 §2 covers taxonomy and naming.
 
-> <sub>**Sources:** [Plan your tagging strategy (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-strategy) — *"They don't follow data into the telemetry pipeline, so you can't use them to route data, assign Grail buckets, allocate cost, or enforce access control on logs, metrics, spans, or events."*, [Primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags) — *"Primary Grail tags are customer-defined and follow the primary_tags.* prefix convention."* **Dictionary:** `primary_tags.__key__` (`experimental`, no tags), `dt.security_context` (`stable`, tagged `permission`), `dt.host_group.id` (`stable`, tagged `permission`, `primary-field`), read 10/13/2026.</sub>
+> <sub>**Sources:** [Plan your tagging strategy (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-strategy) — *"They don't follow data into the telemetry pipeline, so you can't use them to route data, assign Grail buckets, allocate cost, or enforce access control on logs, metrics, spans, or events."*, [Primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/primary-tags) — *"Primary Grail tags are customer-defined and follow the primary_tags.* prefix convention."* **Dictionary:** `primary_tags.__key__` (`experimental`, no tags), `dt.security_context` (`stable`, tagged `permission`), `dt.host_group.id` (`stable`, tagged `permission`, `primary-field`), read 10/13/2026.</sub>
 
 <a id="one-value-every-job"></a>
 ## 4. One Value, Every Job
@@ -186,10 +186,10 @@ A zone was one value; a tag key is a whole dimension, and every value under it b
 > **A cautionary pattern from validation.** On the validation tenant, a key named like a team key carried values such as a process name followed by a workload pattern (`<process> <workload>-*`) — the output of a DPL extraction pointed at the wrong input field. It populated every record, so any coverage check passed, and it split service metrics into dozens of "teams". **Check what a key's values *are*, not only that they are present** — §9 has the query.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Configure security context (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-security-context) — *"If your organization can rely on deployment-level primary Grail fields such as k8s.namespace.name or dt.host_group.id for access control, you may not need dt.security_context at all."*</sub>
-> - <sub>[Set primary Grail tag rules in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/get-started/primary-grail-tags) — *"Use the resulting primary_tags.* fields for routing decisions and further processing, such as bucket assignment or access control policies."*</sub>
-> - <sub>[IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `storage:logs:read` conditions include *"storage:dt.security_context - Custom field for security context."*; no `primary_tags` condition is listed.</sub>
-> - <sub>[Plan your tagging strategy (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-strategy) — *"Environment, region, and security classification benefit from an enforced allowlist"*</sub>
+> - <sub>[Configure security context (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-security-context) — *"If your organization can rely on deployment-level primary Grail fields such as k8s.namespace.name or dt.host_group.id for access control, you may not need dt.security_context at all."*</sub>
+> - <sub>[Set primary Grail tag rules in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/primary-grail-tags) — *"Use the resulting primary_tags.* fields for routing decisions and further processing, such as bucket assignment or access control policies."*</sub>
+> - <sub>[IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `storage:logs:read` conditions include *"storage:dt.security_context - Custom field for security context."*; no `primary_tags` condition is listed.</sub>
+> - <sub>[Plan your tagging strategy (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-strategy) — *"Environment, region, and security classification benefit from an enforced allowlist"*</sub>
 > - <sub>**Dictionary:** `dt.security_context` (`stable`, tagged `permission`), `primary_tags.__key__` (`experimental`, no `permission` tag), read 10/13/2026. **Derived:** "write both in the same step" follows from the permission tagging.</sub>
 
 <a id="enrichment-ladder"></a>
@@ -264,12 +264,12 @@ The line that matters is between steps 4 and 5. A step-4 tag rule can pick a pip
 An OpenPipeline primary Grail tag rule is the right tool for normalizing a key that arrives under different names — `aws.tags.team`, `azure.tags.team`, a Kubernetes label — into one `primary_tags.team`. But *"Existing primary_tags.* values are overwritten by default."* A broad rule added as a "backstop" will silently replace values that were set correctly at the source. Use the documented guard — a matching condition of `isNull(primary_tags.<key>)` — unless overwriting is what you intend.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Best practices for enriching primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-best-practices) — *"OpenPipeline primary Grail tag rules derive or assign primary Grail tags from existing signal fields before pipeline routing."* and *"Routing selects the custom pipeline before its processors run, so tags derived by processors in that selected pipeline can't influence that route."*</sub>
-> - <sub>[Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent) — *"When the same key is set at both scopes, the process-level value wins for that process."*, *"Enriching all data from a host based on a process or service property is not supported."*; and *"Rules applied by the Dynatrace Operator on Kubernetes are treated as at-source enrichment by OneAgent."*, *"take precedence over other ingest enrichment rules that write to the same key, regardless of the rule order"* and *"the value from the pod annotation is used."*</sub>
-> - <sub>[Set primary Grail tag rules in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/get-started/primary-grail-tags) — *"All rules are evaluated before ingest-preprocessing time, before routing, and apply globally, to any incoming record of any type."*</sub>
-> - <sub>[Upgrade OneAgent classic auto-tagging to primary Grail tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/migrate/upgrade-from-oneagent-tagging-classic)</sub>
-> - <sub>[What's new in Dynatrace OneAgent 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-351) — *"Rollout start: December 1, 2026"*; *"Implemented support for new == and != operators in Dynatrace Platform Ingest enrichment configuration processed by OneAgent."*</sub>
-> - <sub>[Central enrichment rules (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-central-enrichment) — *"Use the == and != operators to compare a field with a value (OneAgent version 1.353+)."* **Derived:** the operator version in the callout follows this newer page over the 1.351 release note.</sub>
+> - <sub>[Best practices for enriching primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/best-practices/administer/tags-best-practices) — *"OpenPipeline primary Grail tag rules derive or assign primary Grail tags from existing signal fields before pipeline routing."* and *"Routing selects the custom pipeline before its processors run, so tags derived by processors in that selected pipeline can't influence that route."*</sub>
+> - <sub>[Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent) — *"When the same key is set at both scopes, the process-level value wins for that process."*, *"Enriching all data from a host based on a process or service property is not supported."*; and *"Rules applied by the Dynatrace Operator on Kubernetes are treated as at-source enrichment by OneAgent."*, *"take precedence over other ingest enrichment rules that write to the same key, regardless of the rule order"* and *"the value from the pod annotation is used."*</sub>
+> - <sub>[Set primary Grail tag rules in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/primary-grail-tags) — *"All rules are evaluated before ingest-preprocessing time, before routing, and apply globally, to any incoming record of any type."*</sub>
+> - <sub>[Upgrade OneAgent classic auto-tagging to primary Grail tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/migrate/upgrade-from-oneagent-tagging-classic)</sub>
+> - <sub>[What's new in Dynatrace OneAgent 1.351 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-351) — *"Rollout start: December 1, 2026"*; *"Implemented support for new == and != operators in Dynatrace Platform Ingest enrichment configuration processed by OneAgent."*</sub>
+> - <sub>[Central enrichment rules (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-central-enrichment) — *"Use the == and != operators to compare a field with a value (OneAgent version 1.353+)."* **Derived:** the operator version in the callout follows this newer page over the 1.351 release note.</sub>
 
 <a id="tag-shapes"></a>
 ## 6. Three Tag Shapes You Will Query During the Migration
@@ -329,9 +329,9 @@ So a zone whose rule says "services named `payment*`, plus their hosts and proce
 That is usually more accurate than the zone was. A service-to-host flag put a shared host into every zone that touched it.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Management zones settings schema (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-management-zones) — the eight propagation properties of the `ManagementZoneAttributeRule` object</sub>
-> - <sub>[Differences between classic auto-tagging and primary Grail tags (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/tags-difference-classic) — *"A tag defined on a process group is propagated vertically to related host and service entities."* and *"With primary Grail tags, propagation is built in."*</sub>
-> - <sub>[Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent) — *"Enrichments defined on a host are inherited by the processes, containers, disks, and network interfaces on that host."*</sub>
+> - <sub>[Management zones settings schema (DT docs)](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-management-zones) — the eight propagation properties of the `ManagementZoneAttributeRule` object</sub>
+> - <sub>[Differences between classic auto-tagging and primary Grail tags (DT docs)](https://docs.dynatrace.com/latest/best-practices/foundations/tags-difference-classic) — *"A tag defined on a process group is propagated vertically to related host and service entities."* and *"With primary Grail tags, propagation is built in."*</sub>
+> - <sub>[Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent) — *"Enrichments defined on a host are inherited by the processes, containers, disks, and network interfaces on that host."*</sub>
 > - <sub>**Derived:** the "what replaces it" column maps each flag onto the documented built-in propagation paths; the custom-device and Azure rows route to the producer-specific enrichment in FAQ-26.</sub>
 
 <a id="timing"></a>
@@ -363,13 +363,13 @@ For environments where SVG doesn't render
 | **No match, no tag** | For DPL extraction: *"If the pattern doesn't match, no tag is applied. There is no partial output."* | Hosts outside the naming convention silently fall out of every segment built on the extracted tag |
 | **Version floors** | 1.333+ for enrichment; 1.337+ per the metadata best-practice page for `primary_tags.*` and `dt.security_context`; 1.343+ for central rules | An older OneAgent ignores the rule and its data stays untagged |
 
-**Rule and key limits (SaaS 1.352, staged rollout from 12/01/2026).** These limit the central rules themselves, not the data. [SaaS 1.352 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-352): *"Cloud type rules (AWS tag, Azure tag, GCP label/tag) are limited to 20 rules in total. Kubernetes, Host/Process property, and custom rules are limited to 50 rules each. The number of unique primary_tags.* target keys per scope is limited to 20."* In `primary_tags.*` keys, *"underscores ( _ ) are now the only allowed special character."* *"The new restrictions apply only when you create or edit rules."* Size a one-for-one auto-tag conversion against these limits, and verify that 1.352 has reached your tenant before you rely on them.
+**Rule and key limits (SaaS 1.352, staged rollout from 12/01/2026).** These limit the central rules themselves, not the data. [SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352): *"Cloud type rules (AWS tag, Azure tag, GCP label/tag) are limited to 20 rules in total. Kubernetes, Host/Process property, and custom rules are limited to 50 rules each. The number of unique primary_tags.* target keys per scope is limited to 20."* In `primary_tags.*` keys, *"underscores ( _ ) are now the only allowed special character."* *"The new restrictions apply only when you create or edit rules."* Size a one-for-one auto-tag conversion against these limits, and verify that 1.352 has reached your tenant before you rely on them.
 
 [SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353), rollout planned from 12/14/2026, changes the cloud-rule limit: *"up to 30 cloud rules may be created per scope and cloud type (previous limit: 20 rules across all cloud types)"*, and *"up to 20 rules per scope and cloud type may have a Cloud Tag target"*. *"The Ingest Enrichment Configuration now allows up to 100 rules to be created per scope. Per-category limits remain unchanged."* Until 1.353 reaches your tenant, the 1.352 limits above apply. Verify which version your tenant runs before you size against either set.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Best practices for metadata enrichment (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-02-post-ingest-enrichment/metadata-enrichment) — *"Enrichment applies only to signals ingested after the configuration is active."*, *"Plan your Primary Grail Tag schema before installing OneAgent or Dynatrace Operator."* and *"OneAgent version 1.337 or later is required for primary_tags.* and dt.security_context enrichment."*</sub>
-> - <sub>[Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent) — *"Up to 20 primary tags per host or process; excess tags are silently dropped without a warning."*, *"A newly enriched primary tag key can take up to 24 hours to appear in the filter dropdowns of Dynatrace apps."* and *"Primary Grail field and tag enrichment requires OneAgent version 1.333+."*</sub>
+> - <sub>[Best practices for metadata enrichment (DT docs)](https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-02-post-ingest-enrichment/metadata-enrichment) — *"Enrichment applies only to signals ingested after the configuration is active."*, *"Plan your Primary Grail Tag schema before installing OneAgent or Dynatrace Operator."* and *"OneAgent version 1.337 or later is required for primary_tags.* and dt.security_context enrichment."*</sub>
+> - <sub>[Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent) — *"Up to 20 primary tags per host or process; excess tags are silently dropped without a warning."*, *"A newly enriched primary tag key can take up to 24 hours to appear in the filter dropdowns of Dynatrace apps."* and *"Primary Grail field and tag enrichment requires OneAgent version 1.333+."*</sub>
 
 <a id="auditing"></a>
 ## 9. Auditing Tag Readiness with DQL
@@ -539,7 +539,7 @@ timeseries requests = sum(dt.service.request.count), from:-2h,
 
 > **Never trust a zero here on its own.** A `team` column of 0 everywhere usually means the key name is wrong, not that nothing is tagged. Sample the keys first — `fetch logs, from:-30m | fieldsKeep "primary_tags.*" | limit 20` — and treat a zero `total` as no data in the window.
 
-> <sub>**Sources:** [Upgrade OneAgent classic auto-tagging to primary Grail tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/migrate/upgrade-from-oneagent-tagging-classic) — *"Spot-check a host or process that previously relied on the classic rule and confirm the equivalent primary Grail tag or field is now present on its telemetry."*, [Best practices for metadata enrichment (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-02-post-ingest-enrichment/metadata-enrichment). All eight queries executed against the validation tenant on 10/13/2026.</sub>
+> <sub>**Sources:** [Upgrade OneAgent classic auto-tagging to primary Grail tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/migrate/upgrade-from-oneagent-tagging-classic) — *"Spot-check a host or process that previously relied on the classic rule and confirm the equivalent primary Grail tag or field is now present on its telemetry."*, [Best practices for metadata enrichment (DT docs)](https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-02-post-ingest-enrichment/metadata-enrichment). All eight queries executed against the validation tenant on 10/13/2026.</sub>
 
 <a id="readiness-gate"></a>
 ## 10. The Readiness Gate
@@ -588,16 +588,16 @@ Then continue: segments (MZ2POL-05), policies and boundaries (MZ2POL-04, MZ2POL-
 
 ## Additional Resources
 
-- [Differences between classic auto-tagging and primary Grail tags (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/tags-difference-classic)
-- [Upgrade OneAgent classic auto-tagging to primary Grail tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/migrate/upgrade-from-oneagent-tagging-classic)
-- [Plan your tagging strategy (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-strategy)
-- [Primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags)
-- [Best practices for enriching primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-best-practices)
-- [Best practices for metadata enrichment (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-02-post-ingest-enrichment/metadata-enrichment)
-- [Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent)
-- [Configure security context (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-security-context)
-- [Set primary Grail tag rules in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/get-started/primary-grail-tags)
-- [Management-zone rules (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management-classic/permission-management/management-zones/management-zone-rules)
+- [Differences between classic auto-tagging and primary Grail tags (DT docs)](https://docs.dynatrace.com/latest/best-practices/foundations/tags-difference-classic)
+- [Upgrade OneAgent classic auto-tagging to primary Grail tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/migrate/upgrade-from-oneagent-tagging-classic)
+- [Plan your tagging strategy (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-strategy)
+- [Primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/primary-tags)
+- [Best practices for enriching primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/best-practices/administer/tags-best-practices)
+- [Best practices for metadata enrichment (DT docs)](https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-02-post-ingest-enrichment/metadata-enrichment)
+- [Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent)
+- [Configure security context (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-security-context)
+- [Set primary Grail tag rules in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/primary-grail-tags)
+- [Management-zone rules (DT docs)](https://docs.dynatrace.com/classic/administer/management-zones/management-zone-rules)
 
 ---
 

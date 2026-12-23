@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-03: Log Ingest Architecture</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 3 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 3 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> stand up Dynatrace ingest that produces parity with (or improvement over) the Sumo collector footprint. Design Grail buckets, deploy OneAgent + OTel + OpenPipeline pipelines, convert every Field Extraction Rule into an OpenPipeline processor.</p>
@@ -255,7 +255,7 @@ settings:objects:read, settings:objects:write   (includes OpenPipeline pipelines
 </code></pre>
 <blockquote>
 <p>Older guides list <code>openpipeline:configurations:read</code> / <code>openpipeline:configurations:write</code>. Those scopes belonged to the OpenPipeline Configurations API (<code>GET</code> / <code>POST /platform/openpipeline/v1/configurations/{id}</code>, deprecated in SaaS 1.327), which reached end of life on June 29, 2026. Don't request them for pipeline or routing changes. The read scope is still required by the Preview, Matcher, DQL processor, Technology and <strong>List configurations</strong> endpoints (<code>GET /platform/openpipeline/v1/configurations</code>, which lists configuration identifiers); <strong>Translate a classic pipeline</strong> (<code>GET /platform/openpipeline/v1/classic-pipelines/translate</code>) needs <code>settings:objects:read</code> instead.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/access-control">Owner-based access control in OpenPipeline (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-342">SaaS 1.342 release notes (DT docs)</a> — <em>&quot;On June 29, 2026, we will deactivate the legacy Configurations API and migrate all environments to the new configuration based on the Settings API.&quot;</em>, <a href="https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-openpipeline-v1/configurations-get">List configurations (DT docs)</a> — <em>&quot;you need a platform token or OAuth access token with openpipeline:configurations:read scope&quot;</em>, <a href="https://docs.dynatrace.com/latest/reference/platform-openpipeline-v1/classic-pipeline-translate-get">Translate a classic pipeline (DT docs)</a> — <em>&quot;To execute this request, you need a platform token or OAuth access token with <code>settings:objects:read</code> scope.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/access-control">Owner-based access control in OpenPipeline (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/news/saas/sprint-342">SaaS 1.342 release notes (DT docs)</a> — <em>&quot;On June 29, 2026, we will deactivate the legacy Configurations API and migrate all environments to the new configuration based on the Settings API.&quot;</em>, <a href="https://docs.dynatrace.com/latest/reference/platform-openpipeline-v1/configurations-get">List configurations (DT docs)</a> — <em>&quot;you need a platform token or OAuth access token with openpipeline:configurations:read scope&quot;</em>, <a href="https://docs.dynatrace.com/latest/reference/platform-openpipeline-v1/classic-pipeline-translate-get">Translate a classic pipeline (DT docs)</a> — <em>&quot;To execute this request, you need a platform token or OAuth access token with <code>settings:objects:read</code> scope.&quot;</em></sub></p>
 </blockquote>
 <p><strong>Critical:</strong> Platform Token uses <code>Authorization: Bearer &lt;token&gt;</code>, not <code>Api-Token</code>.</p>
 <pre><code class="language-bash">export DT_TENANT=&quot;https://&lt;env-id&gt;.apps.dynatrace.com&quot;
@@ -267,7 +267,7 @@ curl -s -X POST &quot;$DT_TENANT/platform/storage/query/v1/query:execute&quot; \
 </code></pre>
 <p>Don't verify a platform token with the token lookup endpoint. <code>/api/v2/apiTokens/lookup</code> takes a classic access token (<code>dt0c01.</code>, <code>Api-Token</code> auth); platform tokens have no lookup by secret.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-from-access-tokens-classic">Upgrade from Classic access tokens to platform tokens (DT docs)</a> — <em>&quot;Platform tokens don't support lookup by secret value&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-from-access-tokens-classic">Upgrade from Classic access tokens to platform tokens (DT docs)</a> — <em>&quot;Platform tokens don't support lookup by secret value&quot;</em>.</sub></p>
 </blockquote>
 <h3>OAuth client — Terraform-managed bucket definitions</h3>
 <p><strong>The <code>dynatrace_platform_bucket</code> Terraform resource used later in this notebook is OAuth-client-only</strong> — a Platform Token cannot drive it, regardless of the <code>storage:*</code> scopes above. Provision an OAuth client with:</p>
@@ -307,7 +307,7 @@ monaco --version
 <h3>How buckets are managed</h3>
 <p>Bucket definitions are not managed through a Settings 2.0 schema — no <code>builtin:bucket-configuration</code> schema is documented. Manage them with the Terraform <code>dynatrace_platform_bucket</code> resource (OAuth client — see §2) or the Monaco <code>bucket</code> type (<em>&quot;Since Dynatrace Monaco CLI version 2.9.0+, the <code>bucket</code> type is supported&quot;</em>). Both need the <code>storage:bucket-definitions:*</code> permissions listed in §2.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_bucket.md">dynatrace_platform_bucket (Terraform provider, Dynatrace GitHub)</a>, <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/yaml-configuration-saas-type-fields">Monaco configuration type fields (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_bucket.md">dynatrace_platform_bucket (Terraform provider, Dynatrace GitHub)</a>, <a href="https://docs.dynatrace.com/latest/operate/monaco/configuration/yaml-configuration-saas-type-fields">Monaco configuration type fields (DT docs)</a>.</sub></p>
 </blockquote>
 <h3>Terraform Example</h3>
 <pre><code class="language-hcl">resource &quot;dynatrace_platform_bucket&quot; &quot;custom_logs_prod&quot; {
@@ -355,7 +355,7 @@ fetch dt.system.buckets
 <p>On OneAgent-collected Kubernetes logs, <code>k8s.deployment.name</code> can carry a <code>-*</code> suffix (the log-ingestion page's example shows <code>&quot;k8s.deployment.name&quot;: &quot;frontend-*&quot;</code>), so the processor strips it; without that, the category is stored as <code>prod/api/payments-*</code> and the §7 validation filter <code>== &quot;prod/api/payments&quot;</code> matches nothing.</p>
 <p>Do <strong>not</strong> reuse <code>dt.source_entity</code>. It is a Dynatrace-owned field holding the <strong>entity ID</strong> of the log's source (the semantic dictionary describes it as <em>&quot;The ID of the entity considered the source of the signal&quot;</em>), it is already populated on most OneAgent logs, and OpenPipeline adds it only after processing: <em>&quot;The following fields are added after the Processing stage when Dynatrace runs its entity detection. You can use them only in stages after the Processing stage&quot;</em> — <code>dt.source_entity</code> is on that list. A processor that writes a category into it does not produce the field the queries expect.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits">OpenPipeline limits (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/logs/lma-log-ingestion-via-oa">Log ingestion via OneAgent (DT docs)</a>. <strong>Dictionary:</strong> <code>dt.source_entity</code> (<code>deprecated</code>), read 10/05/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/reference/limits">OpenPipeline limits (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/logs/lma-log-ingestion-via-oa">Log ingestion via OneAgent (DT docs)</a>. <strong>Dictionary:</strong> <code>dt.source_entity</code> (<code>deprecated</code>), read 10/05/2026.</sub></p>
 </blockquote>
 <p>Most customers do both: bucket for isolation, attribute for query-time grouping.</p>
 <h3>Query what you get</h3>
@@ -407,7 +407,7 @@ spec:
 </code></pre>
 <p><code>apiUrl</code> is the environment URL <em>&quot;including the <code>/api</code> path at the end&quot;</em> — on SaaS the <code>live.dynatrace.com</code> host, not the <code>apps.dynatrace.com</code> platform host. An <code>ingestRuleMatchers</code> entry has only <code>attribute</code> and <code>values</code> (there is no <code>operator</code>), and the documentation's examples list exact names — list each namespace rather than relying on wildcards. Plan the list up front: <em>&quot;This field is immutable. Once set, it will no longer be updated.&quot;</em></p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-configuration-via-command-line-interface">oneagentctl (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters">DynaKube parameters (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-configuration-via-command-line-interface">oneagentctl (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/k8s-reference/dynakube-parameters">DynaKube parameters (DT docs)</a>.</sub></p>
 </blockquote>
 <h3>Capture host groupings</h3>
 <p>Tag hosts per team/environment with primary Grail tags (<code>primary_tags.*</code>). <code>--set-host-tag</code> can set primary Grail tags <em>&quot;which are propagated to all telemetry collected by OneAgent on the host&quot;</em>, so OpenPipeline routing and bucket-assignment matchers can use them (for example <code>primary_tags.team == &quot;payments&quot;</code>). A plain <code>key=value</code> host tag stays on the host entity and does not reach log records.</p>
@@ -415,7 +415,7 @@ spec:
 oneagentctl --set-host-tag=&quot;primary_tags.environment=prod&quot;
 </code></pre>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-configuration-via-command-line-interface">oneagentctl (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent">Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)</a> — <em>&quot;Assign target retention bucket based on <code>primary_tags.*</code>&quot;</em>. <strong>Derived:</strong> a plain <code>key=value</code> host tag is not a primary Grail tag, so it is not propagated to records; on a live tenant (12/13/2026) a host's plain tags were absent from its log records while its <code>primary_tags.*</code> were present.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-configuration-via-command-line-interface">oneagentctl (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent">Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)</a> — <em>&quot;Assign target retention bucket based on <code>primary_tags.*</code>&quot;</em>. <strong>Derived:</strong> a plain <code>key=value</code> host tag is not a primary Grail tag, so it is not propagated to records; on a live tenant (12/13/2026) a host's plain tags were absent from its log records while its <code>primary_tags.*</code> were present.</sub></p>
 </blockquote>
 <h3>Verify ingest</h3>
 <pre><code class="language-dql">// Confirm OneAgent-instrumented hosts are sending logs
@@ -464,8 +464,8 @@ service:
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-343">What's new in Dynatrace SaaS 1.343 (DT docs)</a> — <em>&quot;You can now use platform tokens to authenticate against all classic and ingest API endpoints, including logs, metrics, and business events.&quot;</em>, <em>&quot;Existing API token authentication remains fully supported, so no changes are required for current integrations.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-api/basics/dynatrace-api-authentication">Dynatrace API authentication (DT docs)</a> — <em>&quot;Platform tokens work across ingest endpoints and require a scope that matches the signal type&quot;</em>; <code>logs.ingest</code> <em>&quot;Grants access to the POST ingest logs request of the Log Monitoring API v2 as well as the OpenTelemetry log ingest API.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/news/saas/sprint-343">What's new in Dynatrace SaaS 1.343 (DT docs)</a> — <em>&quot;You can now use platform tokens to authenticate against all classic and ingest API endpoints, including logs, metrics, and business events.&quot;</em>, <em>&quot;Existing API token authentication remains fully supported, so no changes are required for current integrations.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/reference/api-basics/api-authentication">Dynatrace API authentication (DT docs)</a> — <em>&quot;Platform tokens work across ingest endpoints and require a scope that matches the signal type&quot;</em>; <code>logs.ingest</code> <em>&quot;Grants access to the POST ingest logs request of the Log Monitoring API v2 as well as the OpenTelemetry log ingest API.&quot;</em></sub></li>
 </ul>
 </blockquote>
 <h3>HTTP Source Equivalent</h3>
@@ -553,7 +553,7 @@ service:
 </code></pre>
 <p><strong>Why a DQL processor for the category.</strong> The <strong>Add fields</strong> processor writes static values only — <em>&quot;This processor doesn't leverage DQL processing statements and doesn't support dynamic values.&quot;</em> … <em>&quot;To add fields with dynamic values, use the DQL processor instead.&quot;</em> Given <code>concat(...)</code>, it would store that text literally. The parse pattern starts with <code>LD?</code> rather than <code>LD</code> because <code>LD</code> needs at least one character before <code>method=</code>, so it returns nothing for a line that <em>starts</em> with <code>method=</code> — a line Sumo's <code>&quot;method=*&quot;</code> does match.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing-stage">OpenPipeline processing stage (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/processing-stage">OpenPipeline processing stage (DT docs)</a>.</sub></p>
 </blockquote>
 <p>Redaction (for example, masking card numbers) belongs in a dedicated masking/DQL processor stage — see OPLOGS-03 and OPIPE for the current redaction processor shape rather than a standalone <code>&quot;type&quot;: &quot;redact&quot;</code> block, which does not exist in the current API.</p>
 <p>Route-to-bucket is a separate concern from the pipeline's processors — it's handled by the pipeline's <code>storage</code> stage / bucket-assignment processor (in Terraform, a <code>processor</code> with <code>type = &quot;bucketAssignment&quot;</code> and a nested <code>bucket_assignment { bucket_name = … }</code> block, inside <code>storage { processors { … } }</code>), not a top-level <code>targetBucket</code> field on the pipeline object.</p>
@@ -763,17 +763,17 @@ fetch logs, from:-1h
 <h2>11. References</h2>
 <h3>Log ingest paths</h3>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from">Ingest from (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent">Dynatrace OneAgent (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry">OpenTelemetry ingest (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs">Logs (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/dynatrace-api">Dynatrace API (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest">Ingest from (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/oneagent">Dynatrace OneAgent (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/opentelemetry">OpenTelemetry ingest (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/observe/logs">Logs (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference">Dynatrace API (DT docs)</a></li>
 </ul>
 <h3>Routing, parsing, and storage</h3>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/platform/openpipeline">OpenPipeline (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language">DPL Pattern Reference (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail">Grail (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow">OpenPipeline (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language">DPL Pattern Reference (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/dynatrace-grail">Grail (DT docs)</a></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace or Sumo Logic. Always verify information against the official <a href="https://docs.dynatrace.com/docs">Dynatrace documentation</a> and <a href="https://www.sumologic.com:443/help/docs/">Sumo Logic documentation</a>.</em></sub></p>

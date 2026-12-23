@@ -1,6 +1,6 @@
 # WFLOW-02: Triggers & Event Types
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 2 of 10 | **Created:** January 2026 | **Last Updated:** 12/09/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 2 of 10 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Event-Driven Workflow Triggers
 Triggers determine when workflows execute. This notebook covers all trigger types, detected problem events, Davis events, schedules, and custom event triggers.
@@ -39,7 +39,7 @@ Triggers determine when workflows execute. This notebook covers all trigger type
 | **On-Demand** | Manual execution or API call | Testing, ad-hoc automation |
 | **Event** | Any event matching a DQL matcher in `events`, `bizevents`, `security.events` or `dt.system.events` | Business process automation |
 
-> **`dt.system.events` has a limit.** Per [Event trigger (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger): *"For dt.system.events, only system events ingested through OpenPipeline can trigger workflows."* and *"Most system event types are routed through OpenPipeline, but a few are not."*
+> **`dt.system.events` has a limit.** Per [Event trigger (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger): *"For dt.system.events, only system events ingested through OpenPipeline can trigger workflows."* and *"Most system event types are routed through OpenPipeline, but a few are not."*
 
 ![Trigger Types Overview](images/02-trigger-types-overview.png)
 
@@ -65,7 +65,7 @@ For environments where SVG doesn't render
 >
 > Add `storage:buckets:read`, restricted to the bucket that holds the events. Use a service user as the actor for production workflows (WFLOW-01 §3.5).
 
-> <sub>**Sources:** [Workflow triggers (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger), [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger).</sub>
+> <sub>**Sources:** [Workflow triggers (DT docs)](https://docs.dynatrace.com/latest/operate/trigger), [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger).</sub>
 
 ### Choosing the Right Trigger
 
@@ -96,7 +96,7 @@ The most common trigger for alert notifications. Fires when Dynatrace Intelligen
 
 Enable **Wait for root cause analysis** unless you need the earliest possible signal. The reference says *"Recommended: Enable this to avoid triggering on incomplete problem data."* All of these fields compile into one DQL matcher, which is limited to 1,000 characters, so every selected category and tag uses part of that budget.
 
-> ⚠️ **There is no Management Zone filter on the problem trigger.** An earlier revision of this notebook listed one; that was wrong. Dynatrace's upgrade guide describes the replacement directly: *"A workflow's Problem trigger filters problems directly with DQL matchers on the problem. There is no separate filter object to create, name, and maintain, nor is there a one-management-zone-per-profile constraint."* The trigger's configuration (problem state, event category, severity, affected-entity tags, minimum duration, updates, wait for root cause analysis, custom filter) has no Management Zone option ([Event triggers for workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger)). Scope the trigger with **affected-entity tags** plus the custom DQL matcher instead.
+> ⚠️ **There is no Management Zone filter on the problem trigger.** An earlier revision of this notebook listed one; that was wrong. Dynatrace's upgrade guide describes the replacement directly: *"A workflow's Problem trigger filters problems directly with DQL matchers on the problem. There is no separate filter object to create, name, and maintain, nor is there a one-management-zone-per-profile constraint."* The trigger's configuration (problem state, event category, severity, affected-entity tags, minimum duration, updates, wait for root cause analysis, custom filter) has no Management Zone option ([Event triggers for workflows (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger)). Scope the trigger with **affected-entity tags** plus the custom DQL matcher instead.
 >
 > This matters most if you are migrating off Management Zones: do not route on `event()["management_zones"]`. The field is **not present on problem records** — on a live tenant (10/05/2026) 0 of 15,878 problems in `dt.davis.problems` over 30 days carried it, while 14 of 15 hosts belonged to a management zone — so a condition that reads it has nothing to match, whether or not your zones still exist. Check your own tenant with `fetch dt.davis.problems, from:-30d | summarize n = countIf(isNotNull(management_zones))`. See MZ2POL-01 §5 for the full MZ-job-to-successor mapping.
 
@@ -108,7 +108,7 @@ Enable **Wait for root cause analysis** unless you need the earliest possible si
 >
 > Use the `coalesce` form in DQL queries that report on Davis events. For a **trigger** matcher, how `==` and `!=` treat a null field is not documented, and neither is `coalesce`: the DQL matcher reference lists `isNull` (*"Tests if a value is NULL."*) but not `coalesce`. So this notebook makes no claim either way for the trigger — if null-flag Davis events matter to a Davis event trigger, test the matcher with **Query past events** before relying on it.
 
-> <sub>**Sources:** [Upgrade from Classic maintenance windows to Latest maintenance windows (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-from-classic-maintenance-windows) — *"add maintenance.is_under_maintenance == false as a filter to exclude problems that occur during a maintenance window."*; [Use maintenance window data in Grail (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications/maintenance-windows/use-maintenance-window-data-grail) — the `!= true` form; [DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/dql-matcher-in-openpipeline) — *"Tests if a value is NULL."* Tenant counts: MCP `execute-dql`, 30 days to 10/14/2026, empty `notifications` arrays; the `dt.davis.problems` run is the control.</sub>
+> <sub>**Sources:** [Upgrade from Classic maintenance windows to Latest maintenance windows (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-from-classic-maintenance-windows) — *"add maintenance.is_under_maintenance == false as a filter to exclude problems that occur during a maintenance window."*; [Use maintenance window data in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/maintenance-windows/use-maintenance-window-data-grail) — the `!= true` form; [DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/dql-matcher-in-openpipeline) — *"Tests if a value is NULL."* Tenant counts: MCP `execute-dql`, 30 days to 10/14/2026, empty `notifications` arrays; the `dt.davis.problems` run is the control.</sub>
 
 ### Problem Event Data
 
@@ -176,7 +176,7 @@ trigger:
         customFilter: maintenance.is_under_maintenance == false
 ```
 
-> <sub>**Sources:** [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger) — *"Wait for root cause analysis : When enabled, the trigger starts only after Dynatrace Intelligence has completed root cause analysis for the problem."*; [Automation client SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-automation/) — `DavisProblemConfig` and `DavisProblemCategories` field names; [wftpl_sample_servicenow_incident_man.yaml (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/Messaging%20and%20Incident%20Management/wftpl_sample_servicenow_incident_man.yaml) — an exported `davis-problem` trigger.; [Upgrade from Classic problem notification to simple workflows (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — *"A workflow's Problem trigger filters problems directly with DQL matchers on the problem."*</sub>
+> <sub>**Sources:** [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger) — *"Wait for root cause analysis : When enabled, the trigger starts only after Dynatrace Intelligence has completed root cause analysis for the problem."*; [Automation client SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-automation/) — `DavisProblemConfig` and `DavisProblemCategories` field names; [wftpl_sample_servicenow_incident_man.yaml (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/Messaging%20and%20Incident%20Management/wftpl_sample_servicenow_incident_man.yaml) — an exported `davis-problem` trigger.; [Upgrade from Classic problem notification to simple workflows (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — *"A workflow's Problem trigger filters problems directly with DQL matchers on the problem."*</sub>
 
 <a id="davis-event-trigger-metrics"></a>
 ## 3. Davis Event Trigger
@@ -205,7 +205,7 @@ The upgrade guide's advice: *"Trigger on problems, not on Davis events. Dynatrac
 
 The payload is the `dt.davis.events` record. Run `fetch dt.davis.events, from:-24h | limit 1` to see its fields. Commonly used: `event.name`, `event.category`, `event.status`, `event.start`, `dt.source_entity`, `dt.smartscape_source.id`, `entity_tags`.
 
-> <sub>**Sources:** [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger), [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification).</sub>
+> <sub>**Sources:** [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger), [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification).</sub>
 
 <a id="schedule-trigger"></a>
 ## 4. Schedule Trigger
@@ -262,7 +262,7 @@ trigger:
 - **Check the next runs.** Select **Show next 10 runs** in the trigger configuration before saving.
 - **Don't schedule more often than the work needs.** Each run costs Standard Function Calls, and DQL tasks consume query volume.
 
-> <sub>**Sources:** [Workflow schedule trigger (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/schedules) — *"For all schedule types, verify the schedule before saving by selecting Show next 10 runs in the trigger configuration."*; [Automation client SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-automation/) — `Schedule` / `CronTrigger`.</sub>
+> <sub>**Sources:** [Workflow schedule trigger (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/schedules) — *"For all schedule types, verify the schedule before saving by selecting Show next 10 runs in the trigger configuration."*; [Automation client SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-automation/) — `Schedule` / `CronTrigger`.</sub>
 
 <a id="on-demand-trigger"></a>
 ## 5. On-Demand Trigger
@@ -286,7 +286,7 @@ curl -X POST "https://<env>/platform/automation/v1/workflows/<id>/run" \
   -d '{"input": {"environment": "prod", "notify_slack": true}}'
 ```
 
-The platform token needs the `automation:workflows:run` scope. The call runs the **live** workflow: *"An API call can always trigger a live workflow, regardless of its trigger type."* A draft runs only from the editor: *"A workflow in draft mode can only be run via Workflows using the Run button."* Platform tokens use `Bearer`, not `Api-Token`: *"To use a platform token please provide the token in the Authorization header: Authorization: Bearer <platformtoken>"* ([Platform tokens (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens)).
+The platform token needs the `automation:workflows:run` scope. The call runs the **live** workflow: *"An API call can always trigger a live workflow, regardless of its trigger type."* A draft runs only from the editor: *"A workflow in draft mode can only be run via Workflows using the Run button."* Platform tokens use `Bearer`, not `Api-Token`: *"To use a platform token please provide the token in the Authorization header: Authorization: Bearer <platformtoken>"* ([Platform tokens (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens)).
 
 ### Workflow Inputs
 
@@ -297,7 +297,7 @@ Values passed as `input` arrive as workflow inputs. *"The input is a merge of th
 {{ input('notify_slack') }}
 ```
 
-> <sub>**Sources:** [Monitor workflow executions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/running) — the run endpoint's `input` and `params` attributes, [Jinja expressions for Workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/reference) — `input()`, [Workflow triggers (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger), [Automation Workflow consumption (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/automation/automation).</sub>
+> <sub>**Sources:** [Monitor workflow executions (DT docs)](https://docs.dynatrace.com/latest/operate/running) — the run endpoint's `input` and `params` attributes, [Jinja expressions for Workflows (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-reference) — `input()`, [Workflow triggers (DT docs)](https://docs.dynatrace.com/latest/operate/trigger), [Automation Workflow consumption (DT docs)](https://docs.dynatrace.com/latest/administer/license/automation/automation-consumption).</sub>
 
 <a id="event-trigger-custombusiness-events"></a>
 ## 6. Event Trigger (Custom/Business Events)
@@ -359,7 +359,7 @@ Top-level fields are read directly in tasks:
 
 Before you deploy, run **Query past events** in the trigger, or `fetch bizevents, from:-1h | filter event.type == "com.company.order-completed"`, to confirm the events arrive with the fields your filter uses.
 
-> <sub>**Sources:** [Ingest business events via API (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/bo-events-capturing-external-sources) — *"type : Automatically converted to event.type"* (CloudEvents), the pure-JSON example, and the platform-token scope; [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger) — event types and permissions; [What's new in Dynatrace SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353) — *"Send ingest requests to the Classic environment URL"*.</sub>
+> <sub>**Sources:** [Ingest business events via API (DT docs)](https://docs.dynatrace.com/latest/observe/business-events/bo-events-capturing/bo-events-capturing-external-sources) — *"type : Automatically converted to event.type"* (CloudEvents), the pure-JSON example, and the platform-token scope; [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger) — event types and permissions; [What's new in Dynatrace SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353) — *"Send ingest requests to the Classic environment URL"*.</sub>
 
 ### Business events never open problems
 
@@ -367,7 +367,7 @@ That is a feature of this trigger, not a gap. A record ingested through `/api/v2
 
 **If what you actually want is a problem, this is the wrong API.** Custom *Davis* events go to `/api/v2/events/ingest` with an `entitySelector` naming the entity the signal is about. Omitting that selector is the classic mistake: the event associates with the environment entity rather than a real one — so instead of failing to merge, it can merge with other alerts on that same entity that arrive within the correlation timeframe, into one problem that names nothing actionable. S2D-05 works through that failure in a scheduled-workflow context.
 
-> <sub>**Sources:** [Ingest an event — POST /api/v2/events/ingest (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/events-v2/post-event) — "If not set, the event is associated with the environment (`dt.entity.environment`) entity.", [Avoid overalerting (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/avoid-overalerting) — *"Any two alerts that reference the same Smartscape entity and arrive within the established timeframe are merged into a single problem."*</sub>
+> <sub>**Sources:** [Ingest an event — POST /api/v2/events/ingest (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/events/events-ingest-post) — "If not set, the event is associated with the environment (`dt.entity.environment`) entity.", [Avoid overalerting (DT docs)](https://docs.dynatrace.com/latest/best-practices/intelligence/avoid-overalerting) — *"Any two alerts that reference the same Smartscape entity and arrive within the established timeframe are merged into a single problem."*</sub>
 
 <a id="trigger-data-and-expressions"></a>
 ## 7. Trigger Data and Expressions
@@ -418,7 +418,7 @@ Templates written for Dynatrace Classic, and earlier revisions of this series, r
 | `event()["problem_id"]` | `event()["event.id"]` | `{PID}` |
 | `event()["severity"] == "CRITICAL"` | `event()["event.category"] == "AVAILABILITY"` (kind of problem), or `(event().get("event.severity") \| int(5)) <= 2` (1–5 scale) | `event.severity` is `stable` (semantic dictionary, read 11/11/2026); see WFLOW-04 §3 |
 
-> <sub>**Sources:** [Jinja expressions for Workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/reference) — the expression list (`event()`, `execution()`, `input()`, `problem_link()`). [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — the placeholder-to-field mapping; `{ProblemURL}` → `{{ problem_link() }}`: *"Evaluates only in workflows with a Davis problem trigger"*. **Dictionary:** `event.name`, `event.status`, `event.category` (`stable`), read 09/24/2026; `event.severity` (`stable`), read 11/23/2026.</sub>
+> <sub>**Sources:** [Jinja expressions for Workflows (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-reference) — the expression list (`event()`, `execution()`, `input()`, `problem_link()`). [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — the placeholder-to-field mapping; `{ProblemURL}` → `{{ problem_link() }}`: *"Evaluates only in workflows with a Davis problem trigger"*. **Dictionary:** `event.name`, `event.status`, `event.category` (`stable`), read 09/24/2026; `event.severity` (`stable`), read 11/23/2026.</sub>
 
 <a id="davis-problem-payload-reference"></a>
 ## 8. Davis Problem Event Payload Reference
@@ -457,13 +457,13 @@ Workflows on a Detected Problem trigger receive one `event` object: the `dt.davi
 
 There is no `problem_url` field. Use the `{{ problem_link() }}` expression.
 
-> <sub>**Sources:** [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger) — *"To browse past occurrences, explore available fields, and test filter conditions before configuring the trigger, run this query in a notebook"*. [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — the placeholder mapping and the deprecations: *"root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity, and affected_entity_ids in favor of smartscape.affected_entities."* **Dictionary:** `event.name`, `event.status`, `event.category` (`stable`), read 09/24/2026; `event.severity` (`stable`) and `event.status_transition` (`experimental`), read 11/23/2026. **Observed 09/24/2026:** the *Present* column records a 7-day field-presence count on a validation tenant — what one tenant's payloads carried, not a documented guarantee.</sub>
+> <sub>**Sources:** [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger) — *"To browse past occurrences, explore available fields, and test filter conditions before configuring the trigger, run this query in a notebook"*. [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — the placeholder mapping and the deprecations: *"root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity, and affected_entity_ids in favor of smartscape.affected_entities."* **Dictionary:** `event.name`, `event.status`, `event.category` (`stable`), read 09/24/2026; `event.severity` (`stable`) and `event.status_transition` (`experimental`), read 11/23/2026. **Observed 09/24/2026:** the *Present* column records a 7-day field-presence count on a validation tenant — what one tenant's payloads carried, not a documented guarantee.</sub>
 
 **Where the entity fields come from.** `affected_entity_ids`, `root_cause_entity_id`, and `smartscape.affected_entities` are populated from the Davis events Dynatrace grouped into this problem, and that grouping runs on `dt.smartscape_source.id` — the Smartscape entity ID an event carries when it is properly attributed (84.9% of Davis events on a validation tenant over 7 days, 08/11/2026). Events naming the same entity within the correlation window merge into the single problem this payload describes.
 
 That has a direct consequence for anyone reading these fields in a workflow: a problem assembled from **mis-attributed** events arrives with those fields populated by the *environment* entity rather than the thing that broke, so routing that branches on `affected_entity_types`, `entity_tags`, or `root_cause_entity_id` silently falls through to its default — the environment entity carries none of the team or service tags the routing expects. If a workflow keeps landing on the fallback branch, suspect the upstream detector's event template before rewriting the routing logic. Note the accompanying symptom is over-merge, not a problem-count spike: an event template that leaves `dt.smartscape_source.id` unset makes every such alert name the same entity, so they collapse into one implausibly broad problem. AIOPS-03 §1 covers the correlation rules, AIOPS-02 §8 finds unattributed detectors in your own tenant, and ALERT-99 §3 explains which Davis data object to count when you audit.
 
-> <sub>**Sources:** [Avoid overalerting (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/avoid-overalerting).</sub>
+> <sub>**Sources:** [Avoid overalerting (DT docs)](https://docs.dynatrace.com/latest/best-practices/intelligence/avoid-overalerting).</sub>
 
 ### 8.2. Lifecycle Field Presence
 
@@ -639,16 +639,16 @@ In this notebook, you learned:
 
 ## References
 
-- [Workflow triggers (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger)
-- [Workflow reference / Jinja expressions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/reference)
-- [Davis Problems app (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app)
-- [Business Observability umbrella (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability)
-- [Workflows umbrella (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows)
+- [Workflow triggers (DT docs)](https://docs.dynatrace.com/latest/operate/trigger)
+- [Workflow reference / Jinja expressions (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-reference)
+- [Davis Problems app (DT docs)](https://docs.dynatrace.com/latest/intelligence/introduction-problems-app)
+- [Business Observability umbrella (DT docs)](https://docs.dynatrace.com/latest/observe)
+- [Workflows umbrella (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-overview)
 - [Cron expression sandbox (crontab.guru)](https://crontab.guru/)
-- [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification)
-- [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger)
-- [Workflow schedule trigger (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/schedules)
-- [Ingest business events via API (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/bo-events-capturing-external-sources)
+- [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification)
+- [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger)
+- [Workflow schedule trigger (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/schedules)
+- [Ingest business events via API (DT docs)](https://docs.dynatrace.com/latest/observe/business-events/bo-events-capturing/bo-events-capturing-external-sources)
 - [Automation client SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-automation/)
 
 ---

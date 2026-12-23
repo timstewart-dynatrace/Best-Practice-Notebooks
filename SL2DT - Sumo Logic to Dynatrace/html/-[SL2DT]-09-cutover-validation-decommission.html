@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-09: Cutover, Validation &amp; Decommission</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 9 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 9 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> run the parallel validation window, declare cutover, and decommission Sumo. This is the most operationally risky phase — a bad cutover means on-call teams missing alerts or dashboards. Discipline matters.</p>
@@ -199,7 +199,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Grail read permissions</strong></td>
-<td>To run the DQL cells: <code>storage:logs:read</code>, <code>storage:events:read</code> (<code>dt.davis.problems</code>), <code>storage:system:read</code> (<code>dt.system.events</code>) and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
+<td>To run the DQL cells: <code>storage:logs:read</code>, <code>storage:events:read</code> (<code>dt.davis.problems</code>), <code>storage:system:read</code> (<code>dt.system.events</code>) and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -440,7 +440,7 @@ fetch dt.davis.problems, from:-24h
 <blockquote>
 <p><strong>Coverage vs. volume — the log-module self-monitoring events.</strong> For Wave 1 ingest parity, verify coverage at the <em>source</em> level, not just bucket volume — a source detected but not ingesting is a silent parity gap that volume checks miss. The log module emits a <code>log_source.status</code> event per discovered source into <code>dt.system.events</code>, carrying <code>log.source.file_status</code> and <code>log.source.ingest_status</code> — so it reveals sources OneAgent <strong>detected but is not ingesting</strong>, which a <code>fetch logs</code> count cannot show (no stored records means nothing to count). It scans events, not raw logs, and needs <code>storage:system:read</code> (with <code>storage:buckets:read</code> on the <code>dt_system_events</code> bucket) rather than logs-table read.</p>
 <p>This event stream is <strong>generally available and on by default</strong> for Grail environments (OneAgent 1.339+, SaaS 1.340+) and <strong>opt-in</strong> only for Log Monitoring Classic (the OneAgent log module must be enabled to send self-monitoring events; its content folds into the built-in <em>Log ingest Overview</em> dashboard for Dynatrace <strong>1.339+</strong> — verify it is flowing in your tenant before relying on it). See <strong>FAQ-08</strong> (Recommended Approach) for the full file-status × ingest-status coverage matrix and the <code>fetch logs</code> fallback for tenants where it is not flowing.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-via-oa/lma-log-agent-sfm">Monitor log source health with SFM events (DT docs)</a> — <em>&quot;The functionality is generally available and turned on by default in OneAgent version 1.339+ and SaaS version 1.340+.&quot;</em>; <a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-339">OneAgent 1.339 release notes (DT docs)</a> — <em>&quot;Enabled by default for Grail; available as opt-in for Log Monitoring Classic (LMv2).&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/oneagent/lma-log-ingestion-via-oa/lma-log-agent-sfm">Monitor log source health with SFM events (DT docs)</a> — <em>&quot;The functionality is generally available and turned on by default in OneAgent version 1.339+ and SaaS version 1.340+.&quot;</em>; <a href="https://docs.dynatrace.com/latest/news/oneagent/sprint-339">OneAgent 1.339 release notes (DT docs)</a> — <em>&quot;Enabled by default for Grail; available as opt-in for Log Monitoring Classic (LMv2).&quot;</em></sub></p>
 </blockquote>
 <pre><code class="language-dql">// Log-source coverage from the OneAgent log-module self-monitoring events.
 // Unlike `fetch logs` (which sees only sources that produced records), this
@@ -688,11 +688,11 @@ aws s3 cp sumo-final-archive.tar.gz s3://compliance-archive/sumo/
 <h2>10. References</h2>
 <h3>Dynatrace migration validation surfaces</h3>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/platform/openpipeline">OpenPipeline (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language">DQL Reference (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection">Anomaly detection (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app">Problems app (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications-classic/maintenance-windows">Maintenance windows (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow">OpenPipeline (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language">DQL Reference (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/intelligence/anomaly-detection-overview">Anomaly detection (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/intelligence/introduction-problems-app">Problems app (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/classic/operate/maintenance-windows">Maintenance windows (DT docs)</a></li>
 </ul>
 <h3>Sumo Logic decommission references (source)</h3>
 <ul>

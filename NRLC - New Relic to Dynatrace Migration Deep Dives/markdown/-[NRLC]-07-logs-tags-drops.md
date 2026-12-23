@@ -1,6 +1,6 @@
 # NRLC-07: Logs, Tags & Drop Rules
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 7 of 9 | **Created:** April 2026 | **Last Updated:** 12/19/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 7 of 9 | **Created:** April 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -112,7 +112,7 @@ NR's primary log ingest paths:
 | Filebeat / Fluent Bit | NR Log API | OneAgent log ingest or Fluent Bit → OpenPipeline |
 | Lambda log forwarder | NR Lambda extension | Dynatrace Lambda extension or CloudWatch → Firehose → OpenPipeline |
 | K8s log integration | NR Kubernetes integration | DynaKube + log monitoring |
-| Syslog | NR Syslog forwarder | Syslog ingestion on an Environment ActiveGate (Linux) — [Ingest syslog (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-syslog) |
+| Syslog | NR Syslog forwarder | Syslog ingestion on an Environment ActiveGate (Linux) — [Ingest syslog (DT docs)](https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-logs/lma-log-ingestion-syslog) |
 | HTTP/JSON | NR Log API | DT Log ingestion API |
 
 **Migration:** reconfigure each forwarder to point at DT. Run dual-shipping (both NR and DT receive) for the dual-run period; cut NR after volume confirmation.
@@ -191,7 +191,7 @@ value: prod
 
 The `TagTransformer` emits one OpenPipeline enrichment processor per entity and tag value (`addFields`, or `computeFields` for a `{TAG:…}` template), writing the field `tags.<key>`. Its matchers use `contains(entity.name, "...")`, which matching conditions reject (§ Embedded Translation Context), so rewrite them with `matchesValue`. (Gen2 auto-tagging is also supported for hybrid tenants but is not the recommended Gen3 approach.)
 
-> <sub>**Sources:** [iam-policystatements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — *"Custom field for security context."*, [tag_transformer.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/transformers/tag_transformer.py).</sub>
+> <sub>**Sources:** [iam-policystatements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — *"Custom field for security context."*, [tag_transformer.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/transformers/tag_transformer.py).</sub>
 
 <a id="cost"></a>
 ## 5. Cost Optimization Patterns

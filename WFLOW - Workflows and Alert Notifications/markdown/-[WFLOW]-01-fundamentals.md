@@ -1,6 +1,6 @@
 # WFLOW-01: Workflow Fundamentals
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 1 of 10 | **Created:** January 2026 | **Last Updated:** 12/12/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 1 of 10 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Introduction to Dynatrace Workflows
 Dynatrace Workflows is the automation engine that enables event-driven automation, scheduled tasks, and integration orchestration. This notebook introduces core concepts, components, and your first workflow.
@@ -86,7 +86,7 @@ What starts the workflow:
 | **On-Demand** | Manual execution or API call | Testing, ad-hoc runs |
 | **Event Trigger** | Any event matching a DQL matcher (`events`, `bizevents`, `security.events`, `dt.system.events`) | Business process automation |
 
-> **`dt.system.events` has a limit.** Per [Event trigger (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger): *"For dt.system.events, only system events ingested through OpenPipeline can trigger workflows."* and *"Most system event types are routed through OpenPipeline, but a few are not."*
+> **`dt.system.events` has a limit.** Per [Event trigger (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger): *"For dt.system.events, only system events ingested through OpenPipeline can trigger workflows."* and *"Most system event types are routed through OpenPipeline, but a few are not."*
 
 ### 3.2 Tasks
 
@@ -136,7 +136,7 @@ Three more concepts decide whether a workflow runs at all and what it costs.
 
 **Actor.** *"Every task executes under the actor's permissions, regardless of how the workflow was started."* By default the actor is the user who created or last updated the workflow, and event triggers only see events that user can read. For production workflows Dynatrace recommends a service user: *"We highly recommend using service users as actors for all workflows that are worked on collaboratively and serve a production grade use case."*
 
-> <sub>**Sources:** [Workflows concepts (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/concepts), [Automation Workflow consumption (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/automation/automation), [Workflow triggers (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger), [Workflow security (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/security), [Simple workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/simple-workflow) — *"Any action (except Run JavaScript , Run Workflow , Approval Request )"*.</sub>
+> <sub>**Sources:** [Workflows concepts (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-concepts), [Automation Workflow consumption (DT docs)](https://docs.dynatrace.com/latest/administer/license/automation/automation-consumption), [Workflow triggers (DT docs)](https://docs.dynatrace.com/latest/operate/trigger), [Workflow security (DT docs)](https://docs.dynatrace.com/latest/operate/security), [Simple workflows (DT docs)](https://docs.dynatrace.com/latest/operate/build/simple-workflow) — *"Any action (except Run JavaScript , Run Workflow , Approval Request )"*.</sub>
 
 ### Visual: Workflow Execution Flow
 
@@ -231,7 +231,7 @@ Per-workflow task counts are not published. In community practice, keep workflow
 
 These are the values `dt.automation_engine.state` carries in `dt.system.events` (the queries in §7 read them); `FAILED`, `SUCCEEDED` and `TIMED_OUT` are not values.
 
-> <sub>**Sources:** [event-trigger (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger) — *"If this limit is exceeded, executions are throttled (HTTP 429) for up to one hour."*; [upgrade-guide-alert-notification (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — *"The trigger is not automatically deactivated when the limit is reached repeatedly."*; [Build workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build) — *"The Dynatrace runtime timeout is 120 seconds by default."* and *"Dynatrace runtime timeout limits a single action. You can't increase the timeout in Timeout this task (seconds) setting."*</sub>
+> <sub>**Sources:** [event-trigger (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger) — *"If this limit is exceeded, executions are throttled (HTTP 429) for up to one hour."*; [upgrade-guide-alert-notification (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — *"The trigger is not automatically deactivated when the limit is reached repeatedly."*; [Build workflows (DT docs)](https://docs.dynatrace.com/latest/operate/build) — *"The Dynatrace runtime timeout is 120 seconds by default."* and *"Dynatrace runtime timeout limits a single action. You can't increase the timeout in Timeout this task (seconds) setting."*</sub>
 
 <a id="your-first-workflow"></a>
 ## 6. Your First Workflow
@@ -417,22 +417,22 @@ In this notebook, you learned:
 
 ## References
 
-- [Workflows umbrella (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows)
-- [Workflow triggers (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger)
-- [Workflow actions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions)
-- [Workflow reference / Jinja expressions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/reference)
-- [Alerting and notifications umbrella (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications)
-- [Davis Problems app (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app)
-- [Workflows concepts (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/concepts)
-- [Build workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build)
-- [Create a simple workflow (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/simple-workflow)
-- [Get started with Workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/quickstart)
-- [Manage workflow permissions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/security)
-- [Monitor workflow executions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/running)
-- [Automation Workflow consumption (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/automation/automation)
-- [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger)
-- [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification)
-- [Upgrade security notifications — management zones (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-09-team-based-global-alerting/upgrade-security-notifications)
+- [Workflows umbrella (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-overview)
+- [Workflow triggers (DT docs)](https://docs.dynatrace.com/latest/operate/trigger)
+- [Workflow actions (DT docs)](https://docs.dynatrace.com/latest/operate/default-workflow-actions)
+- [Workflow reference / Jinja expressions (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-reference)
+- [Alerting and notifications umbrella (DT docs)](https://docs.dynatrace.com/latest/operate/alerting-and-notifications-overview)
+- [Davis Problems app (DT docs)](https://docs.dynatrace.com/latest/intelligence/introduction-problems-app)
+- [Workflows concepts (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-concepts)
+- [Build workflows (DT docs)](https://docs.dynatrace.com/latest/operate/build)
+- [Create a simple workflow (DT docs)](https://docs.dynatrace.com/latest/operate/build/simple-workflow)
+- [Get started with Workflows (DT docs)](https://docs.dynatrace.com/latest/operate/quickstart)
+- [Manage workflow permissions (DT docs)](https://docs.dynatrace.com/latest/operate/security)
+- [Monitor workflow executions (DT docs)](https://docs.dynatrace.com/latest/operate/running)
+- [Automation Workflow consumption (DT docs)](https://docs.dynatrace.com/latest/administer/license/automation/automation-consumption)
+- [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger)
+- [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification)
+- [Upgrade security notifications — management zones (DT docs)](https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-09-team-based-global-alerting/upgrade-security-notifications)
 
 ---
 

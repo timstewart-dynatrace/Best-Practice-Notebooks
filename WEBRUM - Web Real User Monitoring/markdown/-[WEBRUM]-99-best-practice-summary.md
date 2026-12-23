@@ -1,6 +1,6 @@
 # WEBRUM-99: Best Practice Summary
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 10 of 10 | **Created:** March 2026 | **Last Updated:** 12/21/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 10 of 10 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -169,7 +169,7 @@ This notebook consolidates every actionable best practice from the WEBRUM series
 
 > **Where new alerts are created (SaaS 1.344).** Row 76 configures the legacy metric-events surface; WEBRUM-08 recommends Davis anomaly detectors (custom alerts) for new RUM alerting. *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings. Because Anomaly Detection is deprecated, we highly recommend that you use Settings to access your existing configurations and create new ones."* SaaS 1.344 began a staged tenant rollout on 07/29/2026 — check your tenant's version before following either path. On earlier versions the **Anomaly Detection** app is where custom alerts are created, and WEBRUM-08 builds the modern path there.
 
-> <sub>**Sources:** [Anomaly Detection (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app) — *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings."*</sub>
+> <sub>**Sources:** [Anomaly Detection (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app) — *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings."*</sub>
 
 <a id="dql-query-patterns"></a>
 

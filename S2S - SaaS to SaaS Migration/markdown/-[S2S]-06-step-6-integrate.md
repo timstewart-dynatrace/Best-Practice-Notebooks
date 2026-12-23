@@ -1,6 +1,6 @@
 # S2S-06: Step 6 — Integrate: Cloud, Dashboards, and Workflows
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 6 of 9 | **Phase:** Upgrade | **Step:** Integrate | **Created:** March 2026 | **Last Updated:** 12/17/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 6 of 9 | **Phase:** Upgrade | **Step:** Integrate | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -44,7 +44,7 @@ This step completes the Upgrade phase. After this step, the target tenant is ful
 | **Notification Channel Access** | Admin access to Slack, PagerDuty, ServiceNow, Teams, or email systems |
 | **Synthetic Private Locations** | Network access from private location hosts to target tenant |
 | **Extension Host** | ActiveGate group for remote extensions; SQL extensions may alternatively run in Kubernetes via Dynatrace Operator — verify per extension |
-| **Permissions** | To run the DQL cells: `storage:entities:read`, `storage:smartscape:read`, `storage:events:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
+| **Permissions** | To run the DQL cells: `storage:entities:read`, `storage:smartscape:read`, `storage:events:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 ### Order of Operations
 
@@ -100,8 +100,8 @@ The AWS onboarding page read for this update carries no equivalent of the Azure 
 
 > <sub>**Sources:**</sub>
 > - <sub>[Azure Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/docs/shortlink/azure-onboarding) — *"The new Azure Cloud Platform Monitoring is fully managed by Dynatrace SaaS—no need to deploy ActiveGate compute resources for metric polling within your Azure environment."*</sub>
-> - <sub>[Create your first Azure connection (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/create-your-first-connection/introduction-create-an-azure-connection) — *"Use a dedicated service principal exclusively for Dynatrace. Do not share it across Dynatrace environments or use it for other non-Dynatrace workloads."*</sub>
-> - <sub>[AWS Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-onboarding) — *"All AWS connection creation methods are powered by CloudFormation as Infrastructure-as-Code (IaC) engine."*; *"Subscribe CloudWatch log groups to auto-generated Firehose streams for immediate ingestion and analysis."*</sub>
+> - <sub>[Create your first Azure connection (DT docs)](https://docs.dynatrace.com/latest/ingest/microsoft-azure-services/create-your-first-connection) — *"Use a dedicated service principal exclusively for Dynatrace. Do not share it across Dynatrace environments or use it for other non-Dynatrace workloads."*</sub>
+> - <sub>[AWS Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/latest/ingest/amazon-web-services) — *"All AWS connection creation methods are powered by CloudFormation as Infrastructure-as-Code (IaC) engine."*; *"Subscribe CloudWatch log groups to auto-generated Firehose streams for immediate ingestion and analysis."*</sub>
 
 ### Classic Fallback — Dynatrace Classic Integrations
 
@@ -147,7 +147,7 @@ Use these only where the target cannot use the Latest connections yet.
 
 > **Classic log-forwarder cut-over timing.** *"Logs older than 24 hours are rejected (considered too old by the Dynatrace log ingest endpoint)."* A forwarder repointed more than a day after its logs were produced cannot backfill them — switch it inside the change window, not after an outage. The target's own limit depends on when it was created: *"For environments created on or after the release of Dynatrace version 1.348, the default log age limit is 72 hours."* and *"The default depends on when the environment was created, not on the version it runs now."* Plan on 24 hours unless you have checked the target's limit.
 >
-> <sub>**Sources:** [Log limits (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-limits) — *"For environments created on or after the release of Dynatrace version 1.348, the default log age limit is 72 hours."*; [Set up the Azure log forwarder (DT docs, Dynatrace Classic)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services-classic/azure-integrations/set-up-log-forwarder-azure) — *"Azure log forwarding is performed directly through Cluster API. If you don't want to use direct ingest through the Cluster API, you have to use an existing ActiveGate for log ingestion."*</sub>
+> <sub>**Sources:** [Log limits (DT docs)](https://docs.dynatrace.com/latest/ingest/logs/lma-limits) — *"For environments created on or after the release of Dynatrace version 1.348, the default log age limit is 72 hours."*; [Set up the Azure log forwarder (DT docs, Dynatrace Classic)](https://docs.dynatrace.com/classic/ingest/microsoft-azure-services/azure-integrations/set-up-log-forwarder-azure) — *"Azure log forwarding is performed directly through Cluster API. If you don't want to use direct ingest through the Cluster API, you have to use an existing ActiveGate for log ingestion."*</sub>
 
 ### GCP Integration
 
@@ -158,7 +158,7 @@ Use these only where the target cannot use the Latest connections yet.
 | **Pub/Sub** | Log forwarding via Pub/Sub subscription | Create new subscription for target tenant |
 | **Cloud Monitoring** | Project-scoped metrics | Configure same projects in target tenant |
 
-> <sub>**Sources:** [GCP Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/latest/ingest/google-cloud-platform) — *"Dynatrace authenticates with service account impersonation—no credentials are stored or managed."*; *"It is unique to your Dynatrace environment and can't be reused across environments."*; *"Each monitored project needs monitoring.googleapis.com enabled and the service account granted roles/monitoring.viewer, roles/cloudasset.viewer, and roles/browser."*; [dynatrace-gcp-monitor README (Dynatrace GitHub)](https://github.com/dynatrace-oss/dynatrace-gcp-monitor) — *"This integration is in maintenance mode. A new GCP poller is under active development."*; [Deploy dynatrace-gcp-monitor on GKE (DT docs, Dynatrace Classic)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform-classic/gcp-integrations/gcp-guide/deploy-k8) — *"The Helm deployment package contains a values.yaml file with the necessary configuration for this deployment."*</sub>
+> <sub>**Sources:** [GCP Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/latest/ingest/google-cloud-platform) — *"Dynatrace authenticates with service account impersonation—no credentials are stored or managed."*; *"It is unique to your Dynatrace environment and can't be reused across environments."*; *"Each monitored project needs monitoring.googleapis.com enabled and the service account granted roles/monitoring.viewer, roles/cloudasset.viewer, and roles/browser."*; [dynatrace-gcp-monitor README (Dynatrace GitHub)](https://github.com/dynatrace-oss/dynatrace-gcp-monitor) — *"This integration is in maintenance mode. A new GCP poller is under active development."*; [Deploy dynatrace-gcp-monitor on GKE (DT docs, Dynatrace Classic)](https://docs.dynatrace.com/classic/ingest/google-cloud-platform-classic/deploy-k8) — *"The Helm deployment package contains a values.yaml file with the necessary configuration for this deployment."*</sub>
 
 ### Validate Cloud Integration Data
 
@@ -366,7 +366,7 @@ Synthetic monitors are imported via Monaco but require post-import validation fo
 
 | Location Type | Migration Notes |
 |--------------|------------------|
-| **Public locations** | Before porting, confirm on the target that every public location a monitor uses is listed by `GET /api/v2/synthetic/locations?type=PUBLIC` ([get-all-locations (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/synthetic-v2/synthetic-locations-v2/get-all-locations): *"Lists all synthetic locations (both public and private) available for your environment"*). Remap any location ID that is not listed. |
+| **Public locations** | Before porting, confirm on the target that every public location a monitor uses is listed by `GET /api/v2/synthetic/locations?type=PUBLIC` ([get-all-locations (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/synthetic/synthetic-locations-get): *"Lists all synthetic locations (both public and private) available for your environment"*). Remap any location ID that is not listed. |
 | **Private locations** | Tenant-specific. Deploy new private location AG in target tenant. |
 
 ### Private Location Migration
@@ -431,7 +431,7 @@ Extensions 2.0 provide monitoring for technologies not covered by OneAgent (data
 
 > **Plan the extension runtime per extension.** Remote extensions run on an ActiveGate group; SQL monitoring extensions can alternatively run in Kubernetes through Dynatrace Operator (see the K8S series). Make sure the runtime each extension needs exists in the target tenant (as prepared in Step 4, Section 4). Monaco does not export extension installations; Terraform can install and activate them (`dynatrace_hub_extension_active_version`) and configure them (`dynatrace_hub_extension_v2_config`).
 >
-> <sub>**Sources:** [Extensions (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extensions) — *"Run SQL monitoring extensions on Kubernetes using Dynatrace Operator."*, [dynatrace_hub_extension_active_version (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/hub_extension_active_version.md) — *"In case the extension has not yet gotten installed for the specified version the installation happens automatically."*</sub>
+> <sub>**Sources:** [Extensions (DT docs)](https://docs.dynatrace.com/latest/ingest/extensions) — *"Run SQL monitoring extensions on Kubernetes using Dynatrace Operator."*, [dynatrace_hub_extension_active_version (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/hub_extension_active_version.md) — *"In case the extension has not yet gotten installed for the specified version the installation happens automatically."*</sub>
 
 <a id="step-completion-checklist"></a>
 ## 8. Step Completion Checklist

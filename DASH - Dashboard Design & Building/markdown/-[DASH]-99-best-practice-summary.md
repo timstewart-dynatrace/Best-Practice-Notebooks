@@ -1,6 +1,6 @@
 # DASH-99: Best Practice Summary
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/21/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -178,7 +178,7 @@ This notebook consolidates every actionable best practice from the DASH series (
 | 79 | Executive weekly review refresh | Set to manual | Optional | DASH-02 |
 | 80 | Never set refresh below 1 minute | Aggressive refresh on complex queries causes unnecessary load. Start at 5 min, decrease only if critical | Critical | DASH-02 |
 | 81 | Use `limit` on all top-N queries | Always append `\| limit N` (10-20) to prevent unbounded result sets in tiles | Critical | DASH-04, DASH-05 |
-| 82 | Use `filterOut` instead of `not` for negation filters | `filterOut loglevel == "NONE"` keeps records with no `loglevel`; `filter not loglevel == "NONE"` drops them. Per [filtering commands (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/filtering-commands): *"filterOut x keeps records where x is null. filter not x removes records where x is null."* | Recommended | DASH-04 |
+| 82 | Use `filterOut` instead of `not` for negation filters | `filterOut loglevel == "NONE"` keeps records with no `loglevel`; `filter not loglevel == "NONE"` drops them. Per [filtering commands (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/filtering-commands): *"filterOut x keeps records where x is null. filter not x removes records where x is null."* | Recommended | DASH-04 |
 
 <a id="sharing-and-permissions"></a>
 

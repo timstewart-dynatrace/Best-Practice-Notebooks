@@ -1,6 +1,6 @@
 # IAM-03: Group Architecture and Design
 
-> **Series:** IAM — IAM Administration | **Notebook:** 3 of 12 | **Created:** January 2026 | **Last Updated:** 12/21/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 3 of 12 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Designing Scalable Group Structures
 Groups are the foundation of access management. A well-designed group architecture simplifies administration, improves security, and scales with your organization.
@@ -27,7 +27,7 @@ Groups are the foundation of access management. A well-designed group architectu
 | **Dynatrace Environment** | SaaS with Gen3 IAM enabled |
 | **Permissions** | `account-user-management` or group management rights |
 | **Prior Knowledge** | **IAM-01** and **IAM-02** (SSO configured) |
-| **Grail read permissions** | To run the DQL cells: `storage:system:read` (`dt.system.events`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
+| **Grail read permissions** | To run the DQL cells: `storage:system:read` (`dt.system.events`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="group-fundamentals"></a>
 ## 1. Group Fundamentals
@@ -52,13 +52,13 @@ Groups are assigned:
 
 Users get their Dynatrace permissions from the groups they belong to — there is no direct policy assignment to a user. Temporary or break-glass access is therefore a **group membership** change (see the break-glass group in Section 6), which keeps every grant visible in group membership and the account audit log.
 
-> <sub>**Sources:** [Group management (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-group-management) — *"users inherit the Dynatrace access permissions that are assigned to the Dynatrace groups they belong to."* and *"Description (max length is 255 characters)"*</sub>
+> <sub>**Sources:** [Group management (DT docs)](https://docs.dynatrace.com/latest/administer/identity-management/group-management) — *"users inherit the Dynatrace access permissions that are assigned to the Dynatrace groups they belong to."* and *"Description (max length is 255 characters)"*</sub>
 
 <a id="group-hierarchy-patterns"></a>
 ## 2. Group Design Patterns
 Choose a structure that matches your organization and scales appropriately. Dynatrace groups are **flat** — the group documentation describes no nesting and no inheritance between groups — so every pattern below is a naming and membership convention over peer groups. A user who belongs to several groups gets the permissions of each.
 
-> <sub>**Sources:** [Group management (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-group-management) — *"users inherit the Dynatrace access permissions that are assigned to the Dynatrace groups they belong to."*</sub>
+> <sub>**Sources:** [Group management (DT docs)](https://docs.dynatrace.com/latest/administer/identity-management/group-management) — *"users inherit the Dynatrace access permissions that are assigned to the Dynatrace groups they belong to."*</sub>
 
 ![Group Design Patterns](images/03-group-hierarchy-patterns.png)
 <!-- MARKDOWN_TABLE_ALTERNATIVE
@@ -247,7 +247,7 @@ Mapping is set **on each Dynatrace group**: Account Management → **Identity & 
 
 > **⚠️ Converting a LOCAL group to SAML removes all its members.** Adding a SAML Group Attribute Value to an existing local group switches it to SAML and drops every current user assignment — plan the cutover per group and confirm the IdP sends the value first.
 
-> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"This typically isn't a group display name."*, *"Switching a LOCAL group to SAML removes all user assignments to that group."*, [SAML with Microsoft Entra ID (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml/idp-specific/saml-azure) — *"groups are identified with an ObjectId, not a group name"*, [Group claims (Microsoft Learn)](https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-fed-group-claims) — *"Select Add a group claim."*</sub>
+> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/latest/administer/saml) — *"This typically isn't a group display name."*, *"Switching a LOCAL group to SAML removes all user assignments to that group."*, [SAML with Microsoft Entra ID (DT docs)](https://docs.dynatrace.com/latest/administer/saml/idp-specific/azure) — *"groups are identified with an ObjectId, not a group name"*, [Group claims (Microsoft Learn)](https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-fed-group-claims) — *"Select Add a group claim."*</sub>
 
 <a id="group-lifecycle-management"></a>
 ## 5. Group Lifecycle Management
@@ -303,7 +303,7 @@ See **IAM-07: Audit Logging and Compliance** for access review automation.
 
 > **No read-only IAM role yet.** Account Management has three account-level permissions, and none is documented as read-only IAM access: the Account Management permissions table grants the **Identity & access management** and **OAuth clients** rows only under **View and manage users and groups** (`account-user-management`), not under **View account** or **View and manage account and billing information**, and that permission also manages them. Route IAM change review through the account audit log (IAM-07), which needs the **View and manage account and billing information** permission (`account-company-info`).
 >
-> <sub>**Sources:** [Account Management permissions (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/account-management-permissions), [Audit logs (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/audit-logs) — *"To view the Audit logs page, you need the View and manage account and billing information permission (account-company-info)."*</sub>
+> <sub>**Sources:** [Account Management permissions (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/account-management-permissions), [Audit logs (DT docs)](https://docs.dynatrace.com/latest/administer/audit-logs) — *"To view the Audit logs page, you need the View and manage account and billing information permission (account-company-info)."*</sub>
 
 Design your group structure to enforce separation of duties and reduce risk.
 
@@ -392,7 +392,7 @@ Use these queries to understand your current group usage.
 
 > **Group, policy, boundary and binding changes are account-level, and this environment's audit events are not their change log.** *"Dynatrace provides audit logs of changes to your account-level identity and access (IAM) management settings"* — *"Administrators can view these logs in Account Management > Settings > Audit log"*, where they are kept for up to ten years (also queryable through the Account Audits API). The same page says *"The Account Management audit log doesn't yet cover every account-level change. Some IAM configuration and login events aren't recorded."* The query below shows IAM API calls made **through this environment** — useful for spotting automation, not a change log. These events show IAM API calls made through this environment, including environment-level policy-binding changes; scheduled `/lookups/iam_*` file uploads, settings audit events (their base64 object IDs can contain "iam" by chance) and read-only user and group list calls (POST to `…/organizational-levels/…`, which the IAM API documents as *"Get active users from organizational level Required scope: iam:users:read"*) are excluded by the query. Account-level group and policy changes are recorded in the account audit log.
 >
-> <sub>**Sources:** [Account Management audit logs (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/audit-logs), [client-iam SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-iam/).</sub>
+> <sub>**Sources:** [Account Management audit logs (DT docs)](https://docs.dynatrace.com/latest/administer/audit-logs), [client-iam SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-iam/).</sub>
 
 ```dql
 // IAM API activity in this environment — recent calls
@@ -513,9 +513,9 @@ In this notebook, you learned:
 
 ## References
 
-- [User Groups](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-group-management)
-- [SAML 2.0 Integration](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml)
-- [Manage User Permissions](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies)
+- [User Groups](https://docs.dynatrace.com/latest/administer/identity-management/group-management)
+- [SAML 2.0 Integration](https://docs.dynatrace.com/latest/administer/saml)
+- [Manage User Permissions](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies)
 
 ---
 

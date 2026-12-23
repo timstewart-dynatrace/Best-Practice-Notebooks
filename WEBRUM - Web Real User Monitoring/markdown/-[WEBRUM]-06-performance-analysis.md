@@ -1,6 +1,6 @@
 # WEBRUM-06: Performance Analysis
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 6 of 10 | **Created:** March 2026 | **Last Updated:** 12/21/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 6 of 10 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -71,7 +71,7 @@ All of these milestones are fields on **navigation events** — select them with
 
 Do **not** measure page load with `duration` on a page summary. A page summary covers the page's whole life — *"A page instance begins with each hard navigation and ends when the next document request starts or when the tab is closed"* — so its `duration` is how long the page stayed open, not how long it took to load. On the synthetic-only validation tenant (24 h, 10/05/2026) the median page-summary `duration` was 4.7 s against a median load time of 0.36 s; on real-user traffic, where tabs stay open for minutes, the gap is far larger.
 
-> <sub>**Sources:** [Monitor web performance with DQL (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/analyze-and-alert/rum-dql-web-performance) — *"RUM captures page load timings from the W3C Navigation Timing API as built-in metrics and as fields on navigation events."*; [Navigation-related events — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events/navigation-related) — *"A page instance begins with each hard navigation and ends when the next document request starts or when the tab is closed."*; [Requests — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events/requests) — *"The end time of the load event handler phase."* **Dictionary:** model `rum_page_summary` — *"A page instance begins with each hard navigation and ends when the next document request starts or when the tab is closed."*, read 10/05/2026.</sub>
+> <sub>**Sources:** [Monitor web performance with DQL (DT docs)](https://docs.dynatrace.com/latest/observe/digital-experience/analyze-and-alert/rum-dql-web-performance) — *"RUM captures page load timings from the W3C Navigation Timing API as built-in metrics and as fields on navigation events."*; [Navigation-related events — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events-navigation-related) — *"A page instance begins with each hard navigation and ends when the next document request starts or when the tab is closed."*; [Requests — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events-requests) — *"The end time of the load event handler phase."* **Dictionary:** model `rum_page_summary` — *"A page instance begins with each hard navigation and ends when the next document request starts or when the tab is closed."*, read 10/05/2026.</sub>
 
 ```dql
 // Page load waterfall — average phase timings for the top 10 pages, all from navigation events.
@@ -106,7 +106,7 @@ Google recommends a TTFB of **≤ 800ms** for a good user experience.
 
 In New RUM the TTFB value is `web_vitals.time_to_first_byte` (stable, a duration). Where it is not populated, `ttfb.value` (stable, in milliseconds) carries *"The responseStart value of the navigation timing"* — the same measurement. The queries below read `web_vitals.time_to_first_byte` and fall back to `ttfb.value`. They do **not** use `ttfb.waiting_duration`: that field is *"The total time from when the user initiates loading to when the navigation request is handled"* — the wait before the request, usually redirects — and reading it as TTFB under-reports by an order of magnitude.
 
-> <sub>**Sources:** [Navigation-related events — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events/navigation-related) — *"The responseStart value of the navigation timing."*, *"Long waiting durations are usually caused by HTTP redirects."*; [Monitor web performance with DQL (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/analyze-and-alert/rum-dql-web-performance) (computes TTFB from `web_vitals.time_to_first_byte`); [TTFB (web.dev)](https://web.dev/articles/ttfb) — *"TTFB is a metric that measures the time between starting navigating to a page and when the first byte of a response begins to arrive."*</sub>
+> <sub>**Sources:** [Navigation-related events — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events-navigation-related) — *"The responseStart value of the navigation timing."*, *"Long waiting durations are usually caused by HTTP redirects."*; [Monitor web performance with DQL (DT docs)](https://docs.dynatrace.com/latest/observe/digital-experience/analyze-and-alert/rum-dql-web-performance) (computes TTFB from `web_vitals.time_to_first_byte`); [TTFB (web.dev)](https://web.dev/articles/ttfb) — *"TTFB is a metric that measures the time between starting navigating to a page and when the first byte of a response begins to arrive."*</sub>
 
 ```dql
 // TTFB corrected 10/05/2026: coalesce(web_vitals.time_to_first_byte / 1ms, ttfb.value) — the
@@ -177,7 +177,7 @@ Performance varies significantly by user location due to network latency, CDN co
 
 > **Geography fields need SaaS 1.348 (rollout from 10/12/2026, staged).** `geo.country.name` and `geo.continent.name` arrive with SaaS 1.348. Verify they have reached your tenant before relying on the queries below. Until then, `geo.country.iso_code` is the existing country field to group by.
 >
-> <sub>**Sources:** [What's new in SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"The following new attributes are available across all RUM events and sessions"*, *"along with the existing geo.country.iso_code and client.isp"*; re-read 11/29/2026.</sub>
+> <sub>**Sources:** [What's new in SaaS 1.348 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-348) — *"The following new attributes are available across all RUM events and sessions"*, *"along with the existing geo.country.iso_code and client.isp"*; re-read 11/29/2026.</sub>
 
 ```dql
 // Page-load time corrected 10/05/2026: performance.load_event_end on navigation events
@@ -223,7 +223,7 @@ Network connection type and device capability significantly impact perceived per
 
 Web RUM has no connection-type field to split by: `network.connection.type` is documented as *"Only supported by OneAgent for Mobile"*, and `network.protocol.name` is the OSI application protocol (`http`), not wifi versus cellular. The queries below break page-load time down by browser and operating system instead.
 
-> <sub>**Sources:** [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events) — *"The internet connection type. Only supported by OneAgent for Mobile."* **Dictionary:** `network.protocol.name` (`stable`) — *"OSI Application Layer or non-OSI equivalent."*, read 10/05/2026.</sub>
+> <sub>**Sources:** [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events) — *"The internet connection type. Only supported by OneAgent for Mobile."* **Dictionary:** `network.protocol.name` (`stable`) — *"OSI Application Layer or non-OSI equivalent."*, read 10/05/2026.</sub>
 
 ```dql
 // Page-load time corrected 10/05/2026: performance.load_event_end on navigation events
@@ -349,10 +349,10 @@ In this notebook, we covered:
 
 ### References
 
-- [Dynatrace Performance Analysis](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/web-applications/analyze-and-use/waterfall-analysis)
+- [Dynatrace Performance Analysis](https://docs.dynatrace.com/classic/observe/rum/analyze/waterfall-analysis)
 - [Navigation Timing API](https://developer.mozilla.org/en-US/docs/Web/API/Performance_API/Navigation_timing)
 - [TTFB Best Practices](https://web.dev/articles/ttfb)
-- [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events) — *"Used for internal optimization when storing the data and not intended for query usage."*
+- [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events) — *"Used for internal optimization when storing the data and not intended for query usage."*
 
 ---
 

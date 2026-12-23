@@ -1,6 +1,6 @@
 # S2S-99: Best Practice Summary
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/17/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -38,7 +38,7 @@ The S2S series follows a **9-step framework** (Discover through Optimize) suppor
 | 10 | **Cutover** | Full switch to target tenant |
 | 11 | **Decommission** | Source tenant |
 
-> **OneAgent Attribute Enrichment (1.333+):** OneAgent can enrich telemetry at the source — metrics, spans, logs, events and entities — with primary fields (`dt.security_context`, `dt.cost.costcenter`, `dt.cost.product`) and primary tags (`primary_tags.environment`, `primary_tags.team`). The values travel with the data and are the foundation for OpenPipeline routing, bucket assignment and Grail permissions. Set them with `--set-host-tag` at install time or with `oneagentctl` afterwards, or per process with `DT_TAGS`. See [docs](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment).
+> **OneAgent Attribute Enrichment (1.333+):** OneAgent can enrich telemetry at the source — metrics, spans, logs, events and entities — with primary fields (`dt.security_context`, `dt.cost.costcenter`, `dt.cost.product`) and primary tags (`primary_tags.environment`, `primary_tags.team`). The values travel with the data and are the foundation for OpenPipeline routing, bucket assignment and Grail permissions. Set them with `--set-host-tag` at install time or with `oneagentctl` afterwards, or per process with `DT_TAGS`. See [docs](https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-attribute-enrichment).
 
 ---
 
@@ -223,7 +223,7 @@ The S2S series follows a **9-step framework** (Discover through Optimize) suppor
 | 92 | Export problem history before decommission | Problem history cannot migrate; export critical incidents as documentation for post-mortem reference | **Recommended** |
 | 93 | Keep a fallback local admin account | If SAML is misconfigured on day of cutover, local admin bypasses SSO | **Critical** |
 
-> <sub>**Sources:** [access-scim (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-scim) — row 91: *"Users in your IdP will automatically be synchronized with Dynatrace, so there is no need to invite them manually"*, *"SCIM synchronization is one-way from the IdP to Dynatrace"*.</sub>
+> <sub>**Sources:** [access-scim (DT docs)](https://docs.dynatrace.com/latest/administer/identity-management/scim) — row 91: *"Users in your IdP will automatically be synchronized with Dynatrace, so there is no need to invite them manually"*, *"SCIM synchronization is one-way from the IdP to Dynatrace"*.</sub>
 
 <a id="step-9-optimize"></a>
 ## 9. Step 9: Optimize — Cutover Validation and Decommission

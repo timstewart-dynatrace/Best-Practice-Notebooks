@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SPANS-05: Advanced Span Analytics</h1>
 <blockquote>
-<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 5 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/19/2026</p>
+<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 5 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Time-Series Analysis and Complex Aggregations</h2>
 <p>This notebook covers advanced analytical techniques for span data, including time-series analysis, trend detection, and complex aggregations for building dashboards and reports.</p>
@@ -195,7 +195,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><code>percentile()</code> itself is supported (verified 10/02/2026). Ratios such as an error rate need the counts first: produce both series, then compute the ratio element-wise with a later <code>fieldsAdd</code>, or use a time-bucketed <code>summarize</code>. A bin with no matching records is <code>null</code>, not <code>0</code>, unless the aggregation sets <code>default:</code> — so give counts <code>default: 0</code>: <code>errors = countIf(span.status_code == &quot;error&quot;, default: 0)</code>. Without it, an error series is null in every error-free bin, and an error rate computed from it is null exactly where it should be 0.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/aggregation-commands">Aggregation commands (DT docs)</a> — <code>makeTimeseries</code>: <em>&quot;If data is missing for a particular time slot, it is filled with <code>null</code>. Specifying a <code>default</code> parameter fills empty time slots with the <code>default</code> parameter value instead of <code>null</code>.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/aggregation-commands">Aggregation commands (DT docs)</a> — <code>makeTimeseries</code>: <em>&quot;If data is missing for a particular time slot, it is filled with <code>null</code>. Specifying a <code>default</code> parameter fills empty time slots with the <code>default</code> parameter value instead of <code>null</code>.&quot;</em></sub></p>
 </blockquote>
 <pre><code class="language-dql">// Request volume over time by service
 fetch spans, from:-24h
@@ -415,9 +415,9 @@ fetch spans, from:-1h
 <hr />
 <h2>References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/aggregation-commands#makeTimeseries">makeTimeseries command (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/functions/aggregation-functions">Aggregation functions (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/trace">Trace semantic conventions (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/aggregation-commands#maketimeseries">makeTimeseries command (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language/functions/aggregation-functions">Aggregation functions (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/trace">Trace semantic conventions (DT docs)</a></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

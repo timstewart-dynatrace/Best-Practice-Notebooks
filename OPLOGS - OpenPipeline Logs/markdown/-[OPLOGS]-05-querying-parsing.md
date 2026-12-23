@@ -1,6 +1,6 @@
 # OPLOGS-05: Querying & Parsing Logs
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 5 of 8 | **Created:** December 2025 | **Last Updated:** 12/16/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 5 of 8 | **Created:** December 2025 | **Last Updated:** 12/22/2026
 
 ## DQL Fundamentals and DPL Pattern Matching
 This notebook covers DQL query syntax, filtering, string matching, and DPL (Dynatrace Pattern Language) for extracting structured data from logs.
@@ -27,7 +27,7 @@ This notebook covers DQL query syntax, filtering, string matching, and DPL (Dyna
 ## Prerequisites
 
 - ✅ Access to a Dynatrace environment with log data
-- ✅ Permissions to run the DQL cells: `storage:logs:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements))
+- ✅ Permissions to run the DQL cells: `storage:logs:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements))
 - ✅ Completed OPLOGS-01 through OPLOGS-04
 - ✅ Basic understanding of regular expressions (helpful)
 
@@ -167,7 +167,7 @@ Three patterns held on that tenant:
 
 In community practice the size of these gaps depends on how your data is laid out, so read the table as direction, not as a rate. Compare your own queries with the `scannedBytes` value in the query metadata.
 
-> <sub>**Sources:** [Anomaly Detection DQL optimization guide (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app/anomaly-detection-dql-optimization) — *"Use the == operator to filter known values. This is the most efficient way to narrow your alerting scope."*; on `contains` versus `matchesPhrase`, *"it is less efficient because token matching is not applied."*</sub>
+> <sub>**Sources:** [Anomaly Detection DQL optimization guide (DT docs)](https://docs.dynatrace.com/latest/best-practices/intelligence/anomaly-detection-dql-optimization) — *"Use the == operator to filter known values. This is the most efficient way to narrow your alerting scope."*; on `contains` versus `matchesPhrase`, *"it is less efficient because token matching is not applied."*</sub>
 
 ```dql
 // Search for specific content patterns
@@ -329,7 +329,7 @@ fetch logs, from: now() - 1h
 | limit 10
 ```
 
-> <sub>**Sources:** [DQL extraction commands (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/extraction-and-parsing-commands) — *"When using the jsonExtract command in DQL queries, all fields in the input stream must be known at query planning time."*; [SaaS 1.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-347) — *"The new jsonExtract command in DQL enables you to parse JSON strings and automatically extract root-level keys as record fields."* **Tenant check:** the query above, and the same query without `fields`, run on a live tenant on 12/16/2026.</sub>
+> <sub>**Sources:** [DQL extraction commands (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/extraction-and-parsing-commands) — *"When using the jsonExtract command in DQL queries, all fields in the input stream must be known at query planning time."*; [SaaS 1.347 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-347) — *"The new jsonExtract command in DQL enables you to parse JSON strings and automatically extract root-level keys as record fields."* **Tenant check:** the query above, and the same query without `fields`, run on a live tenant on 12/16/2026.</sub>
 
 ```dql
 // Find JSON-formatted logs
@@ -469,10 +469,10 @@ Continue to **OPLOGS-06: Topology & Entity Context** to learn about entity conte
 
 <a id="references"></a>
 ## 📚 References
-- [Dynatrace Query Language (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language)
-- [DQL functions (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/functions)
-- [Dynatrace Pattern Language (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language)
-- [DPL Architect (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/dpl-architect)
+- [Dynatrace Query Language (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language)
+- [DQL functions (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/functions)
+- [Dynatrace Pattern Language (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language)
+- [DPL Architect (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/dpl-architect)
 
 ---
 

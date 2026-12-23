@@ -1,6 +1,6 @@
 # FAQ-23: How Do I Monitor Box With Dynatrace?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 23 — Monitoring Box With Dynatrace | **Created:** August 2026 | **Last Updated:** 12/14/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 23 — Monitoring Box With Dynatrace | **Created:** August 2026 | **Last Updated:** 12/22/2026
 
 > **Applies to: Dynatrace SaaS** with Grail and OpenPipeline.
 
@@ -171,7 +171,7 @@ If that returns rows, you already have Box performance telemetry and can build a
 
 The common mistake is expecting audit events to answer performance questions. They are an access record, not a latency record. Box does not publish per-request timing for its own service; if you need Box performance, it comes from signal 1 (your calls) or signal 4 (synthetics), never from the audit feed.
 
-> <sub>**Sources:** [Global field reference (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/fields), [List user and enterprise events (Box Dev Docs)](https://developer.box.com/reference/get-events). **Dictionary:** `server.address`, `url.full`, `url.path` (`stable`); no row for `http.url`, read 10/15/2026 (control: the same filter returned the other three). **Tenant observation (10/15/2026):** over 24 h, `url.full` was on 0 of 9.4M spans and `http.url` on 76,531; over 1 h, `server.address` and `url.path` were on all 57,594 HTTP client spans. An 08/25/2026 note here said `http.url` returned zero rows; that query was also filtered on Box addresses on a tenant with no Box traffic, so the filter produced the zero, not the field.</sub>
+> <sub>**Sources:** [Global field reference (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/fields), [List user and enterprise events (Box Dev Docs)](https://developer.box.com/reference/get-events). **Dictionary:** `server.address`, `url.full`, `url.path` (`stable`); no row for `http.url`, read 10/15/2026 (control: the same filter returned the other three). **Tenant observation (10/15/2026):** over 24 h, `url.full` was on 0 of 9.4M spans and `http.url` on 76,531; over 1 h, `server.address` and `url.path` were on all 57,594 HTTP client spans. An 08/25/2026 note here said `http.url` returned zero rows; that query was also filtered on Box addresses on a tenant with no Box traffic, so the filter produced the zero, not the field.</sub>
 
 ---
 
@@ -301,7 +301,7 @@ Third option: the restapi Collector receiver (beta; full Bindplane Collector bui
 
 A common and sensible split: **Python for the one-time historical backfill, Workflow for steady state.** They write to the same `log.source` and the same bucket, and the backfill runs once.
 
-> <sub>**Sources:** [JavaScript runtime limits (Dynatrace Developer)](https://developer.dynatrace.com/develop/reference/javascript-runtime/), [Run JavaScript action (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/run-javascript-workflow-action) — *"The task result size is limited to 6 MB."*, [Get Enterprise Events (Box Dev Docs)](https://developer.box.com/guides/events/enterprise-events/for-enterprise). **Derived:** the ~35,000-events-per-run boundary combines the documented 120 s ceiling with the 500-event page size and an estimated per-page latency — verify locally per § 5.2.</sub>
+> <sub>**Sources:** [JavaScript runtime limits (Dynatrace Developer)](https://developer.dynatrace.com/develop/reference/javascript-runtime/), [Run JavaScript action (DT docs)](https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action) — *"The task result size is limited to 6 MB."*, [Get Enterprise Events (Box Dev Docs)](https://developer.box.com/guides/events/enterprise-events/for-enterprise). **Derived:** the ~35,000-events-per-run boundary combines the documented 120 s ceiling with the 500-event page size and an estimated per-page latency — verify locally per § 5.2.</sub>
 
 ### 6.1 The REST API Collector receiver
 
@@ -362,11 +362,11 @@ Add `file_storage` to `service.extensions` and the receiver to a logs pipeline t
 > <sub>**Sources:**</sub>
 > - <sub>[restapireceiver README (Dynatrace GitHub)](https://github.com/dynatrace/dynatrace-bindplane-otel-contrib/blob/v1.2.0/receiver/restapireceiver/README.md) — *"When a storage extension is configured, the receiver saves its pagination state to storage after each page fetch."*</sub>
 > - <sub>[restapireceiver metadata (Dynatrace GitHub)](https://github.com/dynatrace/dynatrace-bindplane-otel-contrib/blob/v1.2.0/receiver/restapireceiver/metadata.yaml) — *"beta: [logs, metrics]"*</sub>
-> - <sub>[OpenTelemetry Collector (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector) — *"This support covers only the components and their versions that are included in the Dynatrace OTel Collector."*</sub>
+> - <sub>[OpenTelemetry Collector (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/collector) — *"This support covers only the components and their versions that are included in the Dynatrace OTel Collector."*</sub>
 > - <sub>[List user and enterprise events (Box Dev Docs)](https://developer.box.com/reference/get-events) — *"`now` will return an empty list events and the latest stream position for initialization."*</sub>
 > - <sub>[Client credentials grant (Box Dev Docs)](https://developer.box.com/guides/authentication/client-credentials) — *"Every token request names one of three subjects."*</sub>
 > - <sub>[Exporter helper (OpenTelemetry GitHub)](https://github.com/open-telemetry/opentelemetry-collector/blob/main/exporter/exporterhelper/README.md) — *"There is no in-memory queue when set."*</sub>
-> - <sub>[Ingest OTLP logs (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/ingest-logs) — *"Log events older than the Log Age limit are discarded."*</sub>
+> - <sub>[Ingest OTLP logs (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/ingest-logs) — *"Log events older than the Log Age limit are discarded."*</sub>
 > - <sub>**Code read (10/29/2026):** at tag `v1.2.0`, `receiver.go` sends each page to the pipeline before reading the next cursor and returns on a pipeline error before saving; `client.go` treats every non-2xx status as an error and contains no `Retry-After` handling (control: its OAuth2 `token_url`, `scopes` and `endpoint_params` handling is found in the same file); `client.go` adds pagination parameters to any already in the URL rather than replacing them; `config.go` rejects `starting_offset` with `offset_type: opaque`; `pagination.go` omits the cursor parameter until a token arrives; `logs.go` reads the record time from the first of `timestamp`, `time`, `created_at`, `createdAt`, `date`, `datetime`, `@timestamp`. Component lists: `restapireceiver v1.2.0` is in the full DBDOT manifest and in neither the slim DBDOT manifest nor the Dynatrace OTel Collector manifest (0.59.0). Not run against Box</sub>
 > - <sub>**Derived:** the queue row combines the exporter-helper sentence with the receiver forwarding a page before it saves the cursor</sub>
 
@@ -543,12 +543,12 @@ A Workflow that stops running produces no logs — and no logs looks exactly lik
 > - <sub>[JavaScript runtime limits (Dynatrace Developer)](https://developer.dynatrace.com/develop/reference/javascript-runtime/)</sub>
 > - <sub>[client-state SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-state/) — exports the `isNotFound` type guard (checked in `@dynatrace-sdk/client-state` 1.11.0 typings, 09/28/2026)</sub>
 > - <sub>[Manage secrets (Dynatrace Developer)](https://developer.dynatrace.com/develop/guides/security/manage-secrets/) — *"Ensure to use the AppEngine scope for your credentials."*</sub>
-> - <sub>[Run JavaScript action (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/run-javascript-workflow-action) — *"The AppEngine scope is selected for the credential. Allow access without app context is turned on for the credential. The workflow actor has access to the credential."*; *"All HTTP calls are validated against the global allowlist."*</sub>
+> - <sub>[Run JavaScript action (DT docs)](https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action) — *"The AppEngine scope is selected for the credential. Allow access without app context is turned on for the credential. The workflow actor has access to the credential."*; *"All HTTP calls are validated against the global allowlist."*</sub>
 > - <sub>[State service (Dynatrace Developer)](https://developer.dynatrace.com/develop/platform-services/services/state-service/) — *"These states are only accessible from their respective apps and can't be accessed using a different app or ad-hoc functions."*</sub>
-> - <sub>[Create a simple workflow (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/simple-workflow) — *"You can use all available actions to create a simple workflow except Run JavaScript"*</sub>
+> - <sub>[Create a simple workflow (DT docs)](https://docs.dynatrace.com/latest/operate/build/simple-workflow) — *"You can use all available actions to create a simple workflow except Run JavaScript"*</sub>
 > - <sub>[Credential vault client (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/)</sub>
 > - <sub>[Client Credentials Grant (Box Dev Docs)](https://developer.box.com/guides/authentication/client-credentials)</sub>
-> - <sub>[Log ingest API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/log-monitoring-v2/post-ingest-logs) — *"Only a part of input events were ingested due to event invalidity. For details, check the response body."*</sub>
+> - <sub>[Log ingest API (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/logs/logs-ingest-post) — *"Only a part of input events were ingested due to event invalidity. For details, check the response body."*</sub>
 > - <sub>[List user and enterprise events (Box Dev Docs)](https://developer.box.com/reference/get-events)</sub>
 > - <sub>**Derived:** § 7.3's write-cursor-last rule combines the documented two-week streaming retention with the collector resuming from its stored cursor — events behind an advanced cursor are reachable again only through an `admin_logs` backfill (§ 13.3)</sub>
 
@@ -783,8 +783,8 @@ Whatever runs it needs monitoring of its own — see § 13.
 > - <sub>[boxsdk on PyPI](https://pypi.org/project/boxsdk/) — *"Starting with v10, the SDK is built entirely on the generated `box_sdk_gen` package, which fully and exclusively replaces the old `boxsdk` package."*</sub>
 > - <sub>[Deprecated Box Next Gen Python SDK (Box Dev Docs)](https://developer.box.com/guides/tooling/sdks/python-gen)</sub>
 > - <sub>[Client Credentials Grant (Box Dev Docs)](https://developer.box.com/guides/authentication/client-credentials)</sub>
-> - <sub>[POST ingest logs (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/log-monitoring-v2/post-ingest-logs)</sub>
-> - <sub>[Upgrade from classic access tokens (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-from-access-tokens-classic) — (latest environment) *"Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available."*</sub>
+> - <sub>[POST ingest logs (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/logs/logs-ingest-post)</sub>
+> - <sub>[Upgrade from classic access tokens (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-from-access-tokens-classic) — (latest environment) *"Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available."*</sub>
 > - <sub>[Log ingestion limits (DT docs)](https://docs.dynatrace.com/docs/shortlink/lma-limits) — *"200 - in case some of the events in the payload have timestamps earlier than the log age limit."*; *"Create a platform token with the openpipeline:logs:ingest scope."*</sub>
 > - <sub>[List user and enterprise events (Box Dev Docs)](https://developer.box.com/reference/get-events) — *"`now` will return an empty list events and the latest stream position for initialization"*; *"Sometimes, the events less than the limit requested can be returned even when there may be more events remaining."*</sub>
 > - <sub>**Derived:** § 8.1's current-vs-deprecated verdict comes from PyPI release dates (re-checked 10/02/2026) against Box's deprecation notice</sub>
@@ -849,10 +849,10 @@ Put Box events in a **dedicated bucket**. Two independent reasons, either suffic
 
 > <sub>**Sources:**</sub>
 > - <sub>[Log ingestion limits (DT docs)](https://docs.dynatrace.com/docs/shortlink/lma-limits) — *"The event is dropped if it contains a timestamp older than the configured log age limit."* *"For environments created on or after the release of Dynatrace version 1.348, the default log age limit is 72 hours."* *"For environments created before that release (Dynatrace version 1.347 and earlier), the default log age limit is 24 hours."* *"The limit can be increased to 72 hours on request."*</sub>
-> - <sub>[What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"Log ingestion now accepts log data up to 72 hours old"*; GA, rollout start 10/12/2026; re-read 10/23/2026</sub>
-> - <sub>[Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing)</sub>
-> - <sub>[Configure data storage and retention for logs (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-bucket-assignment) — *"This means you can extract metrics and generate alerts from records that you won't store."*</sub>
-> - <sub>[Log ingestion (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion) — the ingestion-route overview this section's API choice sits inside</sub>
+> - <sub>[What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-348) — *"Log ingestion now accepts log data up to 72 hours old"*; GA, rollout start 10/12/2026; re-read 10/23/2026</sub>
+> - <sub>[Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors)</sub>
+> - <sub>[Configure data storage and retention for logs (DT docs)](https://docs.dynatrace.com/latest/ingest/logs/lma-bucket-assignment) — *"This means you can extract metrics and generate alerts from records that you won't store."*</sub>
+> - <sub>[Log ingestion (DT docs)](https://docs.dynatrace.com/latest/ingest/logs/lma-log-ingestion) — the ingestion-route overview this section's API choice sits inside</sub>
 
 ---
 

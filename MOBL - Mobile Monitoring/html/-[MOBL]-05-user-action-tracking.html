@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-05: User Action Tracking</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 5 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 5 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>User actions are the foundation of mobile Real User Monitoring (RUM) in Dynatrace. Every tap, swipe, app launch, and custom interaction is captured as a <strong>user action</strong> — a discrete, measurable event that reveals how users interact with your mobile application. This notebook explores how Dynatrace captures these interactions, from auto-detected taps and navigation events to custom actions you instrument yourself. You will also learn about rage tap detection (a key frustration signal) and how to query action data with DQL for performance analysis and optimization.</p>
@@ -347,7 +347,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><strong>Tip:</strong> If your app uses SwiftUI, add <code>DTSwiftInstrumentor</code> to the build (and CI) early; for Compose, confirm the plugin is 8.271 or later. Reserve custom actions (Section 5) for business-level flows.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-347">What's new in OneAgent for Mobile 8.347 (DT docs)</a> — the app-start user action and cold-start capping quoted above; <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app">Instrument Android apps (DT docs)</a> — <em>&quot;Jetpack Compose auto-instrumentation is enabled by default starting with Dynatrace Android Gradle plugin version 8.271.&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/instrumentation/instrument-swiftui-controls">Instrument SwiftUI controls (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-347">What's new in OneAgent for Mobile 8.347 (DT docs)</a> — the app-start user action and cold-start capping quoted above; <a href="https://docs.dynatrace.com/classic/observe/mobile/instrument-android-app">Instrument Android apps (DT docs)</a> — <em>&quot;Jetpack Compose auto-instrumentation is enabled by default starting with Dynatrace Android Gradle plugin version 8.271.&quot;</em>; <a href="https://docs.dynatrace.com/classic/observe/mobile/ios-instrumentation/instrument-swiftui-controls">Instrument SwiftUI controls (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="action-lifecycle"></a></p>
 <h2>3. Action Lifecycle</h2>
@@ -402,7 +402,7 @@ For environments where SVG doesn't render
 <p><strong>Correction (09/28/2026).</strong> Earlier revisions gave detection defaults (3 taps, 1 second, a proximity radius), a tunable sensitivity setting and a <code>RageTap</code> user-action type. None of those is documented, and the semantic dictionary (read 09/28/2026) has no rage-tap field on <code>user.events</code>. §6.3 therefore uses a clearly labelled query-side heuristic.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-plugin/monitoring-capabilities">Configure monitoring capabilities (DT docs)</a> — <em>&quot;OneAgent detects such behavior as a rage tap.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/observe/mobile/android-gradle-plugin/monitoring-capabilities">Configure monitoring capabilities (DT docs)</a> — <em>&quot;OneAgent detects such behavior as a rage tap.&quot;</em></sub></p>
 </blockquote>
 <h3>Why Rage Taps Matter</h3>
 <p>Rage taps are a leading indicator of poor user experience. Common root causes include:</p>
@@ -419,11 +419,11 @@ For environments where SVG doesn't render
 <h2>5. Custom User Actions</h2>
 <p>Custom user actions let you measure business-critical interactions that are not automatically captured by the SDK. Use them to wrap multi-step processes like checkout flows, search operations, or any logic where you want precise timing and child event association.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/customization/oneagent-sdk-for-ios">OneAgent SDK for iOS (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-oneagent-sdk/oneagent-sdk-for-android">OneAgent SDK for Android (DT docs)</a>, <a href="https://pub.dev/packages/dynatrace_flutter_plugin">dynatrace_flutter_plugin (pub.dev)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/observe/mobile/instrument-ios-app/oneagent-sdk-for-ios">OneAgent SDK for iOS (DT docs)</a>, <a href="https://docs.dynatrace.com/classic/observe/mobile/android-oneagent-sdk/oneagent-sdk-for-android">OneAgent SDK for Android (DT docs)</a>, <a href="https://pub.dev/packages/dynatrace_flutter_plugin">dynatrace_flutter_plugin (pub.dev)</a>.</sub></p>
 </blockquote>
 <blockquote>
 <p><strong>New RUM experience:</strong> the Android API reference marks <code>enterAction</code> and <code>DTXAction</code> (including action-scoped <code>reportValue</code> / <code>reportEvent</code> / <code>reportError</code>) <em>&quot;only supported for RUM Classic&quot;</em>. To start an API-triggered user action on the New RUM experience, use <code>Dynatrace.createUserAction(UserActionConfiguration)</code> (Android) or <code>Dynatrace.createUserAction(configuration:)</code> (Swift). The samples below are the RUM Classic calls.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/javadoc/oneagent/android/agent/com/dynatrace/android/agent/Dynatrace.html">Dynatrace class (Android Javadoc)</a> — <em>&quot;Note: This feature is only supported for RUM Classic.&quot;</em>; <a href="https://docs.dynatrace.com/javadoc/oneagent/android/agent/com/dynatrace/android/agent/DTXAction.html">DTXAction (Android Javadoc)</a> — <em>&quot;This interface provides functionality to create (child) actions, report events/values/errors and tracing web requests in RUM Classic.&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-10-user-actions">User actions — Android (DT docs)</a> — <em>&quot;Pass a UserActionConfiguration with a custom name that describes the workflow you are tracking.&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-10-user-actions">User actions — iOS (DT docs)</a> — <em>&quot;Pass a DTXUserActionConfiguration with a custom name that describes the workflow you track.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/javadoc/oneagent/android/agent/com/dynatrace/android/agent/Dynatrace.html">Dynatrace class (Android Javadoc)</a> — <em>&quot;Note: This feature is only supported for RUM Classic.&quot;</em>; <a href="https://docs.dynatrace.com/javadoc/oneagent/android/agent/com/dynatrace/android/agent/DTXAction.html">DTXAction (Android Javadoc)</a> — <em>&quot;This interface provides functionality to create (child) actions, report events/values/errors and tracing web requests in RUM Classic.&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/mobile/android/10-user-actions">User actions — Android (DT docs)</a> — <em>&quot;Pass a UserActionConfiguration with a custom name that describes the workflow you are tracking.&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/mobile/ios/10-user-actions">User actions — iOS (DT docs)</a> — <em>&quot;Pass a DTXUserActionConfiguration with a custom name that describes the workflow you track.&quot;</em></sub></p>
 </blockquote>
 <h3>iOS (Swift)</h3>
 <pre><code class="language-swift">// iOS (Swift)
@@ -444,7 +444,7 @@ DynatraceRootAction action = Dynatrace().enterAction('Add to Cart');
 action.leaveAction();
 </code></pre>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/customization/oneagent-sdk-for-ios">OneAgent SDK for iOS (DT docs)</a> — the Swift custom-action sample closes the action with <code>action?.leave()</code>; <a href="https://pub.dev/packages/dynatrace_flutter_plugin">dynatrace_flutter_plugin (pub.dev)</a> — <em>&quot;Only one sub-action level is allowed; you can't create a sub sub-action.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/observe/mobile/instrument-ios-app/oneagent-sdk-for-ios">OneAgent SDK for iOS (DT docs)</a> — the Swift custom-action sample closes the action with <code>action?.leave()</code>; <a href="https://pub.dev/packages/dynatrace_flutter_plugin">dynatrace_flutter_plugin (pub.dev)</a> — <em>&quot;Only one sub-action level is allowed; you can't create a sub sub-action.&quot;</em></sub></p>
 </blockquote>
 <h3>Best Practices for Custom Actions</h3>
 <table>
@@ -478,7 +478,7 @@ action.leaveAction();
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-oneagent-sdk/oneagent-sdk-for-android">OneAgent SDK for Android (DT docs)</a> — <em>&quot;If a custom action takes longer than 9 minutes and is not closed, such an action is discarded and not reported to Dynatrace.&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/customization/oneagent-sdk-for-ios">OneAgent SDK for iOS (DT docs)</a> — <em>&quot;If a custom action takes longer than 9 minutes and is not closed, such an action is discarded.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/observe/mobile/android-oneagent-sdk/oneagent-sdk-for-android">OneAgent SDK for Android (DT docs)</a> — <em>&quot;If a custom action takes longer than 9 minutes and is not closed, such an action is discarded and not reported to Dynatrace.&quot;</em>; <a href="https://docs.dynatrace.com/classic/observe/mobile/instrument-ios-app/oneagent-sdk-for-ios">OneAgent SDK for iOS (DT docs)</a> — <em>&quot;If a custom action takes longer than 9 minutes and is not closed, such an action is discarded.&quot;</em></sub></p>
 </blockquote>
 <p><a id="querying-actions"></a></p>
 <h2>6. Querying Actions with DQL</h2>
@@ -605,7 +605,7 @@ fetch user.events, from:-1h
 </ol>
 <p>These are mobile rules over the generated action name — not the CSS-selector or page-group rules used for web applications. Check whether your frontend offers the same settings in the New RUM Experience before you rely on them. In code, you can also rename autogenerated actions with the SDK (<code>Dynatrace.modifyUserAction</code> on iOS, OneAgent for iOS 8.215+).</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/additional-configuration/naming-rules-mobile">User action naming rules for mobile (DT docs)</a> — <em>&quot;You can define user action naming rules to change the automatically generated names to a predefined name.&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/customization/oneagent-sdk-for-ios">OneAgent SDK for iOS (DT docs)</a> — <em>&quot;Set naming rules (mobile app settings &gt; Naming rules) to configure user action naming rules or extraction rules&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/observe/mobile/configure/naming-rules-mobile">User action naming rules for mobile (DT docs)</a> — <em>&quot;You can define user action naming rules to change the automatically generated names to a predefined name.&quot;</em>; <a href="https://docs.dynatrace.com/classic/observe/mobile/instrument-ios-app/oneagent-sdk-for-ios">OneAgent SDK for iOS (DT docs)</a> — <em>&quot;Set naming rules (mobile app settings &gt; Naming rules) to configure user action naming rules or extraction rules&quot;</em>.</sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Important:</strong> Naming rule changes apply only to newly captured actions. Historical data retains the original action names.</p>

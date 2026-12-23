@@ -1,6 +1,6 @@
 # S2S-05: Step 5 — Execute: Configuration Import and Agent Cutover
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 5 of 9 | **Phase:** Upgrade | **Step:** Execute | **Created:** March 2026 | **Last Updated:** 12/17/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 5 of 9 | **Phase:** Upgrade | **Step:** Execute | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -46,7 +46,7 @@ This is the highest-risk step in the migration. Every action in this notebook ch
 | **Monaco CLI** | `monaco v2.x` pointed at target tenant |
 | **Terraform** | `terraform >= 1.0` with Dynatrace provider `~> 1.91` |
 | **Communication Plan** | Stakeholders notified of execution window |
-| **Permissions** | To run the DQL cells: `storage:entities:read`, `storage:smartscape:read`, `storage:events:read`, `storage:logs:read`, `storage:spans:read`, `storage:metrics:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
+| **Permissions** | To run the DQL cells: `storage:entities:read`, `storage:smartscape:read`, `storage:events:read`, `storage:logs:read`, `storage:spans:read`, `storage:metrics:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 ### Order of Operations
 
@@ -180,7 +180,7 @@ monaco deploy ./export/manifest.yaml --environment target-tenant
 monaco deploy ./export/manifest.yaml --environment target-tenant --project project
 ```
 
-> <sub>**Sources:** [Monaco CLI commands (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/reference/commands-saas) — *"A dry-run doesn't connect to Dynatrace and can't validate the content of the JSON sent to Dynatrace."*, [monaco deploy flags, v2.30.0 (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/cmd/monaco/deploy/command.go).</sub>
+> <sub>**Sources:** [Monaco CLI commands (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/monaco-reference/commands-saas) — *"A dry-run doesn't connect to Dynatrace and can't validate the content of the JSON sent to Dynatrace."*, [monaco deploy flags, v2.30.0 (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/cmd/monaco/deploy/command.go).</sub>
 
 > **Monaco resolves dependencies automatically** within a single deploy run. The 24-item deployment order (Section 1) is the reference model for understanding dependencies. If you deploy everything in one run, Monaco handles the ordering.
 
@@ -233,7 +233,7 @@ resource "dynatrace_iam_policy" "sre_access" {
 
 > **Provider deprecation.** The Terraform provider marks `environment` on `dynatrace_iam_policy` as deprecated: [iam_policy (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/iam_policy.md) — *"`environment` (String, Deprecated) The ID of the environment"*. Its deprecation message reads *"Configuring policies on environment level has been deprecated by Dynatrace. Please consider creating an account wide policy instead"* ([policy.go (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/dynatrace/api/iam/policies/settings/policy.go)). Both examples above set it. Run `terraform plan` with your provider version and read its warnings before you build on these examples.
 
-> **Bucket permission.** Each table read is paired with `storage:buckets:read`, which the [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) describes as *"Required additionally to a table permission"*. Scoping that permission by `storage:bucket-name` is what limits a team to specific buckets.
+> **Bucket permission.** Each table read is paired with `storage:buckets:read`, which the [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) describes as *"Required additionally to a table permission"*. Scoping that permission by `storage:bucket-name` is what limits a team to specific buckets.
 
 > **Deploy IAM last** (Phase 5 in the deployment order). If you tighten IAM too early, it may block subsequent Monaco deploys or agent registrations.
 
@@ -292,7 +292,7 @@ OneAgent instances must be redirected from the source tenant to the target tenan
 
 > **OneAgent and application restarts required.** `--set-tenant` and `--set-tenant-token` always go together — the environment ID changes with the tenant. The OneAgent CLI docs: *"These parameters require restart of OneAgent, as well as restart of all the applications monitored with deep code modules. Add --restart-service to the command to restart OneAgent automatically or stop and start OneAgent process manually."* `--restart-service` handles OneAgent; plan the application restarts as part of the wave execution.
 >
-> <sub>**Sources:** [OneAgent configuration via command-line interface (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-configuration-via-command-line-interface).</sub>
+> <sub>**Sources:** [OneAgent configuration via command-line interface (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-configuration-via-command-line-interface).</sub>
 
 ### ActiveGate Routing for Firewall-Restricted Hosts
 
@@ -336,7 +336,7 @@ For environments with hundreds of hosts, use configuration management tools:
 | **SCCM/Intune** | Push script to Windows fleet |
 | **SSM Run Command** | Execute on AWS EC2 instances by tag |
 
-> **Tip — OneAgent Attribute Enrichment (1.333+):** During agent redirect, consider adding primary tags and fields in the same call using `--set-host-tag` (for example `--set-host-tag="dt.cost.costcenter=12345"`). This enriches all telemetry at the source with `primary_tags.environment`, `dt.security_context`, `dt.cost.costcenter`, etc. — eliminating the need for some server-side auto-tagging rules. See [docs](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment).
+> **Tip — OneAgent Attribute Enrichment (1.333+):** During agent redirect, consider adding primary tags and fields in the same call using `--set-host-tag` (for example `--set-host-tag="dt.cost.costcenter=12345"`). This enriches all telemetry at the source with `primary_tags.environment`, `dt.security_context`, `dt.cost.costcenter`, etc. — eliminating the need for some server-side auto-tagging rules. See [docs](https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-attribute-enrichment).
 
 ### Validate Host Migration
 
@@ -403,7 +403,7 @@ The Dynatrace docs give the same sequence: *"Delete the existing DynaKube (start
 
 **Helm-installed Operators** are switched the same way: the tenant URL and tokens live in the DynaKube CR and its secret, so use the delete-and-recreate steps above rather than looking for a Helm value to change.
 
-> <sub>**Sources:** [Migrate Dynatrace Operator to a new environment (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/migration/migrate-dto-to-tenant).</sub>
+> <sub>**Sources:** [Migrate Dynatrace Operator to a new environment (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-guides/migration/migrate-dto-to-tenant).</sub>
 
 > **Rollout timing:** the new DynaKube's OneAgent pods start on every node, and rollout time grows with cluster size. The docs give no figure, so time the first non-production cluster and plan the maintenance window from that measurement. Watch progress with `kubectl get pods -n dynatrace -w`.
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DASH-05: Engineering Dashboards</h1>
 <blockquote>
-<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 5 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
+<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 5 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Engineering dashboards are the deepest tier in the dashboard hierarchy. They serve developers, DBAs, and performance engineers who need to answer specific questions: Which endpoint is slow? Which database query is causing timeouts? Did the last deployment improve or degrade latency? This notebook covers trace analysis, database performance, endpoint-level metrics, deployment impact analysis, and effective use of filters and variables for drill-down workflows.</p>
@@ -198,7 +198,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <blockquote>
 <p><strong>SaaS 1.344 (rollout from 07/29/2026): the Services app's new Explorer view (Early Access) filters by transaction kind and technology stack.</strong> It is an Early Access view and, since 08/03/2026, opt-in per user: switch to it in Services (<em>&quot;The new Explorer (Early Access) view is available as an opt-in experience&quot;</em>). The Explorer view gains filtering by <strong>transaction kind</strong> (HTTP, RPC, Messaging, Database) and by technology stack, plus support for primary Grail fields and tags as filter dimensions.</p>
 <p>The practical effect is on the scoping round-trip, not on the tile. Narrowing to &quot;the messaging services in this stack&quot; used to mean writing a query, reading it, adjusting the filter, and re-running — before you knew which services you were even building a tile for. Now that pass happens in the app: scope there interactively, confirm the shape of the result, then carry the confirmed filter into the tile query. <code>span.kind</code> remains how the tile expresses it either way, so nothing below needs rewriting — and if you have not switched to the Explorer (Early Access) view, the DQL-first exploratory loop is unchanged and still works.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-344">SaaS 1.344 release notes (DT docs)</a> — <em>&quot;Finding the services you care about in the new Explorer (Early Access) view for Services just got easier&quot;</em>; <em>&quot;Transaction kind: HTTP, RPC, Messaging, or Database queries&quot;</em>; <em>&quot;The new Explorer (Early Access) view in Services now filters and segments by primary Grail fields and primary Grail tags&quot;</em>; <em>&quot;As of August 3, the default Explorer view in Services rolled back to the previous Explorer view&quot;</em>; <em>&quot;The new Explorer (Early Access) view is available as an opt-in experience&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-344">SaaS 1.344 release notes (DT docs)</a> — <em>&quot;Finding the services you care about in the new Explorer (Early Access) view for Services just got easier&quot;</em>; <em>&quot;Transaction kind: HTTP, RPC, Messaging, or Database queries&quot;</em>; <em>&quot;The new Explorer (Early Access) view in Services now filters and segments by primary Grail fields and primary Grail tags&quot;</em>; <em>&quot;As of August 3, the default Explorer view in Services rolled back to the previous Explorer view&quot;</em>; <em>&quot;The new Explorer (Early Access) view is available as an opt-in experience&quot;</em>.</sub></p>
 </blockquote>
 <h3>Service Throughput and Latency</h3>
 <pre><code class="language-dql">// Service throughput and latency — engineering overview
@@ -393,7 +393,7 @@ fetch spans, from:-1h
 <li><strong>Document queries</strong> — add markdown tiles explaining what each section shows and how to interpret it</li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new/components/dashboard-component-variable">Dashboard variables (DT docs)</a> — <em>&quot;How you edit a variable depends on the Type . For details and examples, see: DQL variable List variable Code variable Free Text variable&quot;</em>; <em>&quot;Filters stay in place when you change the timeframe or segments&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new/dashboard-component-variable">Dashboard variables (DT docs)</a> — <em>&quot;How you edit a variable depends on the Type . For details and examples, see: DQL variable List variable Code variable Free Text variable&quot;</em>; <em>&quot;Filters stay in place when you change the timeframe or segments&quot;</em></sub></p>
 </blockquote>
 <p><a id="summary-and-next-steps"></a></p>
 <h2>7. Summary and Next Steps</h2>

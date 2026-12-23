@@ -1,6 +1,6 @@
 # ONBRD-04: Cloud & SaaS Integrations
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 4 of 10 | **Created:** January 2026 | **Last Updated:** 12/21/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 4 of 10 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Extending Visibility Beyond OneAgent
 While OneAgent provides deep application and infrastructure monitoring, many organizations need visibility into cloud services and SaaS platforms that can't run an agent. This notebook covers how to integrate AWS, Azure, GCP, and third-party SaaS tools into Dynatrace.
@@ -59,7 +59,7 @@ For environments where SVG doesn't render
 | Source | Default Method (10/2026) |
 |--------|--------------------------|
 | **AWS** | Clouds app (GA) — direct connection |
-| **Azure** | Clouds app — direct connection (SaaS 1.337+); *"no need to deploy ActiveGate compute resources for metric polling"* ([Azure Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/azure-onboarding)) |
+| **Azure** | Clouds app — direct connection (SaaS 1.337+); *"no need to deploy ActiveGate compute resources for metric polling"* ([Azure Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/latest/ingest/microsoft-azure-services)) |
 | **GCP** | GCP connection in the Clouds app (generally available 10/29/2026; SaaS only; no ActiveGate for metric polling) for new onboarding once it has reached your tenant. Existing `dynatrace-gcp-monitor` deployments keep working while you move (maintenance mode); on Managed it is the only path |
 | **AWS Lambda** | Clouds app for CloudWatch metrics; OneAgent Lambda layer for traces and logs, with `DT_TAGS` primary fields (OneAgent 1.337+) |
 | **Custom DB / SaaS / SNMP** | Extensions 2.0 — remote extensions on an AG group |
@@ -73,7 +73,7 @@ For environments where SVG doesn't render
 | **Dependency mapping** | Understand managed services (RDS, Lambda, etc.) |
 | **Complete topology** | Smartscape includes cloud services from day one |
 
-> <sub>**Sources:** [SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"There’s no need to deploy ActiveGate compute resources for metric polling within your Google Cloud environment."*, [GCP connection introduction (DT docs)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform/create-your-first-connection/introduction-create-a-gcp-connection) — *"GCP Cloud Platform Monitoring is only available for Dynatrace SaaS environments."*, [dynatrace-gcp-monitor README (Dynatrace GitHub)](https://raw.githubusercontent.com/dynatrace-oss/dynatrace-gcp-monitor/master/README.md) — *"This integration is in maintenance mode."*, [OneAgent 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-337) — *"Primary fields set via DT_TAGS are now added to logs and spans in AWS Lambda deployments of OneAgent."*, [Extensions (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extensions) — *"Run extensions remotely from an ActiveGate group to collect data from remote technologies and cloud environments."*</sub>
+> <sub>**Sources:** [SaaS 1.348 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-348) — *"There’s no need to deploy ActiveGate compute resources for metric polling within your Google Cloud environment."*, [GCP connection introduction (DT docs)](https://docs.dynatrace.com/latest/ingest/google-cloud-platform/create-your-first-connection) — *"GCP Cloud Platform Monitoring is only available for Dynatrace SaaS environments."*, [dynatrace-gcp-monitor README (Dynatrace GitHub)](https://raw.githubusercontent.com/dynatrace-oss/dynatrace-gcp-monitor/master/README.md) — *"This integration is in maintenance mode."*, [OneAgent 1.337 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-337) — *"Primary fields set via DT_TAGS are now added to logs and spans in AWS Lambda deployments of OneAgent."*, [Extensions (DT docs)](https://docs.dynatrace.com/latest/ingest/extensions) — *"Run extensions remotely from an ActiveGate group to collect data from remote technologies and cloud environments."*</sub>
 
 > **Where to go deeper:** the **CLOUD series** (9 notebooks) covers per-provider deep dives (AWS, Azure, GCP). The **AUTOM series** covers GitOps/Terraform automation for extension deployment at scale.
 
@@ -81,7 +81,7 @@ For environments where SVG doesn't render
 ## 2. AWS Integration
 The AWS integration pulls metrics from CloudWatch and discovers AWS resources.
 
-**Default path — Clouds app.** Create the AWS connection in **Clouds**. *"All AWS connection creation methods are powered by CloudFormation as Infrastructure-as-Code (IaC) engine"*, so Dynatrace generates the stack that creates the access role, and the connection is *"fully managed by Dynatrace SaaS—no need to deploy ActiveGate compute resources for metric polling within your AWS environment."* See [AWS Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-onboarding).
+**Default path — Clouds app.** Create the AWS connection in **Clouds**. *"All AWS connection creation methods are powered by CloudFormation as Infrastructure-as-Code (IaC) engine"*, so Dynatrace generates the stack that creates the access role, and the connection is *"fully managed by Dynatrace SaaS—no need to deploy ActiveGate compute resources for metric polling within your AWS environment."* See [AWS Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/latest/ingest/amazon-web-services).
 
 ### Supported Services
 
@@ -111,7 +111,7 @@ On SaaS hosted on AWS, the classic integration needs no ActiveGate of your own f
 2. Add trust relationship for Dynatrace's AWS account
 3. Configure in Dynatrace: Settings → Cloud and virtualization → AWS
 
-**IAM policy:** the first seven actions below are the ones the docs list as *"Permissions required for AWS monitoring integration"*. The rest are examples of service-specific permissions — take the complete per-service list from [AWS CloudWatch metrics (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/cloudwatch-metrics) rather than this sample.
+**IAM policy:** the first seven actions below are the ones the docs list as *"Permissions required for AWS monitoring integration"*. The rest are examples of service-specific permissions — take the complete per-service list from [AWS CloudWatch metrics (DT docs)](https://docs.dynatrace.com/classic/ingest/amazon-web-services-classic/cloudwatch-metrics) rather than this sample.
 
 ```json
 {
@@ -150,13 +150,13 @@ On SaaS hosted on AWS, the classic integration needs no ActiveGate of your own f
 | **Regions** | Only regions where you have resources |
 | **Resource tags** | Use tags to filter monitored resources |
 
-> <sub>**Sources:** [AWS Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-onboarding), [AWS CloudWatch metrics (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/cloudwatch-metrics) — *"Key-based authorization is no longer available for new credentials."*; the seven required actions are listed under *"Permissions required for AWS monitoring integration"*.</sub>
+> <sub>**Sources:** [AWS Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/latest/ingest/amazon-web-services), [AWS CloudWatch metrics (DT docs)](https://docs.dynatrace.com/classic/ingest/amazon-web-services-classic/cloudwatch-metrics) — *"Key-based authorization is no longer available for new credentials."*; the seven required actions are listed under *"Permissions required for AWS monitoring integration"*.</sub>
 
 <a id="azure-integration"></a>
 ## 3. Azure Integration
 The Azure integration uses Azure Monitor to collect metrics and discover resources.
 
-**Default path — Clouds app.** *"Onboard your Azure subscriptions and turn them into native Dynatrace Azure connections, managing them from a dedicated Clouds app"* — add the Azure connection in **Clouds**, following [Azure Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/azure-onboarding). No ActiveGate is needed for metric polling.
+**Default path — Clouds app.** *"Onboard your Azure subscriptions and turn them into native Dynatrace Azure connections, managing them from a dedicated Clouds app"* — add the Azure connection in **Clouds**, following [Azure Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/latest/ingest/microsoft-azure-services). No ActiveGate is needed for metric polling.
 
 ### Supported Services
 
@@ -211,14 +211,14 @@ The classic integration is a collector you deploy inside Google Cloud. On SaaS i
 
 An ActiveGate appears in the classic setup only as a Managed option: *"For Managed deployments: You can use an existing ActiveGate for log ingestion."*
 
-> <sub>**Sources:** [Set up Dynatrace on Google Cloud (DT docs)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform), [GCP connection introduction (DT docs)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform/create-your-first-connection/introduction-create-a-gcp-connection) — *"GCP Cloud Platform Monitoring is only available for Dynatrace SaaS environments."*, [SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348), [Google Cloud monitoring guide (DT docs)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform-classic/gcp-integrations/gcp-guide), [Set up the Dynatrace GCP integration on GKE (DT docs)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform-classic/gcp-integrations/gcp-guide/deploy-k8) — *"Under Template , select GCP Services Monitoring ."*, [Deploy the Google Cloud metric integration in Cloud Functions (DT docs)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform-classic/gcp-integrations/gcp-guide/deploy-with-google-cloud-function)</sub>
+> <sub>**Sources:** [Set up Dynatrace on Google Cloud (DT docs)](https://docs.dynatrace.com/latest/ingest/google-cloud-platform), [GCP connection introduction (DT docs)](https://docs.dynatrace.com/latest/ingest/google-cloud-platform/create-your-first-connection) — *"GCP Cloud Platform Monitoring is only available for Dynatrace SaaS environments."*, [SaaS 1.348 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-348), [Google Cloud monitoring guide (DT docs)](https://docs.dynatrace.com/classic/ingest/google-cloud-platform-classic/gcp-guide), [Set up the Dynatrace GCP integration on GKE (DT docs)](https://docs.dynatrace.com/classic/ingest/google-cloud-platform-classic/deploy-k8) — *"Under Template , select GCP Services Monitoring ."*, [Deploy the Google Cloud metric integration in Cloud Functions (DT docs)](https://docs.dynatrace.com/classic/ingest/google-cloud-platform-classic/gcp-guide/deploy-with-google-cloud-function)</sub>
 
 <a id="extensions-20-framework"></a>
 ## 5. Extensions Framework
 
 Extensions are Dynatrace's framework for integrating any data source — databases, SaaS platforms, network devices, on-host integrations, and more.
 
-> **Recommendation for new customers:** build on **Extensions 2.0** — the current extensions framework. Extensions Framework 1.0 reached end of support on 2025-03-31 (Python EF1.0: 2024-10-31); JMX and PMI EF1.0 are deprecated (SaaS 1.347 adds an in-product banner) and reach end of support on SaaS on **07/01/2027** — *"As of July 1, 2027, all Extension Framework 1.0 JMX and PMI extensions will be out of support for SaaS Environments."* Migrate them to the Extensions 2.0 JMX / PMI extensions ([EF1 JMX and PMI extensions end of support (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extensions/end-of-support/jmx-pmi-ef1-deprecation)). Recent Dynatrace doc pages say simply "Extensions" and mean Extensions 2.0.
+> **Recommendation for new customers:** build on **Extensions 2.0** — the current extensions framework. Extensions Framework 1.0 reached end of support on 2025-03-31 (Python EF1.0: 2024-10-31); JMX and PMI EF1.0 are deprecated (SaaS 1.347 adds an in-product banner) and reach end of support on SaaS on **07/01/2027** — *"As of July 1, 2027, all Extension Framework 1.0 JMX and PMI extensions will be out of support for SaaS Environments."* Migrate them to the Extensions 2.0 JMX / PMI extensions ([EF1 JMX and PMI extensions end of support (DT docs)](https://docs.dynatrace.com/latest/ingest/extensions/end-of-support/jmx-pmi-ef1-deprecation)). Recent Dynatrace doc pages say simply "Extensions" and mean Extensions 2.0.
 
 ![Extension Execution Flow](images/04-extension-execution-flow.png)
 <!-- MARKDOWN_TABLE_ALTERNATIVE
@@ -274,7 +274,7 @@ Each extension defines its own monitoring-configuration schema — the endpoint,
 
 `scope` sets where the configuration runs (the example above is a host, as in the API reference); remote extensions run from the ActiveGate group you select. The API needs `extensions:configurations:write` (platform token) or `extensionConfigurations.write` (classic access token).
 
-> <sub>**Sources:** [Extensions (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extensions) — *"Run extensions locally on the monitored host to collect data from local data sources with the Extension Execution Controller."*, [Extensions 2.0 API - POST a monitoring configuration (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/extensions-20/monitoring-configurations/post-monitoring-configuration) — *"Platform Token / OAuth: Required scope: extensions:configurations:write"*</sub>
+> <sub>**Sources:** [Extensions (DT docs)](https://docs.dynatrace.com/latest/ingest/extensions) — *"Run extensions locally on the monitored host to collect data from local data sources with the Extension Execution Controller."*, [Extensions 2.0 API - POST a monitoring configuration (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/extensions-2-0/extensions-extension-name-monitoring-configurations-post) — *"Platform Token / OAuth: Required scope: extensions:configurations:write"*</sub>
 
 ### Creating Custom Extensions
 
@@ -287,9 +287,9 @@ For SaaS platforms without a pre-built extension, you can build a custom extensi
 
 > **Python extensions (OneAgent and ActiveGate 1.349+):** build them with a Python 3.14-compatible `dt-extensions-sdk`. The release note: *"Update your Python-based extensions to a version built with a Python 3.14-compatible dt-extensions-sdk before you update OneAgent and ActiveGate to version 1.349. Extensions that are bundled with an older SDK might fail to start after the upgrade."*
 >
-> <sub>**Sources:** [ActiveGate 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/activegate/sprint-349) — *"Extensions that are bundled with an older SDK might fail to start after the upgrade."*</sub>
+> <sub>**Sources:** [ActiveGate 1.349 (DT docs)](https://docs.dynatrace.com/latest/news/activegate/sprint-349) — *"Extensions that are bundled with an older SDK might fail to start after the upgrade."*</sub>
 
-**SDK Documentation:** [Extensions Development](https://docs.dynatrace.com/docs/ingest-from/extensions)
+**SDK Documentation:** [Extensions Development](https://docs.dynatrace.com/latest/ingest/extensions)
 
 <a id="dynatrace-hub"></a>
 ## 6. Dynatrace Hub
@@ -355,7 +355,7 @@ The methods below are typical starting points; Hub listings change, so confirm e
 
 > The extension does not deliver the audit trail: *"The extension uses audit logs to count O365 service users."*
 >
-> <sub>**Sources:** [Microsoft 365, Office 365 extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/microsoft-365-office-365) — *"The extension runs on Dynatrace ActiveGate."*</sub>
+> <sub>**Sources:** [Microsoft 365, Office 365 extension (DT docs)](https://docs.dynatrace.com/latest/observe/extensions/microsoft-365-office-365) — *"The extension runs on Dynatrace ActiveGate."*</sub>
 
 ### Database-as-a-Service
 
@@ -367,7 +367,7 @@ The methods below are typical starting points; Hub listings change, so confirm e
 
 > **The Snowflake extension is deprecated.** Its documentation page says: *"The Snowflake extension is deprecated and has been replaced with the new Snowflake integration."* The replacement is the Data Observability app, which is *"the starting point for connecting your data platforms to Dynatrace"* (*"You add connections to Snowflake and Databricks"*). Start new Snowflake monitoring there. Keep existing extension-based Snowflake configurations running until the integration is in place rather than tearing them down first. (A separate DSOA installation wizard in Business Observability arrived with SaaS 1.345.)
 >
-> <sub>**Sources:** [Snowflake extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases/extensions/snowflake), [Data Observability app (DT docs)](https://docs.dynatrace.com/docs/observe/data-observability/data-observability-app), [SaaS 1.345 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-345) — *"Introduced a Dynatrace Snowflake Observability Agent (DSOA) installation wizard that streamlines the setup process within Business Observability."*</sub>
+> <sub>**Sources:** [Snowflake extension (DT docs)](https://docs.dynatrace.com/latest/observe/databases/extensions/snowflake), [Data Observability app (DT docs)](https://docs.dynatrace.com/latest/observe/data-observability-app), [SaaS 1.345 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-345) — *"Introduced a Dynatrace Snowflake Observability Agent (DSOA) installation wizard that streamlines the setup process within Business Observability."*</sub>
 >
 > **Do not confuse this with the Snowflake *data connector*.** The connector installed from the Hub and configured under **Settings > Connections** powers Snowflake *workflow actions* (Execute Statement, Store Statement Result) — see the WFLOW series for that path. It is a different surface, serves a different purpose, and is unaffected by this change.
 
@@ -493,17 +493,17 @@ In this notebook, you learned:
 
 ## References
 
-- [Cloud Platforms](https://docs.dynatrace.com/docs/observe/infrastructure-observability/cloud-platform-monitoring)
-- [Clouds App](https://docs.dynatrace.com/docs/observe/infrastructure-observability/cloud-platform-monitoring)
-- [AWS Monitoring](https://docs.dynatrace.com/docs/observe/infrastructure-observability/cloud-platform-monitoring/aws-monitoring)
-- [Azure Monitoring](https://docs.dynatrace.com/docs/observe/infrastructure-observability/cloud-platform-monitoring/azure-monitoring)
-- [Azure Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/azure-onboarding) — the no-ActiveGate quote above
-- [What's new in Dynatrace SaaS 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-337)
-- [Set up Dynatrace on Google Cloud (DT docs)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform)
-- [Set up the Dynatrace GCP integration on GKE (DT docs)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform-classic/gcp-integrations/gcp-guide/deploy-k8)
-- [AWS CloudWatch metrics (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/cloudwatch-metrics)
-- [Extensions Framework](https://docs.dynatrace.com/docs/ingest-from/extensions)
-- [Dynatrace Hub](https://docs.dynatrace.com/docs/manage/hub)
+- [Cloud Platforms](https://docs.dynatrace.com/latest/observe/cloud-platform-monitoring/clouds-app)
+- [Clouds App](https://docs.dynatrace.com/latest/observe/cloud-platform-monitoring/clouds-app)
+- [AWS Monitoring](https://docs.dynatrace.com/latest/observe/cloud-platform-monitoring/aws)
+- [Azure Monitoring](https://docs.dynatrace.com/latest/observe/cloud-platform-monitoring/azure)
+- [Azure Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/latest/ingest/microsoft-azure-services) — the no-ActiveGate quote above
+- [What's new in Dynatrace SaaS 1.337 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-337)
+- [Set up Dynatrace on Google Cloud (DT docs)](https://docs.dynatrace.com/latest/ingest/google-cloud-platform)
+- [Set up the Dynatrace GCP integration on GKE (DT docs)](https://docs.dynatrace.com/classic/ingest/google-cloud-platform-classic/deploy-k8)
+- [AWS CloudWatch metrics (DT docs)](https://docs.dynatrace.com/classic/ingest/amazon-web-services-classic/cloudwatch-metrics)
+- [Extensions Framework](https://docs.dynatrace.com/latest/ingest/extensions)
+- [Dynatrace Hub](https://docs.dynatrace.com/latest/adopt/hub)
 
 ---
 

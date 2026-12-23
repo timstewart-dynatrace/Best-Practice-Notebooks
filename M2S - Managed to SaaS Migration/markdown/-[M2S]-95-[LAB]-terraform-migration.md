@@ -1,6 +1,6 @@
 # M2S-95 LAB: Terraform for Managed-to-SaaS Migration
 
-> **Series:** M2S — Managed to SaaS Migration | **Reference:** 95 — Terraform Migration LAB | **Created:** July 2026 | **Last Updated:** 12/16/2026
+> **Series:** M2S — Managed to SaaS Migration | **Reference:** 95 — Terraform Migration LAB | **Created:** July 2026 | **Last Updated:** 12/22/2026
 
 An appendix LAB for teams migrating Dynatrace Managed to SaaS with the Terraform provider instead of — or alongside — the SaaS Upgrade Assistant.
 
@@ -240,7 +240,7 @@ Create the source token with at least these scopes:
 
 > Export is a read operation, but the utility requires the paired write scopes. Grant them on a token that is created for the migration and revoked when it completes.
 
-> <sub>**Sources:** [Export utility (DT docs)](https://docs.dynatrace.com/managed/deliver/configuration-as-code/terraform/guides/export-utility) — *"Access token with at least the following permissions"*; [dynatrace_slo_v2 (dynatrace-oss GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/slo_v2.md) — *"This resource requires the API token scopes Read SLO (slo.read), Write SLO (slo.write)"*.</sub>
+> <sub>**Sources:** [Export utility (DT docs)](https://docs.dynatrace.com/managed/operate/terraform-guides/export-utility) — *"Access token with at least the following permissions"*; [dynatrace_slo_v2 (dynatrace-oss GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/slo_v2.md) — *"This resource requires the API token scopes Read SLO (slo.read), Write SLO (slo.write)"*.</sub>
 
 ### 4.3 Running the export
 
@@ -421,7 +421,7 @@ Handle each class deliberately:
 
 > **State is now part of your security perimeter.** Injecting credential-vault values or minting tokens through Terraform places sensitive material in state in plaintext, regardless of `sensitive = true`. Encrypted remote backends and least-privilege state access become mandatory rather than advisable. AUTOM-04 and AUTOM-09 §3/§8 cover backend hardening in full.
 
-> **Deprecation — Dynatrace API 1.348 (rollout start 10/12/2026, staged tenant rollout).** `dynatrace_api_token` needs the `apiTokens.read` and `apiTokens.write` scopes ([`dynatrace_api_token` (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/api_token.md)), and the [API 1.348 changelog (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-348) marks the `/apiTokens` endpoints deprecated — *"The following endpoints are deprecated"*. It names no successor. Minting tokens out-of-band, as the table says, stays the recommendation; M2S-06 §6 carries the same deprecation note.
+> **Deprecation — Dynatrace API 1.348 (rollout start 10/12/2026, staged tenant rollout).** `dynatrace_api_token` needs the `apiTokens.read` and `apiTokens.write` scopes ([`dynatrace_api_token` (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/api_token.md)), and the [API 1.348 changelog (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-348) marks the `/apiTokens` endpoints deprecated — *"The following endpoints are deprecated"*. It names no successor. Minting tokens out-of-band, as the table says, stays the recommendation; M2S-06 §6 carries the same deprecation note.
 
 ### Turning the remainder into an asset
 
@@ -490,7 +490,7 @@ smartscapeNodes "HOST"
 
 ### 10.3 Tag-rule effectiveness
 
-Applying an auto-tag rule is not the same as that rule matching anything. This checks that a Terraform-managed tagging rule actually produces tags on the target — replace `app.owner` with a tag key your rules assign. It reads the classic entity store, because Smartscape nodes do not hold rule-based tags: *"Smartscape nodes store only tags set at the data source, such as cloud tags, Kubernetes labels and annotations, and OneAgent tags. Rule-based tags from auto-tagging rules are not stored."* ([transition-queries-from-classic-topology (DT docs)](https://docs.dynatrace.com/docs/platform/grail/smartscape-on-grail/transition-queries-from-classic-topology))
+Applying an auto-tag rule is not the same as that rule matching anything. This checks that a Terraform-managed tagging rule actually produces tags on the target — replace `app.owner` with a tag key your rules assign. It reads the classic entity store, because Smartscape nodes do not hold rule-based tags: *"Smartscape nodes store only tags set at the data source, such as cloud tags, Kubernetes labels and annotations, and OneAgent tags. Rule-based tags from auto-tagging rules are not stored."* ([transition-queries-from-classic-topology (DT docs)](https://docs.dynatrace.com/latest/operate/smartscape-on-grail/transition-queries-from-classic-topology))
 
 ```dql
 // Do Terraform-managed tagging rules actually match hosts on the target?
@@ -591,8 +591,8 @@ Rolling back Terraform means reverting the repository to the previous commit and
 
 ### References
 
-- [Export utility, Managed (DT docs)](https://docs.dynatrace.com/managed/deliver/configuration-as-code/terraform/guides/export-utility) — flag reference, required scopes, `.flawed` / `.requires_attention` behavior
-- [Migrate between different environments using Terraform (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/terraform/best-practices/terraform-best-practices) — bulk vs iterative, duplicate handling, `oneagentctl` entity-ID guidance
+- [Export utility, Managed (DT docs)](https://docs.dynatrace.com/managed/operate/terraform-guides/export-utility) — flag reference, required scopes, `.flawed` / `.requires_attention` behavior
+- [Migrate between different environments using Terraform (DT docs)](https://docs.dynatrace.com/latest/operate/terraform-overview) — bulk vs iterative, duplicate handling, `oneagentctl` entity-ID guidance
 - [Settings that require manual migration (DT docs)](https://docs.dynatrace.com/managed/shortlink/up-migrate-cfg#settings-that-require-manual-migration) — the authoritative non-migrating list and the Process Grouping Rules prerequisite
 - [terraform-provider-dynatrace (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace) — provider source and export implementation
 

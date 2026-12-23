@@ -280,7 +280,7 @@ kubectl get nodes
 </table>
 <p>Classic access tokens remain accepted (<em>&quot;existing access tokens continue to be accepted&quot;</em>), and Operators before 1.10.0 accept only them. If a scope is missing, the DynaKube status <strong>Tokens</strong> condition names it (<code>kubectl -n dynatrace describe dynakube</code>).</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/tokens-permissions/tokens-permissions">Tokens and permissions (DT docs)</a> — <em>&quot;Operator token —assigned the Kubernetes Operator policy. Manages the lifecycle of all Dynatrace components in the cluster.&quot;</em>, <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-0">Operator 1.10.0 release notes (DT docs)</a> — <em>&quot;existing access tokens continue to be accepted&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/setup-on-k8s/deployment/tokens-permissions">Tokens and permissions (DT docs)</a> — <em>&quot;Operator token —assigned the Kubernetes Operator policy. Manages the lifecycle of all Dynatrace components in the cluster.&quot;</em>, <a href="https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-10-0">Operator 1.10.0 release notes (DT docs)</a> — <em>&quot;existing access tokens continue to be accepted&quot;</em>.</sub></p>
 </blockquote>
 <h3>Save Your Tokens</h3>
 <p>Copy both tokens immediately after generation. You cannot retrieve them later.</p>
@@ -299,11 +299,11 @@ helm install dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operato
   --atomic
 </code></pre>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/full-stack-observability">full-stack-observability (DT docs)</a> — <em>&quot;If you're using Helm version 4.0+, replace --atomic with --rollback-on-failure&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/setup-on-k8s/deployment/full-stack-observability">full-stack-observability (DT docs)</a> — <em>&quot;If you're using Helm version 4.0+, replace --atomic with --rollback-on-failure&quot;</em>.</sub></p>
 </blockquote>
 <p>The <code>--atomic</code> flag ensures the installation is rolled back automatically if any component fails to start.</p>
 <blockquote>
-<p><strong>Pin <code>--version</code> so this lab is reproducible.</strong> Without it Helm takes whatever is newest at run time, so two people running this lab a month apart get different operators. <strong>1.10.4</strong> (released October 22, 2026) is the recommended pin. <strong>1.10.3</strong> (October 15, 2026) fixed the CSI driver cleanup that could delete OneAgent code modules still in use by running pods (K8S-09 §2; the Helm chart enables the CSI driver by default), and <strong>1.10.4</strong> fixes CVE-2026-111943 — its release notes say <em>&quot;We recommend that you upgrade to this version.&quot;</em> <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-4">1.10.4 (DT docs)</a> is <em>&quot;released only on GitHub (Helm and manifests)&quot;</em>; OperatorHub and cloud-marketplace installs get the same fix in 1.11.1. It also carries the 1.10.2 fixes for a workload/namespace <strong>tagging-precedence regression</strong>, a <code>dynatrace-webhook</code> <code>CrashLoopBackOff</code> under the gVisor runtime class, and injected pods hanging on the OneAgent-binary download, and it starts logging metadata-enrichment rules it cannot apply. The tagging fix is a <strong>behaviour change</strong> if you have several rules for one key — see K8S-10 before upgrading a cluster that relies on the old ordering. <strong>Skip 1.10.0</strong> (auto-update defect; flagged <code>prerelease: true</code> on the <a href="https://github.com/Dynatrace/dynatrace-operator/releases">releases page</a>). Estates adopt operator releases on their own schedule — earlier 1.10.x pins keep running until you upgrade but lack the CSI cleanup and CVE fixes, and 1.10.1 carries the OpenShift-manifest caveat in K8S-09 §2. Never pin below 1.4.1 (CSI liveness-probe crash-loop window — K8S-09 §2); 1.4.x itself reached end of support on December 1, 2026 (<a href="https://docs.dynatrace.com/latest/news/end-of-support-news/dynatrace-operator">Dynatrace Operator end of support (DT docs)</a>: <em>&quot;Each Dynatrace Operator version is supported for 1 year after its release.&quot;</em>). <strong>Operator 1.11.1</strong> (<a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-1">released 10/22/2026</a>) is the newest release; <strong>1.11.0</strong> (released 10/01/2026) removes the <code>v1beta4</code> DynaKube API (this lab already uses <code>v1beta6</code>) and adds image-volume code-module injection (K8S-12 § 2). Move the pin to 1.11.1 (1.11.0 plus the CVE-2026-111943 fix) once you have validated it on a non-production cluster.</p>
+<p><strong>Pin <code>--version</code> so this lab is reproducible.</strong> Without it Helm takes whatever is newest at run time, so two people running this lab a month apart get different operators. <strong>1.10.4</strong> (released October 22, 2026) is the recommended pin. <strong>1.10.3</strong> (October 15, 2026) fixed the CSI driver cleanup that could delete OneAgent code modules still in use by running pods (K8S-09 §2; the Helm chart enables the CSI driver by default), and <strong>1.10.4</strong> fixes CVE-2026-111943 — its release notes say <em>&quot;We recommend that you upgrade to this version.&quot;</em> <a href="https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-10-4">1.10.4 (DT docs)</a> is <em>&quot;released only on GitHub (Helm and manifests)&quot;</em>; OperatorHub and cloud-marketplace installs get the same fix in 1.11.1. It also carries the 1.10.2 fixes for a workload/namespace <strong>tagging-precedence regression</strong>, a <code>dynatrace-webhook</code> <code>CrashLoopBackOff</code> under the gVisor runtime class, and injected pods hanging on the OneAgent-binary download, and it starts logging metadata-enrichment rules it cannot apply. The tagging fix is a <strong>behaviour change</strong> if you have several rules for one key — see K8S-10 before upgrading a cluster that relies on the old ordering. <strong>Skip 1.10.0</strong> (auto-update defect; flagged <code>prerelease: true</code> on the <a href="https://github.com/Dynatrace/dynatrace-operator/releases">releases page</a>). Estates adopt operator releases on their own schedule — earlier 1.10.x pins keep running until you upgrade but lack the CSI cleanup and CVE fixes, and 1.10.1 carries the OpenShift-manifest caveat in K8S-09 §2. Never pin below 1.4.1 (CSI liveness-probe crash-loop window — K8S-09 §2); 1.4.x itself reached end of support on December 1, 2026 (<a href="https://docs.dynatrace.com/latest/news/end-of-support-news/dynatrace-operator">Dynatrace Operator end of support (DT docs)</a>: <em>&quot;Each Dynatrace Operator version is supported for 1 year after its release.&quot;</em>). <strong>Operator 1.11.1</strong> (<a href="https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-11-1">released 10/22/2026</a>) is the newest release; <strong>1.11.0</strong> (released 10/01/2026) removes the <code>v1beta4</code> DynaKube API (this lab already uses <code>v1beta6</code>) and adds image-volume code-module injection (K8S-12 § 2). Move the pin to 1.11.1 (1.11.0 plus the CVE-2026-111943 fix) once you have validated it on a non-production cluster.</p>
 </blockquote>
 <h3>Step 2: Create the Token Secret</h3>
 <pre><code class="language-bash">kubectl -n dynatrace create secret generic dynakube \
@@ -500,7 +500,7 @@ kubectl apply -f dynakube.yaml
 <p><strong>Do not add <code>feature.dynatrace.com/automatic-injection: &quot;false&quot;</code> here.</strong> That flag switches injection to per-pod opt-in: <em>&quot;Pods that should be injected have to be annotated with oneagent.dynatrace.com/inject: &quot;true&quot;&quot;</em>. With it set, labelling namespaces alone injects nothing. Earlier versions of this lab set it; K8S-11 § 2 explains both opt-in levels.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/k8s-reference/dynakube-parameters.md">DynaKube parameters (DT docs)</a> — <code>metrics-ingest</code> <em>&quot;opens the metrics ingest endpoint on the DynaKube ActiveGate and redirects all pods to it.&quot;</em>; footnote: <em>&quot;A custom certificate is required for this capability.&quot;</em>, <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/high-availability/failure-policy">failure-policy (DT docs)</a> — <em>&quot;By default, the failure policy is set to silent.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/k8s-reference/dynakube-parameters.md">DynaKube parameters (DT docs)</a> — <code>metrics-ingest</code> <em>&quot;opens the metrics ingest endpoint on the DynaKube ActiveGate and redirects all pods to it.&quot;</em>; footnote: <em>&quot;A custom certificate is required for this capability.&quot;</em>, <a href="https://docs.dynatrace.com/latest/ingest/k8s-guides/high-availability/failure-policy">failure-policy (DT docs)</a> — <em>&quot;By default, the failure policy is set to silent.&quot;</em></sub></p>
 </blockquote>
 <p><a id="label-namespaces"></a></p>
 <h2>5. Label Namespaces for Monitoring</h2>
@@ -608,7 +608,7 @@ kubectl get namespace &lt;app-namespace&gt; --show-labels
 <p><strong>Important:</strong> If you create enrichment rules after DynaKube is already deployed, existing pods must be restarted to pick up the enriched metadata. Run <code>kubectl rollout restart deployment -n &lt;namespace&gt;</code> for affected namespaces.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-kubernetes-generic-metadata-enrichment">Kubernetes telemetry enrichment schema (DT docs)</a> — <em>&quot;New rules may take up to 45 minutes to take effect.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-kubernetes-generic-metadata-enrichment">Kubernetes telemetry enrichment schema (DT docs)</a> — <em>&quot;New rules may take up to 45 minutes to take effect.&quot;</em></sub></p>
 </blockquote>
 <blockquote>
 <p><strong>See also:</strong> K8S-10 (Metadata Telemetry Enrichment) for a deep dive into enrichment methods, file locations, and advanced use cases.</p>
@@ -686,7 +686,7 @@ metadata:
 <li>Change the version in the pod template, roll out, and confirm the new version appears</li>
 </ol>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/deliver/release-monitoring/version-detection-strategies-latest">Version detection methods (DT docs)</a> — <em>&quot;Only pod labels are detected, not workload (Deployment/StatefulSet) labels.&quot;</em>. <strong>Code read (12/09/2026):</strong> the custom-mapping annotations are not on that docs page; at the lab's pinned tag, <a href="https://github.com/Dynatrace/dynatrace-operator/blob/v1.10.4/pkg/webhook/mutation/pod/mutator/oneagent/versionlabel.go"><code>versionlabel.go</code> at v1.10.4 (Dynatrace GitHub)</a> reads <code>mapping.release.dynatrace.com/version</code>, <code>/product</code>, <code>/stage</code> and <code>/build-version</code> from the namespace's annotations, each value a field path, and falls back to <code>metadata.labels['app.kubernetes.io/version']</code> and <code>metadata.labels['app.kubernetes.io/part-of']</code> for version and product.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/version-detection-strategies-latest">Version detection methods (DT docs)</a> — <em>&quot;Only pod labels are detected, not workload (Deployment/StatefulSet) labels.&quot;</em>. <strong>Code read (12/09/2026):</strong> the custom-mapping annotations are not on that docs page; at the lab's pinned tag, <a href="https://github.com/Dynatrace/dynatrace-operator/blob/v1.10.4/pkg/webhook/mutation/pod/mutator/oneagent/versionlabel.go"><code>versionlabel.go</code> at v1.10.4 (Dynatrace GitHub)</a> reads <code>mapping.release.dynatrace.com/version</code>, <code>/product</code>, <code>/stage</code> and <code>/build-version</code> from the namespace's annotations, each value a field path, and falls back to <code>metadata.labels['app.kubernetes.io/version']</code> and <code>metadata.labels['app.kubernetes.io/part-of']</code> for version and product.</sub></p>
 </blockquote>
 <p><a id="create-segments"></a></p>
 <h2>8. Create Segments</h2>
@@ -773,7 +773,7 @@ timeseries avgCpu = avg(dt.kubernetes.container.cpu_usage), from:-1h, by:{k8s.co
 | sort avgCpuValue desc
 | limit 10
 </code></pre>
-<p>Expected: container CPU metrics for every namespace in the cluster, not only the namespaces you labeled. The label scopes injection only: <code>namespaceSelector</code> selects <em>&quot;The namespaces where you want Dynatrace Operator to inject&quot;</em> (<a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters">DynaKube parameters (DT docs)</a>). If this returns no data, check that the <code>kubernetes-monitoring</code> capability is active and wait for data to propagate (up to 5 minutes).</p>
+<p>Expected: container CPU metrics for every namespace in the cluster, not only the namespaces you labeled. The label scopes injection only: <code>namespaceSelector</code> selects <em>&quot;The namespaces where you want Dynatrace Operator to inject&quot;</em> (<a href="https://docs.dynatrace.com/latest/ingest/k8s-reference/dynakube-parameters">DynaKube parameters (DT docs)</a>). If this returns no data, check that the <code>kubernetes-monitoring</code> capability is active and wait for data to propagate (up to 5 minutes).</p>
 <h3>9.4 Verify Metadata Enrichment</h3>
 <pre><code class="language-dql">// Check enrichment is working — dt.security_context should be populated
 fetch logs, from:-1h
@@ -930,7 +930,7 @@ timeseries hostCpu = avg(dt.host.cpu.usage), from:-6h, by:{dt.entity.host}
 <tr>
 <td>1. Prerequisites verified</td>
 <td>[ ]</td>
-<td>Kubernetes version listed on <a href="https://docs.dynatrace.com/docs/ingest-from/technology-support/support-model-and-issues">Dynatrace Operator support and known issues (DT docs)</a>, Helm 3.x, network access</td>
+<td>Kubernetes version listed on <a href="https://docs.dynatrace.com/latest/reference/technology-support/support-model-and-issues">Dynatrace Operator support and known issues (DT docs)</a>, Helm 3.x, network access</td>
 </tr>
 <tr>
 <td>2. Access tokens created</td>
@@ -1021,16 +1021,16 @@ timeseries hostCpu = avg(dt.host.cpu.usage), from:-6h, by:{dt.entity.host}
 <hr />
 <h2>Additional Resources</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s">Set up Dynatrace on Kubernetes (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/quickstart">Quickstart for K8s setup (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters">DynaKube parameters (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/high-availability/failure-policy">failure-policy (DT docs)</a> — <em>&quot;By default, the failure policy is set to silent.&quot;</em></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/setup-on-k8s">Set up Dynatrace on Kubernetes (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/setup-on-k8s">Quickstart for K8s setup (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/k8s-reference/dynakube-parameters">DynaKube parameters (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/k8s-guides/high-availability/failure-policy">failure-policy (DT docs)</a> — <em>&quot;By default, the failure policy is set to silent.&quot;</em></li>
 <li><a href="https://github.com/Dynatrace/dynatrace-operator/blob/main/config/helm/chart/default/values.yaml">Dynatrace Operator Helm chart (Dynatrace GitHub)</a></li>
 <li><a href="https://github.com/Dynatrace/dynatrace-operator/releases">Dynatrace Operator releases (Dynatrace GitHub)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/kubernetes-app">Kubernetes app (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/metadata-automation/k8s-metadata-telemetry-enrichment">Metadata enrichment (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/troubleshooting">Operator + DynaKube troubleshooting (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/segments">Segments (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/observe/kubernetes-app">Kubernetes app (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/k8s-guides/metadata-automation/k8s-metadata-telemetry-enrichment">Metadata enrichment (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/k8s-troubleshooting">Operator + DynaKube troubleshooting (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/segments">Segments (DT docs)</a></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

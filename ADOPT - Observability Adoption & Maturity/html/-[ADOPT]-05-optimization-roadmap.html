@@ -148,12 +148,12 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ADOPT-05: Optimization Roadmap</h1>
 <blockquote>
-<p><strong>Series:</strong> ADOPT — Observability Adoption &amp; Maturity | <strong>Notebook:</strong> 5 of 6 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> ADOPT — Observability Adoption &amp; Maturity | <strong>Notebook:</strong> 5 of 6 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>An optimization roadmap translates maturity assessment results and success metrics into a prioritized plan of action. This notebook covers monthly milestone planning, the distinction between quick wins and strategic investments, cost optimization opportunities (bucket management, sampling, retention tuning), automation candidates, and methods for measuring the return on observability investment. The roadmap framework is designed to be adapted to any organization's size and pace.</p>
 <blockquote>
-<p><strong>OneAgent primary-field enrichment (OneAgent 1.333+):</strong> OneAgent can enrich telemetry at the source — metrics, spans, logs, events and entities — with the primary Grail fields <code>dt.security_context</code>, <code>dt.cost.costcenter</code> and <code>dt.cost.product</code>, and with primary tags such as <code>primary_tags.environment</code>. The values travel with the data and are the foundation for OpenPipeline routing, bucket assignment and Grail permissions, with no additional configuration needed. Set them at install time or on an existing host with <code>--set-host-tag</code> (for example <code>oneagentctl --set-host-tag=&quot;dt.cost.costcenter=12345&quot;</code>), or per process with <code>DT_TAGS</code>. See <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment">Primary Grail fields and tags enrichment through OneAgent (DT docs)</a>.</p>
+<p><strong>OneAgent primary-field enrichment (OneAgent 1.333+):</strong> OneAgent can enrich telemetry at the source — metrics, spans, logs, events and entities — with the primary Grail fields <code>dt.security_context</code>, <code>dt.cost.costcenter</code> and <code>dt.cost.product</code>, and with primary tags such as <code>primary_tags.environment</code>. The values travel with the data and are the foundation for OpenPipeline routing, bucket assignment and Grail permissions, with no additional configuration needed. Set them at install time or on an existing host with <code>--set-host-tag</code> (for example <code>oneagentctl --set-host-tag=&quot;dt.cost.costcenter=12345&quot;</code>), or per process with <code>DT_TAGS</code>. See <a href="https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-attribute-enrichment">Primary Grail fields and tags enrichment through OneAgent (DT docs)</a>.</p>
 </blockquote>
 <h3>Dynatrace Version Support Policy</h3>
 <table>
@@ -177,7 +177,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Dynatrace Operator</strong></td>
-<td>Independent release cycle — check <a href="https://docs.dynatrace.com/docs/whats-new">release notes</a></td>
+<td>Independent release cycle — check <a href="https://docs.dynatrace.com/latest/news">release notes</a></td>
 <td></td>
 </tr>
 </tbody>
@@ -215,7 +215,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h3>Third-Party Technology EOL Policy</h3>
 <p>&quot;Dynatrace typically supports technologies and their versions six months longer than the vendor to give you enough time to upgrade your environment.&quot; &quot;End of support announcements are provided six months in advance.&quot;</p>
 <blockquote>
-<p><strong>Reference:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/technology-support/oneagent-platform-and-capability-support-matrix">OneAgent platform and capability support matrix</a> | <a href="https://docs.dynatrace.com/docs/whats-new/technology/end-of-support-news">End-of-Support Announcements</a> | <a href="https://www.dynatrace.com/company/trust-center/support-policy/">Support Policy</a></p>
+<p><strong>Reference:</strong> <a href="https://docs.dynatrace.com/latest/reference/technology-support/oneagent-platform-and-capability-support-matrix">OneAgent platform and capability support matrix</a> | <a href="https://docs.dynatrace.com/latest/news/end-of-support-news">End-of-Support Announcements</a> | <a href="https://www.dynatrace.com/company/trust-center/support-policy/">Support Policy</a></p>
 </blockquote>
 <hr />
 <h2>Table of Contents</h2>
@@ -377,7 +377,7 @@ fetch logs, from:-24h
 <ul>
 <li>Identify the 10 services with the highest business impact</li>
 <li>Define availability and latency SLOs for each</li>
-<li>Build burn-rate alerting for each SLO as described in SLO-04 — the <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives">SLO documentation</a> has you add a burn-rate line to the SLI and evaluate it with a custom alert, so plan to build it</li>
+<li>Build burn-rate alerting for each SLO as described in SLO-04 — the <a href="https://docs.dynatrace.com/latest/operate/service-level-objectives-overview">SLO documentation</a> has you add a burn-rate line to the SLI and evaluate it with a custom alert, so plan to build it</li>
 <li>Create an SLO dashboard for leadership visibility</li>
 </ul>
 <h3>3.4 IAM Policy Implementation</h3>
@@ -457,7 +457,7 @@ fetch logs, from:-24h
 <h3>5.3 Entity Monitoring Mode Review</h3>
 <p>Not every host requires Full-Stack monitoring. Infrastructure Monitoring is billed per host-hour rather than per GiB-hour of host memory, and may be appropriate for hosts that run no application you need to trace. Read each host's mode from the billing events — the classic <code>monitoringMode</code> host property is empty for many hosts (ADOPT-02 § 1.2).</p>
 <blockquote>
-<p><strong>SaaS 1.347 — staged tenant rollout from 09/16/2026:</strong> billing usage events are moving their host ID from <code>dt.entity.host</code> to <code>dt.smartscape.host</code>. Verbatim: <em>&quot;If you use custom DQL queries that reference entity ID attributes in billing usage events, review and update them to the new Smartscape attribute names.&quot;</em> The query below reads <code>coalesce(toString(dt.smartscape.host), dt.entity.host)</code>, so it returns the same hosts before and after the change reaches your tenant (on the validation tenant both fields were written, with identical values, on 10/05/2026). <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-347">What's new in SaaS 1.347 (DT docs)</a>.</p>
+<p><strong>SaaS 1.347 — staged tenant rollout from 09/16/2026:</strong> billing usage events are moving their host ID from <code>dt.entity.host</code> to <code>dt.smartscape.host</code>. Verbatim: <em>&quot;If you use custom DQL queries that reference entity ID attributes in billing usage events, review and update them to the new Smartscape attribute names.&quot;</em> The query below reads <code>coalesce(toString(dt.smartscape.host), dt.entity.host)</code>, so it returns the same hosts before and after the change reaches your tenant (on the validation tenant both fields were written, with identical values, on 10/05/2026). <a href="https://docs.dynatrace.com/latest/news/saas/sprint-347">What's new in SaaS 1.347 (DT docs)</a>.</p>
 </blockquote>
 <pre><code class="language-dql">// Hosts by the capability they were billed under (DPS), last 24 hours
 fetch dt.system.events, from:-24h
@@ -747,10 +747,10 @@ fetch dt.davis.problems, from:-7d
 <h2>References</h2>
 <ul>
 <li><a href="https://www.dynatrace.com/company/trust-center/support-policy/">Support policy (Dynatrace)</a> — OneAgents and ActiveGates: 9 months Standard Support, 12 months Enterprise Support; <em>&quot;Timeframes indicated commence upon version release date.&quot;</em></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/technology-support/oneagent-platform-and-capability-support-matrix">OneAgent platform and capability support matrix (DT docs)</a> — <em>&quot;Preview features aren't production-ready and they aren't officially supported.&quot;</em></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/technology-support/oneagent-platform-and-capability-support-matrix">OneAgent platform and capability support matrix (DT docs)</a> — <em>&quot;Preview features aren't production-ready and they aren't officially supported.&quot;</em></li>
 <li><a href="https://docs.dynatrace.com/latest/news/end-of-support-news/oneagent">End of support announcements (DT docs)</a> — <em>&quot;End of support announcements are provided six months in advance.&quot;</em></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment">Primary Grail fields and tags enrichment through OneAgent (DT docs)</a> — <em>&quot;OneAgent version 1.333&quot;</em></li>
-<li><a href="https://docs.dynatrace.com/docs/license/capabilities/app-infra-observability/infrastructure-monitoring">Infrastructure Monitoring (DT docs)</a> — <em>&quot;Infrastructure Monitoring consumption is measured in host hours&quot;</em></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-attribute-enrichment">Primary Grail fields and tags enrichment through OneAgent (DT docs)</a> — <em>&quot;OneAgent version 1.333&quot;</em></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/license/app-infra-observability/infrastructure-monitoring">Infrastructure Monitoring (DT docs)</a> — <em>&quot;Infrastructure Monitoring consumption is measured in host hours&quot;</em></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

@@ -1,6 +1,6 @@
 # ORGNZ-10: Advanced Segment Definitions
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 10 of 10 | **Created:** February 2026 | **Last Updated:** 12/21/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 10 of 10 | **Created:** February 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -60,12 +60,12 @@ Segment filter conditions define which data a segment includes. Understanding th
 | `starts-with` | `dt.host_group.id = $platform*` | Prefix match with wildcard `*` |
 | `in` | `k8s.namespace.name in ("prod", "staging")` | Match any value in list |
 
-> **No exclusions.** The [Segment limits (DT docs)](https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits) page states *"Only operators `=`, and `in()` are supported."* — there is no not-equals or `NOT IN`, so a segment cannot exclude values. Name what to include instead, or push the exclusion into ingest enrichment so the data carries a field you can include on.
+> **No exclusions.** The [Segment limits (DT docs)](https://docs.dynatrace.com/latest/administer/segments/reference/segments-reference-limits) page states *"Only operators `=`, and `in()` are supported."* — there is no not-equals or `NOT IN`, so a segment cannot exclude values. Name what to include instead, or push the exclusion into ingest enrichment so the data carries a field you can include on.
 >
 > **Important — operator availability depends on data type:**
 > - The underlying operator set is **`=` and `in()`** only. `starts-with`, `contains`, and `ends-with` are not separate operators — they are expressed by placing a **wildcard `*` inside the value** (`"prefix*"`, `"*text*"`, `"*suffix"`).
 > - **Signal data includes** (logs, spans, events, metrics) accept wildcards freely, so all three matching modes are available.
-> - **Classic entity includes** (`dt.entity.*`; legacy, avoid in new segments, §2): `entity.name` supports **starts-with only** (`entity.name = "payment*"`); contains and ends-with are not supported on any classic-entity property, and other entity *properties* support exact `equals` only. The [Segment limits (DT docs)](https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits) page: *"starts-with, contains, and ends-with are not supported"*, *"The only exception is entity.name, which supports starts-with"*, *"Other properties only support equals"*. Tag conditions test **membership in the tag set** rather than a substring, so verify tag-based entity includes against your own tenant.
+> - **Classic entity includes** (`dt.entity.*`; legacy, avoid in new segments, §2): `entity.name` supports **starts-with only** (`entity.name = "payment*"`); contains and ends-with are not supported on any classic-entity property, and other entity *properties* support exact `equals` only. The [Segment limits (DT docs)](https://docs.dynatrace.com/latest/administer/segments/reference/segments-reference-limits) page: *"starts-with, contains, and ends-with are not supported"*, *"The only exception is entity.name, which supports starts-with"*, *"Other properties only support equals"*. Tag conditions test **membership in the tag set** rather than a substring, so verify tag-based entity includes against your own tenant.
 > - An asterisk may follow a variable name in a starts-with condition — `foo = $bar*`.
 >
 > For cross-signal consistency, prefer prefix-based naming conventions (e.g., `prod-web-tier` not `web-tier-prod`) so `starts-with` works everywhere.
@@ -119,7 +119,7 @@ A segment can have **only one include block per data type**. You cannot define t
 
 > **Legacy classic-entity includes.** The Services and Smartscape segment tutorial says *"Do not use legacy dt.entity.* attributes in include blocks in your segments"* and to replace them with `dt.smartscape.*` attributes; the segment editor shows a warning on existing ones. For services, *"Do not use dt.entity.service in your segments. Instead, use dt.smartscape.service."* ORGNZ-08 § *Scoping Services and Smartscape* has the replacement build.
 >
-> <sub>**Sources:** [Use segments to scope Services and Smartscape apps (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/segment-services) — as quoted, [Filter Smartscape nodes with segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/getting-started/segments-getting-started-filter-smartscape-nodes) — *"the recommended Data (all types) include block or the type-specific include block for entities"*.</sub>
+> <sub>**Sources:** [Use segments to scope Services and Smartscape apps (DT docs)](https://docs.dynatrace.com/latest/observe/services/use-cases/segment-services) — as quoted, [Filter Smartscape nodes with segments (DT docs)](https://docs.dynatrace.com/latest/administer/segments/getting-started/segments-getting-started-filter-smartscape-nodes) — *"the recommended Data (all types) include block or the type-specific include block for entities"*.</sub>
 
 ### How Conditions Apply Per Data Type
 
@@ -153,7 +153,7 @@ definitions against billable data all afternoon, not a reason to avoid the edito
 documented consumption statement covers **configuration-time previews**, not the cost of a segment once it is
 applied to ordinary queries.
 
-> <sub>**Sources:** [Segments — query consumption (DT docs)](https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-query-consumption) — both quoted sentences; read at source 08/27/2026.</sub>
+> <sub>**Sources:** [Segments — query consumption (DT docs)](https://docs.dynatrace.com/latest/administer/segments/reference/segments-reference-query-consumption) — both quoted sentences; read at source 08/27/2026.</sub>
 
 <a id="primary-grail-fields-and-enrichment"></a>
 
@@ -165,7 +165,7 @@ The foundation of effective segment definitions is **metadata enrichment**. In D
 
 Primary Grail Fields are infrastructure-related fields. Dynatrace says it *"automatically enriches them on all signals (logs, metrics, spans, events, and problems) and on all relevant Smartscape nodes"*, and adds that *"Not every primary Grail field exists in every situation"* — `dt.host_group.id`, for example, *"is only present when you configure a host group for a host."* So a record carries a field only when its source does. Within that limit they are the ideal fields for segment filter conditions, because one condition reaches every signal from the same source.
 
-> <sub>**Sources:** [Primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags) — updated 10/06/2026, as quoted.</sub>
+> <sub>**Sources:** [Primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/primary-tags) — updated 10/06/2026, as quoted.</sub>
 
 | Primary Grail Field | DQL Field Name | Source |
 |---------------------|----------------|--------|
@@ -197,9 +197,9 @@ The Management Zones → Segments upgrade guide still lists only the three speci
 
 > **Host group: the docs disagree with the tenant.** The Services and Smartscape segment tutorial says *"a host group is not automatically propagated to service metrics."* On the validation tenant on 10/14/2026, `dt.service.request.count` did carry `dt.host_group.id`: 143,402 requests in 2 h were attributed to one host group, and 92,604 had none. The practical answer doesn't depend on which is right. For a service segment on a host group, build all three parts the tutorial lists (ORGNZ-08 § *Scoping Services and Smartscape*) rather than relying on the `Data (all types)` include alone.
 >
-> <sub>**Sources:** [Use segments to scope Services and Smartscape apps (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/segment-services) — as quoted; tenant check 10/14/2026.</sub>
+> <sub>**Sources:** [Use segments to scope Services and Smartscape apps (DT docs)](https://docs.dynatrace.com/latest/observe/services/use-cases/segment-services) — as quoted; tenant check 10/14/2026.</sub>
 
-> <sub>**Sources:** [Primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags) — *"Dynatrace enriches all derived signals (service metrics, Davis events, and problems) with the same tags."*, [Enrich OpenTelemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-otel) — non-convention attributes *"aren't automatically propagated across signal types or to Davis events and problems."*, [Best practice examples: from Management Zones to Segments (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/upgrade-guide-segments) — *"Currently, only keys will be carried over to derived data: dt.security_context, dt.cost.costcenter, and dt.cost.product."*</sub>
+> <sub>**Sources:** [Primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/primary-tags) — *"Dynatrace enriches all derived signals (service metrics, Davis events, and problems) with the same tags."*, [Enrich OpenTelemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-otel) — non-convention attributes *"aren't automatically propagated across signal types or to Davis events and problems."*, [Best practice examples: from Management Zones to Segments (DT docs)](https://docs.dynatrace.com/latest/best-practices/foundations/upgrade-guide-segments) — *"Currently, only keys will be carried over to derived data: dt.security_context, dt.cost.costcenter, and dt.cost.product."*</sub>
 
 ### Primary Grail Tags
 
@@ -215,7 +215,7 @@ When Primary Grail Fields don't align with how your organization wants to segmen
 > - OneAgent-based enrichment needs the **Cloud Native Full Stack** or **Application Monitoring** deployment mode; Classic Full Stack is not supported.
 > - The cost-allocation page says **pod** annotations don't reach Kubernetes metrics, events, Smartscape entities or Prometheus metrics, while the Kubernetes page ticks a combined pod/workload/namespace column. Until the pages agree, set any tag that must scope K8s metrics with a central rule or at namespace level.
 >
-> <sub>**Sources:** [Enrich Kubernetes telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-k8s) — *"consistently across logs, metrics, spans, events, and Smartscape entities"*; *"OneAgent-based enrichment requires the Cloud Native Full Stack or Application Monitoring deployment mode. Classic Full Stack is not supported."*, [Configure cost allocation (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-cost-allocation) — *"Pod annotations don't enrich Kubernetes metrics, events, Smartscape entities, or Prometheus metrics."*</sub>
+> <sub>**Sources:** [Enrich Kubernetes telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-k8s) — *"consistently across logs, metrics, spans, events, and Smartscape entities"*; *"OneAgent-based enrichment requires the Cloud Native Full Stack or Application Monitoring deployment mode. Classic Full Stack is not supported."*, [Configure cost allocation (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-cost-allocation) — *"Pod annotations don't enrich Kubernetes metrics, events, Smartscape entities, or Prometheus metrics."*</sub>
 
 ### Enrichment Approaches
 
@@ -226,7 +226,7 @@ When Primary Grail Fields don't align with how your organization wants to segmen
 | **Kubernetes** | Primary Grail Fields (automatic) | None | Namespace/cluster |
 | **Cloud (AWS/Azure/GCP)** | Account (subscription, project) and region fields are automatic; other cloud tags are promoted by an ingest enrichment rule | None for the automatic fields; one rule per promoted tag | Account/subscription |
 
-> <sub>**Sources:** [Enrich AWS telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-aws) — *"Dynatrace automatically populates the following primary Grail fields on all telemetry from your AWS connection with no additional configuration"*; *"promote them with central configuration. No changes to your AWS resources are required."*; for primary Grail tags, *"This option isn't available as a target. To promote cloud tags to primary tags, use OpenPipeline."* The [Azure (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-azure) and [Google Cloud (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-gcp) pages say the same for subscriptions and projects.</sub>
+> <sub>**Sources:** [Enrich AWS telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-aws) — *"Dynatrace automatically populates the following primary Grail fields on all telemetry from your AWS connection with no additional configuration"*; *"promote them with central configuration. No changes to your AWS resources are required."*; for primary Grail tags, *"This option isn't available as a target. To promote cloud tags to primary tags, use OpenPipeline."* The [Azure (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-azure) and [Google Cloud (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-gcp) pages say the same for subscriptions and projects.</sub>
 
 ### Enrichment via Host Tags
 
@@ -237,13 +237,13 @@ For dedicated infrastructure, set these as **host tags** — at OneAgent install
 3. `dt.cost.product=<product>` — For product tracking
 4. `primary_tags.<key>=<value>` — For custom enrichment
 
-The docs name host tags for each of these: *"OneAgent host tags: Add dt.security_context=<value> as a host tag during installation or via Deployment Status."* and *"You can also set dt.cost.costcenter and dt.cost.product directly as host tags during OneAgent installation or via the central primary Grail tag configuration."* For `primary_tags.*` the distinction is now enforced: from OneAgent 1.345 ([OneAgent 1.345 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-345)), host-level primary tags are derived from host tags only, and values set as host properties stop being promoted (see **ORGNZ-99** row 60a).
+The docs name host tags for each of these: *"OneAgent host tags: Add dt.security_context=<value> as a host tag during installation or via Deployment Status."* and *"You can also set dt.cost.costcenter and dt.cost.product directly as host tags during OneAgent installation or via the central primary Grail tag configuration."* For `primary_tags.*` the distinction is now enforced: from OneAgent 1.345 ([OneAgent 1.345 release notes (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-345)), host-level primary tags are derived from host tags only, and values set as host properties stop being promoted (see **ORGNZ-99** row 60a).
 
-> <sub>**Sources:** [Configure security context (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-security-context), [Configure cost allocation (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-cost-allocation).</sub>
+> <sub>**Sources:** [Configure security context (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-security-context), [Configure cost allocation (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-cost-allocation).</sub>
 
 > **When a change takes effect:** The host-tag and `DT_TAGS` documentation doesn't say when a changed value reaches logs, spans or metrics. For Ingest enrichment configuration rules, it says *"No agent restart is needed. Rules take effect on the next agent enrichment refresh cycle."* After you change a host tag or `DT_TAGS`, filter recent records for the new value before you rely on it, for example `fetch logs, from:-15m | filter primary_tags.team == "<new-value>" | summarize n = count()`, then the same with `fetch spans`. The coverage audit in §9 shows only whether a field is present, not which value it holds, and it doesn't check `primary_tags.*` or `dt.cost.*`.
 >
-> <sub>**Sources:** [Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent), as quoted.</sub>
+> <sub>**Sources:** [Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent), as quoted.</sub>
 
 ### Verify Enrichment Coverage
 
@@ -275,9 +275,9 @@ The variable definition is a DQL query. The columns in the result set determine 
 | Permissions | Users must have read access to entities queried by the variable DQL |
 | Empty dropdown | Most likely a custom policy missing `app-engine:apps:run` on `dynatrace.segments.management` (the default Standard, Pro and Admin User policies include it). Otherwise, the user lacks permission for the variable query |
 
-> <sub>**Sources:** [Segment limits (DT docs)](https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits) — *"15,000 values in the variable dropdown (5 MB byte cap also applies)"*; *"For classic entities, various limits apply. These limits don't apply to Smartscape on Grail."*; [Variables in segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-variables) — *"An empty or incomplete variable dropdown when using a dynamic segment is a likely sign that the app-engine permissions are missing from the user's custom policy."*; *"The default Dynatrace access policies (Standard User, Pro User, and Admin User) already include both permissions."*</sub>
+> <sub>**Sources:** [Segment limits (DT docs)](https://docs.dynatrace.com/latest/administer/segments/reference/segments-reference-limits) — *"15,000 values in the variable dropdown (5 MB byte cap also applies)"*; *"For classic entities, various limits apply. These limits don't apply to Smartscape on Grail."*; [Variables in segments (DT docs)](https://docs.dynatrace.com/latest/administer/segments/concepts/segments-concepts-variables) — *"An empty or incomplete variable dropdown when using a dynamic segment is a likely sign that the app-engine permissions are missing from the user's custom policy."*; *"The default Dynatrace access policies (Standard User, Pro User, and Admin User) already include both permissions."*</sub>
 
-> **SaaS 1.347 — staged tenant rollout from 09/16/2026:** segment variable queries move from the consuming app's context to the Segments app's. Once the change reaches your tenant, *"variable queries succeed even when the consuming app lacks the required data scopes"*, provided users hold `ALLOW app-engine:apps:run WHERE shared:app-id = 'dynatrace.segments.management'` — without it, *"variable queries will fall back to the old behavior."* Until then, the two permission rows above describe the working behaviour. Source: [What's new in SaaS 1.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-347).
+> **SaaS 1.347 — staged tenant rollout from 09/16/2026:** segment variable queries move from the consuming app's context to the Segments app's. Once the change reaches your tenant, *"variable queries succeed even when the consuming app lacks the required data scopes"*, provided users hold `ALLOW app-engine:apps:run WHERE shared:app-id = 'dynatrace.segments.management'` — without it, *"variable queries will fall back to the old behavior."* Until then, the two permission rows above describe the working behaviour. Source: [What's new in SaaS 1.347 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-347).
 
 ### Variable DQL Examples
 
@@ -343,7 +343,7 @@ For environments where SVG doesn't render
 
 > **This is a legacy pattern.** Its relationship rows are classic-entity traversal, which applies *"to legacy dt.entity.* attributes only and don't work with Smartscape entities."* Dynatrace also advises against `dt.entity.*` attributes in include blocks. Its `$id` variable is an entity-ID lookup, and the AWS end-to-end example says *"Don't use segment variables to look up entity IDs. The exception is services, because SERVICE nodes don't carry primary Grail tags and the segment needs the lookup to include them."* Keep it only for segments that already depend on it. For new segments, set a primary Grail tag at the source (FAQ-02, MZ2POL-10) and filter a `Data (all types)` include on it. If services must appear in Smartscape, derive their IDs with a variable rather than a `runs_on` traversal (ORGNZ-08 § *Scoping Services and Smartscape*).
 >
-> <sub>**Sources:** [Use segments to scope Services and Smartscape apps (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/segment-services) — as quoted, [Apply primary Grail tags across an example AWS estate (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-example-end-to-end-aws) — *"Don't use segment variables to look up entity IDs."*</sub>
+> <sub>**Sources:** [Use segments to scope Services and Smartscape apps (DT docs)](https://docs.dynatrace.com/latest/observe/services/use-cases/segment-services) — as quoted, [Apply primary Grail tags across an example AWS estate (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-example-end-to-end-aws) — *"Don't use segment variables to look up entity IDs."*</sub>
 
 ### Using Variables in Filter Conditions
 
@@ -433,7 +433,7 @@ There is no `HOST_GROUP` Smartscape node type. The host group is the `dt.host_gr
 
 > **Note:** the documented way to use a variable with a wildcard is a trailing one, `$var*` (*"Asterisks are allowed to follow variable names in conditions for starts-with"*). That works for the dimension at the front of the name, here platform. A variable inside or at the end of a value (`contains` / `ends-with`) is documented for the filter field (*"You can place the * before, after, or on both sides of a variable."*), but the Segment limits page names only the trailing `$var*`, so test it in the segment preview before relying on it in a segment. For app and stage, set them as primary Grail tags at the source and build those variables from the tags, or order the name so the dimension you filter on comes first. Always test with the segment preview before deploying.
 >
-> <sub>**Sources:** [Segment limits (DT docs)](https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits) — as quoted, [Filter field (DT docs)](https://docs.dynatrace.com/docs/discover-dynatrace/get-started/dynatrace-ui/ui-filter-field) — as quoted.</sub>
+> <sub>**Sources:** [Segment limits (DT docs)](https://docs.dynatrace.com/latest/administer/segments/reference/segments-reference-limits) — as quoted, [Filter field (DT docs)](https://docs.dynatrace.com/latest/adopt/dynatrace-ui/ui-filter-field) — as quoted.</sub>
 
 ### Step 4: Validate Across Signal Types
 
@@ -445,11 +445,11 @@ After creating the segments, validate they filter correctly across:
 
 > **Tip:** The host group is a Primary Grail Field, so it propagates across all signal types. This makes it an excellent candidate for segment filtering.
 
-> **K8s analog.** For Kubernetes-heavy tenants, the equivalent Primary Grail Fields are `k8s.cluster.name` (cluster-scoped segment) and `k8s.namespace.name` (namespace-scoped segment). The canonical [Segment Kubernetes clusters (DT docs)](https://docs.dynatrace.com/docs/manage/segments/use-cases/segments-use-cases-kubernetes-clusters) walkthrough uses exactly this pattern — one filter condition (e.g. `k8s.cluster.name = "gke-klu"`) applied across signals and entities. The Kubernetes-namespace entity type is `dt.entity.cloud_application_namespace` (not the more intuitive-sounding `dt.entity.kubernetes_namespace` — which does not exist).
+> **K8s analog.** For Kubernetes-heavy tenants, the equivalent Primary Grail Fields are `k8s.cluster.name` (cluster-scoped segment) and `k8s.namespace.name` (namespace-scoped segment). The canonical [Segment Kubernetes clusters (DT docs)](https://docs.dynatrace.com/latest/administer/segments/use-cases/segments-use-cases-kubernetes-clusters) walkthrough uses exactly this pattern — one filter condition (e.g. `k8s.cluster.name = "gke-klu"`) applied across signals and entities. The Kubernetes-namespace entity type is `dt.entity.cloud_application_namespace` (not the more intuitive-sounding `dt.entity.kubernetes_namespace` — which does not exist).
 
 > **Docs disagree.** The Kubernetes use case suggests selecting *"all related entities of Kubernetes namespaces (dt.entity.cloud_application_namespace)"*, while the later Services and Smartscape tutorial (published 10/07/2026) says not to use `dt.entity.*` attributes in include blocks. You don't need the classic type for this. On the validation tenant on 10/14/2026, all 23 `K8S_NAMESPACE` Smartscape nodes carried both `k8s.namespace.name` and `k8s.cluster.name`, so a `Data (all types)` include on either field also reaches the namespace nodes.
 >
-> <sub>**Sources:** [Segment data by Kubernetes clusters (DT docs)](https://docs.dynatrace.com/docs/manage/segments/use-cases/segments-use-cases-kubernetes-clusters) — as quoted, [Use segments to scope Services and Smartscape apps (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/segment-services), [Filter Smartscape nodes with segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/getting-started/segments-getting-started-filter-smartscape-nodes).</sub>
+> <sub>**Sources:** [Segment data by Kubernetes clusters (DT docs)](https://docs.dynatrace.com/latest/administer/segments/use-cases/segments-use-cases-kubernetes-clusters) — as quoted, [Use segments to scope Services and Smartscape apps (DT docs)](https://docs.dynatrace.com/latest/observe/services/use-cases/segment-services), [Filter Smartscape nodes with segments (DT docs)](https://docs.dynatrace.com/latest/administer/segments/getting-started/segments-getting-started-filter-smartscape-nodes).</sub>
 
 <a id="segment-visibility-and-sharing"></a>
 
@@ -472,7 +472,7 @@ After creating the segments, validate they filter correctly across:
 | `storage:filter-segments:delete` | Delete segments | Standard User, Pro User, Admin User |
 | `storage:filter-segments:admin` | Maintain all segments in the environment, including ones you do not own | Admin User |
 
-> <sub>**Sources:** [Dynatrace default policies reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies) — Standard User: *"ALLOW storage:filter-segments:read, storage:filter-segments:write, storage:filter-segments:delete;"*; Pro User adds `storage:filter-segments:share`; Admin User adds `storage:filter-segments:admin`. [dynatrace_segment resource (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/segment.md) — *"Maintain all Filter-Segments on the environment"*.</sub>
+> <sub>**Sources:** [Dynatrace default policies reference (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/default-policies) — Standard User: *"ALLOW storage:filter-segments:read, storage:filter-segments:write, storage:filter-segments:delete;"*; Pro User adds `storage:filter-segments:share`; Admin User adds `storage:filter-segments:admin`. [dynatrace_segment resource (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/segment.md) — *"Maintain all Filter-Segments on the environment"*.</sub>
 
 ### Governance Recommendations
 
@@ -483,7 +483,7 @@ After creating the segments, validate they filter correctly across:
 
 > **Visibility ≠ access control.** The visibility setting only affects whether a segment is listed in other users' segment pickers. **Anyone with `storage:filter-segments:read` can apply any segment they know the ID of** — IAM policies on the underlying data (logs/spans/buckets) are what actually gate what they see when the segment is applied.
 
-> <sub>**Sources:** [Visibility of segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-visibility) — verbatim: *"the **Visibility** setting doesn't affect general access to segments"* and *"Unlisted segments can still be made available to others by being referenced in apps, such as in shared notebooks and dashboards."*</sub>
+> <sub>**Sources:** [Visibility of segments (DT docs)](https://docs.dynatrace.com/latest/administer/segments/concepts/segments-concepts-visibility) — verbatim: *"the **Visibility** setting doesn't affect general access to segments"* and *"Unlisted segments can still be made available to others by being referenced in apps, such as in shared notebooks and dashboards."*</sub>
 
 <a id="cross-app-integration"></a>
 
@@ -508,7 +508,7 @@ The segment docs say segments filter data *"across apps"*. Dynatrace documents c
 | **Kubernetes** (Explorer) | Yes | Segment selector in the Explorer |
 | **Logs, SLOs, Site Reliability Guardian** | Not on the documented list | Check the app's segment selector in your tenant |
 
-> <sub>**Sources:** [Analyze monitoring data with segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/getting-started/segments-getting-started-analyze-monitoring-data) — pins as quoted, [Segments overview (DT docs)](https://docs.dynatrace.com/docs/manage/segments) — app list (Dashboards, Notebooks, Problems, Workflows, Distributed Tracing, Discovery & Coverage), [Use segments to scope Services and Smartscape apps (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/segment-services) — Services and Smartscape, [Segment data by Kubernetes clusters (DT docs)](https://docs.dynatrace.com/docs/manage/segments/use-cases/segments-use-cases-kubernetes-clusters) — Kubernetes Explorer, Problems and Services, [SaaS 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349) — *"Your active filters, timeframe, and segments carry over automatically, so you land in the target app with your context already applied."*</sub>
+> <sub>**Sources:** [Analyze monitoring data with segments (DT docs)](https://docs.dynatrace.com/latest/administer/segments/getting-started/segments-getting-started-analyze-monitoring-data) — pins as quoted, [Segments overview (DT docs)](https://docs.dynatrace.com/latest/administer/segments) — app list (Dashboards, Notebooks, Problems, Workflows, Distributed Tracing, Discovery & Coverage), [Use segments to scope Services and Smartscape apps (DT docs)](https://docs.dynatrace.com/latest/observe/services/use-cases/segment-services) — Services and Smartscape, [Segment data by Kubernetes clusters (DT docs)](https://docs.dynatrace.com/latest/administer/segments/use-cases/segments-use-cases-kubernetes-clusters) — Kubernetes Explorer, Problems and Services, [SaaS 1.349 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-349) — *"Your active filters, timeframe, and segments carry over automatically, so you land in the target app with your context already applied."*</sub>
 
 ### Dashboard Segment Behavior
 
@@ -682,7 +682,7 @@ When a segment is managed in code but someone edits it through the UI, the next 
 1. **Document ownership** — add a `description` like `Managed in Terraform repo X — open a PR, do not edit here`.
 2. **Restrict write scope** in production: only the IaC service user holds `storage:filter-segments:write` for public segments; everyone else gets `read` + private-segment authoring.
 
-> <sub>**Sources:** [Get started with segments — analyze monitoring data (DT docs)](https://docs.dynatrace.com/docs/manage/segments/getting-started/segments-getting-started-analyze-monitoring-data), [Grail storage filter-segments SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-filter-segment-management/). [dynatrace_segment resource (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/segment.md), [Terraform provider authentication (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md). Endpoint paths read from the validation tenant 09/24/2026.</sub>
+> <sub>**Sources:** [Get started with segments — analyze monitoring data (DT docs)](https://docs.dynatrace.com/latest/administer/segments/getting-started/segments-getting-started-analyze-monitoring-data), [Grail storage filter-segments SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-filter-segment-management/). [dynatrace_segment resource (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/segment.md), [Terraform provider authentication (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md). Endpoint paths read from the validation tenant 09/24/2026.</sub>
 
 <a id="consuming-segments-via-the-query-api"></a>
 
@@ -738,7 +738,7 @@ Verified on the validation tenant 09/24/2026: `fetch logs, from:-1h | summarize 
 
 Because segments are query context, **a segment's effective behavior depends on who is calling**. The same segment applied by a user with `storage:logs:read` on bucket A returns rows from bucket A; applied by a user without that scope, the same segment returns nothing from bucket A. Segments do not bypass IAM — they layer on top of it. This is the §9 "Segments filters entities but not logs" troubleshooting story restated as a design principle.
 
-> <sub>**Sources:** [Segments in DQL queries (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-queries), [Segment limits (DT docs)](https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits), [Grail service overview (Dynatrace Developer)](https://developer.dynatrace.com/develop/platform-services/services/grail-service/), [Grail storage query SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-query/).</sub>
+> <sub>**Sources:** [Segments in DQL queries (DT docs)](https://docs.dynatrace.com/latest/administer/segments/concepts/segments-concepts-queries), [Segment limits (DT docs)](https://docs.dynatrace.com/latest/administer/segments/reference/segments-reference-limits), [Grail service overview (Dynatrace Developer)](https://developer.dynatrace.com/develop/platform-services/services/grail-service/), [Grail storage query SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-query/).</sub>
 
 <a id="davis-problem-segment-include-shape"></a>
 
@@ -802,7 +802,7 @@ fetch dt.davis.problems, from:-24h
 
 `summarize` without `by:` returns a row even when nothing matches, so a 0 here is a real zero for this filter. On the validation tenant on 10/14/2026 the same query with `k8s.namespace.name == "easytrade"` returned 0 problems, and with `matchesValue(k8s.namespace.name, "easytrade")` returned 6.
 
-> <sub>**Sources:** [Problems app (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app), [Segments in DQL queries (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-queries), [Segment limits (DT docs)](https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits) — as quoted, [Primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags) — *"Not every primary Grail field exists in every situation."*</sub>
+> <sub>**Sources:** [Problems app (DT docs)](https://docs.dynatrace.com/latest/intelligence/introduction-problems-app), [Segments in DQL queries (DT docs)](https://docs.dynatrace.com/latest/administer/segments/concepts/segments-concepts-queries), [Segment limits (DT docs)](https://docs.dynatrace.com/latest/administer/segments/reference/segments-reference-limits) — as quoted, [Primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/primary-tags) — *"Not every primary Grail field exists in every situation."*</sub>
 
 ## Summary
 
@@ -838,23 +838,23 @@ In this notebook you learned:
 
 ## References
 
-- [Grail Segments overview (DT docs)](https://docs.dynatrace.com/docs/manage/segments)
-- [Include data in segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-includes)
-- [Variables in segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-variables)
-- [Visibility of segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-visibility)
-- [Segment Kubernetes clusters — use case (DT docs)](https://docs.dynatrace.com/docs/manage/segments/use-cases/segments-use-cases-kubernetes-clusters)
-- [Segment limits (DT docs)](https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits)
-- [Segments in DQL queries (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-queries)
-- [Supported data types in segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-data-types)
-- [Get started with segments — analyze monitoring data (DT docs)](https://docs.dynatrace.com/docs/manage/segments/getting-started/segments-getting-started-analyze-monitoring-data)
+- [Grail Segments overview (DT docs)](https://docs.dynatrace.com/latest/administer/segments)
+- [Include data in segments (DT docs)](https://docs.dynatrace.com/latest/administer/segments/concepts/segments-concepts-includes)
+- [Variables in segments (DT docs)](https://docs.dynatrace.com/latest/administer/segments/concepts/segments-concepts-variables)
+- [Visibility of segments (DT docs)](https://docs.dynatrace.com/latest/administer/segments/concepts/segments-concepts-visibility)
+- [Segment Kubernetes clusters — use case (DT docs)](https://docs.dynatrace.com/latest/administer/segments/use-cases/segments-use-cases-kubernetes-clusters)
+- [Segment limits (DT docs)](https://docs.dynatrace.com/latest/administer/segments/reference/segments-reference-limits)
+- [Segments in DQL queries (DT docs)](https://docs.dynatrace.com/latest/administer/segments/concepts/segments-concepts-queries)
+- [Supported data types in segments (DT docs)](https://docs.dynatrace.com/latest/administer/segments/reference/segments-reference-data-types)
+- [Get started with segments — analyze monitoring data (DT docs)](https://docs.dynatrace.com/latest/administer/segments/getting-started/segments-getting-started-analyze-monitoring-data)
 - [Grail storage filter-segments SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-filter-segment-management/)
 - [Grail storage query SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-query/)
 - [Grail service overview (Dynatrace Developer)](https://developer.dynatrace.com/develop/platform-services/services/grail-service/)
-- [Problems app (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app)
-- [Use segments to scope Services and Smartscape apps (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/segment-services)
-- [Filter Smartscape nodes with segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/getting-started/segments-getting-started-filter-smartscape-nodes)
-- [Analyze monitoring data with segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/getting-started/segments-getting-started-analyze-monitoring-data)
-- [Segment logs by bucket (DT docs)](https://docs.dynatrace.com/docs/manage/segments/use-cases/segments-use-cases-logs-by-bucket)
+- [Problems app (DT docs)](https://docs.dynatrace.com/latest/intelligence/introduction-problems-app)
+- [Use segments to scope Services and Smartscape apps (DT docs)](https://docs.dynatrace.com/latest/observe/services/use-cases/segment-services)
+- [Filter Smartscape nodes with segments (DT docs)](https://docs.dynatrace.com/latest/administer/segments/getting-started/segments-getting-started-filter-smartscape-nodes)
+- [Analyze monitoring data with segments (DT docs)](https://docs.dynatrace.com/latest/administer/segments/getting-started/segments-getting-started-analyze-monitoring-data)
+- [Segment logs by bucket (DT docs)](https://docs.dynatrace.com/latest/administer/segments/use-cases/segments-use-cases-logs-by-bucket)
 
 ---
 

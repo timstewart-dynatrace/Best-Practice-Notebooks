@@ -1,6 +1,6 @@
 # SL2DT-06: Dashboard Conversion
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 6 of 11 | **Created:** April 2026 | **Last Updated:** 12/16/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 6 of 11 | **Created:** April 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -32,7 +32,7 @@ The translation work leans on SL2DT-04 for the queries and on train-the-trainer 
 | **Inputs** | `inventory/dashboards/` + translations from SL2DT-04 + cut-scope from SL2DT-02 |
 | **Dynatrace access** | Platform Token with `document:documents:write` (for notebooks/dashboards) |
 | **Prior reading** | DASH-01 (Dashboard strategy), dynatrace-notebook-authoring skill |
-| **Grail read permissions** | To run the DQL cells: `storage:logs:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
+| **Grail read permissions** | To run the DQL cells: `storage:logs:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="outputs"></a>
 ## 1. What You'll Produce
@@ -111,7 +111,7 @@ Each Sumo panel becomes one DQL section (with `visualization` field) in the note
 
 In a notebook document, a DQL section's query and visualization sit inside `state`.
 
-> <sub>**Sources:** [Notebook document structure (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/document-api/document-structure-notebooks) — *"Query and visualization properties are nested inside a `state` object."*</sub>
+> <sub>**Sources:** [Notebook document structure (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/document-api/document-structure-notebooks) — *"Query and visualization properties are nested inside a `state` object."*</sub>
 
 **Pick the split field by coverage, not by name.** Sumo's `by service` was usually a field your collectors or FERs set, and Dynatrace has no single field that carries it for every log. `service.name` is an OpenTelemetry resource attribute and is empty on most OneAgent-collected logs: on the validation tenant (1 h, 10/14/2026) it was set on 1.3% of logs, `dt.smartscape.service` on 3.6%, `k8s.workload.name` on 41%, and `log.source` on 80%. The example splits by `k8s.workload.name`; for non-Kubernetes sources use `log.source` or `sumo.source_category`. Count `countIf(isNotNull(<field>))` against `count()` on your own logs first — every log without the field lands in one null row.
 
@@ -149,7 +149,7 @@ For each panel:
 | Gauge | Gauge (or meter bar) | |
 | Text panel | Markdown section / text tile | |
 
-> <sub>**Sources:** [Edit visualizations (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations).</sub>
+> <sub>**Sources:** [Edit visualizations (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations).</sub>
 
 ### Example — Single Value with Threshold
 
@@ -293,8 +293,8 @@ Give each app team this playbook:
 
 - [ ] Core team's 5 demo dashboards complete and committed to `demos/`
 - [ ] All Wave 3 (top-usage) dashboards rebuilt and validated for **fidelity** (tiles show the numbers the Sumo original showed)
-- [ ] All rebuilt dashboards pass **schema/render validation** — opened in the Dashboards app with zero validation warnings, not just accepted by the API (see **DASH-07 §5**; under SaaS 1.346 a dashboard that fails validation no longer loads at all ([What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346)))
-- [ ] Every dashboard converted to a notebook opens with all its sections displayed. Under SaaS 1.349 (staged tenant rollout from 10/27/2026; verify it has reached your tenant), *"Notebooks with invalid sections: The valid sections are displayed and the invalid ones are omitted."* ([What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349))
+- [ ] All rebuilt dashboards pass **schema/render validation** — opened in the Dashboards app with zero validation warnings, not just accepted by the API (see **DASH-07 §5**; under SaaS 1.346 a dashboard that fails validation no longer loads at all ([What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-346)))
+- [ ] Every dashboard converted to a notebook opens with all its sections displayed. Under SaaS 1.349 (staged tenant rollout from 10/27/2026; verify it has reached your tenant), *"Notebooks with invalid sections: The valid sections are displayed and the invalid ones are omitted."* ([What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-349))
 - [ ] App-team Wave 4 dashboards: ≥75% complete, others tracked in `rebuild-tracker.csv`
 - [ ] Variable mapping documented for every dashboard that uses variables
 - [ ] Every rebuilt dashboard: owner signoff recorded
@@ -308,9 +308,9 @@ Give each app team this playbook:
 ## 9. References
 
 ### Dynatrace visualization surfaces
-- [Dashboards and notebooks (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks)
-- [Notebooks (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/notebooks)
-- [DQL Reference (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language)
+- [Dashboards and notebooks (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/differences-dashboards-notebooks)
+- [Notebooks (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/notebooks)
+- [DQL Reference (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language)
 
 ### Sumo Logic dashboard reference (source)
 - [Sumo Logic dashboards (Sumo Logic docs)](https://www.sumologic.com:443/help/docs/dashboards/)

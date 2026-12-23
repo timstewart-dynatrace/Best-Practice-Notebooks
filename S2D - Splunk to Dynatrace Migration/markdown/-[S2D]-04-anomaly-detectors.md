@@ -1,6 +1,6 @@
 # S2D-04: Alert Migration - Anomaly Detectors
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 4 of 9 | **Created:** January 2026 | **Last Updated:** 12/21/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 4 of 9 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -165,7 +165,7 @@ fetch logs
 >
 > **Compare the metric with your logs for each target before you rely on a workload filter.** On that tenant on 11/02/2026, the `hipstershop` namespace had 133,369 metric records in an hour with no `k8s.workload.name` and 33 with one, while its logs carried no `k8s.workload.name` at all. An alert on a filter that matches nothing never fires, and nothing warns you. Confirm the metric exists on your tenant first (`metrics | filter metric.key == "dt.log.status_per_entity_count"`). For a condition it cannot express, extract your own metric at ingest (FAQ-09, OPIPE), and keep the log query only where no metric fits. The thresholds below apply to either form.
 >
-> <sub>**Sources:** [Log alerts (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/alerting-on-logs) — *"Keep in mind that these queries are executed every minute, which can increase license consumption."*; *"This method is not typically recommended as the primary alerting strategy."* [Log Management & Analytics consumption (DT docs)](https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption) — *"Query: GiB scanned during DQL query execution"* [Log ingestion via OneAgent (DT docs)](https://docs.dynatrace.com/latest/ingest/logs/lma-log-ingestion-via-oa) — *"Find below an example of ingested logs attributes."*</sub>
+> <sub>**Sources:** [Log alerts (DT docs)](https://docs.dynatrace.com/latest/observe/logs/alerting-on-logs) — *"Keep in mind that these queries are executed every minute, which can increase license consumption."*; *"This method is not typically recommended as the primary alerting strategy."* [Log Management & Analytics consumption (DT docs)](https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption) — *"Query: GiB scanned during DQL query execution"* [Log ingestion via OneAgent (DT docs)](https://docs.dynatrace.com/latest/ingest/logs/lma-log-ingestion-via-oa) — *"Find below an example of ingested logs attributes."*</sub>
 
 The cell below is the same log query with `from:-24h`, so you can preview it in a notebook.
 
@@ -291,7 +291,7 @@ fetch logs, from:-4h
 
 **For a Timeseries custom alert, do not include `from:` or `to:` in the query you paste into the custom alert.** The DQL writing guide says: *"Don't use from: and to: when creating a DQL query for the custom alert. Otherwise, you'll get failures whenever the custom alert tries to execute your query."* The alert applies its own sliding window. Keep `from:` only in the notebook preview.
 
-> <sub>**Sources:** [Anomaly detection configuration (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-configuration) — *"A records data type analyzer alerts based on the records that matches the filters provided in the Query parameter field."*, *"each record detected by a custom alert with Data type set to Records is treated as a potential anomaly that should be reported."* and *"If you're using the records data type and choose to not define a timeframe in the query (for example, from: -48h), the default 2-hour timeframe (from: -2h) is used."*; [Monitor daily LLM cost burn rate (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-monitor-daily-llm-cost-burn-rate) — *"When any record goes outside your expected threshold"*, Anomaly Detection creates an alert; its example query ends in `filter total_cost >= 400 and total_cost <= 450`; [Anomaly Detection DQL writing guide (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app/anomaly-detection-dql-best-practice) — *"Don't use from: and to: when creating a DQL query for the custom alert."*</sub>
+> <sub>**Sources:** [Anomaly detection configuration (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-configuration) — *"A records data type analyzer alerts based on the records that matches the filters provided in the Query parameter field."*, *"each record detected by a custom alert with Data type set to Records is treated as a potential anomaly that should be reported."* and *"If you're using the records data type and choose to not define a timeframe in the query (for example, from: -48h), the default 2-hour timeframe (from: -2h) is used."*; [Monitor daily LLM cost burn rate (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-monitor-daily-llm-cost-burn-rate) — *"When any record goes outside your expected threshold"*, Anomaly Detection creates an alert; its example query ends in `filter total_cost >= 400 and total_cost <= 450`; [Anomaly Detection DQL writing guide (DT docs)](https://docs.dynatrace.com/latest/best-practices/intelligence/anomaly-detection-dql-best-practice) — *"Don't use from: and to: when creating a DQL query for the custom alert."*</sub>
 
 **About `dt.entity.cloud_application`.** The semantic dictionary marks this field `deprecated` (*"An entity ID of an entity of type CLOUD_APPLICATION."*). Its Smartscape successors are the `K8S_DEPLOYMENT`, `K8S_STATEFULSET`, `K8S_DAEMONSET`, `K8S_REPLICASET`, `K8S_JOB` and `K8S_CRONJOB` nodes (`dt.smartscape.k8s_deployment` and its siblings, `stable`), but those IDs are not on log records yet. On a validation tenant on 10/14/2026, 0 of 19.4M logs in 24 hours carried `dt.smartscape.k8s_deployment`, while 15.0M carried `dt.entity.cloud_application`. It is still the only workload entity ID on logs, so the templates keep it. Switch to the Smartscape ID once it appears on your log records. `k8s.workload.name` (`stable`) is a name, not an entity ID.
 
@@ -385,10 +385,10 @@ fetch logs, from:now()-24h
 
 ## References
 
-- [anomaly-detection (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection)
-- [Anomaly detection metric events (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection-classic/metric-events)
-- [Anomaly detection configuration (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-configuration)
-- [Anomaly Detection DQL writing guide (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app/anomaly-detection-dql-best-practice)
+- [anomaly-detection (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-overview)
+- [Anomaly detection metric events (DT docs)](https://docs.dynatrace.com/classic/intelligence/metric-events)
+- [Anomaly detection configuration (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-configuration)
+- [Anomaly Detection DQL writing guide (DT docs)](https://docs.dynatrace.com/latest/best-practices/intelligence/anomaly-detection-dql-best-practice)
 - [Alerting profiles — classic surface (DT docs)](https://docs.dynatrace.com/docs/shortlink/alerting-profiles)
 
 ---

@@ -1,6 +1,6 @@
 # ADOPT-03: Success Metrics
 
-> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 3 of 6 | **Created:** March 2026 | **Last Updated:** 12/19/2026
+> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 3 of 6 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -377,8 +377,8 @@ Record your current values and set improvement targets:
 
 ## References
 
-- [Root cause analysis concepts (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/root-cause-analysis/concepts) — *"A problem is closed when all Davis events in the problem are closed, or when you close the problem manually."*
-- [Transition from frequent issue detection (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/frequent-issue-detection) — *"Frequent issue detection is being phased out on the latest Dynatrace platform."*
+- [Root cause analysis concepts (DT docs)](https://docs.dynatrace.com/latest/intelligence/root-cause-analysis-concepts) — *"A problem is closed when all Davis events in the problem are closed, or when you close the problem manually."*
+- [Transition from frequent issue detection (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/frequent-issue-detection) — *"Frequent issue detection is being phased out on the latest Dynatrace platform."*
 - [DORA's software delivery performance metrics (dora.dev)](https://dora.dev/guides/dora-metrics/) — *"The ratio of deployments that require immediate intervention following a deployment."*
 - [A history of DORA's software delivery metrics (dora.dev)](https://dora.dev/insights/dora-metrics-history/) — *"was renamed and redefined as failed deployment recovery time"*
 

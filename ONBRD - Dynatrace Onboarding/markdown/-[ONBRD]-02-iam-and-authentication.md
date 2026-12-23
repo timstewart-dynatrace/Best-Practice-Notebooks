@@ -1,6 +1,6 @@
 # ONBRD-02: IAM and Authentication
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 2 of 10 | **Created:** December 2025 | **Last Updated:** 12/16/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 2 of 10 | **Created:** December 2025 | **Last Updated:** 12/22/2026
 
 ## Setting Up Secure Access
 Before inviting your team, configure authentication and permissions properly. This notebook covers SAML/SSO setup, API tokens, and the modern permission model.
@@ -48,7 +48,7 @@ Setting up IAM before deploying OneAgent or inviting users ensures:
 | 4. Invite Team | Users join with proper access via IdP |
 -->
 
-> <sub>**Sources:** [Enterprise identity management (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-enterprises-iam) — *"Users are removed immediately when deprovisioned in the IdP"* (SAML + SCIM).</sub>
+> <sub>**Sources:** [Enterprise identity management (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-enterprises-iam) — *"Users are removed immediately when deprovisioned in the IdP"* (SAML + SCIM).</sub>
 
 <a id="authentication-options"></a>
 ## 2. Authentication Options
@@ -80,7 +80,7 @@ Dynatrace manages users either in its own user database or through an IdP using 
 - **PingFederate** - On-premises/hybrid
 - **Google Workspace** - Google-centric organizations
 
-> <sub>**Sources:** [Identity management (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management) — *"an IdP with the supported federation protocols SAML and SCIM"*; [Enterprise identity management (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-enterprises-iam) — *"This is the recommended enterprise approach for most organizations."* (SAML + SCIM) and, for SAML alone, *"You want fast deployment with minimal configuration for small or medium user bases"*; [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"No assertion encryption."*</sub>
+> <sub>**Sources:** [Identity management (DT docs)](https://docs.dynatrace.com/latest/administer/identity-management) — *"an IdP with the supported federation protocols SAML and SCIM"*; [Enterprise identity management (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-enterprises-iam) — *"This is the recommended enterprise approach for most organizations."* (SAML + SCIM) and, for SAML alone, *"You want fast deployment with minimal configuration for small or medium user bases"*; [SAML (DT docs)](https://docs.dynatrace.com/latest/administer/saml) — *"No assertion encryption."*</sub>
 
 <a id="configuring-saml-sso"></a>
 ## 3. Configuring SAML SSO
@@ -124,7 +124,7 @@ Invite a **non-federated** user — an email address on a *different* domain fro
 
 > **Warning:** If sign-in breaks, use the fallback account from Step 1 to fix or disable the configuration. SAML sessions time out after 1 hour; that timeout is not configurable.
 
-> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"The entire SAML message must be signed (signing only SAML assertions is insufficient and generates a 400 Bad Request response)."*; *"Your fallback account must be a non-federated user account belonging to a group that has View and manage users and groups permission and isn't covered by the federated sign-in."*; *"To test an Account or Environment federation, go to the tenant URL first"*.</sub>
+> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/latest/administer/saml) — *"The entire SAML message must be signed (signing only SAML assertions is insufficient and generates a 400 Bad Request response)."*; *"Your fallback account must be a non-federated user account belonging to a group that has View and manage users and groups permission and isn't covered by the federated sign-in."*; *"To test an Account or Environment federation, go to the tenant URL first"*.</sub>
 
 <a id="user-groups-and-permissions"></a>
 ## 4. User Groups and Permissions
@@ -185,9 +185,9 @@ ALLOW storage:logs:read WHERE storage:dt.security_context = "${bindParam:team}";
 
 The first statement is not optional: a table permission alone returns no records. `storage:buckets:read` is *"Required additionally to a table permission."*
 
-Parameters are written as `${bindParam:<name>}` — Dynatrace's policy templating rule is *"Policy parameters should be prefixed with bindParam: and enclosed in ${...}."* ([Policy templating (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policy-templating)). Bind the policy to `team-payments`, `team-checkout`, `team-fraud`, etc., varying only the `team` parameter — one policy, N bindings. The parameter shape is load-bearing: design once, change rarely.
+Parameters are written as `${bindParam:<name>}` — Dynatrace's policy templating rule is *"Policy parameters should be prefixed with bindParam: and enclosed in ${...}."* ([Policy templating (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/advanced/iam-policy-templating)). Bind the policy to `team-payments`, `team-checkout`, `team-fraud`, etc., varying only the `team` parameter — one policy, N bindings. The parameter shape is load-bearing: design once, change rarely.
 
-The **`dt.security_context`** field is the standardized boundary for Gen3 IAM scoping across both data and configurations. Record-level read conditions on logs, spans, metrics, events and business events also accept host group ID, Kubernetes namespace and cluster name, and host name, but those describe where the data comes from. `dt.security_context` is a custom field (*"Custom field for security context"*, [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)), so you choose its values to match your access model. Decide your `dt.security_context` value space before tagging anything (covered in **ONBRD-06**).
+The **`dt.security_context`** field is the standardized boundary for Gen3 IAM scoping across both data and configurations. Record-level read conditions on logs, spans, metrics, events and business events also accept host group ID, Kubernetes namespace and cluster name, and host name, but those describe where the data comes from. `dt.security_context` is a custom field (*"Custom field for security context"*, [IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)), so you choose its values to match your access model. Decide your `dt.security_context` value space before tagging anything (covered in **ONBRD-06**).
 
 ### Where to Go Deeper
 
@@ -201,9 +201,9 @@ The **`dt.security_context`** field is the standardized boundary for Gen3 IAM sc
 > **Note:** For data filtering, use **Segments + `dt.security_context`** (covered in ONBRD-06) rather than the legacy Management Zones. Segments narrow what a user sees; access itself is enforced by IAM policies.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Default policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies) — *"You can assign policies to groups via the user group details either on the account level, which includes all environments in that account, or on the individual environment level."*</sub>
-> - <sub>[IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — *"Grants permission to read records from Grail buckets. Required additionally to a table permission."*</sub>
-> - <sub>[Segments visibility (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-visibility) — *"All queries, with or without segments, always respect data access permissions enforced by IAM policies."*</sub>
+> - <sub>[Default policies (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/default-policies) — *"You can assign policies to groups via the user group details either on the account level, which includes all environments in that account, or on the individual environment level."*</sub>
+> - <sub>[IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — *"Grants permission to read records from Grail buckets. Required additionally to a table permission."*</sub>
+> - <sub>[Segments visibility (DT docs)](https://docs.dynatrace.com/latest/administer/segments/concepts/segments-concepts-visibility) — *"All queries, with or without segments, always respect data access permissions enforced by IAM policies."*</sub>
 
 <a id="api-token-and-oauth-management"></a>
 ## 5. API Token and OAuth Management
@@ -232,7 +232,7 @@ For environments where SVG doesn't render
 
 Platform Tokens are the standard for new automation — in Latest Dynatrace they replace classic access tokens. They:
 
-- Carry the **scopes you select** at creation, and only work within the permissions of the user (or service user) they are issued for — *"A platform token will only work within the limits of the assigned user's permissions."* ([Platform tokens (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens))
+- Carry the **scopes you select** at creation, and only work within the permissions of the user (or service user) they are issued for — *"A platform token will only work within the limits of the assigned user's permissions."* ([Platform tokens (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens))
 - Are bound to a single user identity (or service identity) for traceability
 - Should be the default unless you have a specific reason to choose OAuth or Classic
 
@@ -284,19 +284,19 @@ Classic access tokens exist only on classic and hybrid environments — on a lat
 - **IAM series** — Token management, lifecycle, audit patterns
 
 > <sub>**Sources:**</sub>
-> - <sub>[Upgrade from access tokens classic (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-from-access-tokens-classic) — (latest environment) *"Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available."*</sub>
-> - <sub>[Download latest OneAgent installer (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/deployment/oneagent/download-oneagent-latest) — *"Platform Token / OAuth: Required scope: fleet-management:oneagents:download"*</sub>
-> - <sub>[Download latest ActiveGate installer (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/deployment/activegate/download-activegate-latest) — *"Platform Token / OAuth: Required scope: fleet-management:activegates:download"*</sub>
-> - <sub>[Workflow security (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/security) — *"By default, the actor is the creator of the workflow."*</sub>
-> - <sub>[OAuth clients (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/oauth-clients), [API authentication — token prefixes (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/basics/dynatrace-api-authentication)</sub>
+> - <sub>[Upgrade from access tokens classic (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-from-access-tokens-classic) — (latest environment) *"Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available."*</sub>
+> - <sub>[Download latest OneAgent installer (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v1/deployment/deployment-installer-agent-os-type-installer-type-latest-get) — *"Platform Token / OAuth: Required scope: fleet-management:oneagents:download"*</sub>
+> - <sub>[Download latest ActiveGate installer (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v1/deployment/deployment-installer-gateway-os-type-latest-get) — *"Platform Token / OAuth: Required scope: fleet-management:activegates:download"*</sub>
+> - <sub>[Workflow security (DT docs)](https://docs.dynatrace.com/latest/operate/security) — *"By default, the actor is the creator of the workflow."*</sub>
+> - <sub>[OAuth clients (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/oauth-clients), [API authentication — token prefixes (DT docs)](https://docs.dynatrace.com/latest/reference/api-basics/api-authentication)</sub>
 
 <a id="verification-queries"></a>
 ## 6. Verification Queries
 After configuring IAM, these queries confirm that people are signing in to this environment. They read environment audit events in `dt.system.events`.
 
-> **One sign-in can be two events.** From SaaS 1.349 (rollout start 10/27/2026), sign-in and sign-out audit events reach Grail, and *"signing in to a classic app can produce two audit events—one from the API gateway and one from the cluster"*. Dynatrace says *"You can differentiate them by their event provider"*, so both queries below show `event.provider` (on the validation tenant, 11/11/2026: `API_GATEWAY` and `CLASSIC_LOGIN`, 91 and 12 events over 7 days). Count one provider when you need a number of sign-ins rather than a number of events. ([SaaS 1.349 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349))
+> **One sign-in can be two events.** From SaaS 1.349 (rollout start 10/27/2026), sign-in and sign-out audit events reach Grail, and *"signing in to a classic app can produce two audit events—one from the API gateway and one from the cluster"*. Dynatrace says *"You can differentiate them by their event provider"*, so both queries below show `event.provider` (on the validation tenant, 11/11/2026: `API_GATEWAY` and `CLASSIC_LOGIN`, 91 and 12 events over 7 days). Count one provider when you need a number of sign-ins rather than a number of events. ([SaaS 1.349 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-349))
 
-> **What they can't show:** SSO configuration, group and permission changes are recorded in the separate **Account Management audit log** (Account Management UI, or the Account Audits API with the `account-audit-logs-read` scope) — *"Neither v2/auditlogs nor dt.system.events captures it."* ([Upgrade from audit logs classic (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-from-audit-logs-classic)). Use the manual checklist below to confirm SSO itself.
+> **What they can't show:** SSO configuration, group and permission changes are recorded in the separate **Account Management audit log** (Account Management UI, or the Account Audits API with the `account-audit-logs-read` scope) — *"Neither v2/auditlogs nor dt.system.events captures it."* ([Upgrade from audit logs classic (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-from-audit-logs-classic)). Use the manual checklist below to confirm SSO itself.
 
 ```dql
 // Environment sign-ins (platform gateway audit events)
@@ -380,16 +380,16 @@ In this notebook, you learned:
 
 ## References
 
-- [Identity and access management (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management)
-- [Platform tokens (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens)
-- [Policy templating (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policy-templating) — the `${bindParam:...}` syntax quoted in section 4
-- [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — fallback account, domain verification, IdP requirements
-- [SAML configurations (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml/saml-configurations)
-- [Enterprise identity management — SAML and SCIM (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-enterprises-iam)
-- [Default policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies)
-- [Identity management — SSO and federation (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management)
-- [Access tokens classic (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management-classic/access-tokens-and-oauth-clients/access-tokens)
-- [OAuth clients (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/oauth-clients)
+- [Identity and access management (DT docs)](https://docs.dynatrace.com/latest/administer/iam-overview)
+- [Platform tokens (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens)
+- [Policy templating (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/advanced/iam-policy-templating) — the `${bindParam:...}` syntax quoted in section 4
+- [SAML (DT docs)](https://docs.dynatrace.com/latest/administer/saml) — fallback account, domain verification, IdP requirements
+- [SAML configurations (DT docs)](https://docs.dynatrace.com/latest/administer/saml/configurations)
+- [Enterprise identity management — SAML and SCIM (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-enterprises-iam)
+- [Default policies (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/default-policies)
+- [Identity management — SSO and federation (DT docs)](https://docs.dynatrace.com/latest/administer/identity-management)
+- [Access tokens classic (DT docs)](https://docs.dynatrace.com/classic/administer/access-tokens)
+- [OAuth clients (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/oauth-clients)
 
 ---
 

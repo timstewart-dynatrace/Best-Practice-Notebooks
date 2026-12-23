@@ -1,6 +1,6 @@
 # SYNTH-03: HTTP Monitors
 
-> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 3 of 6 | **Created:** December 2025 | **Last Updated:** 12/15/2026
+> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 3 of 6 | **Created:** December 2025 | **Last Updated:** 12/22/2026
 
 ## Lightweight API and Endpoint Monitoring
 This notebook covers HTTP monitors for API health checks, endpoint validation, and multi-step API workflows using the latest Dynatrace platform.
@@ -23,7 +23,7 @@ This notebook covers HTTP monitors for API health checks, endpoint validation, a
 ## Prerequisites
 
 - ✅ Access to a Dynatrace environment with Synthetic Monitoring
-- ✅ Permissions to run the DQL cells: `storage:smartscape:read` (monitor list), `storage:events:read` (`dt.synthetic.events`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements))
+- ✅ Permissions to run the DQL cells: `storage:smartscape:read` (monitor list), `storage:events:read` (`dt.synthetic.events`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements))
 - ✅ Completed SYNTH-01 Fundamentals
 - ✅ API endpoint(s) to monitor
 
@@ -42,7 +42,7 @@ HTTP monitors execute lightweight HTTP requests without browser overhead:
 | Speed | Fast (< 1s typical) | Slower (3-30s) |
 | Resources | Minimal | Chrome instance |
 | JavaScript | Not executed | Fully executed |
-| Frequency | 1 min and up (to 4 h), or on demand ([configure HTTP monitors, classic (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic-monitoring/http-monitors-classic/configure-http-monitors-classic) lists every 1, 2, 5, 10, 15, 30 or 60 minutes; the [Synthetic app HTTP monitor page (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-and-configure-an-http-monitor) lists 5 min to 4 h; 1- and 2-minute monitors run on the validation tenant, 12/03/2026) | 5, 10, 15, 30 min; 1, 2, 4 h; or on demand |
+| Frequency | 1 min and up (to 4 h), or on demand ([configure HTTP monitors, classic (DT docs)](https://docs.dynatrace.com/classic/observe/synthetic/http-monitors/configure-http-monitors-classic) lists every 1, 2, 5, 10, 15, 30 or 60 minutes; the [Synthetic app HTTP monitor page (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/create-and-configure-an-http-monitor) lists 5 min to 4 h; 1- and 2-minute monitors run on the validation tenant, 12/03/2026) | 5, 10, 15, 30 min; 1, 2, 4 h; or on demand |
 | Cost | Lower | Higher |
 
 ### Use Cases
@@ -95,7 +95,7 @@ X-API-Key: <key>
 
 No `User-Agent` header is needed to identify the monitor: Dynatrace appends `DynatraceSynthetic/{version}` to every user agent, including a custom one. Set one only when the target requires it, and never put `DynatraceSynthetic/` in it, which is reserved for Dynatrace.
 
-> <sub>**Sources:** [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-and-configure-an-http-monitor) — *"Even if you define a custom user agent, Dynatrace automatically appends DynatraceSynthetic/{version} to the user agent to make sure that synthetic monitoring traffic can be identified."*, *"Do not use DynatraceSynthetic/ in your custom user agent; this is reserved for Dynatrace use."*, *"You can send a payload with your POST, PUT, DELETE, and PATCH requests."*</sub>
+> <sub>**Sources:** [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/create-and-configure-an-http-monitor) — *"Even if you define a custom user agent, Dynatrace automatically appends DynatraceSynthetic/{version} to the user agent to make sure that synthetic monitoring traffic can be identified."*, *"Do not use DynatraceSynthetic/ in your custom user agent; this is reserved for Dynatrace use."*, *"You can send a payload with your POST, PUT, DELETE, and PATCH requests."*</sub>
 
 ```dql
 // List all HTTP monitors
@@ -181,7 +181,7 @@ Reference a stored value in any later request field with **single braces and no 
 
 `${userId}` is not substituted — the monitor sends the literal text.
 
-> <sub>**Sources:** [Pre- and post-execution scripting for HTTP monitors (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/synthetic-monitoring-classic/http-monitors-classic/pre-and-post-scripting-for-http-monitors-classic) — *"You can also apply the value of a variable previously set using api.setValue() in subsequent HTTP monitor configuration fields using the {variable_name} convention."*; [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-and-configure-an-http-monitor) — *"Pre and post execution scripts allows you to add custom logic between HTTP monitor requests to do things like parsing the response, modifying the request URL, or skipping requests under certain conditions."*</sub>
+> <sub>**Sources:** [Pre- and post-execution scripting for HTTP monitors (DT docs)](https://docs.dynatrace.com/classic/observe/synthetic/http-monitors/pre-and-post-scripting-for-http-monitors-classic) — *"You can also apply the value of a variable previously set using api.setValue() in subsequent HTTP monitor configuration fields using the {variable_name} convention."*; [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/create-and-configure-an-http-monitor) — *"Pre and post execution scripts allows you to add custom logic between HTTP monitor requests to do things like parsing the response, modifying the request URL, or skipping requests under certain conditions."*</sub>
 
 ```dql
 // Multi-step HTTP monitor — per-step performance
@@ -235,7 +235,7 @@ Request 2: API call
     Header: Authorization: Bearer {bearerToken}
 ```
 
-> <sub>**Sources:** [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-and-configure-an-http-monitor), [Pre- and post-execution scripting for HTTP monitors (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/synthetic-monitoring-classic/http-monitors-classic/pre-and-post-scripting-for-http-monitors-classic) — its OAuth example parses the token response with `JSON.parse` and stores the token with `api.setValue`.</sub>
+> <sub>**Sources:** [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/create-and-configure-an-http-monitor), [Pre- and post-execution scripting for HTTP monitors (DT docs)](https://docs.dynatrace.com/classic/observe/synthetic/http-monitors/pre-and-post-scripting-for-http-monitors-classic) — its OAuth example parses the token response with `JSON.parse` and stores the token with `api.setValue`.</sub>
 
 <a id="response-validation"></a>
 ## 5. Response Validation
@@ -274,7 +274,7 @@ if (!d.data || !d.data.users || d.data.users.length === 0) {
 }
 ```
 
-> <sub>**Sources:** [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-and-configure-an-http-monitor), [Pre- and post-execution scripting for HTTP monitors (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/synthetic-monitoring-classic/http-monitors-classic/pre-and-post-scripting-for-http-monitors-classic).</sub>
+> <sub>**Sources:** [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/create-and-configure-an-http-monitor), [Pre- and post-execution scripting for HTTP monitors (DT docs)](https://docs.dynatrace.com/classic/observe/synthetic/http-monitors/pre-and-post-scripting-for-http-monitors-classic).</sub>
 
 ```dql
 // HTTP status code distribution
@@ -314,7 +314,7 @@ HTTP monitors automatically check SSL certificates:
 
 *"Generate a problem if the SSL certificate expires within the next n days"* — n is at most 100 — raises a problem *"without failing the monitor or affecting monitor availability"*. Pick n to leave time to renew; in community practice 30 days is a common setting, with the § 6 query as an early view.
 
-> <sub>**Sources:** [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-and-configure-an-http-monitor) — *"Accept any SSL certificate —by default, HTTP monitors fail when SSL certificates are invalid."*</sub>
+> <sub>**Sources:** [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/create-and-configure-an-http-monitor) — *"Accept any SSL certificate —by default, HTTP monitors fail when SSL certificates are invalid."*</sub>
 
 ```dql
 // SSL certificate expiration status (per monitor)
@@ -418,11 +418,11 @@ Continue to **SYNTH-04: Private Locations** to learn about running monitors from
 
 ## References
 
-- [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-and-configure-an-http-monitor)
-- [HTTP monitor metrics in Synthetic on Grail (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-metrics/http-monitor-metrics)
-- [Credential vault (DT docs)](https://docs.dynatrace.com/docs/manage/credential-vault)
-- [Pre- and post-execution scripting for HTTP monitors (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/synthetic-monitoring-classic/http-monitors-classic/pre-and-post-scripting-for-http-monitors-classic)
-- [Synthetic app (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app)
+- [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/create-and-configure-an-http-monitor)
+- [HTTP monitor metrics in Synthetic on Grail (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/metrics/http-monitor-metrics)
+- [Credential vault (DT docs)](https://docs.dynatrace.com/latest/administer/credential-vault)
+- [Pre- and post-execution scripting for HTTP monitors (DT docs)](https://docs.dynatrace.com/classic/observe/synthetic/http-monitors/pre-and-post-scripting-for-http-monitors-classic)
+- [Synthetic app (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app)
 
 ---
 

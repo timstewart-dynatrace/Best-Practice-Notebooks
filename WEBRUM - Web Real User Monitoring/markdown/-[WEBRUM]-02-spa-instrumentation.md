@@ -1,6 +1,6 @@
 # WEBRUM-02: SPA Instrumentation
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 2 of 10 | **Created:** March 2026 | **Last Updated:** 12/21/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 2 of 10 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -89,13 +89,13 @@ For SPAs served from CDNs or static hosting (S3, Netlify, Vercel), or other envi
 3. Under **Copy JavaScript tag**, copy the RUM JavaScript
 4. Paste into your application's `index.html`
 
-> <sub>**Sources:** [Set up agentless monitoring (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/web-frontends/initial-setup/set-up-agentless-monitoring) — *"Select Frontend to start the Frontend creation flow."*, *"In the Select instrumentation method step, select Agentless."*, *"Under Copy JavaScript tag, select to copy the RUM JavaScript to the clipboard."*</sub>
+> <sub>**Sources:** [Set up agentless monitoring (DT docs)](https://docs.dynatrace.com/latest/observe/digital-experience/web-frontends/set-up-agentless-monitoring) — *"Select Frontend to start the Frontend creation flow."*, *"In the Select instrumentation method step, select Agentless."*, *"Under Copy JavaScript tag, select to copy the RUM JavaScript to the clipboard."*</sub>
 
 > **Tip:** For SPAs built with modern bundlers (Webpack, Vite), you can inject the RUM tag via an HTML plugin to keep it out of source code.
 
 > **New RUM cookies (SaaS 1.348, rollout from 10/12/2026, staged).** Once your tenant has been upgraded, RUM sets additional cookies. Check anything that filters or allowlists cookies by name before the upgrade reaches you: CDN and WAF rules, consent managers, and cookie-size limits. Dynatrace provides a setting that upgrades only the RUM cookies first, so you can test this on its own. The current cookie list, all first-party, is on the RUM cookies and web storage page.
 >
-> <sub>**Sources:** [What's new in SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"To help you identify and resolve any compatibility issues with your infrastructure before upgrading the tenant, a setting is provided to upgrade only the RUM cookies."*; [Cookies and client-side storage for RUM and Session Replay (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/rum-cookies-and-web-storage) — *"These are all first-party cookies."*; re-read 11/11/2026. **Derived:** the list of infrastructure to check follows from cookies being added, not from either page.</sub>
+> <sub>**Sources:** [What's new in SaaS 1.348 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-348) — *"To help you identify and resolve any compatibility issues with your infrastructure before upgrading the tenant, a setting is provided to upgrade only the RUM cookies."*; [Cookies and client-side storage for RUM and Session Replay (DT docs)](https://docs.dynatrace.com/latest/administer/data-privacy/rum-cookies-and-web-storage) — *"These are all first-party cookies."*; re-read 11/11/2026. **Derived:** the list of infrastructure to check follows from cookies being added, not from either page.</sub>
 
 <a id="route-change-detection"></a>
 
@@ -116,11 +116,11 @@ In New RUM, each detected route change is a soft navigation and emits a navigati
 | `characteristics.has_navigation` | `true` on the navigation event the route change emits |
 | `duration` | Duration of the user action |
 
-> <sub>**Sources:** [User actions — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events/user-actions) — *"The user action was triggered by a soft navigation that led to a view change."*; [User actions (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/web-frontends/concepts/user-actions) — *"soft navigation and same view user actions need a triggering user interaction"*, *"the navigation event is sent separately and not merged into the user action event"*; re-read 11/29/2026.</sub>
+> <sub>**Sources:** [User actions — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events-user-actions) — *"The user action was triggered by a soft navigation that led to a view change."*; [User actions (DT docs)](https://docs.dynatrace.com/latest/observe/digital-experience/web-frontends/user-actions) — *"soft navigation and same view user actions need a triggering user interaction"*, *"the navigation event is sent separately and not merged into the user action event"*; re-read 11/29/2026.</sub>
 
 > **Synthetic and bot traffic.** These queries count every user event, including synthetic monitors and bots (`dt.rum.user_type` = `synthetic` / `robot`). To limit them to real users, add `| filter dt.rum.user_type == "real_user"` after the `fetch`.
 >
-> <sub>**Sources:** [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events) — *"The user event was produced by a bot user."*, *"The user event was produced by a synthetic test."*</sub>
+> <sub>**Sources:** [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events) — *"The user event was produced by a bot user."*, *"The user event was produced by a synthetic test."*</sub>
 
 Let's query route change actions to validate detection:
 
@@ -205,7 +205,7 @@ Vue applications use Vue Router with `history.pushState` or hash mode. As for Re
 
 > **Note:** Regardless of framework, the key setting is enabling **SPA route changes** in your web application configuration. Without it, Dynatrace only captures the initial page load.
 
-> <sub>**Sources:** [Capture XHR actions, RUM Classic (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/web-applications/initial-setup/configure-dynatrace-real-user-monitoring-to-capture-xhr-actions) — *"We offer special support for Angular 2–16"*, *"For Angular 17+, additional configuration is required"*, *"As Angular 17 uses esbuild instead of Webpack by default, the RUM JavaScript can no longer automatically instrument Angular"*; [Upgrade Real User Monitoring (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-digital-experience-monitoring/upgrade-rum) — *"Web frontends use view-based analysis to track soft navigations and virtual page transitions in SPAs"*.</sub>
+> <sub>**Sources:** [Capture XHR actions, RUM Classic (DT docs)](https://docs.dynatrace.com/classic/observe/rum/set-up/configure-dynatrace-real-user-monitoring-to-capture-xhr-actions) — *"We offer special support for Angular 2–16"*, *"For Angular 17+, additional configuration is required"*, *"As Angular 17 uses esbuild instead of Webpack by default, the RUM JavaScript can no longer automatically instrument Angular"*; [Upgrade Real User Monitoring (DT docs)](https://docs.dynatrace.com/latest/best-practices/upgrade-digital-experience-monitoring/upgrade-rum) — *"Web frontends use view-based analysis to track soft navigations and virtual page transitions in SPAs"*.</sub>
 
 ```dql
 // Compare action types across applications — identify SPA vs traditional apps
@@ -252,15 +252,15 @@ The `dtrum` calls above are the RUM Classic JavaScript API. In the New RUM model
 
 On New RUM, create such actions with the New RUM JavaScript API: user actions *"are available through the dynatrace.userActions namespace"*, for example `const userAction = dynatrace?.userActions?.create({ customName: "Checkout - Payment Step" });`, then `userAction?.complete();` when the step ends: *"By default, `completeAutomatically` is `false` for API-created user actions, so you must call `complete()` explicitly."* The package documents it as experimental: *"The User Actions API is experimental and may change in future releases."*
 
-> <sub>**Sources:** [User actions — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events/user-actions) — *"The user action was reported via the Dynatrace API."*; [New RUM JavaScript API (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/web-frontends/new-javascript-api) — *"All are available through the dynatrace.userActions namespace."*; [User Actions API (@dynatrace/rum-javascript-sdk docs, jsDelivr)](https://cdn.jsdelivr.net/npm/@dynatrace/rum-javascript-sdk/docs/3-useractions.md) — *"The User Actions API is experimental and may change in future releases."*</sub>
+> <sub>**Sources:** [User actions — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events-user-actions) — *"The user action was reported via the Dynatrace API."*; [New RUM JavaScript API (DT docs)](https://docs.dynatrace.com/latest/observe/digital-experience/web-frontends/new-javascript-api) — *"All are available through the dynatrace.userActions namespace."*; [User Actions API (@dynatrace/rum-javascript-sdk docs, jsDelivr)](https://cdn.jsdelivr.net/npm/@dynatrace/rum-javascript-sdk/docs/3-useractions.md) — *"The User Actions API is experimental and may change in future releases."*</sub>
 
 > **Naming on New RUM (SaaS 1.348, rollout from 10/12/2026, staged).** On the latest Dynatrace you can name and group RUM user actions, errors, pages and views with OpenPipeline rules, or report the names from your frontend. Events are grouped by name, so a naming rule decides which events are analysed and alerted on together. The naming rules above are the RUM Classic settings, and they remain the working path for RUM Classic applications.
 >
-> <sub>**Sources:** [What's new in SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"You can now customize how Dynatrace names RUM user actions, errors, pages, and views with OpenPipeline rules or by reporting names from your frontend."*, *"Because events are grouped by name, you can combine them into a single group or split them into finer ones"*; re-read 11/11/2026.</sub>
+> <sub>**Sources:** [What's new in SaaS 1.348 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-348) — *"You can now customize how Dynatrace names RUM user actions, errors, pages, and views with OpenPipeline rules or by reporting names from your frontend."*, *"Because events are grouped by name, you can combine them into a single group or split them into finer ones"*; re-read 11/11/2026.</sub>
 
 > **Which field carries the grouped page name.** The semantic dictionary describes `page.name` as *"An identifier for grouping pages (human-readable version of page.id). The value is automatically calculated by Dynatrace from page.detected_name."* Dynatrace's own DQL examples group pages by it (`by: {page.name}`). The page queries in this series group by `page.detected_name`, the value `page.name` is calculated from. To group by the calculated name, use `by: {page = coalesce(page.name, page.detected_name)}`: `page.name` can be empty on some page summaries (it was on part of them on the validation tenant, 12/08/2026), and grouping by `page.name` alone puts those in one empty row.
 >
-> <sub>**Sources:** [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events) — *"The value is automatically calculated by Dynatrace from page.detected_name."*; [Monitor web performance with DQL (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/analyze-and-alert/rum-dql-web-performance) — `summarize LCP = percentile(web_vitals.largest_contentful_paint, 75), by: {page.name}`.</sub>
+> <sub>**Sources:** [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events) — *"The value is automatically calculated by Dynatrace from page.detected_name."*; [Monitor web performance with DQL (DT docs)](https://docs.dynatrace.com/latest/observe/digital-experience/analyze-and-alert/rum-dql-web-performance) — `summarize LCP = percentile(web_vitals.largest_contentful_paint, 75), by: {page.name}`.</sub>
 
 <a id="xhr-fetch-monitoring"></a>
 
@@ -279,7 +279,7 @@ Out of the box, RUM Classic captures page loads; XHR actions are something you a
 
 Application settings → **Capturing > Async web requests and SPAs** → **Generic support** → **Capture fetch() requests** (and **Capture XmlHttpRequest (XHR)** for XHR-based calls)
 
-> <sub>**Sources:** [Configure Real User Monitoring Classic to capture XHR actions (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/web-applications/initial-setup/configure-dynatrace-real-user-monitoring-to-capture-xhr-actions) — *"When you activate XHR-action support, you add visibility into each kind of user interaction, not just the regular page loads that are captured by default."*</sub>
+> <sub>**Sources:** [Configure Real User Monitoring Classic to capture XHR actions (DT docs)](https://docs.dynatrace.com/classic/observe/rum/set-up/configure-dynatrace-real-user-monitoring-to-capture-xhr-actions) — *"When you activate XHR-action support, you add visibility into each kind of user interaction, not just the regular page loads that are captured by default."*</sub>
 
 ```dql
 // Unit trap (08/12/2026): New RUM timing fields such as lcp.start_time and ttfb.value
@@ -476,11 +476,11 @@ When hybrid monitoring is enabled, the Mobile OneAgent SDK sets a **`dtAdk` cook
 
 > **Important:** Only add your own domains to `domains` / `DTXSetCookiesForDomain`. Never instrument third-party WebViews (e.g., OAuth login pages, payment providers) — this can break functionality and violate privacy policies.
 
-> <sub>**Sources:** [Instrument hybrid apps (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-hybrid-app) — *"configuration keys to allow OneAgent to pass cookies to WKWebView and domains specified in your app's Info.plist file"*.</sub>
+> <sub>**Sources:** [Instrument hybrid apps (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/instrument-hybrid-app) — *"configuration keys to allow OneAgent to pass cookies to WKWebView and domains specified in your app's Info.plist file"*.</sub>
 
 > **RUM JavaScript joins mobile-controlled sessions (OneAgent 1.349, published 11/05/2026, staged rollout from 11/09/2026).** RUM JavaScript can now take part in a session that the mobile agent controls, so a WebView's web events and the app's native events can be correlated into one session on the latest Dynatrace. Check that 1.349 has reached both your tenant and the RUM JavaScript your WebView pages load. Until it has, the `dtAdk` correlation described above is the working path.
 >
-> <sub>**Sources:** [What's new in OneAgent 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349) — *"The RUM JavaScript now supports sessions controlled by the mobile agent, allowing you to correlate user sessions between your mobile and web app."*; re-read 11/11/2026.</sub>
+> <sub>**Sources:** [What's new in OneAgent 1.349 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-349) — *"The RUM JavaScript now supports sessions controlled by the mobile agent, allowing you to correlate user sessions between your mobile and web app."*; re-read 11/11/2026.</sub>
 >
 > **RUM on Grail for hybrid and WebView apps (Mobile Agent 8.353 with RUM JavaScript 1.353.2, rollout from 12/15/2026).** *"Starting with Mobile Agent 8.353 and JavaScript Agent 1.353.2, RUM on Grail supports Cordova, Ionic, and Capacitor apps along with native apps using a WebView."* Verify both versions have reached your apps before relying on it. Until then, the hybrid setup above remains the working path.
 >
@@ -591,12 +591,12 @@ In this notebook, we covered:
 
 ### References
 
-- [User actions in RUM Classic (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/rum-concepts/user-actions)
-- [Android mobile frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android)
-- [Web applications in RUM Classic (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/web-applications)
-- [Link cross-origin XHR user actions and their distributed traces (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/web-applications/initial-setup/link-cross-origin-xhrs)
-- [Customize RUM with the JavaScript API (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/web-applications/additional-configuration/customize-rum)
-- [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events) — *"Used for internal optimization when storing the data and not intended for query usage."*
+- [User actions in RUM Classic (DT docs)](https://docs.dynatrace.com/classic/observe/rum/rum-concepts/user-actions)
+- [Android mobile frontends (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/android/01-initial-setup)
+- [Web applications in RUM Classic (DT docs)](https://docs.dynatrace.com/classic/observe/rum)
+- [Link cross-origin XHR user actions and their distributed traces (DT docs)](https://docs.dynatrace.com/classic/observe/rum/set-up/link-cross-origin-xhrs)
+- [Customize RUM with the JavaScript API (DT docs)](https://docs.dynatrace.com/classic/observe/rum/configure/customize-rum)
+- [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events) — *"Used for internal optimization when storing the data and not intended for query usage."*
 
 ---
 

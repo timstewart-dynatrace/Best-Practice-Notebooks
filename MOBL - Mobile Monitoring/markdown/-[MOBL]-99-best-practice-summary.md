@@ -54,7 +54,7 @@ Best practices for installing and configuring the Dynatrace mobile SDK across iO
 | 10 | For React Native: re-run `npx instrumentDynatrace` after config changes | Changing `dynatrace.config.js` does not auto-apply; the instrument command must re-run | **Critical** | MOBL-04 |
 | 11 | Verify both platforms report for cross-platform apps | Group `user.sessions` by `os.name` and confirm both Android and iOS sessions appear; list frontends with `smartscapeNodes "FRONTEND" \| filter frontend.type == "mobile"`. Classic equivalent: `fetch dt.entity.mobile_application, from:-30d` -- **not** `dt.entity.device_application`, which does not exist and returns zero rows | **Critical** | MOBL-04 |
 
-> <sub>**Sources:** [enable-rum-for-android-frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-01-initial-setup/enable-rum-for-android-frontends) and [enable-rum-for-ios-frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-01-initial-setup/enable-rum-for-ios-frontends) (row 0) — *"Under Enablement and cost control , turn on RUM ."*, *"user actions require OneAgent for iOS version 8.343+"*; [04-privacy-and-data-collection (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/flutter/04-privacy-and-data-collection) (row 9) — *"User opt-in mode is optional. Without it, the agent collects data and reports crashes by default, without requiring user consent."*; [dynatrace-auto-instrumentation-for-ios (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/ios-instrumentation/dynatrace-auto-instrumentation-for-ios) (row 3) — *"CocoaPods is deprecated. The CocoaPods Specs repository is read-only as of December 2026, so Dynatrace no longer publishes new versions of OneAgent for iOS to CocoaPods, including hotfixes and critical updates."*, *"If your app still uses CocoaPods, migrate to Swift Package Manager"*</sub>
+> <sub>**Sources:** [enable-rum-for-android-frontends (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/android/enable-rum-for-android-frontends) and [enable-rum-for-ios-frontends (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/ios/enable-rum-for-ios-frontends) (row 0) — *"Under Enablement and cost control , turn on RUM ."*, *"user actions require OneAgent for iOS version 8.343+"*; [04-privacy-and-data-collection (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/flutter/04-privacy-and-data-collection) (row 9) — *"User opt-in mode is optional. Without it, the agent collects data and reports crashes by default, without requiring user consent."*; [dynatrace-auto-instrumentation-for-ios (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/ios-instrumentation/dynatrace-auto-instrumentation-for-ios) (row 3) — *"CocoaPods is deprecated. The CocoaPods Specs repository is read-only as of December 2026, so Dynatrace no longer publishes new versions of OneAgent for iOS to CocoaPods, including hotfixes and critical updates."*, *"If your app still uses CocoaPods, migrate to Swift Package Manager"*</sub>
 
 <a id="crash-reporting-symbolication"></a>
 
@@ -262,10 +262,10 @@ Mandatory patterns and filters for querying mobile data in Grail.
 ## References
 
 - [Dynatrace Mobile Monitoring Documentation](https://docs.dynatrace.com/latest/observe/mobile/mobile-frontends)
-- [iOS SDK Integration Guide](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/instrumentation/get-started-with-ios-monitoring)
-- [Instrument Android apps (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app)
-- [Session Replay for Mobile](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic)
-- [Mobile SDK Privacy Settings](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/additional-configuration/configure-rum-privacy-mobile)
+- [iOS SDK Integration Guide](https://docs.dynatrace.com/classic/observe/mobile/ios-instrumentation/get-started-with-ios-monitoring)
+- [Instrument Android apps (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/instrument-android-app)
+- [Session Replay for Mobile](https://docs.dynatrace.com/classic/observe/session-replay)
+- [Mobile SDK Privacy Settings](https://docs.dynatrace.com/classic/observe/mobile/configure/configure-rum-privacy-mobile)
 
 ---
 

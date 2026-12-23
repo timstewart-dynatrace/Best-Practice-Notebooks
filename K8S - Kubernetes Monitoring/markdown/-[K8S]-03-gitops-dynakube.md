@@ -1,6 +1,6 @@
 # K8S-03: GitOps for DynaKube
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 3 of 14 | **Created:** January 2026 | **Last Updated:** 12/15/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 3 of 14 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Managing DynaKube with ArgoCD and Flux
 GitOps enables declarative, version-controlled management of your Dynatrace monitoring configuration. This notebook covers integrating DynaKube with popular GitOps tools: ArgoCD and Flux.
@@ -27,7 +27,7 @@ GitOps enables declarative, version-controlled management of your Dynatrace moni
 | **Git Repository** | Write access for configuration |
 | **Kubernetes** | Dynatrace Operator installed |
 | **Knowledge** | Familiarity with K8S-02: DynaKube Deployment |
-| **Grail read permissions** | To run the DQL cells: `storage:events:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
+| **Grail read permissions** | To run the DQL cells: `storage:events:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="gitops-principles-for-observability"></a>
 ## 1. GitOps Principles for Observability
@@ -122,10 +122,10 @@ spec:
 > |------------|-----|
 > | **Do not pin below 1.4.1** | Operator 1.3.0 through 1.4.0 are inside the CSI driver liveness-probe crash-loop window; 1.4.1 adjusted the probe parameters. See K8S-09 §2. This is a crash-loop floor, not a supported pin: 1.4.x reached end of support on December 1, 2026 ([Dynatrace Operator end of support (DT docs)](https://docs.dynatrace.com/latest/news/end-of-support-news/dynatrace-operator): *"Each Dynatrace Operator version is supported for 1 year after its release."*), so pin a version still inside its support window. |
 > | **Skip 1.10.0** | The [v1.10.0 release (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/releases/tag/v1.10.0) says *"We strongly recommend skipping this release and waiting for v1.10.1"* (auto-update defect), and it is now flagged `prerelease: true` on the GitHub releases page — a signal you can verify yourself before pinning. Fixed in 1.10.1. |
-> | **1.11.1 is the newest release** (10/22/2026) | A patch on 1.11.0. [Operator 1.11.1 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-1): *"Fixed a security vulnerability (CVE-2026-111943) by updating the Go version used to build Dynatrace Operator to 1.27.3."* 1.11.0 (10/01/2026) removes DynaKube `v1beta4` from the CRD — a manifest still declaring it fails to apply after the upgrade — and adds image-volume injection and `spec.kubernetesMonitoring`. Move every DynaKube manifest in Git to `v1beta6` *before* bumping this pin, and read the notes of each minor version you cross (K8S-02 §8). |
-> | **1.10.4 is the validated pin in this series** | Released October 22, 2026. **1.10.3** (October 15, 2026) fixed the CSI driver cleanup that could delete OneAgent code modules still in use by running pods (K8S-09 §2; the Helm chart enables the CSI driver by default), and **1.10.4** fixes CVE-2026-111943 — its release notes say *"We recommend that you upgrade to this version."* [1.10.4 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-4) is *"released only on GitHub (Helm and manifests)"*; OperatorHub and cloud-marketplace installs get the same fix in 1.11.1. It also carries the 1.10.2 fixes (July 30, 2026): a workload/namespace **tagging-precedence regression** (subsequent matching rules used to overwrite earlier ones; now only the *first* matching rule per key applies — a behaviour change, see K8S-10), a `dynatrace-webhook` `CrashLoopBackOff` under the gVisor runtime class, injected pods hanging on the OneAgent-binary download (timeout raised to 15 minutes), and it now logs metadata-enrichment rules it cannot apply instead of dropping them silently. |
+> | **1.11.1 is the newest release** (10/22/2026) | A patch on 1.11.0. [Operator 1.11.1 (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-11-1): *"Fixed a security vulnerability (CVE-2026-111943) by updating the Go version used to build Dynatrace Operator to 1.27.3."* 1.11.0 (10/01/2026) removes DynaKube `v1beta4` from the CRD — a manifest still declaring it fails to apply after the upgrade — and adds image-volume injection and `spec.kubernetesMonitoring`. Move every DynaKube manifest in Git to `v1beta6` *before* bumping this pin, and read the notes of each minor version you cross (K8S-02 §8). |
+> | **1.10.4 is the validated pin in this series** | Released October 22, 2026. **1.10.3** (October 15, 2026) fixed the CSI driver cleanup that could delete OneAgent code modules still in use by running pods (K8S-09 §2; the Helm chart enables the CSI driver by default), and **1.10.4** fixes CVE-2026-111943 — its release notes say *"We recommend that you upgrade to this version."* [1.10.4 (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-10-4) is *"released only on GitHub (Helm and manifests)"*; OperatorHub and cloud-marketplace installs get the same fix in 1.11.1. It also carries the 1.10.2 fixes (July 30, 2026): a workload/namespace **tagging-precedence regression** (subsequent matching rules used to overwrite earlier ones; now only the *first* matching rule per key applies — a behaviour change, see K8S-10), a `dynatrace-webhook` `CrashLoopBackOff` under the gVisor runtime class, injected pods hanging on the OneAgent-binary download (timeout raised to 15 minutes), and it now logs metadata-enrichment rules it cannot apply instead of dropping them silently. |
 > | **Earlier 1.10.x pins keep running** | Estates move GitOps pins on their own cadence. 1.10.1 and 1.10.2 still fix the 1.10.0 defects, but lack the CSI cleanup and CVE fixes; 1.10.1 is also subject to the OpenShift-manifest caveat in K8S-09 §2. Read the K8S-10 tagging note before bumping a cluster whose enrichment relies on last-rule-wins ordering. |
-> | **Below 1.6.0 cannot upgrade directly** | [Operator 1.11.0 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-0): *"Minimum operator version required for direct upgrade: 1.6.0"* — older clusters step through intermediate versions. |
+> | **Below 1.6.0 cannot upgrade directly** | [Operator 1.11.0 (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-11-0): *"Minimum operator version required for direct upgrade: 1.6.0"* — older clusters step through intermediate versions. |
 >
 > Pin an exact version rather than a range for the operator itself — an operator upgrade can change chart *defaults* (see K8S-02 §8), and a range lets that happen without a Git commit to review.
 
@@ -547,8 +547,8 @@ In this notebook, you learned:
 
 ## References
 
-- [Set up Dynatrace on Kubernetes (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s)
-- [DynaKube parameters (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters)
+- [Set up Dynatrace on Kubernetes (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s)
+- [DynaKube parameters (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-reference/dynakube-parameters)
 - [Dynatrace Operator releases (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/releases)
 - [Dynatrace Operator Helm chart (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/blob/main/config/helm/chart/default/values.yaml)
 - [ArgoCD documentation (argoproj.io)](https://argo-cd.readthedocs.io/en/stable/)

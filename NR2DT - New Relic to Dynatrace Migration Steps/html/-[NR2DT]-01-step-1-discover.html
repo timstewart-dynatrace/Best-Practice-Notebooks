@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NR2DT-01: Step 1 — Discover</h1>
 <blockquote>
-<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 1 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
+<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 1 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> produce a complete inventory of the source New Relic account, a translation-confidence report, and a defensible effort estimate. Nothing else moves until discovery is complete.</p>
@@ -162,7 +162,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </ol>
 <p><strong>Engine impact:</strong> before each engagement, confirm that your version of the migration tool handles the API 1.337 removals (Entity API <code>attributes</code>, Event API <code>metadata</code>).</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent">Primary Grail tags on OneAgent (DT docs)</a> — <em>&quot;Primary Grail field and tag enrichment requires OneAgent version 1.333+.&quot;</em>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-337">What's new in Dynatrace SaaS 1.337 (DT docs)</a> — <em>&quot;You can now use the OTel service.name attribute to customize the name of SDv1 services.&quot;</em>, read 11/03/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent">Primary Grail tags on OneAgent (DT docs)</a> — <em>&quot;Primary Grail field and tag enrichment requires OneAgent version 1.333+.&quot;</em>, <a href="https://docs.dynatrace.com/latest/news/saas/sprint-337">What's new in Dynatrace SaaS 1.337 (DT docs)</a> — <em>&quot;You can now use the OTel service.name attribute to customize the name of SDv1 services.&quot;</em>, read 11/03/2026.</sub></p>
 </blockquote>
 <hr />
 <hr />
@@ -282,7 +282,7 @@ pip install -r requirements.txt
 cp .env.example .env  # populate NEW_RELIC_* and DYNATRACE_* vars
 </code></pre>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.newrelic.com/docs/apis/intro-apis/new-relic-api-keys/">New Relic API keys (New Relic docs)</a>, <a href="https://docs.dynatrace.com/docs/dynatrace-api/basics/dynatrace-api-authentication">Tokens and authentication (DT docs)</a>, <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/config/settings.py">config/settings.py @ 78cbfce (tool repo, GitHub)</a>, read 10/05/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.newrelic.com/docs/apis/intro-apis/new-relic-api-keys/">New Relic API keys (New Relic docs)</a>, <a href="https://docs.dynatrace.com/latest/reference/api-basics/api-authentication">Tokens and authentication (DT docs)</a>, <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/config/settings.py">config/settings.py @ 78cbfce (tool repo, GitHub)</a>, read 10/05/2026.</sub></p>
 </blockquote>
 <p><a id="inventory"></a></p>
 <h2>3. Run the Inventory</h2>

@@ -1,6 +1,6 @@
 # OPLOGS-04: Buckets & Data Governance
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 4 of 8 | **Created:** December 2025 | **Last Updated:** 12/21/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 4 of 8 | **Created:** December 2025 | **Last Updated:** 12/22/2026
 
 ## Strategic Storage Management for OpenPipeline Logs
 This notebook covers Grail bucket architecture, retention policies, routing configuration, access control, and cost optimization strategies.
@@ -27,7 +27,7 @@ This notebook covers Grail bucket architecture, retention policies, routing conf
 ## Prerequisites
 
 - ✅ Access to a Dynatrace environment with log data
-- ✅ Permissions to run the DQL cells: `storage:logs:read`, `storage:system:read` (`dt.system.events`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements))
+- ✅ Permissions to run the DQL cells: `storage:logs:read`, `storage:system:read` (`dt.system.events`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements))
 - ✅ Understanding of OpenPipeline basics (OPLOGS-01 to OPLOGS-03)
 - ✅ Admin access for bucket configuration (optional)
 
@@ -237,7 +237,7 @@ A **route** sends a record to a **pipeline**; the **bucket** is chosen inside th
 2. Order processors from specific to general
 3. A last processor with condition `true` makes the fallback explicit; in community practice, records that match none land in the default bucket
 
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — Bucket assignment stage: *"Assign records to the best-fit bucket."*, executed *first match only*.</sub>
+> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — Bucket assignment stage: *"Assign records to the best-fit bucket."*, executed *first match only*.</sub>
 
 ```dql
 // Preview routing decision logic over the whole hour (the summarize bounds the output;
@@ -295,7 +295,7 @@ ALLOW storage:buckets:read WHERE storage:bucket-name="audit_logs";
 ALLOW storage:logs:read WHERE storage:bucket-name="audit_logs";
 ```
 
-> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"All bucket permissions need to start with storage:buckets:read"*, [Manage IAM policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-mgt) — *"Go to Account Management > Identity & access management > Policy management."*</sub>
+> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"All bucket permissions need to start with storage:buckets:read"*, [Manage IAM policies (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-mgt) — *"Go to Account Management > Identity & access management > Policy management."*</sub>
 
 ```dql
 // Identify sensitive data patterns for access control planning
@@ -335,7 +335,7 @@ On a validation tenant (10/23/2026, a 15-minute window with four populated log b
 
 Measure on your own data. The `scannedBytes` value in the query metadata is the number to compare.
 
-> <sub>**Sources:** [Anomaly Detection DQL optimization guide (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app/anomaly-detection-dql-optimization) — *"By applying a bucket filter, you can direct Grail to analyze only the specific storage locations where the relevant data is expected, instead of scanning the entire storage."*</sub>
+> <sub>**Sources:** [Anomaly Detection DQL optimization guide (DT docs)](https://docs.dynatrace.com/latest/best-practices/intelligence/anomaly-detection-dql-optimization) — *"By applying a bucket filter, you can direct Grail to analyze only the specific storage locations where the relevant data is expected, instead of scanning the entire storage."*</sub>
 
 **✅ Efficient - targets specific bucket:**
 ```
@@ -465,7 +465,7 @@ fetch logs, from: now() - 24h
 4. **Don't create more buckets than you can operate** - up to 250 custom buckets are allowed by default (default buckets don't count, and more capacity can be requested), so the limit is rarely the constraint; operability is
 5. **Don't skip access controls** - security risk
 
-> <sub>**Sources:** [partition-data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data) — *"you can configure up to 250 custom buckets by default"*, *"default buckets don't count against this limit"*, *"you can request additional capacity"*</sub>
+> <sub>**Sources:** [partition-data (DT docs)](https://docs.dynatrace.com/latest/operate/setup/partition-data) — *"you can configure up to 250 custom buckets by default"*, *"default buckets don't count against this limit"*, *"you can request additional capacity"*</sub>
 
 ```dql
 // Weekly bucket health check query
@@ -516,11 +516,11 @@ Continue to **OPLOGS-05: Querying & Parsing** to learn advanced DQL techniques f
 
 <a id="references"></a>
 ## 📚 References
-- [Use Grail buckets to partition data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data)
-- [Configure data storage and retention for logs (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-bucket-assignment)
-- [Data retention periods (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/data-retention-periods)
-- [Working with policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies)
-- [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail)
+- [Use Grail buckets to partition data (DT docs)](https://docs.dynatrace.com/latest/operate/setup/partition-data)
+- [Configure data storage and retention for logs (DT docs)](https://docs.dynatrace.com/latest/ingest/logs/lma-bucket-assignment)
+- [Data retention periods (DT docs)](https://docs.dynatrace.com/latest/administer/data-privacy/data-retention-periods)
+- [Working with policies (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies)
+- [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail)
 - [Log Analytics overview (DT docs)](https://docs.dynatrace.com/latest/administer/license/log-analytics)
 - [Log Management & Analytics consumption (DT docs)](https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption)
 

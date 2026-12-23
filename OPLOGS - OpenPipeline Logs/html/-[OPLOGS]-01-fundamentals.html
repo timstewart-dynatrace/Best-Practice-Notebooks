@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-01: OpenPipeline Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 1 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/21/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 1 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Understanding the Unified Data Ingestion Framework</h2>
 <p>This notebook introduces OpenPipeline, Dynatrace's unified data processing framework for logs, traces, metrics, and events.</p>
@@ -178,7 +178,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h2>Prerequisites</h2>
 <ul>
 <li>✅ Access to a Dynatrace environment with log data</li>
-<li>✅ Permissions to run the DQL cells: <code>storage:logs:read</code> and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a>)</li>
+<li>✅ Permissions to run the DQL cells: <code>storage:logs:read</code> and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a>)</li>
 <li>✅ DQL query permissions (viewer role minimum)</li>
 <li>✅ Basic understanding of log management concepts</li>
 </ul>
@@ -241,7 +241,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-classic-log-processing">Log processing with classic pipeline (DT docs)</a> — <em>&quot;Log processing occurs as log data arrives in the Dynatrace SaaS environment and before it is written to disk (stored).&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/logs/lma-classic-log-processing">Log processing with classic pipeline (DT docs)</a> — <em>&quot;Log processing occurs as log data arrives in the Dynatrace SaaS environment and before it is written to disk (stored).&quot;</em></sub></p>
 </blockquote>
 <p><a id="openpipeline-architecture"></a></p>
 <h2>2. OpenPipeline Architecture</h2>
@@ -272,7 +272,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 -->
 <blockquote>
 <p><strong>Stage model (verified 09/24/2026):</strong> data flows Ingest → Routing → pipeline → Storage. Inside a pipeline, per <em>Pipelines in OpenPipeline</em>, &quot;The sequence of stages is fixed for all pipelines and cannot be modified.&quot; Masking, dropping, parsing and transformation are processors in the first stage, <strong>Processing</strong>; <strong>Bucket assignment</strong> comes seventh, and <strong>Metric extraction</strong>, <strong>Alerts</strong> (Davis before SaaS 1.351) and <strong>Data extraction</strong> run after it. The diagram shows all ten stages in that order; stages 4–7 run only the first matching processor.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines">Pipelines in OpenPipeline (DT docs)</a> — <em>&quot;The sequence of stages is fixed for all pipelines and cannot be modified.&quot;</em>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-351">What's new in SaaS 1.351 (DT docs)</a> — <em>&quot;The Davis stage is now called Alerts stage&quot;</em>; <em>&quot;The Davis events processor is now called Alerts processor&quot;</em>; <em>&quot;The change affects names in the UI only.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Processing in OpenPipeline (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines">Pipelines in OpenPipeline (DT docs)</a> — <em>&quot;The sequence of stages is fixed for all pipelines and cannot be modified.&quot;</em>, <a href="https://docs.dynatrace.com/latest/news/saas/sprint-351">What's new in SaaS 1.351 (DT docs)</a> — <em>&quot;The Davis stage is now called Alerts stage&quot;</em>; <em>&quot;The Davis events processor is now called Alerts processor&quot;</em>; <em>&quot;The change affects names in the UI only.&quot;</em></sub></p>
 </blockquote>
 <p><a id="exploring-your-openpipeline-data"></a></p>
 <h2>3. Exploring Your OpenPipeline Data</h2>
@@ -500,7 +500,7 @@ fetch logs, from: bin(now(), 1h) - 24h, to: bin(now(), 1h)
 <p>SaaS 1.351 renamed stage 9 and its processor in the UI only (staged rollout from 11/11/2026): tenants not yet upgraded still show the <strong>Davis</strong> stage and the <strong>Davis event</strong> processor.</p>
 <p>Masking, dropping and parsing are not separate stages: they are processors in stage 1, and within a stage they run in the order you place them. Storage in the chosen Grail bucket happens after the pipeline, so a record's retention is set by stage 7 — which is also why the extraction stages (8–10) still see records assigned to <strong>No storage assignment</strong>.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines">Pipelines in OpenPipeline (DT docs)</a> — <em>&quot;each processor output becomes the input for the next one&quot;</em>, <a href="https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/processing-examples">OpenPipeline processing examples (DT docs)</a> — <em>&quot;The record continues through all pipeline stages, including metric extraction, and is not stored only at the end.&quot;</em>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-351">What's new in SaaS 1.351 (DT docs)</a> — <em>&quot;The Davis stage is now called Alerts stage&quot;</em>; <em>&quot;The Davis events processor is now called Alerts processor&quot;</em>; <em>&quot;The change affects names in the UI only.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines">Pipelines in OpenPipeline (DT docs)</a> — <em>&quot;each processor output becomes the input for the next one&quot;</em>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/use-cases/processing-examples">OpenPipeline processing examples (DT docs)</a> — <em>&quot;The record continues through all pipeline stages, including metric extraction, and is not stored only at the end.&quot;</em>, <a href="https://docs.dynatrace.com/latest/news/saas/sprint-351">What's new in SaaS 1.351 (DT docs)</a> — <em>&quot;The Davis stage is now called Alerts stage&quot;</em>; <em>&quot;The Davis events processor is now called Alerts processor&quot;</em>; <em>&quot;The change affects names in the UI only.&quot;</em></sub></p>
 </blockquote>
 <p><a id="environment-summary"></a></p>
 <h2>7. Environment Summary</h2>
@@ -540,13 +540,13 @@ fetch logs, from: now() - 1h
 <p><a id="references"></a></p>
 <h2>📚 References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/platform/openpipeline">OpenPipeline (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail">Grail (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language">Dynatrace Query Language (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-via-api/lma-log-data-transformation">Automatic log enrichment (DT docs)</a> — <em>&quot;a status attribute is created with a value that is a sum of loglevel values based on the following grouping&quot;</em></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-via-api">Log ingestion API (DT docs)</a> — client retries with exponential backoff, ActiveGate disk-queue buffering, <code>503 Usable space limit reached</code></li>
-<li><a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/log-monitoring-v2/post-ingest-logs">Log Monitoring API v2 - POST ingest logs (DT docs)</a> — HTTP 204 success (no body); each response code marked retryable or not</li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow">OpenPipeline (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Processing in OpenPipeline (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/dynatrace-grail">Grail (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language">Dynatrace Query Language (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-logs/lma-log-data-transformation">Automatic log enrichment (DT docs)</a> — <em>&quot;a status attribute is created with a value that is a sum of loglevel values based on the following grouping&quot;</em></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-logs/lma-log-ingestion-via-api">Log ingestion API (DT docs)</a> — client retries with exponential backoff, ActiveGate disk-queue buffering, <code>503 Usable space limit reached</code></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/logs/logs-ingest-post">Log Monitoring API v2 - POST ingest logs (DT docs)</a> — HTTP 204 success (no body); each response code marked retryable or not</li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

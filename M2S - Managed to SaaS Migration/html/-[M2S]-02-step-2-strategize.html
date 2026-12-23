@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-02: Step 2 — Strategize: Define Your Migration Approach</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 2 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Strategize | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 2 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Strategize | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <p>With your discovery complete, it's time to turn inventory into action. This notebook helps you select a migration approach, sequence your operations, assess risks, and build a timeline that earns stakeholder confidence.</p>
 <blockquote>
@@ -622,7 +622,7 @@ For environments where SVG doesn't render
 </tbody>
 </table>
 <blockquote>
-<p><strong>Important:</strong> Steps 4 and 5 are where the <a href="https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant">SaaS Upgrade Assistant</a> does the heavy lifting. Export from Managed, upload to SaaS, review, and deploy — most configurations migrate automatically.</p>
+<p><strong>Important:</strong> Steps 4 and 5 are where the <a href="https://docs.dynatrace.com/managed/best-practices/saas-upgrade-assistant/overview">SaaS Upgrade Assistant</a> does the heavy lifting. Export from Managed, upload to SaaS, review, and deploy — most configurations migrate automatically.</p>
 </blockquote>
 <h3>Critical Dependencies</h3>
 <table>
@@ -669,7 +669,7 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td><strong>Contract alignment</strong></td>
-<td>Confirm the Managed license model: host units or the Dynatrace Platform Subscription (DPS). A Managed account can be on DPS too: <em>&quot;With DPS for Hybrid, you can share one Dynatrace Platform Subscription (DPS) license with any combination of Managed and SaaS accounts.&quot;</em> (<a href="https://docs.dynatrace.com/docs/license/dps-for-hybrid">DPS for Hybrid (DT docs)</a>)</td>
+<td>Confirm the Managed license model: host units or the Dynatrace Platform Subscription (DPS). A Managed account can be on DPS too: <em>&quot;With DPS for Hybrid, you can share one Dynatrace Platform Subscription (DPS) license with any combination of Managed and SaaS accounts.&quot;</em> (<a href="https://docs.dynatrace.com/latest/administer/license/dps-for-hybrid">DPS for Hybrid (DT docs)</a>)</td>
 </tr>
 <tr>
 <td><strong>Timing</strong></td>
@@ -777,11 +777,11 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td><strong>SSO federation</strong></td>
-<td>Dynatrace documents <strong>SAML 2.0</strong> federation (plus SCIM provisioning) for SaaS, and LDAP directories via SCIM (<a href="https://docs.dynatrace.com/managed/upgrade/up-information">Pre-upgrade information (DT docs)</a>: <em>&quot;SSO with SAML/SCIM; LDAP via SCIM&quot;</em>) — confirm your IdP can federate via SAML</td>
+<td>Dynatrace documents <strong>SAML 2.0</strong> federation (plus SCIM provisioning) for SaaS, and LDAP directories via SCIM (<a href="https://docs.dynatrace.com/managed/best-practices/up-information">Pre-upgrade information (DT docs)</a>: <em>&quot;SSO with SAML/SCIM; LDAP via SCIM&quot;</em>) — confirm your IdP can federate via SAML</td>
 </tr>
 <tr>
 <td><strong>Outbound email (SMTP)</strong></td>
-<td>SaaS sends email only through the Dynatrace email service, no custom SMTP (<a href="https://docs.dynatrace.com/managed/upgrade/up-information">Pre-upgrade information (DT docs)</a>) — route to an internal relay via a webhook or Workflow action if required</td>
+<td>SaaS sends email only through the Dynatrace email service, no custom SMTP (<a href="https://docs.dynatrace.com/managed/best-practices/up-information">Pre-upgrade information (DT docs)</a>) — route to an internal relay via a webhook or Workflow action if required</td>
 </tr>
 <tr>
 <td><strong>API token rotation</strong></td>
@@ -1180,7 +1180,7 @@ fetch dt.davis.problems, from:-24h
 <h2>8. The 90/10 Rule</h2>
 <p>In community practice, migration teams describe a consistent pattern — treat the numbers as a planning heuristic, not a Dynatrace figure:</p>
 <blockquote>
-<p><strong>Most configuration migrates through the <a href="https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant">SaaS Upgrade Assistant</a>; the small remainder takes most of the manual effort.</strong> The &quot;90/10&quot; shorthand is folklore, not a documented ratio — your own Upgrade Assistant review screen gives the real split.</p>
+<p><strong>Most configuration migrates through the <a href="https://docs.dynatrace.com/managed/best-practices/saas-upgrade-assistant/overview">SaaS Upgrade Assistant</a>; the small remainder takes most of the manual effort.</strong> The &quot;90/10&quot; shorthand is folklore, not a documented ratio — your own Upgrade Assistant review screen gives the real split.</p>
 </blockquote>
 <h3>What Typically Migrates Through the Upgrade Assistant</h3>
 <table>

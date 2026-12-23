@@ -1,6 +1,6 @@
 # IAM-01: IAM Governance Foundations
 
-> **Series:** IAM — IAM Administration | **Notebook:** 1 of 12 | **Created:** January 2026 | **Last Updated:** 12/17/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 1 of 12 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Building a Strong Foundation for Identity Management
 Effective IAM governance is the cornerstone of enterprise security. This notebook establishes the framework for managing identities, groups, policies, and access controls in Dynatrace's Gen3 IAM system.
@@ -58,7 +58,7 @@ Choose the right isolation mechanism for your needs:
 
 > **⚠️ Key Decision:** If you need **hard data isolation** between teams (e.g., Team A can never see Team B's data), start with **record-level permissions**: set `dt.security_context` on the data and scope each team's policy binding to its value. Partition into **buckets** when the data also needs its own retention time, cost allocation or query scope — Dynatrace states buckets are not the primary access mechanism.
 >
-> <sub>**Sources:** [Partition data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data) — *"They are not intended as the primary mechanism for securing or segmenting data access."*, *"Buckets are best used for organizing data by retention time, cost allocation, or query optimization."*; [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"set the `dt.security_context` field either at the data source or in the processing pipeline."*</sub>
+> <sub>**Sources:** [Partition data (DT docs)](https://docs.dynatrace.com/latest/operate/setup/partition-data) — *"They are not intended as the primary mechanism for securing or segmenting data access."*, *"Buckets are best used for organizing data by retention time, cost allocation, or query optimization."*; [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"set the `dt.security_context` field either at the data source or in the processing pipeline."*</sub>
 
 ### Why Gen3?
 
@@ -70,7 +70,7 @@ The Gen3 model provides several advantages over legacy Management Zones:
 - **Grail Integration**: Native support for Grail data lakehouse permissions
 - **Record-level Permissions**: Grail access scoped per record, e.g. by `dt.security_context`
 
-> <sub>**Sources:** [Identity and access management (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management) — *"We provide scalable, effortless, and flexible access management for the whole Dynatrace ecosystem"*</sub>
+> <sub>**Sources:** [Identity and access management (DT docs)](https://docs.dynatrace.com/latest/administer/iam-overview) — *"We provide scalable, effortless, and flexible access management for the whole Dynatrace ecosystem"*</sub>
 
 > **Note:** If you're migrating from Management Zones, see the **MZ2POL** series for migration guidance. This series assumes you're using Gen3 IAM.
 
@@ -95,7 +95,7 @@ When a user attempts an action, Dynatrace evaluates:
 
 Access is granted only if a policy allows the action — and, where a boundary is attached to that policy binding, the boundary's conditions for that permission are met. A boundary narrows only the permissions its conditions apply to: a domain the boundary has no condition for is **left unrestricted**, not blocked. When more than one boundary applies to a policy, Dynatrace evaluates each boundary separately, so two boundaries on one binding (one per domain) each leave the other domain unconditional and **widen** access — put every domain's condition in one boundary. Boundaries don't apply to `DENY` statements. Segments then filter what the user *chooses* to view; they never restrict access.
 
-> <sub>**Sources:** [Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries) — *"Only conditions added to service configuration will be applied to relative permissions."*, *"When more than one boundary applies to a policy, then effective statements are calculated for each boundary separately"*, *"Boundaries don't apply to `DENY` statements"*. **Derived:** the widening effect of two single-domain boundaries combines the first two quotes.</sub>
+> <sub>**Sources:** [Policy boundaries (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries) — *"Only conditions added to service configuration will be applied to relative permissions."*, *"When more than one boundary applies to a policy, then effective statements are calculated for each boundary separately"*, *"Boundaries don't apply to `DENY` statements"*. **Derived:** the widening effect of two single-domain boundaries combines the first two quotes.</sub>
 
 ### Policy Statement Structure
 
@@ -111,7 +111,7 @@ ALLOW storage:logs:read WHERE storage:dt.security_context = "team-a";
 
 Every statement ends with `;`. A Grail table permission such as `storage:logs:read` also needs `storage:buckets:read`.
 
-> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `storage:buckets:read`: *"Required additionally to a table permission."*</sub>
+> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `storage:buckets:read`: *"Required additionally to a table permission."*</sub>
 
 ### Three Permission Domains
 
@@ -123,7 +123,7 @@ Every statement ends with `;`. A Grail table permission such as `storage:logs:re
 
 A boundary that has no condition for one of these domains leaves that domain **unrestricted** for the policy it is bound with.
 
-> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `environment:management-zone`: *"Applies the permission on the management zone level for the specified management zone."*; [Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries) — *"Only conditions added to service configuration will be applied to relative permissions."*</sub>
+> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `environment:management-zone`: *"Applies the permission on the management zone level for the specified management zone."*; [Policy boundaries (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries) — *"Only conditions added to service configuration will be applied to relative permissions."*</sub>
 
 <a id="governance-roles-and-responsibilities"></a>
 ## 3. Governance Roles and Responsibilities
@@ -219,7 +219,7 @@ Environment access is granted by binding policies — Dynatrace's default polici
 
 > **Standard User is not a read-only policy.** It grants no reads of logs, spans, metrics, events or entities (its only table read, since 11/19/2026, is AutomationEngine records in `dt.system.events`), so on its own it shows no logs, spans or metrics; and it does grant `document:documents:write` and `document:documents:delete`. Pair it with a data-access policy (or a custom `storage:*:read` policy) for read access.
 
-> <sub>**Sources:** [dynatrace_iam_group (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/iam_group.md) — *"Possible values: `account-company-info`, `account-user-management`, `account-viewer`"*; [Default policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies) — Standard User: *"Grants access to Dynatrace environment and run Dynatrace Apps."*; All Grail data read access: *"Grants unconditional access to ALL Grail tables and to ALL Grail buckets."*; [Default policies changelog (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/default-policies/default-policies-changelog) — 2026-11-19, Standard User: *"Added to AutomationEngine section: storage:buckets:read WHERE storage:table-name = "dt.system.events", storage:system:read WHERE storage:event.provider = "AUTOMATION_ENGINE"."*</sub>
+> <sub>**Sources:** [dynatrace_iam_group (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/iam_group.md) — *"Possible values: `account-company-info`, `account-user-management`, `account-viewer`"*; [Default policies (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/default-policies) — Standard User: *"Grants access to Dynatrace environment and run Dynatrace Apps."*; All Grail data read access: *"Grants unconditional access to ALL Grail tables and to ALL Grail buckets."*; [Default policies changelog (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/default-policies/default-policies-changelog) — 2026-11-19, Standard User: *"Added to AutomationEngine section: storage:buckets:read WHERE storage:table-name = "dt.system.events", storage:system:read WHERE storage:event.provider = "AUTOMATION_ENGINE"."*</sub>
 
 <a id="centralized-vs-federated-models"></a>
 ## 5. Centralized vs Federated Models
@@ -322,7 +322,7 @@ policies:
 
 Monaco deploys account resources with its dedicated account commands — `monaco deploy` ignores them. See **IAM-04** for the full policy, boundary and group format.
 
-> <sub>**Sources:** [Monaco account configuration (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/account-configuration) — *"existing commands like `monaco deploy` ignore any account configuration that may be defined in a manifest file"*.</sub>
+> <sub>**Sources:** [Monaco account configuration (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/configuration/account-configuration) — *"existing commands like `monaco deploy` ignore any account configuration that may be defined in a manifest file"*.</sub>
 
 Benefits:
 - Full audit trail via git history
@@ -338,7 +338,7 @@ Use these queries to assess your current IAM governance posture.
 
 > **Classic and Smartscape service coverage are not the same number.** A Smartscape `SERVICE` node holds `dt.security_context` as an array (`[]` when unset), and its value *"comes from the resource level, so from each deployed instance"*; one service can aggregate instances with different contexts, so the value can change between observations. Run the Smartscape form given in the query comments next to the classic query, and look into any difference before you rely on either.
 >
-> <sub>**Sources:** [Set up Grail permissions for Services (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/services-security-context) — *"A single service entity can aggregate instances with different dt.security_context values, which is why the value on the service entity can change between observations"*.</sub>
+> <sub>**Sources:** [Set up Grail permissions for Services (DT docs)](https://docs.dynatrace.com/latest/observe/services/services-security-context) — *"A single service entity can aggregate instances with different dt.security_context values, which is why the value on the service entity can change between observations"*.</sub>
 
 The queries below use the classic `dt.entity.*` surface (each carries a Smartscape note). For the Smartscape equivalents and when to switch, see **FAQ-16: How Do I Migrate Classic Entity Selectors to Smartscape?**
 
@@ -465,9 +465,9 @@ In this notebook, you learned:
 
 ## References
 
-- [IAM Overview](https://docs.dynatrace.com/docs/manage/identity-access-management)
-- [Manage User Permissions with Policies](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies)
-- [Account Management](https://docs.dynatrace.com/docs/manage/account-management)
+- [IAM Overview](https://docs.dynatrace.com/latest/administer/iam-overview)
+- [Manage User Permissions with Policies](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies)
+- [Account Management](https://docs.dynatrace.com/latest/administer/introduction-account-management)
 
 ---
 

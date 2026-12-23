@@ -1,6 +1,6 @@
 # M2S-99: Best Practice Summary
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/16/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 An actionable reference of every best practice extracted from the M2S Managed-to-SaaS Migration series (notebooks 01–09). Each practice names a concrete setting or action, its priority, and its step. Treat them as recommended starting settings and adjust them to your environment.
 
@@ -20,7 +20,7 @@ The M2S series follows a structured, step-based approach to Managed-to-SaaS migr
 | 8 | **Expand** | Adopt New SaaS Capabilities |
 | 9 | **Optimize** | Validate, Optimize, and Decommission |
 
-> **OneAgent Attribute Enrichment (1.333+):** OneAgent can enrich all telemetry (metrics, spans, logs, events) with primary fields (`dt.security_context`, `dt.cost.costcenter`) and primary tags (`primary_tags.environment`, `primary_tags.team`) at the source. Enriching at the source needs no additional configuration in Dynatrace, and primary tags and fields are the foundation for OpenPipeline routing, bucket assignment, and Grail permissions. Configure via the installer's `--set-host-tag` parameter at install time, or `oneagentctl --set-host-tag` on existing installations. See [docs](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment).
+> **OneAgent Attribute Enrichment (1.333+):** OneAgent can enrich all telemetry (metrics, spans, logs, events) with primary fields (`dt.security_context`, `dt.cost.costcenter`) and primary tags (`primary_tags.environment`, `primary_tags.team`) at the source. Enriching at the source needs no additional configuration in Dynatrace, and primary tags and fields are the foundation for OpenPipeline routing, bucket assignment, and Grail permissions. Configure via the installer's `--set-host-tag` parameter at install time, or `oneagentctl --set-host-tag` on existing installations. See [docs](https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-attribute-enrichment).
 
 ## The 11-Step Order of Operations (Upgrade Phase)
 
@@ -66,7 +66,7 @@ Within the upgrade phase, follow this precise execution order:
 | Plan tenant sizing against the host guideline | In community practice, a single environment is planned at roughly **25,000 hosts** of typical load (no Dynatrace page states this figure) — verify current thresholds with your Dynatrace account team. The enforced ceiling is your licensed **host-unit quota**, a separate metric. Split into multiple environments when consolidating Managed clusters would exceed that planning figure. | Recommended |
 | Align Managed and SaaS versions | There is **no fixed minimum Managed version** for the SaaS Upgrade Assistant — align the Managed cluster to the **same major version** as the target SaaS tenant rather than targeting a specific floor. | Critical |
 | Use SaaS Upgrade Assistant for most migrations | Install the app on the target SaaS tenant. Assign `upgrade-assistant:environments:write` IAM policy to migration users. The SaaS Upgrade Assistant is the recommended tool for the majority of migrations. | Recommended |
-| Check the tool before consolidating tenants | The [SaaS Upgrade Assistant (DT docs)](https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant) pages describe importing one Managed environment's configuration and say nothing about consolidating several, or about **identical configuration names** across them. In community practice, teams consolidating environments whose configurations share names prefer a tool where they control the names (Monaco or Terraform, M2S-95); if you use the Upgrade Assistant, check the failed-row list in its deploy results before committing to it. | Recommended |
+| Check the tool before consolidating tenants | The [SaaS Upgrade Assistant (DT docs)](https://docs.dynatrace.com/managed/best-practices/saas-upgrade-assistant/overview) pages describe importing one Managed environment's configuration and say nothing about consolidating several, or about **identical configuration names** across them. In community practice, teams consolidating environments whose configurations share names prefer a tool where they control the names (Monaco or Terraform, M2S-95); if you use the Upgrade Assistant, check the failed-row list in its deploy results before committing to it. | Recommended |
 
 <a id="step-2-strategize"></a>
 ## 2. Step 2: Strategize — Define Your Migration Approach

@@ -1,6 +1,6 @@
 # MZ2POL-08: Templated Policies for MZ Migration
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 9 of 17 | **Created:** February 2026 | **Last Updated:** 12/16/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 9 of 17 | **Created:** February 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -26,8 +26,8 @@ This notebook shows how to convert common MZ access patterns into parameterized 
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Gen3 IAM and Grail enabled |
-| **Permissions** | Account permission **View and manage users and groups** for group management in Account Management ([Role-based permissions (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management-classic/permission-management/role-based-permissions)); for the DQL cells, `storage:logs:read`, `storage:spans:read`, `storage:events:read`, `storage:entities:read` and `storage:system:read` (`dt.system.events`), plus `storage:buckets:read` (required with every table permission) |
-| **API Access** | An **OAuth client** — the Account Management API authenticates with OAuth tokens — with `account-idm-read` to list groups ([GET groups (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/group-management-api/get-all-groups)) and `iam-policies-management` plus `iam:policies:write` to create policies ([POST a policy (DT docs)](https://docs.dynatrace.com/latest/reference/account-management-api/policy-management/iam-v1-repo-level-type-level-id-policies-post)), `iam:bindings:write` to create bindings and `iam:bindings:read` for the § 4 verification GET ([POST a group binding (DT docs)](https://docs.dynatrace.com/latest/reference/account-management-api/policy-management/iam-v1-repo-level-type-level-id-bindings-policy-uuid-group-uuid-post) — *"To execute this request, you need an access token with `iam-policies-management` and `iam:bindings:write` scopes."*; [GET bindings of a policy (DT docs)](https://docs.dynatrace.com/latest/reference/account-management-api/policy-management/iam-v1-repo-level-type-level-id-bindings-policy-uuid-get)) |
+| **Permissions** | Account permission **View and manage users and groups** for group management in Account Management ([Role-based permissions (DT docs)](https://docs.dynatrace.com/classic/administer/permission-management/role-based-permissions)); for the DQL cells, `storage:logs:read`, `storage:spans:read`, `storage:events:read`, `storage:entities:read` and `storage:system:read` (`dt.system.events`), plus `storage:buckets:read` (required with every table permission) |
+| **API Access** | An **OAuth client** — the Account Management API authenticates with OAuth tokens — with `account-idm-read` to list groups ([GET groups (DT docs)](https://docs.dynatrace.com/latest/reference/account-management-api/group-management/iam-v1-accounts-account-uuid-groups-get)) and `iam-policies-management` plus `iam:policies:write` to create policies ([POST a policy (DT docs)](https://docs.dynatrace.com/latest/reference/account-management-api/policy-management/iam-v1-repo-level-type-level-id-policies-post)), `iam:bindings:write` to create bindings and `iam:bindings:read` for the § 4 verification GET ([POST a group binding (DT docs)](https://docs.dynatrace.com/latest/reference/account-management-api/policy-management/iam-v1-repo-level-type-level-id-bindings-policy-uuid-group-uuid-post) — *"To execute this request, you need an access token with `iam-policies-management` and `iam:bindings:write` scopes."*; [GET bindings of a policy (DT docs)](https://docs.dynatrace.com/latest/reference/account-management-api/policy-management/iam-v1-repo-level-type-level-id-bindings-policy-uuid-get)) |
 | **Prior Knowledge** | **MZ2POL-04: Policies and Boundaries** (G-P-B pattern, policy syntax) |
 | **Migration Status** | MZ assessment complete (**MZ2POL-03**), security context assigned |
 
@@ -118,7 +118,7 @@ ALLOW settings:objects:read, settings:objects:write
 
 > ⚠️ **Events need `MATCH`, and `MATCH` with a parameter is not documented — test before rollout.** Grail's permission docs: *"Using `=`, `STARTSWITH` or `IN` when the field holds an array will always return `false`. If you expect your record filters might contain an array, use the `MATCH` operator in your IAM statements."* On the validation tenant (10/05/2026, 24 h), **every** `events` record that carried `dt.security_context` carried it as an array — `DAVIS_EVENT` 72,235, `SYNTHETIC_EVENT` 27,032, `FLEET_EVENT` 4,576, `DAVIS_PROBLEM` 460, no string-typed record — while logs carried it as a string. A template that puts `storage:events:read` in a `= "${bindParam:…}"`, `IN` or `startsWith` statement therefore gives the bound group none of its own Davis events, problems or synthetic events, and nothing errors — which is why the templates here put events in a separate `MATCH` statement. The policy reference lists `MATCH` for `storage:dt.security_context` on `storage:events:read`, but the templating docs show bound parameters only with `=` and `IN`, so whether `MATCH ("${bindParam:team}")` is accepted — and whether a comma-separated list value expands inside it — is not documented. Before rolling these templates out, bind one to a test group and confirm a member can `fetch events` for the team's context; if not, grant events in a separate, non-templated statement that uses `MATCH` with literal values. A producer that sets several security contexts on one host or process puts arrays on logs and spans too, so check the type per table (**MZ2POL-12 §10**, Check 1) before keeping `IN`.
 
-> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"Using `=`, `STARTSWITH` or `IN` when the field holds an array will always return `false`."*, [IAM policy templating (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policy-templating), [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `storage:buckets:read`: *"Required additionally to a table permission."*, [Enrich OneAgent telemetry (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent) — *"OneAgent sends the values as an array."*</sub>
+> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"Using `=`, `STARTSWITH` or `IN` when the field holds an array will always return `false`."*, [IAM policy templating (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/advanced/iam-policy-templating), [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `storage:buckets:read`: *"Required additionally to a table permission."*, [Enrich OneAgent telemetry (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent) — *"OneAgent sends the values as an array."*</sub>
 
 **Binding:** `{"parameters": {"lob": "LOB5"}}`
 
@@ -162,7 +162,7 @@ Never bind the platform policy under a Grail-only boundary: `environment:roles:v
 For environments where SVG doesn't render
 -->
 
-> <sub>**Sources:** [Policy templating (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policy-templating) — *"Parameterized policies can be managed only via REST API."*, *"Currently, group management does not support binding policies with parameters."* and *"Modification of bound policies is allowed only if the parameter set doesn’t change"*</sub>
+> <sub>**Sources:** [Policy templating (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/advanced/iam-policy-templating) — *"Parameterized policies can be managed only via REST API."*, *"Currently, group management does not support binding policies with parameters."* and *"Modification of bound policies is allowed only if the parameter set doesn’t change"*</sub>
 
 <a id="template-patterns"></a>
 ## 3. Template Patterns for Common MZ Replacements
@@ -218,7 +218,7 @@ curl -X POST "${API_BASE}/bindings/${POLICY_UUID}/${GROUP_UUID}" \
 
 Whether a second POST of the same policy to the same group with a different value adds a second binding or replaces the first is not documented — use the list value. The list does **not** reach the events statement unless your test binding shows that `MATCH` expands it (§2).
 
-> <sub>**Sources:** [Policy templating (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policy-templating) — *"A list of values can be assigned to a parameter while binding the policy to a group by providing a comma-separated list within a single string value."*</sub>
+> <sub>**Sources:** [Policy templating (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/advanced/iam-policy-templating) — *"A list of values can be assigned to a parameter while binding the policy to a group by providing a comma-separated list within a single string value."*</sub>
 
 ### Pattern D: Regional MZ Replacement
 
@@ -268,7 +268,7 @@ An estate with dozens of zones is impractical to bind one at a time — and temp
 For environments where SVG doesn't render
 -->
 
-> <sub>**Sources:** [Upgrade role-based permissions to Dynatrace IAM policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/migrate-roles) — *"Consider deploying your changes in batches rather than all at once."*</sub>
+> <sub>**Sources:** [Upgrade role-based permissions to Dynatrace IAM policies (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/advanced/migrate-roles) — *"Consider deploying your changes in batches rather than all at once."*</sub>
 
 ### Preparation Checklist
 
@@ -494,10 +494,10 @@ In this notebook, you learned:
 
 ## References
 
-- [Policy Templating](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policy-templating)
-- [Policy Management API](https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/policy-management-api)
-- [Working with Policies](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies)
-- [Access Management Concepts](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/access-concepts)
+- [Policy Templating](https://docs.dynatrace.com/latest/administer/access-management/advanced/iam-policy-templating)
+- [Policy Management API](https://docs.dynatrace.com/latest/reference/account-management-api/policy-management)
+- [Working with Policies](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies)
+- [Access Management Concepts](https://docs.dynatrace.com/latest/administer/access-management)
 
 ---
 

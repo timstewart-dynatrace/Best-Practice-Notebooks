@@ -1,6 +1,6 @@
 # S2S-04: Step 4 — Prepare: Export and Pre-Stage
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 4 of 9 | **Phase:** Upgrade | **Step:** Prepare | **Created:** March 2026 | **Last Updated:** 12/17/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 4 of 9 | **Phase:** Upgrade | **Step:** Prepare | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -38,13 +38,13 @@ Every task in this notebook must be completed and validated before Step 5 (Execu
 | Requirement | Details |
 |-------------|----------|
 | **Step 3 Complete** | Target tenant architecture designed — IAM, buckets, OpenPipeline, deployment order documented |
-| **Source Tenant Access** | Admin access with `ReadConfig`, `settings.read`, `activeGates.read` scopes. `activeGates.read` covers the ActiveGate information endpoints (`GET /api/v2/activeGates`, `/{agId}`, `/groups`), which [ActiveGate 1.343 (DT docs)](https://docs.dynatrace.com/docs/whats-new/activegate/sprint-343) deprecated on SaaS (*"The following endpoints are now deprecated on SaaS"*); these notebooks inventory ActiveGates with `smartscapeNodes "ACTIVEGATE"` instead |
+| **Source Tenant Access** | Admin access with `ReadConfig`, `settings.read`, `activeGates.read` scopes. `activeGates.read` covers the ActiveGate information endpoints (`GET /api/v2/activeGates`, `/{agId}`, `/groups`), which [ActiveGate 1.343 (DT docs)](https://docs.dynatrace.com/latest/news/activegate/sprint-343) deprecated on SaaS (*"The following endpoints are now deprecated on SaaS"*); these notebooks inventory ActiveGates with `smartscapeNodes "ACTIVEGATE"` instead |
 | **Target Tenant Provisioned** | Dynatrace SaaS environment with Grail enabled |
 | **Monaco CLI** | `monaco v2.x` installed and configured |
 | **Terraform** | `terraform >= 1.0` with Dynatrace provider `~> 1.91` |
 | **Helm** | `helm >= 3.x` for Kubernetes operator deployment |
 | **Change Window** | Approved change window for configuration freeze |
-| **Permissions** | To run the DQL cells: `storage:entities:read`, `storage:smartscape:read`, `storage:system:read`, `storage:logs:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
+| **Permissions** | To run the DQL cells: `storage:entities:read`, `storage:smartscape:read`, `storage:system:read`, `storage:logs:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 ### Order of Operations
 
@@ -108,10 +108,10 @@ There are two ways to get an Azure-hosted target:
 A consideration the docs do not settle, raised here as a softened recommendation: in community practice, the choice between the two paths is mostly **commercial** — a new account (Azure Native) means a separate account structure, a separate IAM and account-management surface, and consumption billed through Azure rather than your existing DPS agreement. Bring your Dynatrace account team and your Azure commercial owner into the decision together, and settle how the source environment's commitment and the target's consumption overlap during the migration window.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Data security controls (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-security/data-security-controls) — *"Data is stored in Amazon Web Services (AWS), Microsoft Azure, or Google Cloud data centers."*; Azure regions *"Available on request. Talk to your Dynatrace sales contact."*; *"Environments hosted on Azure use dedicated Azure storage accounts."*</sub>
+> - <sub>[Data security controls (DT docs)](https://docs.dynatrace.com/latest/administer/data-security) — *"Data is stored in Amazon Web Services (AWS), Microsoft Azure, or Google Cloud data centers."*; Azure regions *"Available on request. Talk to your Dynatrace sales contact."*; *"Environments hosted on Azure use dedicated Azure storage accounts."*</sub>
 > - <sub>[Azure Native Dynatrace Service (DT docs)](https://docs.dynatrace.com/docs/shortlink/azure-native-integration) — *"The integration will create a new Dynatrace environment and account; it can't run on an existing Dynatrace SaaS environment."*; *"The integration works across a single Entra ID environment."*</sub>
 > - <sub>[Azure Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/docs/shortlink/azure-onboarding)</sub>
-> - <sub>[SaaS 1.352 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-352) — *"When you create a new Dynatrace environment through the Azure Native Dynatrace Service in the Azure portal, it now uses the latest Dynatrace Azure Cloud Platform Monitoring."*</sub>
+> - <sub>[SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352) — *"When you create a new Dynatrace environment through the Azure Native Dynatrace Service in the Azure portal, it now uses the latest Dynatrace Azure Cloud Platform Monitoring."*</sub>
 
 ### Pre-Migration Baseline: Entity Counts
 
@@ -177,7 +177,7 @@ If the source environment restricts access with an IP allowlist, rebuild it on t
 
 The reverse direction — **egress** addresses of the new Azure-hosted cluster that your firewalls or webhook receivers may need to admit — is **unverified**: no primary source for them was found for this update. Ask Dynatrace for them rather than reusing the AWS-hosted source's addresses.
 
-> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"The entire SAML message must be signed (signing only SAML assertions is insufficient and generates a 400 Bad Request response)."* and *"Go to Account Management > your account > Identity & access management > SAML configuration to list all SAML configurations for the selected account"*; [Advanced certificate signing options in a SAML token (Microsoft Learn)](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/certificate-signing-options) — *"This default option is set for most of the gallery applications."*; [IP allowlist (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/settings/ip-allowlist), [Azure SAML configuration for Dynatrace (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml/idp-specific/saml-azure) — *"Follow the examples below to configure Azure as the SAML identity provider (IdP) for Dynatrace SSO."*</sub>
+> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/latest/administer/saml) — *"The entire SAML message must be signed (signing only SAML assertions is insufficient and generates a 400 Bad Request response)."* and *"Go to Account Management > your account > Identity & access management > SAML configuration to list all SAML configurations for the selected account"*; [Advanced certificate signing options in a SAML token (Microsoft Learn)](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/certificate-signing-options) — *"This default option is set for most of the gallery applications."*; [IP allowlist (DT docs)](https://docs.dynatrace.com/latest/administer/account-management-settings/ip-allowlist), [Azure SAML configuration for Dynatrace (DT docs)](https://docs.dynatrace.com/latest/administer/saml/idp-specific/azure) — *"Follow the examples below to configure Azure as the SAML identity provider (IdP) for Dynatrace SSO."*</sub>
 
 > **Warning:** Do not enable SSO enforcement until you have confirmed that at least one admin account can log in via SSO. A misconfigured SSO with enforcement enabled will lock all users out of the tenant.
 
@@ -210,7 +210,7 @@ terraform apply -var-file="target-tenant.tfvars"
 <a id="monaco-bulk-export"></a>
 ## 3. Monaco Bulk Export
 
-Monaco `download` exports all configuration from the source tenant into a structured directory. This export becomes the input for `monaco deploy` in Step 5. The SaaS Upgrade Assistant is documented for a Managed source only — *"SaaS Upgrade Assistant imports your Dynatrace Managed environment configuration"* ([SaaS Upgrade Assistant (DT docs)](https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant)) — so plan on `monaco deploy`. As a field practice, the same export can be packaged as a `.tar.gz` and imported through the assistant on the target; **S2S-10** §1 builds that package and lists what to rehearse first.
+Monaco `download` exports all configuration from the source tenant into a structured directory. This export becomes the input for `monaco deploy` in Step 5. The SaaS Upgrade Assistant is documented for a Managed source only — *"SaaS Upgrade Assistant imports your Dynatrace Managed environment configuration"* ([SaaS Upgrade Assistant (DT docs)](https://docs.dynatrace.com/managed/best-practices/saas-upgrade-assistant/overview)) — so plan on `monaco deploy`. As a field practice, the same export can be packaged as a `.tar.gz` and imported through the assistant on the target; **S2S-10** §1 builds that package and lists what to rehearse first.
 
 ### Export Commands
 
@@ -238,7 +238,7 @@ monaco download \
 
 `--token` names an environment variable — the Monaco command reference: *"The name of the environment variable that contains the API token (classic Dynatrace only)."* Passing `"$DT_SOURCE_TOKEN"` hands Monaco the secret where it expects a variable name. Platform configurations (documents, automations, buckets, segments, SLOs) are downloaded with a platform token (`--platform-token`) or an OAuth client (`--oauth-client-id` and `--oauth-client-secret`), each likewise naming an environment variable. To narrow a download, use `--only-settings`, `--only-apis`, `--only-slo-v2` (and the other `--only-*` flags), `--settings-schema <schema>` or `--api <api>`. OpenPipeline configuration is Settings 2.0 objects: export it with `--settings-schema` and the `builtin:openpipeline.*` schemas, plus `--admin-access` to include pipelines other users own (S2S-07 §1). Monaco 2.31.0 (10/23/2026) removed the deprecated `openpipeline` type — the release notes: *"Removed support for deprecated OpenPipeline configurations (type `openpipeline`)"* — and its download command no longer has `--only-openpipeline`.
 
-> <sub>**Sources:** [Monaco CLI commands (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/reference/commands-saas), [monaco download flags, v2.30.0 (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/cmd/monaco/download/download_command.go), [Monaco v2.31.0 release notes (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/releases/tag/v2.31.0).</sub>
+> <sub>**Sources:** [Monaco CLI commands (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/monaco-reference/commands-saas), [monaco download flags, v2.30.0 (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/cmd/monaco/download/download_command.go), [Monaco v2.31.0 release notes (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/releases/tag/v2.31.0).</sub>
 
 ### Automated Export
 
@@ -264,7 +264,7 @@ export/
 └── manifest.yaml              # Monaco manifest
 ```
 
-A full download skips every classic API that a Settings 2.0 schema has replaced and exports those objects under the schema instead, in a folder named for the schema ID without its colon (`builtin:alerting.profile` → `builtinalerting.profile/`). Only `--api <name>` downloads a deprecated classic API: the commands reference describes it as *"Download one or more classic configuration APIs, including deprecated ones"* ([Monaco CLI commands (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/reference/commands-saas)); the skip and the folder naming are in the Monaco v2.31.0 source ([download options (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.31.0/cmd/monaco/download/downloadopts.go), [config writer (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.31.0/pkg/config/writer/config_writer.go)).
+A full download skips every classic API that a Settings 2.0 schema has replaced and exports those objects under the schema instead, in a folder named for the schema ID without its colon (`builtin:alerting.profile` → `builtinalerting.profile/`). Only `--api <name>` downloads a deprecated classic API: the commands reference describes it as *"Download one or more classic configuration APIs, including deprecated ones"* ([Monaco CLI commands (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/monaco-reference/commands-saas)); the skip and the folder naming are in the Monaco v2.31.0 source ([download options (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.31.0/cmd/monaco/download/downloadopts.go), [config writer (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.31.0/pkg/config/writer/config_writer.go)).
 
 ### Export Validation
 
@@ -305,7 +305,7 @@ A SaaS target uses **Environment ActiveGates** only — Cluster ActiveGates belo
 | **Extensions** | Extension Execution Controller | Remote extensions run on an ActiveGate group |
 | **Synthetic** | Synthetic (private location) | One per private location; recreated in the target |
 
-> <sub>**Sources:** [ActiveGate overview (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate) — *"If you are using the Dynatrace SaaS solution, you only need to install an Environment ActiveGate."*</sub>
+> <sub>**Sources:** [ActiveGate overview (DT docs)](https://docs.dynatrace.com/latest/ingest/dynatrace-activegate) — *"If you are using the Dynatrace SaaS solution, you only need to install an Environment ActiveGate."*</sub>
 
 ### Deployment Steps
 
@@ -330,7 +330,7 @@ ActiveGate **groups** (which ActiveGates do which job) and **network zones** (wh
 
 > **Extensions placement:** remote extensions run on an ActiveGate group; SQL monitoring extensions can alternatively run in Kubernetes through Dynatrace Operator (see the K8S series). Verify the supported runtime per extension before sizing the extensions zone.
 >
-> <sub>**Sources:** [Extensions (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extensions) — *"Run SQL monitoring extensions on Kubernetes using Dynatrace Operator."*</sub>
+> <sub>**Sources:** [Extensions (DT docs)](https://docs.dynatrace.com/latest/ingest/extensions) — *"Run SQL monitoring extensions on Kubernetes using Dynatrace Operator."*</sub>
 
 ### Verify ActiveGate Connectivity
 
@@ -408,11 +408,11 @@ helm upgrade dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operato
   --dry-run
 ```
 
-> <sub>**Sources:** [full-stack-observability (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/full-stack-observability) — *"If you're using Helm version 4.0+, replace --atomic with --rollback-on-failure"*.</sub>
+> <sub>**Sources:** [full-stack-observability (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s/deployment/full-stack-observability) — *"If you're using Helm version 4.0+, replace --atomic with --rollback-on-failure"*.</sub>
 
 > **Do not apply the DynaKube CR yet.** Applying it now would cause agents to start reporting to the target tenant before configuration is imported. Wait for Step 5. The Helm chart installs the Operator only — the tenant URL and tokens live in the DynaKube CR and its secret, not in Helm values.
 
-> <sub>**Sources:** [tokens-permissions-classic (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/tokens-permissions/tokens-permissions-classic), [migrate-dto-to-tenant (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-guides/migration/migrate-dto-to-tenant) — *"kubectl -n dynatrace create secret generic dynakube"*.</sub>
+> <sub>**Sources:** [tokens-permissions-classic (DT docs)](https://docs.dynatrace.com/classic/ingest/setup-on-k8s/deployment/tokens-permissions-classic), [migrate-dto-to-tenant (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-guides/migration/migrate-dto-to-tenant) — *"kubectl -n dynatrace create secret generic dynakube"*.</sub>
 
 <a id="configuration-freeze"></a>
 ## 6. Configuration Freeze

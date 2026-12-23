@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WFLOW-07: Problem-Triggered Remediation</h1>
 <blockquote>
-<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/11/2026</p>
+<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Auto-Remediation with Workflows</h2>
 <p>Move beyond notifications to automated problem resolution. This notebook covers remediation patterns, safety guardrails, runbook automation, and common remediation scenarios.</p>
@@ -196,7 +196,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/run-javascript-workflow-action">Run JavaScript action (DT docs)</a> — <em>&quot;The external endpoint must be added to External requests.&quot;</em>; <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/security">Workflows security (DT docs)</a> — <em>&quot;If the required permission for a workflow task is missing, an attempt to execute this task results in a 403 Forbidden error.&quot;</em>; <a href="https://docs.dynatrace.com/docs/ingest-from/edgeconnect">EdgeConnect (DT docs)</a> — <em>&quot;When an app function, ad hoc function, or workflow action targets a host that matches a configured host pattern, the Dynatrace runtime forwards the request to EdgeConnect.&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action">Run JavaScript action (DT docs)</a> — <em>&quot;The external endpoint must be added to External requests.&quot;</em>; <a href="https://docs.dynatrace.com/latest/operate/security">Workflows security (DT docs)</a> — <em>&quot;If the required permission for a workflow task is missing, an attempt to execute this task results in a 403 Forbidden error.&quot;</em>; <a href="https://docs.dynatrace.com/latest/operate/edgeconnect-overview">EdgeConnect (DT docs)</a> — <em>&quot;When an app function, ad hoc function, or workflow action targets a host that matches a configured host pattern, the Dynatrace runtime forwards the request to EdgeConnect.&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="auto-remediation-principles"></a></p>
 <h2>1. Auto-Remediation Principles</h2>
@@ -276,7 +276,7 @@ function rootCause(event) {
 </code></pre>
 <p>Measure the split on your own tenant with the last query in §7 before you decide which problems a workflow can act on.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification">Upgrade guide: alert notifications (DT docs)</a> — <em>&quot;A root-cause condition silently drops those problems.&quot;</em>, <em>&quot;root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity, and affected_entity_ids in favor of smartscape.affected_entities.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification">Upgrade guide: alert notifications (DT docs)</a> — <em>&quot;A root-cause condition silently drops those problems.&quot;</em>, <em>&quot;root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity, and affected_entity_ids in favor of smartscape.affected_entities.&quot;</em></sub></p>
 </blockquote>
 <p><a id="safety-guardrails"></a></p>
 <h2>2. Safety Guardrails</h2>
@@ -385,7 +385,7 @@ export default async function ({ executionId }) {
 </code></pre>
 <p>Test the window expression once with a manual run in your timezone before you rely on it.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/reference">Workflow reference / Jinja expressions (DT docs)</a> — <em>&quot;If no timezone is provided, UTC is used.&quot;</em>; <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build">Build workflows (DT docs)</a> — <em>&quot;The custom condition of a task is only checked if all the predecessor tasks are finished and fulfilled their state condition.&quot;</em>; <a href="https://developer.dynatrace.com/develop/sdks/client-automation/">client-automation SDK — TaskConditionOption (Dynatrace Developer)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/workflows-reference">Workflow reference / Jinja expressions (DT docs)</a> — <em>&quot;If no timezone is provided, UTC is used.&quot;</em>; <a href="https://docs.dynatrace.com/latest/operate/build">Build workflows (DT docs)</a> — <em>&quot;The custom condition of a task is only checked if all the predecessor tasks are finished and fulfilled their state condition.&quot;</em>; <a href="https://developer.dynatrace.com/develop/sdks/client-automation/">client-automation SDK — TaskConditionOption (Dynatrace Developer)</a>.</sub></p>
 </blockquote>
 <p><a id="common-remediation-patterns"></a></p>
 <h2>3. Common Remediation Patterns</h2>
@@ -472,7 +472,7 @@ export default async function () {
 }
 </code></pre>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/http-request-workflow-action">HTTP request action (DT docs)</a> — <em>&quot;All HTTP calls are validated against the global allowlist.&quot;</em>; <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/reference">Workflow reference / Jinja expressions (DT docs)</a> — <code>to_json</code>: <em>&quot;Converts an object to its JSON representation.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions/http-request-workflow-action">HTTP request action (DT docs)</a> — <em>&quot;All HTTP calls are validated against the global allowlist.&quot;</em>; <a href="https://docs.dynatrace.com/latest/operate/workflows-reference">Workflow reference / Jinja expressions (DT docs)</a> — <code>to_json</code>: <em>&quot;Converts an object to its JSON representation.&quot;</em></sub></p>
 </blockquote>
 <p><a id="kubernetes-remediation"></a></p>
 <h2>4. Kubernetes Remediation</h2>
@@ -563,7 +563,7 @@ export default async function () {
 }
 </code></pre>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/kubernetes-automation/kubernetes-workflow-actions">Actions for Kubernetes Connector (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/deployment-and-configuration/edgeconnect/kubernetes-automation">EdgeConnect for Kubernetes Connector (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/run-javascript-workflow-action">Run JavaScript action (DT docs)</a> — <em>&quot;Only modules from allowlisted URLs can be loaded.&quot;</em>, <em>&quot;Libraries that require low-level socket or filesystem access (for example, Kafka clients like KafkaJS) will fail to load.&quot;</em>; <a href="https://kubernetes.io/docs/reference/using-api/deprecation-guide/">Deprecated API migration guide (kubernetes.io)</a>; <a href="https://kubernetes.io/docs/reference/kubectl/generated/kubectl_rollout/">kubectl rollout (kubernetes.io)</a> — <em>&quot;Valid resource types include: deployments daemonsets statefulsets&quot;</em>; <a href="https://kubernetes.io/docs/reference/kubectl/generated/kubectl_rollout/kubectl_rollout_undo/">kubectl rollout undo (kubernetes.io)</a>; <a href="https://kubernetes.io/docs/reference/kubernetes-api/autoscaling/horizontal-pod-autoscaler-v2/">HorizontalPodAutoscaler v2 (kubernetes.io)</a> — <em>&quot;It defaults to 1 pod.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/kubernetes-automation/kubernetes-workflow-actions">Actions for Kubernetes Connector (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/k8s-guides/edgeconnect/kubernetes-automation">EdgeConnect for Kubernetes Connector (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action">Run JavaScript action (DT docs)</a> — <em>&quot;Only modules from allowlisted URLs can be loaded.&quot;</em>, <em>&quot;Libraries that require low-level socket or filesystem access (for example, Kafka clients like KafkaJS) will fail to load.&quot;</em>; <a href="https://kubernetes.io/docs/reference/using-api/deprecation-guide/">Deprecated API migration guide (kubernetes.io)</a>; <a href="https://kubernetes.io/docs/reference/kubectl/generated/kubectl_rollout/">kubectl rollout (kubernetes.io)</a> — <em>&quot;Valid resource types include: deployments daemonsets statefulsets&quot;</em>; <a href="https://kubernetes.io/docs/reference/kubectl/generated/kubectl_rollout/kubectl_rollout_undo/">kubectl rollout undo (kubernetes.io)</a>; <a href="https://kubernetes.io/docs/reference/kubernetes-api/autoscaling/horizontal-pod-autoscaler-v2/">HorizontalPodAutoscaler v2 (kubernetes.io)</a> — <em>&quot;It defaults to 1 pod.&quot;</em></sub></p>
 </blockquote>
 <p><a id="cloud-resource-remediation"></a></p>
 <h2>5. Cloud Resource Remediation</h2>
@@ -640,7 +640,7 @@ export default async function () {
 }
 </code></pre>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/aws/aws-workflows-actions-ec2">AWS EC2 Connector (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/aws/aws-workflows-actions-lambda">AWS Lambda Connector (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/aws/aws-workflows-setup">Set up AWS Connector (DT docs)</a>; <a href="https://learn.microsoft.com/en-us/entra/identity-platform/access-tokens">Access tokens (Microsoft Learn)</a>; <a href="https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-client-creds-grant-flow">OAuth 2.0 client credentials flow (Microsoft Learn)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/aws/aws-workflows-actions-ec2">AWS EC2 Connector (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/operate/aws/aws-workflows-actions-lambda">AWS Lambda Connector (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/operate/aws/aws-workflows-setup">Set up AWS Connector (DT docs)</a>; <a href="https://learn.microsoft.com/en-us/entra/identity-platform/access-tokens">Access tokens (Microsoft Learn)</a>; <a href="https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-client-creds-grant-flow">OAuth 2.0 client credentials flow (Microsoft Learn)</a>.</sub></p>
 </blockquote>
 <p><a id="runbook-automation"></a></p>
 <h2>6. Runbook Automation</h2>
@@ -739,7 +739,7 @@ export default async function () {
 <p><strong>Test Decline before you rely on the gate.</strong> The docs list the action's outputs (<code>approvalType</code> plus the channel, message and thread IDs and a permalink), but they name no approved/declined field and do not say which task state a Decline or a timeout leaves. Run one approval, one decline and one timeout in a test workflow, and read the task's state and result each time. The same test confirms that the task timeout in the YAML (set in the Options tab as <strong>Adapt timeout</strong>) is the approval window. If a Decline also ends in <code>SUCCESS</code>, gate on whatever field distinguishes it, or the remediation runs either way. The message takes Slack Markdown only, so do not add buttons of your own.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/slack/automation-workflows-slack-actions">Slack Connector actions (DT docs)</a> — <em>&quot;When an approver responds, or the configured timeout is reached, the workflow resumes and posts the outcome as a reply in the original message thread.&quot;</em>, <em>&quot;Configure the timeout in the action's Options tab.&quot;</em>; <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/slack/automation-workflows-slack-setup">Set up the Slack connector (DT docs)</a> — <em>&quot;When no Signing Secret is configured or Allow external approvals is disallowed, the Request Approval action sends an approval link via the Slack message.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/slack/automation-workflows-slack-actions">Slack Connector actions (DT docs)</a> — <em>&quot;When an approver responds, or the configured timeout is reached, the workflow resumes and posts the outcome as a reply in the original message thread.&quot;</em>, <em>&quot;Configure the timeout in the action's Options tab.&quot;</em>; <a href="https://docs.dynatrace.com/latest/operate/slack/automation-workflows-slack-setup">Set up the Slack connector (DT docs)</a> — <em>&quot;When no Signing Secret is configured or Allow external approvals is disallowed, the Request Approval action sends an approval link via the Slack message.&quot;</em></sub></p>
 </blockquote>
 <h3>Auto-Approve for Non-Production</h3>
 <p>Problem records carry no <code>management_zones</code> field, so a gate that reads it never sees &quot;Production&quot;: on the validation tenant over seven days (10/06/2026), none of 4,246 problems carried the field. A gate written as &quot;approve unless production&quot; then sends <strong>every</strong> problem, production included, down the auto-remediation path. Write the gate the other way round, so that it <strong>fails closed</strong>: remediate without approval only when the problem positively says it is non-production, and send everything else — production, an unknown value, or no value at all — to approval.</p>
@@ -795,7 +795,7 @@ export default async function () {
 </code></pre>
 <p>If <code>classify_environment</code> itself fails, neither branch runs. Check how often your problems carry the tag before you rely on the non-production path: a problem without it always waits for approval.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification">Upgrade guide: alert notifications (DT docs)</a> — <em>&quot;are automatically propagated from the alerting events into the problem record.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification">Upgrade guide: alert notifications (DT docs)</a> — <em>&quot;are automatically propagated from the alerting events into the problem record.&quot;</em></sub></p>
 </blockquote>
 <h3>Monitor Remediation Workflows</h3>
 <pre><code class="language-dql">// Workflow success rates. To see only your remediation workflows, uncomment the title filter
@@ -883,16 +883,16 @@ fetch dt.davis.problems, from:-7d
 <hr />
 <h2>References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions">Workflow actions umbrella (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/run-javascript-workflow-action">Run JavaScript action (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/http-request-workflow-action">HTTP request action (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/reference">Workflow reference / Jinja expressions (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app">Davis Problems app (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build">Build workflows (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification">Upgrade guide: alert notifications (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/kubernetes-automation/kubernetes-workflow-actions">Actions for Kubernetes Connector (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/aws/aws-workflows-actions-ec2">AWS EC2 Connector (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/edgeconnect">EdgeConnect (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions">Workflow actions umbrella (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action">Run JavaScript action (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions/http-request-workflow-action">HTTP request action (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/workflows-reference">Workflow reference / Jinja expressions (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/intelligence/introduction-problems-app">Davis Problems app (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/build">Build workflows (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification">Upgrade guide: alert notifications (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/kubernetes-automation/kubernetes-workflow-actions">Actions for Kubernetes Connector (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/aws/aws-workflows-actions-ec2">AWS EC2 Connector (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/edgeconnect-overview">EdgeConnect (DT docs)</a></li>
 <li><a href="https://kubernetes.io/docs/reference/kubernetes-api/">Kubernetes API reference (kubernetes.io)</a></li>
 </ul>
 <hr />

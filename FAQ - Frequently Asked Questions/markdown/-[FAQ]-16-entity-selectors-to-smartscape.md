@@ -1,6 +1,6 @@
 # FAQ-16: How Do I Migrate Classic Entity Selectors to Smartscape?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 16 — Migrating Classic Entity Selectors to Smartscape | **Created:** July 2026 | **Last Updated:** 12/09/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 16 — Migrating Classic Entity Selectors to Smartscape | **Created:** July 2026 | **Last Updated:** 12/22/2026
 
 > **Applies to: Dynatrace SaaS** with Grail and Smartscape on Grail.
 
@@ -20,7 +20,7 @@ So the first step is not translation. It is working out which of three things yo
 | Filters mass data (logs, metrics, spans) by an entity condition | A **direct dimension filter** where possible; a Smartscape subquery only if no dimension carries the condition |
 | Walks relationships between entities | `traverse` |
 
-> <sub>**Sources:** [What's new in Dynatrace SaaS 1.334 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-334) — *"Classic queries remain fully supported for the next year. Your existing DQL queries using the classic entity model continue to work."*, [Fields referencing classic entities (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/tags/entity-id) — *"These fields are deprecated and will be removed in the future; use fields referencing Smartscape nodes instead."*</sub>
+> <sub>**Sources:** [What's new in Dynatrace SaaS 1.334 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-334) — *"Classic queries remain fully supported for the next year. Your existing DQL queries using the classic entity model continue to work."*, [Fields referencing classic entities (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/tags/entity-id) — *"These fields are deprecated and will be removed in the future; use fields referencing Smartscape nodes instead."*</sub>
 
 ---
 
@@ -49,7 +49,7 @@ So the first step is not translation. It is working out which of three things yo
 
 > **Validation status.** Every entity and topology query in this document was **executed against a live Dynatrace tenant on 07/23/2026** and returned the results described — including the equivalence check in [section 4](#a-verified-before-and-after) and the edge inventory in [section 5](#topology-navigation). The three `timeseries` forms in [section 1](#start-by-classifying-the-query) were executed on 10/02/2026 against a real host group: grouped by host, the classic `classicEntitySelector` filter, the direct `dt.host_group.id` filter and the Smartscape-subquery fallback each returned the same four hosts, with no notifications.
 
-> <sub>**Sources:** [Assign permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — the table-permission list maps `storage:entities:read` to `fetch`, `classicEntitySelector`, `entityAttr` and `entityName`, `storage:metrics:read` to `timeseries`, and `storage:smartscape:read` to `smartscapeNodes`, `smartscapeEdges`, `getNodeName()` and `getNodeField()`; it also notes that *"granting access to buckets, you also need to configure table permissions"*. Its *Read all system data* policy (`ALLOW storage:system:read`) *"gives you access to all tables that contain system data, for example audit events, billing events, and query execution events."*</sub>
+> <sub>**Sources:** [Assign permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — the table-permission list maps `storage:entities:read` to `fetch`, `classicEntitySelector`, `entityAttr` and `entityName`, `storage:metrics:read` to `timeseries`, and `storage:smartscape:read` to `smartscapeNodes`, `smartscapeEdges`, `getNodeName()` and `getNodeField()`; it also notes that *"granting access to buckets, you also need to configure table permissions"*. Its *Read all system data* policy (`ALLOW storage:system:read`) *"gives you access to all tables that contain system data, for example audit events, billing events, and query execution events."*</sub>
 
 <a id="start-by-classifying-the-query"></a>
 ## 1. Start by Classifying the Query
@@ -95,7 +95,7 @@ To find out which dimensions your data actually carries, run `fieldsSummary` or 
 
 > **Note the operator.** The fallback uses the `in` **operator** with a bracketed subquery (`field in [ ... ]`), not the `in()` **function**. `in()` takes a static value set — `in(field, {"a", "b"})` — and does not accept an execution block.
 
-> <sub>**Sources:** [Smartscape topology navigation (Dynatrace GitHub — dt-dql-essentials)](https://github.com/dynatrace/dynatrace-for-ai), [Dynatrace Query Language reference (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language). **Derived:** the dimension-first ordering combines the deprecation guidance with the observation that a subquery forces a topology resolution the raw dimension avoids.</sub>
+> <sub>**Sources:** [Smartscape topology navigation (Dynatrace GitHub — dt-dql-essentials)](https://github.com/dynatrace/dynatrace-for-ai), [Dynatrace Query Language reference (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language). **Derived:** the dimension-first ordering combines the deprecation guidance with the observation that a subquery forces a topology resolution the raw dimension avoids.</sub>
 
 <a id="entity-type-mapping"></a>
 ## 2. Entity Type Mapping
@@ -143,10 +143,10 @@ The practical consequence: **migrating ActiveGate work may mean replacing a REST
 **Steps keep their own types, and `multiprotocol_monitor` is renamed.** Classic steps were already their own entities: `dt.entity.synthetic_test_step` and `dt.entity.http_check_step` map to `BROWSER_MONITOR_STEP` and `HTTP_MONITOR_STEP`, joined to their monitors by `contains` / `belongs_to`. A classic query that read steps as attributes of the test needs a `traverse` to the step nodes ([section 5](#topology-navigation)), not a field read. And `dt.entity.multiprotocol_monitor` becomes `NETWORK_AVAILABILITY_MONITOR` — a genuine rename, not a transliteration, so pattern-matching the classic name to derive the node type produces a type that does not exist.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Synthetic monitors in Smartscape (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-smartscape) — node types: *"Browser monitor step BROWSER_MONITOR_STEP dt.smartscape.browser_monitor_step dt.entity.synthetic_test_step"*; *"HTTP monitor step HTTP_MONITOR_STEP dt.smartscape.http_monitor_step dt.entity.http_check_step"*</sub>
-> - <sub>[What's new in Dynatrace SaaS 1.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-347) — the Cost Intelligence classic-ME to Smartscape transition quoted above; the page now reads *"Rollout start: September 16, 2026"* (re-read 10/12/2026)</sub>
-> - <sub>[Fields referencing classic entities (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/tags/entity-id) — for `dt.entity.custom_application`: *"This field is deprecated and will be removed in the future. Use dt.smartscape.frontend instead."* The page has no `dt.entity.aws_lambda_function` row</sub>
-> - <sub>[Dynatrace Query Language reference (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language), [ActiveGate 1.343 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/activegate/sprint-343), [Entities API v2 — GET entities (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/entity-v2/get-entities-list)</sub>
+> - <sub>[Synthetic monitors in Smartscape (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-smartscape) — node types: *"Browser monitor step BROWSER_MONITOR_STEP dt.smartscape.browser_monitor_step dt.entity.synthetic_test_step"*; *"HTTP monitor step HTTP_MONITOR_STEP dt.smartscape.http_monitor_step dt.entity.http_check_step"*</sub>
+> - <sub>[What's new in Dynatrace SaaS 1.347 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-347) — the Cost Intelligence classic-ME to Smartscape transition quoted above; the page now reads *"Rollout start: September 16, 2026"* (re-read 10/12/2026)</sub>
+> - <sub>[Fields referencing classic entities (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/tags/entity-id) — for `dt.entity.custom_application`: *"This field is deprecated and will be removed in the future. Use dt.smartscape.frontend instead."* The page has no `dt.entity.aws_lambda_function` row</sub>
+> - <sub>[Dynatrace Query Language reference (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language), [ActiveGate 1.343 release notes (DT docs)](https://docs.dynatrace.com/latest/news/activegate/sprint-343), [Entities API v2 — GET entities (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/monitored-entities/entities-get)</sub>
 > - <sub>**Dictionary:** mappings read from `fetch dt.semantic_dictionary.models` 07/30/2026 and re-read 10/02/2026, except the `custom_application` row (docs field reference) and the Lambda row (matched by name). `dt.smartscape.frontend` `classic_models`: `dt.entity.application`, `dt.entity.mobile_application`; `dt.smartscape.aws_lambda_function` and `dt.smartscape.activegate` `classic_models`: empty; `frontend.type` listed in the `FRONTEND` model's `fields` array, read 11/30/2026</sub>
 > - <sub>Live tenant, 07/30/2026 and 10/02/2026: the three `dt.entity.*active_gate*` spellings return `records: []` with an `ENTITY_DATA_OBJECT_UNDEFINED` WARNING; `smartscapeNodes "ACTIVEGATE"` returned 4 nodes; `frontend.type` returned `web` (27) and `mobile` (7) over 7 days, every `id_classic` prefixed `APPLICATION-` or `MOBILE_APPLICATION-`; 34 `AWS_LAMBDA_FUNCTION` nodes, none with `id_classic`, all with `aws.arn`</sub>
 
@@ -164,7 +164,7 @@ The practical consequence: **migrating ActiveGate work may mean replacing a REST
 
 The `entityName`/`getNodeName` and `entityAttr`/`getNodeField` pairs are the ones people get wrong, because the `getNode*` functions look like the natural replacements and are not. See [section 7](#gotchas-worth-knowing-first).
 
-> <sub>**Sources:** [Davis AI (DT docs — semantic dictionary)](https://docs.dynatrace.com/docs/semantic-dictionary/model/davis) — `affected_entity_ids`: *"This field is deprecated and will be removed in the future. Use smartscape.affected_entities instead."*; `smartscape.affected_entity.ids`: *"This field is deprecated and will be removed in the future. Use 'smartscape.affected_entities' instead."*, [What's new in Dynatrace SaaS 1.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-347) — release notes that refer to *"tenants where the deprecated fields are no longer written"*. `smartscape.affected_entities[][id]` executed against `dt.davis.problems` 10/02/2026 and returned the same ids as `smartscape.affected_entity.ids`.</sub>
+> <sub>**Sources:** [Davis AI (DT docs — semantic dictionary)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/davis) — `affected_entity_ids`: *"This field is deprecated and will be removed in the future. Use smartscape.affected_entities instead."*; `smartscape.affected_entity.ids`: *"This field is deprecated and will be removed in the future. Use 'smartscape.affected_entities' instead."*, [What's new in Dynatrace SaaS 1.347 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-347) — release notes that refer to *"tenants where the deprecated fields are no longer written"*. `smartscape.affected_entities[][id]` executed against `dt.davis.problems` 10/02/2026 and returned the same ids as `smartscape.affected_entity.ids`.</sub>
 
 > <sub>**Dictionary:** `dt.smartscape.host` publishes `id`, `id_classic`, `name` and `type` as node fields — the basis for the `entityName` → `name` and *classic id → `id`, with `id_classic` as the bridge* rows; read from `dt.semantic_dictionary.models` 08/27/2026. **Derived:** the construct-by-construct mapping is this entry's translation table; no single page presents the classic and Smartscape surfaces side by side.</sub>
 
@@ -374,7 +374,7 @@ Segment variables and Site Reliability Guardian objectives run classic-entity DQ
 
 **There is no removal date yet, but there is a support window.** SaaS 1.334 (rollout from 03/10/2026) states that classic queries *"remain fully supported for the next year"*. Plan the migration inside that window rather than sweeping everything at once: start from the ranked list in [section 8](#finding-the-queries-to-migrate), take first the surfaces the product is moving (Cost Intelligence, SaaS 1.347, rolling out from 09/16/2026), and verify each query's output against the classic form as you go.
 
-> <sub>**Sources:** [What's new in Dynatrace SaaS 1.334 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-334) — *"Classic queries remain fully supported for the next year."*</sub>
+> <sub>**Sources:** [What's new in Dynatrace SaaS 1.334 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-334) — *"Classic queries remain fully supported for the next year."*</sub>
 
 | If you need… | Read |
 |---|---|

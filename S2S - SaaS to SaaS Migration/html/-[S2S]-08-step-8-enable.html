@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-08: Step 8 — Enable: Parallel Operation and Stakeholder Handover</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 8 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Enable | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 8 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Enable | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>With data pipelines, SLOs, and alerting configured in the target tenant (Step 7), this step focuses on the human side of migration: managing parallel operation, communicating changes to stakeholders, establishing Dynatrace Intelligence baselines, and preparing users for the cutover. Parallel operation is the most expensive phase of the migration — you are paying for two tenants — so the goal is to keep it as short as possible while ensuring confidence in the target tenant.</p>
@@ -201,7 +201,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td>To run the DQL cells: <code>storage:entities:read</code>, <code>storage:smartscape:read</code>, <code>storage:events:read</code>, <code>storage:logs:read</code> and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
+<td>To run the DQL cells: <code>storage:entities:read</code>, <code>storage:smartscape:read</code>, <code>storage:events:read</code>, <code>storage:logs:read</code> and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -855,10 +855,10 @@ fetch dt.davis.problems, from:-7d
 </ul>
 <h3>Additional Resources</h3>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection">Dynatrace Intelligence Anomaly Detection</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives">Service-level objectives (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications-classic">Dynatrace Notifications and Alerting</a></li>
-<li><a href="https://docs.dynatrace.com/docs/license">Dynatrace Platform Subscription (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/intelligence/anomaly-detection-overview">Dynatrace Intelligence Anomaly Detection</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/service-level-objectives-overview">Service-level objectives (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/classic/operate/alerting-profiles">Dynatrace Notifications and Alerting</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/license/concepts">Dynatrace Platform Subscription (DT docs)</a></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

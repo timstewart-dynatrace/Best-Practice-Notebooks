@@ -1,6 +1,6 @@
 # S2D-09: Naming Standards & Organization
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 9 of 9 | **Created:** January 2026 | **Last Updated:** 12/15/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 9 of 9 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -252,8 +252,8 @@ This completes the S2D (Splunk to Dynatrace) migration series. You should now be
 
 - [Dynatrace Documentation](https://docs.dynatrace.com/docs)
 - [DQL Reference](https://docs.dynatrace.com/docs/shortlink/dql-reference)
-- [anomaly-detection (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection)
-- [Anomaly detection configuration — event template (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-configuration)
+- [anomaly-detection (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-overview)
+- [Anomaly detection configuration — event template (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-configuration)
 - [Workflows](https://docs.dynatrace.com/docs/shortlink/workflows)
 
 ---

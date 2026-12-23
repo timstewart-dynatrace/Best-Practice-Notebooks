@@ -1,6 +1,6 @@
 # DTM-16: Backup, Upgrade, and Disaster Recovery
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 16 — Backup, Upgrade, and Disaster Recovery | **Created:** September 2026 | **Last Updated:** 12/15/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 16 — Backup, Upgrade, and Disaster Recovery | **Created:** September 2026 | **Last Updated:** 12/22/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -57,7 +57,7 @@ This notebook covers what a backup protects and what it doesn't, how to set back
 - **Three releases are supported**, plus a fourth with Enterprise Success and Support. A new release arrives roughly every four weeks, so falling behind happens quickly.
 - **Premium HA repairs a lost data center automatically for up to 72 hours — through Mission Control.** *"There is no manual or local failover option that bypasses MC."* After 72 hours, the data center has to be rebuilt.
 
-> <sub>**Sources:** [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster), [Update a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/update-cluster), [Dynatrace Managed release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed), [Mission Control proactive support (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/mission-control-proactive-support), [Multi-data center failover (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/failover), [Recover from another data center (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/recover-from-data-center).</sub>
+> <sub>**Sources:** [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster), [Update a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/updates/update-cluster), [Dynatrace Managed release notes (DT docs)](https://docs.dynatrace.com/managed/news/managed), [Mission Control proactive support (DT docs)](https://docs.dynatrace.com/managed/cluster/data-privacy/mission-control-proactive-support), [Multi-data center failover (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/failover), [Recover from another data center (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/recover-from-data-center).</sub>
 
 <a id="backup-scope"></a>
 ## 2. What a Backup Protects — and What It Doesn't
@@ -76,7 +76,7 @@ The docs' reasoning for leaving transaction storage out: *"By default, Dynatrace
 
 **Recovery objectives.** The *Pre-upgrade information* page's Managed-vs-SaaS comparison gives Managed backup an *RPO = 24h; RTO = 24h*: up to a day of data lost, and up to a day to restore.
 
-> <sub>**Sources:** [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster), [Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/upgrade/up-information).</sub>
+> <sub>**Sources:** [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster), [Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/best-practices/up-information).</sub>
 
 <a id="backup-setup"></a>
 ## 3. Setting Up Backups
@@ -101,7 +101,7 @@ If it happens anyway, the docs give the way out: *"Edit the <install-dir>/elasti
 
 **Watching it.** Neither *"Cassandra backup problem."* nor *"ElasticSearch backup problem."* is emailed (DTM-10 §7). CMC **Home** has a *Last backup* field, which *"Displays the date and storage location of the last backup."* Check it on a schedule. One backup event does email: *"Backup has been disabled because the configuration is no longer supported."*
 
-> <sub>**Sources:** [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster), [Estimating cluster backup size (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/estimating-cluster-backup-size), [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference).</sub>
+> <sub>**Sources:** [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster), [Estimating cluster backup size (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/estimating-cluster-backup-size), [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-management-console), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/cluster-event-notifications-reference).</sub>
 
 <a id="restore"></a>
 ## 4. Restore Readiness
@@ -136,7 +136,7 @@ Before you start, also prepare an inventory: the node IDs (each backup sits in a
 
 The docs don't prescribe a restore test. In community practice, a restore that has never been rehearsed is treated as unproven. Teams run it on spare hosts, with the production cluster left running and the rehearsal kept off the Mission Control network, so the two clusters never connect at once — verify the approach with Dynatrace support before relying on it.
 
-> <sub>**Sources:** [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster), [Managed 1.350 release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-350). **Derived:** "comes back on that version" combines the exact-installer precondition with the 1.350 note.</sub>
+> <sub>**Sources:** [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster), [Managed 1.350 release notes (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-350). **Derived:** "comes back on that version" combines the exact-installer precondition with the 1.350 note.</sub>
 
 <a id="upgrades"></a>
 ## 5. Upgrades
@@ -166,7 +166,7 @@ The docs don't prescribe a restore test. In community practice, a restore that h
 
 *"These software updates are mandatory and are typically released every four weeks."* With the 24-hour rules, a weekly maintenance window, and only some versions skippable, a cluster can only catch up so fast.
 
-> <sub>**Sources:** [Update a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/update-cluster), [Managed version update logic (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/managed-version-update-logic), [Mission Control proactive support (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/mission-control-proactive-support), [Managed 1.346 release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-346), [End-of-life announcements (DT docs)](https://docs.dynatrace.com/managed/news/end-of-life-announcements), [Managed 1.324 release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-324). **Derived:** "can only catch up so fast" combines the four-week cadence with the 24-hour rules and the skip rule.</sub>
+> <sub>**Sources:** [Update a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/updates/update-cluster), [Managed version update logic (DT docs)](https://docs.dynatrace.com/managed/cluster/updates/managed-version-update-logic), [Mission Control proactive support (DT docs)](https://docs.dynatrace.com/managed/cluster/data-privacy/mission-control-proactive-support), [Managed 1.346 release notes (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-346), [End-of-life announcements (DT docs)](https://docs.dynatrace.com/managed/news/end-of-life-announcements), [Managed 1.324 release notes (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-324). **Derived:** "can only catch up so fast" combines the four-week cadence with the 24-hour rules and the skip rule.</sub>
 
 <a id="version-support"></a>
 ## 6. Version Support
@@ -190,7 +190,7 @@ The table of earlier versions shows the pattern. Standard support for a version 
 
 **What falling behind costs** goes beyond support. Several changes in this series only reach you through updates: Cassandra and Elasticsearch fixes (DTM-12 §10, DTM-13 §9), and changes to ActiveGate compatibility and Mission Control ciphers (DTM-14).
 
-> <sub>**Sources:** [Update a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/update-cluster), [Dynatrace Managed release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed), [Managed 1.346 release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-346). [Dynatrace FY2026 Form 10-K (Dynatrace IR)](https://ir.dynatrace.com/sec-filings/all-sec-filings/content/0001773383-26-000019/dt-20260331.htm). **Derived:** the "three versions later" pattern reads the rollout and support-end dates in the page's previous-versions table.</sub>
+> <sub>**Sources:** [Update a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/updates/update-cluster), [Dynatrace Managed release notes (DT docs)](https://docs.dynatrace.com/managed/news/managed), [Managed 1.346 release notes (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-346). [Dynatrace FY2026 Form 10-K (Dynatrace IR)](https://ir.dynatrace.com/sec-filings/all-sec-filings/content/0001773383-26-000019/dt-20260331.htm). **Derived:** the "three versions later" pattern reads the rollout and support-end dates in the page's previous-versions table.</sub>
 
 <a id="pha"></a>
 ## 7. Premium High Availability and Data-Center Failover
@@ -218,7 +218,7 @@ Two conditions apply. *"To transfer responsibility to another DC, it must be hea
 
 **Premium High Availability end to end** — requirements, sizing, the migration, two-site operations and a readiness checklist — is in DTM-06.
 
-> <sub>**Sources:** [Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/multi-data-centers), [Multi-data center failover (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/failover), [Recover from another data center (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/recover-from-data-center), [Rebuild data center (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/rebuild-data-center), [Recover from a backup (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/recover-from-backup).</sub>
+> <sub>**Sources:** [Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/multi-data-centers), [Multi-data center failover (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/failover), [Recover from another data center (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/recover-from-data-center), [Rebuild data center (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/rebuild-data-center), [Recover from a backup (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/recover-from-backup).</sub>
 
 <a id="recovery-paths"></a>
 ## 8. Choosing a Recovery Path
@@ -252,7 +252,7 @@ Some organizations keep a second Managed cluster as a standby. The documentation
 
 The second cluster also has its own backups, versions and certificates, so the rest of this notebook applies to it unchanged. DTM-17 (D8) turns these questions into assessment checks.
 
-> <sub>**Sources:** [Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/single-cluster-high-availability), [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster), [Multi-data center failover (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/failover), [Recover from another data center (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/recover-from-data-center), [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console).</sub>
+> <sub>**Sources:** [Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/single-cluster-high-availability), [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster), [Multi-data center failover (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/failover), [Recover from another data center (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/recover-from-data-center), [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-management-console).</sub>
 
 ### 8.2 Sizing a second cluster to carry production
 
@@ -304,9 +304,9 @@ The OneAgent and user-action columns stay well below their limits at five and si
 - **A restore target.** Restoring production's backup is a separate path, with production's node count and installer version (§4). The second cluster's own backups restore at *its* node count, so growing it from three to six changes what its future restores need.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements) — *"Both columns are limits, so check which one your environment reaches first."*</sub>
-> - <sub>[Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/single-cluster-high-availability) — *"The loss of two or more nodes might affect Managed Cluster performance and availability"*</sub>
-> - <sub>[Manage your monitoring environments (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/manage-your-monitoring-environments), [Self-monitoring metrics (DT docs)](https://docs.dynatrace.com/managed/analyze-explore-automate/metrics-classic/self-monitoring-metrics), [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster)</sub>
+> - <sub>[Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements) — *"Both columns are limits, so check which one your environment reaches first."*</sub>
+> - <sub>[Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/single-cluster-high-availability) — *"The loss of two or more nodes might affect Managed Cluster performance and availability"*</sub>
+> - <sub>[Manage your monitoring environments (DT docs)](https://docs.dynatrace.com/managed/cluster/environments-and-licensing/manage-your-monitoring-environments), [Self-monitoring metrics (DT docs)](https://docs.dynatrace.com/managed/observe/metrics-classic/self-monitoring-metrics), [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster)</sub>
 > - <sub>**Derived:** the per-dimension combination applies the "both columns are limits" rule to the summed load. The worked example applies one-third headroom and the *u × n ÷ (n − 1)* survivor arithmetic from DTM-15 §4.1 to invented inputs, assuming even load spread. The p95/p99 method is community practice; the docs give no percentile.</sub>
 
 <a id="doc-gaps"></a>
@@ -326,7 +326,7 @@ The OneAgent and user-action columns stay well below their limits at five and si
 
 **One caution.** The backup-and-restore page was reworded on Oct 22, 2026 (*Updated on Oct 22, 2026*, read 11/10/2026). Read its procedure against your installed version.
 
-> <sub>**Sources:** [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster), [Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/upgrade/up-information). **Observed 10/01/2026:** the first three gaps were searched for across the Managed cluster operation and high-availability pages; none is filled. The percentile row was added 12/08/2026 after the hardware page was re-read. The standby row was added 10/29/2026 after the same pages and the [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console) page were re-read.</sub>
+> <sub>**Sources:** [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster), [Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/best-practices/up-information). **Observed 10/01/2026:** the first three gaps were searched for across the Managed cluster operation and high-availability pages; none is filled. The percentile row was added 12/08/2026 after the hardware page was re-read. The standby row was added 10/29/2026 after the same pages and the [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-management-console) page were re-read.</sub>
 
 <a id="recommendation"></a>
 ## 10. Recommended Approach

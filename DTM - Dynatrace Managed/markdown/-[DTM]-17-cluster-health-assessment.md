@@ -1,6 +1,6 @@
 # DTM-17: Running a Cluster Health Assessment
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 17 — Running a Cluster Health Assessment | **Created:** October 2026 | **Last Updated:** 12/07/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 17 — Running a Cluster Health Assessment | **Created:** October 2026 | **Last Updated:** 12/22/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -118,7 +118,7 @@ The rating scale and these rules are this series' method. Dynatrace doesn't publ
 
 **Which self-monitoring you can use depends on licensing** (DTM-10 §6.3). Local self-monitoring is documented as DDU-only on one page and as on by default on another. Hosted self-monitoring is Dynatrace's, and private self-monitoring consumes licences. Find out which one exists before you plan a check that needs it.
 
-> <sub>**Sources:** [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console) — *"For all environment audit log entries, use the Audit Logs API."*</sub>
+> <sub>**Sources:** [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-management-console) — *"For all environment audit log entries, use the Audit Logs API."*</sub>
 
 <a id="request"></a>
 ## 5. What to Request Before You Start
@@ -253,7 +253,7 @@ In community practice, reviewers take the agent total from one place, not by add
 | G6 | Sign-in and access | CMC *User authentication* | LDAP or SSO; the installation administrator kept as a break-glass account; a small cluster-admin group | DTM-02 §6, DTM-03 §4–§6 |
 | G7 | Host hardening **(owner)** | The owner | Nodes patched to one level and hardened to the organisation's standard | DTM-01 §6, DTM-11 §5 |
 
-> <sub>**Sources:** [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console), [Self-monitoring metrics (DT docs)](https://docs.dynatrace.com/managed/analyze-explore-automate/metrics-classic/self-monitoring-metrics), [Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/upgrade/up-information). Every other value is quoted, with its source, in the notebook named in the Detail column. **Derived:** the daily-volume formula is unit arithmetic; the doubling applies the two-copy rule in DTM-13 §2.</sub>
+> <sub>**Sources:** [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-management-console), [Self-monitoring metrics (DT docs)](https://docs.dynatrace.com/managed/observe/metrics-classic/self-monitoring-metrics), [Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/best-practices/up-information). Every other value is quoted, with its source, in the notebook named in the Detail column. **Derived:** the daily-volume formula is unit arithmetic; the doubling applies the two-copy rule in DTM-13 §2.</sub>
 
 <a id="roll-up"></a>
 ## 7. Rolling Up the Findings
@@ -301,7 +301,7 @@ Then:
 | Restore rehearsal (D6) | Within the last 12 months |
 | Licence expiry (G1) | More than six months away |
 
-> <sub>**Sources:** [Self-monitoring metrics (DT docs)](https://docs.dynatrace.com/managed/analyze-explore-automate/metrics-classic/self-monitoring-metrics), [Log Monitoring troubleshooting (DT docs)](https://docs.dynatrace.com/managed/analyze-explore-automate/log-monitoring-classic/lmc-troubleshooting), [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console), [Manage your monitoring environments (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/manage-your-monitoring-environments), [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements). **Observed 10/29/2026:** the self-monitoring metrics page lists no garbage-collection, queue or sampling metric; the environments page describes log quotas and Log Monitoring storage, but no per-minute ingest limit; the CMC page gives no retention for the Audit log or Events.</sub>
+> <sub>**Sources:** [Self-monitoring metrics (DT docs)](https://docs.dynatrace.com/managed/observe/metrics-classic/self-monitoring-metrics), [Log Monitoring troubleshooting (DT docs)](https://docs.dynatrace.com/managed/ingest/log-monitoring-classic/lmc-troubleshooting), [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-management-console), [Manage your monitoring environments (DT docs)](https://docs.dynatrace.com/managed/cluster/environments-and-licensing/manage-your-monitoring-environments), [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements). **Observed 10/29/2026:** the self-monitoring metrics page lists no garbage-collection, queue or sampling metric; the environments page describes log quotas and Log Monitoring storage, but no per-minute ingest limit; the CMC page gives no retention for the Audit log or Events.</sub>
 
 <a id="recommendation"></a>
 ## 9. Recommended Approach

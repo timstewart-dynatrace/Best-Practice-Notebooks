@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/18/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <p>Recommended starting settings for migrating from classic logs to OpenPipeline. Each entry gives a concrete configuration to start from; adjust it to your environment.</p>
 <hr />
@@ -292,7 +292,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits">OpenPipeline limits (DT docs)</a> — per-configuration-scope and per-pipeline tables; <em>&quot;You can extract data on a single record in a maximum of five different pipelines&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/reference/limits">OpenPipeline limits (DT docs)</a> — per-configuration-scope and per-pipeline tables; <em>&quot;You can extract data on a single record in a maximum of five different pipelines&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="routing-rules"></a></p>
 <h2>3. Routing Rules</h2>
@@ -401,7 +401,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data">Organize data in Grail (DT docs)</a> — <em>&quot;It has to be between 3-100 characters long and has to start with a letter. The bucket name can only contain lowercase alphanumeric characters, underscores and hyphens. The bucket name can't be edited or changed at a later time.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/setup">Organize data in Grail (DT docs)</a> — <em>&quot;It has to be between 3-100 characters long and has to start with a letter. The bucket name can only contain lowercase alphanumeric characters, underscores and hyphens. The bucket name can't be edited or changed at a later time.&quot;</em></sub></p>
 </blockquote>
 <p><a id="processing-parsing"></a></p>
 <h2>5. Processing &amp; Parsing</h2>
@@ -593,7 +593,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing-stage">processing-stage (DT docs)</a> — <em>&quot;split complex logic across multiple processors with narrow definitions rather than combining it into one. OpenPipeline automatically disables DQL processors that are too complex.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/processing-stage">processing-stage (DT docs)</a> — <em>&quot;split complex logic across multiple processors with narrow definitions rather than combining it into one. OpenPipeline automatically disables DQL processors that are too complex.&quot;</em></sub></p>
 </blockquote>
 <p><a id="compliance"></a></p>
 <h2>8. Compliance</h2>
@@ -720,7 +720,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-limits">Log Management and Analytics default limits (DT docs)</a> — <em>Nested objects</em>: 5 levels; <em>Number of log attributes</em>: 500; <em>&quot;Values per attribute 32 values The maximum number of individual values an attribute can contain&quot;</em>; <em>&quot;There is no ingestion limitation on log entries with future timestamps, but entries with timestamps further than 10 minutes into the future have their timestamps set to the moment of ingestion.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits">OpenPipeline limits (DT docs)</a> — <em>&quot;Metrics, extracted metrics, Davis events and Security events The ingest time minus 1 hour&quot;</em>; <em>&quot;If the timestamp is more than 10 minutes in the future, it's adjusted to the ingest server time plus 10 minutes.&quot;</em>; <em>&quot;The request payload size maximum limit is 10 MB per configuration scope.&quot;</em>; <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">What's new in SaaS 1.348 (DT docs)</a> — <em>&quot;The log ingestion pipeline now accepts log records with timestamps up to 72 hours in the past, extended from the previous 24-hour limit.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/logs/lma-limits">Log Management and Analytics default limits (DT docs)</a> — <em>Nested objects</em>: 5 levels; <em>Number of log attributes</em>: 500; <em>&quot;Values per attribute 32 values The maximum number of individual values an attribute can contain&quot;</em>; <em>&quot;There is no ingestion limitation on log entries with future timestamps, but entries with timestamps further than 10 minutes into the future have their timestamps set to the moment of ingestion.&quot;</em>; <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/reference/limits">OpenPipeline limits (DT docs)</a> — <em>&quot;Metrics, extracted metrics, Davis events and Security events The ingest time minus 1 hour&quot;</em>; <em>&quot;If the timestamp is more than 10 minutes in the future, it's adjusted to the ingest server time plus 10 minutes.&quot;</em>; <em>&quot;The request payload size maximum limit is 10 MB per configuration scope.&quot;</em>; <a href="https://docs.dynatrace.com/latest/news/saas/sprint-348">What's new in SaaS 1.348 (DT docs)</a> — <em>&quot;The log ingestion pipeline now accepts log records with timestamps up to 72 hours in the past, extended from the previous 24-hour limit.&quot;</em></sub></p>
 </blockquote>
 <hr />
 <p><a id="dql-cookbook"></a></p>

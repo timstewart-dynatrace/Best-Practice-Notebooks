@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-12: API Provisioning &amp; Validation Scripts</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 12 of 12 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 12 of 12 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook collects the shell scripts and DQL queries needed to <strong>provision</strong>, <strong>validate</strong>, and <strong>troubleshoot</strong> a persona-based IAM model via the Dynatrace Account Management API.</p>
@@ -199,7 +199,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Grail read permissions</strong></td>
-<td>To run the DQL cells: <code>storage:logs:read</code>, <code>storage:system:read</code> (<code>dt.system.events</code>) and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
+<td>To run the DQL cells: <code>storage:logs:read</code>, <code>storage:system:read</code> (<code>dt.system.events</code>) and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -848,7 +848,7 @@ echo &quot;&quot;
 <p><strong>Why the viewer role is unbounded here.</strong> Every UI policy grants <code>environment:roles:viewer</code> with no boundary, so classic entity views are environment-wide for all four personas — the script scopes Grail data only. For a persona that must also be management-zone scoped, follow <strong>IAM-11</strong> <em>Writing Policies</em>: take the viewer role out of that persona's <code>UI_POLICIES</code> entry and grant it only in a separate policy bound with a management-zone boundary. Leaving it in the UI policy as well would give the role environment-wide and undo the boundary.</p>
 <p><strong>Re-running is safe.</strong> The script looks up groups and policies by name before creating them and reuses any that exist, so a second run does not fail on <em>&quot;Duplicate entry&quot;</em>. A binding that already exists returns HTTP 400 <em>&quot;Policy binding cannot be created, such binding already exists&quot;</em>, which the script reports as converged. Real failures are counted and the script exits 1 at the end. A reused policy keeps its existing statement — edit it in place (or delete it) when you change a statement here.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a> — <code>storage:buckets:read</code>: <em>&quot;Required additionally to a table permission.&quot;</em>, <a href="https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/group-management-api/get-all-groups">List all groups (DT docs)</a> — response <code>GroupListDto</code> with <code>count</code> and <code>items</code>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a> — <code>storage:buckets:read</code>: <em>&quot;Required additionally to a table permission.&quot;</em>, <a href="https://docs.dynatrace.com/latest/reference/account-management-api/group-management/iam-v1-accounts-account-uuid-groups-get">List all groups (DT docs)</a> — response <code>GroupListDto</code> with <code>count</code> and <code>items</code>.</sub></p>
 </blockquote>
 <p><strong>Adapting for your organization:</strong></p>
 <ul>
@@ -857,7 +857,7 @@ echo &quot;&quot;
 <li><strong>Change writable schemas</strong> — edit <code>POWER_SCHEMAS</code> or <code>SRE_SCHEMAS</code> arrays; the <code>_build_config_policy</code> function generates the policy statement. <code>builtin:alerting.profile</code> and <code>builtin:problem.notifications</code> exist only on <strong>Dynatrace Classic</strong> — they are not visible in Latest Dynatrace, where problem notifications are workflows (<code>automation:workflows:*</code>, IAM-04 Pattern 6), not a settings schema. Remove them once every target environment runs Latest Dynatrace.</li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas">Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)</a> — <em>&quot;None of the schemas on this page are visible in Latest Dynatrace.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/removed-schemas">Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)</a> — <em>&quot;None of the schemas on this page are visible in Latest Dynatrace.&quot;</em></sub></p>
 </blockquote>
 <ul>
 <li><strong>Add teams</strong> — append to the <code>TEAMS</code> array</li>
@@ -1195,7 +1195,7 @@ echo -e &quot;${GREEN}Cleanup complete.${NC}&quot;
 <p>These DQL queries let you audit your IAM configuration directly from a Dynatrace Notebook — no shell scripts needed.</p>
 <blockquote>
 <p><strong>Group, policy, boundary and binding changes are account-level, and this environment's audit events are not their change log.</strong> <em>&quot;Dynatrace provides audit logs of changes to your account-level identity and access (IAM) management settings&quot;</em> — <em>&quot;Administrators can view these logs in Account Management &gt; Settings &gt; Audit log&quot;</em>, where they are kept for up to ten years (also queryable through the Account Audits API). The same page says <em>&quot;The Account Management audit log doesn't yet cover every account-level change. Some IAM configuration and login events aren't recorded.&quot;</em> <em>&quot;To view the <strong>Audit logs</strong> page, you need the <strong>View and manage account and billing information</strong> permission (<code>account-company-info</code>).&quot;</em>; API access needs an OAuth client with the <code>account-audit-logs-read</code> scope as well. The query below shows IAM API calls made <strong>through this environment</strong> — useful for spotting automation, not a change log. These events show IAM API calls made through this environment, including environment-level policy-binding changes; scheduled <code>/lookups/iam_*</code> file uploads and read-only user and group list calls (POST to <code>…/organizational-levels/…</code>, which the IAM API documents as <em>&quot;Get active users from organizational level Required scope: iam:users:read&quot;</em>) are excluded by the query. Account-level group and policy changes are recorded in the account audit log.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/account-management/audit-logs">Account Management audit logs (DT docs)</a>, <a href="https://developer.dynatrace.com/develop/sdks/client-iam/">client-iam SDK (Dynatrace Developer)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/audit-logs">Account Management audit logs (DT docs)</a>, <a href="https://developer.dynatrace.com/develop/sdks/client-iam/">client-iam SDK (Dynatrace Developer)</a>.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// IAM API activity in this environment (last 7 days)
 // Data object corrected 08/12/2026. The Dynatrace audit trail is NOT in `logs`: this cell used

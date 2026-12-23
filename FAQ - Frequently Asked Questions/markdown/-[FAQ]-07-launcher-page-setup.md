@@ -1,6 +1,6 @@
 # FAQ-07: How Do I Set Up a Launcher Page? (Default + Persona-Based)
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 07 — Launcher Page Setup (Default + Persona-Based) | **Created:** May 2026 | **Last Updated:** 12/08/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 07 — Launcher Page Setup (Default + Persona-Based) | **Created:** May 2026 | **Last Updated:** 12/22/2026
 
 > **Applies to: Dynatrace SaaS.**
 
@@ -54,7 +54,7 @@ This FAQ unpacks the model: the three layers (tenant default, group entries, use
 
 **Headline:** the mechanism is first-class — admins bind Launchpads to IAM groups (or "Everyone") and users can override personally. The harder problem is **content discipline** — deciding what to put on each persona's Launchpad. That part is community practice, not a feature.
 
-> <sub>**Sources:** [Launchpads (DT docs)](https://docs.dynatrace.com/docs/discover-dynatrace/get-started/dynatrace-ui/launchpads), [Dynatrace launchpads — customizable home pages (Dynatrace News)](https://www.dynatrace.com/news/blog/dynatrace-launchpads-focus-on-what-matters-with-customizable-home-pages/).</sub>
+> <sub>**Sources:** [Launchpads (DT docs)](https://docs.dynatrace.com/latest/adopt/dynatrace-ui/launchpads), [Dynatrace launchpads — customizable home pages (Dynatrace News)](https://www.dynatrace.com/news/blog/dynatrace-launchpads-focus-on-what-matters-with-customizable-home-pages/).</sub>
 
 <a id="what-launchpad-is"></a>
 ## 2. What a Launchpad Actually Is
@@ -84,7 +84,7 @@ In community practice, this is a common source of confusion in the first few day
 
 Launchpads persist via the Dynatrace **Document Service** with `type='launchpad'` — the same storage layer that holds dashboards and notebooks. This is load-bearing for two downstream concerns: (1) sharing and access scoping work the same way as for dashboards and notebooks, and (2) a launchpad moves between environments as JSON — **Download** and **Upload** in Launcher — and is reachable programmatically through the Document Service API.
 
-> <sub>**Sources:** [Launchpads (DT docs)](https://docs.dynatrace.com/docs/discover-dynatrace/get-started/dynatrace-ui/launchpads) — defines the three building blocks (Links, Markdown, Cards) and documents persistence via the Document Service API (`type='launchpad'`); *"Download saves the current launchpad as a local JSON file."* [Dynatrace launchpads — customizable home pages (Dynatrace News)](https://www.dynatrace.com/news/blog/dynatrace-launchpads-focus-on-what-matters-with-customizable-home-pages/) — verbatim on capabilities: *"consolidating relevant resources to a single page"*, *"providing shortcuts to Dynatrace® Apps—including deep links to dashboards, notebooks"*.</sub>
+> <sub>**Sources:** [Launchpads (DT docs)](https://docs.dynatrace.com/latest/adopt/dynatrace-ui/launchpads) — defines the three building blocks (Links, Markdown, Cards) and documents persistence via the Document Service API (`type='launchpad'`); *"Download saves the current launchpad as a local JSON file."* [Dynatrace launchpads — customizable home pages (Dynatrace News)](https://www.dynatrace.com/news/blog/dynatrace-launchpads-focus-on-what-matters-with-customizable-home-pages/) — verbatim on capabilities: *"consolidating relevant resources to a single page"*, *"providing shortcuts to Dynatrace® Apps—including deep links to dashboards, notebooks"*.</sub>
 
 <a id="three-layer-model"></a>
 ## 3. The Three-Layer Model — Default, Group, Personal
@@ -127,7 +127,7 @@ The documented Home launchpad priority is:
 
 **A launchpad that fails to load is skipped silently** — *"If a home launchpad fails to load (for example, due to failing permissions), the next in line opens."* A group-bound launchpad that the group's members cannot read therefore never errors: they simply land on the next launchpad in line, which is why § 4 makes sharing the launchpad with the group a step of its own. The admin-set layers fall to the "Suggested" list when a user sets a personal Home launchpad.
 
-> <sub>**Sources:** [Launchpads (DT docs)](https://docs.dynatrace.com/docs/discover-dynatrace/get-started/dynatrace-ui/launchpads) — verbatim on per-user override: users can set personal home launchpads that *"override any home launchpad set by your admin"* and admin-set launchpads then appear under *"Suggested"*. Group binding documented as *"select a user group, or select 'Everyone' to change the start page for all users."* Priority documented under *Home launchpad priority*: *"Home launchpad set by your admin with highest rank"*, then *"Other home launchpads set by your admin with lower ranks and other groups you're member of"*, then the default Getting started launchpad; *"If a home launchpad fails to load (for example, due to failing permissions), the next in line opens."* **Derived:** the three-layer framing, and the rule to rank Everyone last, are this entry's reading of that priority list — the page does not say explicitly how Everyone ranks against group entries.</sub>
+> <sub>**Sources:** [Launchpads (DT docs)](https://docs.dynatrace.com/latest/adopt/dynatrace-ui/launchpads) — verbatim on per-user override: users can set personal home launchpads that *"override any home launchpad set by your admin"* and admin-set launchpads then appear under *"Suggested"*. Group binding documented as *"select a user group, or select 'Everyone' to change the start page for all users."* Priority documented under *Home launchpad priority*: *"Home launchpad set by your admin with highest rank"*, then *"Other home launchpads set by your admin with lower ranks and other groups you're member of"*, then the default Getting started launchpad; *"If a home launchpad fails to load (for example, due to failing permissions), the next in line opens."* **Derived:** the three-layer framing, and the rule to rank Everyone last, are this entry's reading of that priority list — the page does not say explicitly how Everyone ranks against group entries.</sub>
 
 <a id="admin-mechanism"></a>
 ## 4. Setting the Home Launchpad — Admin Mechanism
@@ -160,7 +160,7 @@ In community practice, this is the trap most new tenants hit: the admin tries to
 
 The binding takes effect immediately for new sessions. Users with an active session may need to refresh or re-navigate to the home page to see the change. Users who already have a personal Home Launchpad set will continue to see their personal one — the admin's binding lands in their "Suggested" list.
 
-> <sub>**Sources:** [Launchpads (DT docs)](https://docs.dynatrace.com/docs/discover-dynatrace/get-started/dynatrace-ui/launchpads) — documents the admin path *"Settings → General → Launcher → Home launchpad"*, the **Add home launchpad** action, and the *Everyone / user group* selection. **Derived:** the "share with the group" step follows from launchpads being shared documents (*"For details on sharing Dynatrace documents (including launchpads), see Share documents"*) and from the fail-to-load rule quoted in § 3.</sub>
+> <sub>**Sources:** [Launchpads (DT docs)](https://docs.dynatrace.com/latest/adopt/dynatrace-ui/launchpads) — documents the admin path *"Settings → General → Launcher → Home launchpad"*, the **Add home launchpad** action, and the *Everyone / user group* selection. **Derived:** the "share with the group" step follows from launchpads being shared documents (*"For details on sharing Dynatrace documents (including launchpads), see Share documents"*) and from the fail-to-load rule quoted in § 3.</sub>
 
 <a id="persona-examples"></a>
 ## 5. Persona Worked Examples
@@ -197,7 +197,7 @@ Treat this as a starting point, not a final spec. The persona content discipline
 - **Persona Launchpads with no content owner.** A Launchpad with no team owner goes stale within a quarter. Assign each persona's Launchpad to a named maintainer.
 - **Confusing the Launchpad with a dashboard.** Don't try to show data on the Launchpad. Cards can *deep-link* to a dashboard, and that's the right pattern — but the Launchpad itself doesn't render charts.
 
-> <sub>**Sources:** [Launchpads (DT docs)](https://docs.dynatrace.com/docs/discover-dynatrace/get-started/dynatrace-ui/launchpads), [Dynatrace launchpads — customizable home pages (Dynatrace News)](https://www.dynatrace.com/news/blog/dynatrace-launchpads-focus-on-what-matters-with-customizable-home-pages/) — confirms team-level customization scenarios (onboarding, developer-team daily routine). [Agentic and generative AI (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai) — *"Ask Dynatrace Assist to provide contextual insights"* (current product name).</sub>
+> <sub>**Sources:** [Launchpads (DT docs)](https://docs.dynatrace.com/latest/adopt/dynatrace-ui/launchpads), [Dynatrace launchpads — customizable home pages (Dynatrace News)](https://www.dynatrace.com/news/blog/dynatrace-launchpads-focus-on-what-matters-with-customizable-home-pages/) — confirms team-level customization scenarios (onboarding, developer-team daily routine). [Agentic and generative AI (DT docs)](https://docs.dynatrace.com/latest/intelligence/agentic-and-generative-ai-overview) — *"Ask Dynatrace Assist to provide contextual insights"* (current product name).</sub>
 
 <a id="iam-binding"></a>
 ## 6. The IAM Binding and Document Service Backing
@@ -242,7 +242,7 @@ For most customers, the implicit Document Service IAM model is sufficient — La
 
 *The absence of a published `launchpad:*` policy-statement family is a current-state observation rather than a documented guarantee — the IAM catalog evolves, and a future SaaS release may add explicit Launchpad scopes.*
 
-> <sub>**Sources:** [Launchpads (DT docs)](https://docs.dynatrace.com/docs/discover-dynatrace/get-started/dynatrace-ui/launchpads) — documents Document Service persistence with `type='launchpad'`, the API surface, and moving launchpads between environments: *"Select > Download to download the launchpad. Go to the destination environment, select Launchpads > Upload"*. [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — does not enumerate a Launchpad-specific service (re-read 10/02/2026); verify when authoring policies.</sub>
+> <sub>**Sources:** [Launchpads (DT docs)](https://docs.dynatrace.com/latest/adopt/dynatrace-ui/launchpads) — documents Document Service persistence with `type='launchpad'`, the API surface, and moving launchpads between environments: *"Select > Download to download the launchpad. Go to the destination environment, select Launchpads > Upload"*. [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — does not enumerate a Launchpad-specific service (re-read 10/02/2026); verify when authoring policies.</sub>
 
 <a id="recommended-approach"></a>
 ## 7. Recommended Approach
@@ -264,7 +264,7 @@ An adoption order that produces good results in community practice:
 - **Skipping the "Everyone" Launchpad.** Building only persona Launchpads means new users, contractors, and anyone outside your persona groups land on the platform default — *Getting started with Dynatrace* — with no team context.
 - **Owner-less Launchpads.** Every persona Launchpad needs a named maintainer. Otherwise it goes stale and you end up with the worst of both worlds: the binding exists, but the content is wrong.
 
-> <sub>**Sources:** [Launchpads (DT docs)](https://docs.dynatrace.com/docs/discover-dynatrace/get-started/dynatrace-ui/launchpads), [Dynatrace launchpads — customizable home pages (Dynatrace News)](https://www.dynatrace.com/news/blog/dynatrace-launchpads-focus-on-what-matters-with-customizable-home-pages/).</sub>
+> <sub>**Sources:** [Launchpads (DT docs)](https://docs.dynatrace.com/latest/adopt/dynatrace-ui/launchpads), [Dynatrace launchpads — customizable home pages (Dynatrace News)](https://www.dynatrace.com/news/blog/dynatrace-launchpads-focus-on-what-matters-with-customizable-home-pages/).</sub>
 
 <a id="evolving"></a>
 ## 8. What's Still Evolving
@@ -280,7 +280,7 @@ Naming the moving parts explicitly is more credible than pretending everything i
 
 These are *moving parts*, not red flags. The Home launchpad mechanism has been stable since SaaS 1.314 (May 2025) and is broadly available. The right posture is to ship the parts that are solid (mechanism, group binding, per-user override) and treat the parts that are evolving (IAM scope catalog, content templates) as items to verify at the time you depend on them.
 
-> <sub>**Sources:** Community-derived observations across customer engagements; no single Dynatrace doc enumerates these gaps. [Launchpads (DT docs)](https://docs.dynatrace.com/docs/discover-dynatrace/get-started/dynatrace-ui/launchpads) for the mechanism baseline — *"Duplicate makes a copy of the current launchpad so you can build a new launchpad based on the current launchpad."* **Derived + Softened** throughout — these are current-state observations as of May 2026; expect some items to be addressed in future SaaS releases.</sub>
+> <sub>**Sources:** Community-derived observations across customer engagements; no single Dynatrace doc enumerates these gaps. [Launchpads (DT docs)](https://docs.dynatrace.com/latest/adopt/dynatrace-ui/launchpads) for the mechanism baseline — *"Duplicate makes a copy of the current launchpad so you can build a new launchpad based on the current launchpad."* **Derived + Softened** throughout — these are current-state observations as of May 2026; expect some items to be addressed in future SaaS releases.</sub>
 
 <a id="objections"></a>
 ## 9. Common Objections and Responses

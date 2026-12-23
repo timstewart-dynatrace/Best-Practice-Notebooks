@@ -1,6 +1,6 @@
 # IAM-96 LAB: Python IAM Provisioning from Scratch — Raw Account Management API
 
-> **Series:** IAM — IAM Administration | **Reference:** 96 — Python IAM Provisioning LAB | **Created:** July 2026 | **Last Updated:** 12/18/2026 | **Verified live:** 07/16/2026 — sample responses below are real API responses, except where a ⚠️ note in Steps 3 and 4 says a line was changed after the live run
+> **Series:** IAM — IAM Administration | **Reference:** 96 — Python IAM Provisioning LAB | **Created:** July 2026 | **Last Updated:** 12/22/2026 | **Verified live:** 07/16/2026 — sample responses below are real API responses, except where a ⚠️ note in Steps 3 and 4 says a line was changed after the live run
 
 ## Overview
 
@@ -238,11 +238,11 @@ POLICY_UUID = resp.json()["uuid"]
 }
 ```
 
-> ⚠️ **Events need `MATCH`, and `MATCH` with a parameter is not documented — test before rollout.** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail): *"Using `=`, `STARTSWITH` or `IN` when the field holds an array will always return `false`."* Event records hold `dt.security_context` as an array, so events get their own `MATCH` statement. Bind the policy (Step 5) to a test group and confirm a member can `fetch events` for the bound value before rolling it out. The events statement in the sample response above was added after the 07/16/2026 live run and has not been run live.
+> ⚠️ **Events need `MATCH`, and `MATCH` with a parameter is not documented — test before rollout.** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail): *"Using `=`, `STARTSWITH` or `IN` when the field holds an array will always return `false`."* Event records hold `dt.security_context` as an array, so events get their own `MATCH` statement. Bind the policy (Step 5) to a test group and confirm a member can `fetch events` for the bound value before rolling it out. The events statement in the sample response above was added after the 07/16/2026 live run and has not been run live.
 
 ✅ **Checkpoint:** HTTP 201; the `statements[]` array shows your WHERE clause as a structured condition with the **literal** `${bindParam:team}` value — the placeholder survives until binding time.
 
-> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `storage:buckets:read`: *"Required additionally to a table permission."*</sub>
+> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `storage:buckets:read`: *"Required additionally to a table permission."*</sub>
 
 <a id="step-4-create-the-boundary"></a>
 ## Step 4 — Create the boundary
@@ -314,7 +314,7 @@ print(resp.status_code, repr(resp.text))
 
 ✅ **Checkpoint:** 204. The user-visible effect: members of `PYLAB-Checkout Team` can now read only Grail records and settings whose `dt.security_context` is `pylab-checkout`, only in environment `abc12345`. The `ALLOW environment:roles:viewer;` line is **not** limited: its only condition is `environment:management-zone`, and this boundary has no zone line, so classic pages stay environment-wide.
 
-> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — *"environment:roles:viewer grants user the access environment permission"*, condition *"environment:management-zone"*; [Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries) — *"Only conditions added to service configuration will be applied to relative permissions."*</sub>
+> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — *"environment:roles:viewer grants user the access environment permission"*, condition *"environment:management-zone"*; [Policy boundaries (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries) — *"Only conditions added to service configuration will be applied to relative permissions."*</sub>
 
 <a id="step-6-verify-what-you-built"></a>
 ## Step 6 — Verify what you built

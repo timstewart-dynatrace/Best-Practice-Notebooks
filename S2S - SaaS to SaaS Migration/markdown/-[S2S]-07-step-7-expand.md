@@ -1,6 +1,6 @@
 # S2S-07: Step 7 — Expand: OpenPipeline, SLOs, and Alerting
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 7 of 9 | **Phase:** Run | **Step:** Expand | **Created:** March 2026 | **Last Updated:** 12/17/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 7 of 9 | **Phase:** Run | **Step:** Expand | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -37,11 +37,11 @@ With agents reporting to the target tenant (Step 5) and cloud integrations recon
 | **Target Tenant Access** | `settings.write` (API token) or `settings:objects:write` (platform token, OAuth); routing writes need `settings:objects:write` on `builtin:openpipeline.<scope>.routing`, which covers every route in the scope (routing has no owner-based sharing); for SLOs, an OAuth client or a Platform Token with `slo:slos:read` / `slo:slos:write` (modern SLO app) — classic `slo.write` only if the target still runs classic SLOs |
 | **Monaco CLI** | v2.x installed for bulk export/import of OpenPipeline and SLO configuration |
 | **Terraform** | v1.5+ with Dynatrace provider (classic SLO export with `dynatrace_slo_v2`, modern SLO deploy with `dynatrace_platform_slo`) |
-| **Permissions** | To run the DQL cells: `storage:system:read`, `storage:logs:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
+| **Permissions** | To run the DQL cells: `storage:system:read`, `storage:logs:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 > Older guides list `openpipeline.read` / `openpipeline.write` or `openpipeline:configurations:read` / `:write`. The first pair does not exist. The second belonged to the OpenPipeline Configurations API, which reached end of life on June 29, 2026; the Settings permissions above replace it.
 
-> <sub>**Sources:** [Owner-based access control in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/access-control) — *"Owner-based control is available for pipelines and ingest sources, and not routing."*, *"This policy gives users write permissions to all routes for a configuration scope and should therefore be used with caution."*, [SaaS 1.342 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-342) — *"On June 29, 2026, we will deactivate the legacy Configurations API and migrate all environments to the new configuration based on the Settings API."*, [SLO Service Public API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-slo-v1) — *"Platform API endpoints use Platform token and OAuth client authentication."*</sub>
+> <sub>**Sources:** [Owner-based access control in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/access-control) — *"Owner-based control is available for pipelines and ingest sources, and not routing."*, *"This policy gives users write permissions to all routes for a configuration scope and should therefore be used with caution."*, [SaaS 1.342 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-342) — *"On June 29, 2026, we will deactivate the legacy Configurations API and migrate all environments to the new configuration based on the Settings API."*, [SLO Service Public API (DT docs)](https://docs.dynatrace.com/latest/reference/platform-slo-v1) — *"Platform API endpoints use Platform token and OAuth client authentication."*</sub>
 
 <a id="openpipeline-rule-migration"></a>
 
@@ -113,7 +113,7 @@ monaco deploy manifest.yaml --environment target-tenant
 
 > **Ownership matters on export.** Pipelines and ingest sources have owners. `--admin-access` downloads *"openpipeline configurations of all owners, not just those owned by the current user"*, so an export without it can miss pipelines other users own. It *"Requires the settings:objects:admin permission"*. Routing is a single object per configuration scope, and deploying it overwrites the target's routing for that scope. In a consolidation, merge the source tenants' routes into one routing table and deploy it once.
 >
-> <sub>**Sources:** [Monaco commands (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/reference/commands-saas), [Monaco v2.31.0 release notes (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/releases/tag/v2.31.0), [`openpipeline_v2_logs_routing` (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/openpipeline_v2_logs_routing.md) — *"Deploying an OpenPipeline routing configuration will overwrite the existing one of the same kind"*.</sub>
+> <sub>**Sources:** [Monaco commands (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/monaco-reference/commands-saas), [Monaco v2.31.0 release notes (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/releases/tag/v2.31.0), [`openpipeline_v2_logs_routing` (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/openpipeline_v2_logs_routing.md) — *"Deploying an OpenPipeline routing configuration will overwrite the existing one of the same kind"*.</sub>
 
 > **Warning:** Create every bucket that a pipeline or routing rule names in the target before you deploy it. The OpenPipeline docs: *"The bucket must exist before you assign records to it."* The same page's FAQ lists a missing bucket among the reasons records end up in the default bucket of the configuration scope (for example `default_logs`), not the bucket you intended. Always verify bucket existence first.
 >
@@ -182,7 +182,7 @@ When consolidating tenants, retention policies may differ. Align on the **longer
 | Security logs | 365 days | 365 days | Regulatory minimum |
 | Dev/staging | 7 days | 14 days | Increase slightly for migration debugging |
 
-> **Metric buckets (SaaS 1.349):** [SaaS 1.349 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349) — *"Metrics now supports custom buckets. By default, metrics are stored in the system default bucket (default_metrics) for 462 days. You can optionally route subsets of metrics into custom buckets using configuration rules."* If the source tenant routes metrics to custom buckets, add those buckets and their rules to this inventory and recreate them in the target, as for log and span buckets. Verify that SaaS 1.349 has reached both tenants before relying on it.
+> **Metric buckets (SaaS 1.349):** [SaaS 1.349 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-349) — *"Metrics now supports custom buckets. By default, metrics are stored in the system default bucket (default_metrics) for 462 days. You can optionally route subsets of metrics into custom buckets using configuration rules."* If the source tenant routes metrics to custom buckets, add those buckets and their rules to this inventory and recreate them in the target, as for log and span buckets. Verify that SaaS 1.349 has reached both tenants before relying on it.
 
 ### Inventory Target Tenant Buckets
 
@@ -327,7 +327,7 @@ resource "dynatrace_slo_v2" "checkout_availability" {
 }
 ```
 
-> <sub>**Sources:** [`platform_slo.md` (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_slo.md) — *"please define the environment variables `DT_CLIENT_ID`, `DT_CLIENT_SECRET`, `DT_ACCOUNT_ID`"*, [Create an SLO (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-slo-v1/slos-post) — *"To execute this request, you need a platform token or OAuth access token with slo:slos:write scope"*, [Provider configuration reference (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md) — *"When specified, it is used in preference to `client_id`, `client_secret`"* (the `platform_token` attribute).</sub>
+> <sub>**Sources:** [`platform_slo.md` (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_slo.md) — *"please define the environment variables `DT_CLIENT_ID`, `DT_CLIENT_SECRET`, `DT_ACCOUNT_ID`"*, [Create an SLO (DT docs)](https://docs.dynatrace.com/latest/reference/platform-slo-v1/slo-post) — *"To execute this request, you need a platform token or OAuth access token with slo:slos:write scope"*, [Provider configuration reference (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md) — *"When specified, it is used in preference to `client_id`, `client_secret`"* (the `platform_token` attribute).</sub>
 
 ### Verify SLO Evaluation in Target Tenant
 
@@ -413,7 +413,7 @@ The migration is an opportunity to rationalize data retention across data types.
 | Aggregate before store | Medium | Use OpenPipeline extraction to create metrics from logs |
 | Separate compliance data | Low effort, high governance value | Dedicated bucket with extended retention |
 
-> <sub>**Sources:** [data-retention-periods (DT docs)](https://docs.dynatrace.com/latest/administer/data-privacy/data-retention-periods) — *"For span buckets, the available retention period ranges from 10 days to 10 years, with an additional week."*; [grail-data-model (DT docs)](https://docs.dynatrace.com/docs/platform/grail/data-model) — *"For custom buckets, the possible retention periods range from 1 day to 10 years, with an additional week."*</sub>
+> <sub>**Sources:** [data-retention-periods (DT docs)](https://docs.dynatrace.com/latest/administer/data-privacy/data-retention-periods) — *"For span buckets, the available retention period ranges from 10 days to 10 years, with an additional week."*; [grail-data-model (DT docs)](https://docs.dynatrace.com/latest/operate/setup) — *"For custom buckets, the possible retention periods range from 1 day to 10 years, with an additional week."*</sub>
 
 ### Compare Source vs Target Bucket Sizes
 
@@ -473,11 +473,11 @@ In Step 7, you:
 
 ### Additional Resources
 
-- [OpenPipeline Documentation](https://docs.dynatrace.com/docs/platform/openpipeline)
-- [Organize your data stored in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data)
-- [Service-level objectives (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives)
-- [Alerting and Notifications](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications-classic)
-- [Monaco Configuration as Code](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco)
+- [OpenPipeline Documentation](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow)
+- [Organize your data stored in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup)
+- [Service-level objectives (DT docs)](https://docs.dynatrace.com/latest/operate/service-level-objectives-overview)
+- [Alerting and Notifications](https://docs.dynatrace.com/classic/operate/alerting-profiles)
+- [Monaco Configuration as Code](https://docs.dynatrace.com/latest/operate/monaco)
 
 ---
 

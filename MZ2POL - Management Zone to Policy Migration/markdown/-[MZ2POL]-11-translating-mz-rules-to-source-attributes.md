@@ -1,6 +1,6 @@
 # MZ2POL-11: Translating Management Zone Rules into Source Attributes
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 12 of 17 | **Created:** October 2026 | **Last Updated:** 12/11/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 12 of 17 | **Created:** October 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -95,7 +95,7 @@ That maps cleanly onto segments — **conditions in one include are ANDed, inclu
 
 Per environment the classic model allows 5,000 management zones by default, 300 UI-based entity rules, 300 dimensional-data rules, 300 entity-selector rules and 100,000 conditions across all rules, with any one entity in at most 200 zones. Estates near these limits are almost always encoding **values** as zones — the pattern MZ2POL-05 §2 replaces with one segment per **dimension**.
 
-> <sub>**Sources:** [Management zones settings schema (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-management-zones), [Implicit propagation of tagging and management-zone rules (DT docs)](https://docs.dynatrace.com/classic/administer/tags-and-metadata-classic/basic-concepts/implicit-propagation-of-tagging-and-management-zone-rules) — *"Auto-tagging, management-zone, and service naming rules are evaluated asynchronously against recently observed entities."*, [Management-zone rules (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management-classic/permission-management/management-zones/management-zone-rules) — *"Rules are applied using the OR logic—any rule must apply for an entity to be included in a management zone."* **Derived:** the property-key and operator counts were read from the schema's enum lists on 10/13/2026; the property-key count was re-read on 11/15/2026.</sub>
+> <sub>**Sources:** [Management zones settings schema (DT docs)](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-management-zones), [Implicit propagation of tagging and management-zone rules (DT docs)](https://docs.dynatrace.com/classic/administer/tags-and-metadata-classic/basic-concepts/implicit-propagation-of-tagging-and-management-zone-rules) — *"Auto-tagging, management-zone, and service naming rules are evaluated asynchronously against recently observed entities."*, [Management-zone rules (DT docs)](https://docs.dynatrace.com/classic/administer/management-zones/management-zone-rules) — *"Rules are applied using the OR logic—any rule must apply for an entity to be included in a management zone."* **Derived:** the property-key and operator counts were read from the schema's enum lists on 10/13/2026; the property-key count was re-read on 11/15/2026.</sub>
 
 <a id="decision-path"></a>
 ## 2. The Decision Path for One Rule
@@ -122,7 +122,7 @@ Dynatrace's own upgrade guide gives the same first two moves for auto-tags: *"Fl
 
 The explicit membership tag is the guide's own fallback for zones whose definition is *"based on process name, host name, service name, or metadata"* — a new tag *"with the value set to the name of the management zone"* (MZ2POL-05 §4.6). It is the right answer for a zone whose rules have accumulated exceptions nobody can explain, because it states membership outright instead of re-deriving it. The cost is that membership is now maintained wherever the tag is set; new entities need it.
 
-> <sub>**Sources:** [Upgrade OneAgent classic auto-tagging to primary Grail tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/migrate/upgrade-from-oneagent-tagging-classic) — *"These rules can typically be retired outright rather than migrated."*, [Best practice examples: from Management Zones to Segments (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/upgrade-guide-segments).</sub>
+> <sub>**Sources:** [Upgrade OneAgent classic auto-tagging to primary Grail tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/migrate/upgrade-from-oneagent-tagging-classic) — *"These rules can typically be retired outright rather than migrated."*, [Best practice examples: from Management Zones to Segments (DT docs)](https://docs.dynatrace.com/latest/best-practices/foundations/upgrade-guide-segments).</sub>
 
 <a id="property-catalog"></a>
 ## 3. Catalog by Property Family
@@ -147,9 +147,9 @@ The 200 property keys fall into a dozen families. For each family, the table nam
 | **Custom devices and extensions** — `CUSTOM_DEVICE_*`, `CUSTOM_DEVICE_GROUP_*` | Extension monitoring configuration or endpoint; remote extensions inherit nothing (FAQ-26 §5.5) | `primary_tags.<key>`, special fields | Via `dt.security_context` |
 | **Network address** — `HOST_IP_ADDRESS` with `IS_IP_IN_RANGE` | No IP-range test exists on any Grail surface; set a subnet or zone value at deploy time | `primary_tags.<key>` | Via `dt.security_context` only |
 
-> **Rolling out:** the [Configure ingest enrichment rules (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-central-enrichment) page says *"Host/process property rules require OneAgent version 1.343+ and are rolling out."* Verify the rule type is available in your environment before relying on it. Until it is, set the value at source with `--set-host-tag="primary_tags.<key>=<value>"`.
+> **Rolling out:** the [Configure ingest enrichment rules (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-central-enrichment) page says *"Host/process property rules require OneAgent version 1.343+ and are rolling out."* Verify the rule type is available in your environment before relying on it. Until it is, set the value at source with `--set-host-tag="primary_tags.<key>=<value>"`.
 
-> **OneAgent 1.349 (rollout from 11/09/2026) — breaking change for the Host/Process property route.** The [OneAgent 1.349 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349) say: *"In the Host/process property rules dropdown, the aws.tags and azure.tags based rules will temporarily no longer work as sources or in conditions for injected processes. Full cloud tags support, which brings that functionality back, is planned for a future release."* OneAgent updates roll out over weeks, so check the version your hosts run before relying on this route for data from injected processes; on OneAgent versions before 1.349 the route described above remains the working path. On OneAgent 1.349 and later, the [OneAgent 1.351 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-351) give the action plan: *"Use a custom value or a different supported source in Host/process property rules."*
+> **OneAgent 1.349 (rollout from 11/09/2026) — breaking change for the Host/Process property route.** The [OneAgent 1.349 release notes (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-349) say: *"In the Host/process property rules dropdown, the aws.tags and azure.tags based rules will temporarily no longer work as sources or in conditions for injected processes. Full cloud tags support, which brings that functionality back, is planned for a future release."* OneAgent updates roll out over weeks, so check the version your hosts run before relying on this route for data from injected processes; on OneAgent versions before 1.349 the route described above remains the working path. On OneAgent 1.349 and later, the [OneAgent 1.351 release notes (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-351) give the action plan: *"Use a custom value or a different supported source in Host/process property rules."*
 
 ### Three patterns in the table
 
@@ -160,15 +160,15 @@ The 200 property keys fall into a dozen families. For each family, the table nam
 **Host properties need to become host tags first.** FAQ-26 §5.1 documents the OneAgent 1.345 change: host-level `primary_tags` come from host tags, not from `hostcustomproperties.conf`. A zone built on host metadata is translated by moving the value into a host tag, then promoting it.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Management zones settings schema (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-management-zones) — property-key enum</sub>
-> - <sub>[Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent) — *"Enriching all data from a host based on a process or service property is not supported."* and *"Cloud tags are not yet available as input fields for OneAgent."*</sub>
-> - <sub>[Enrich AWS telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-aws) — *"This page applies to new cloud connections only."* and *"Primary Grail tags: This option isn't available as a Target."* (page updated 11/16/2026)</sub>
-> - <sub>[Apply primary Grail tags across an example AWS estate (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-example-end-to-end-aws) — *"Cloud rules apply only to data that arrives through the cloud connection, so OneAgent on a cloud VM doesn't evaluate them."* and *"OneAgent reads them through the instance metadata service and exposes them as host properties named aws.tags.<key>."*</sub>
-> - <sub>[What's new in OneAgent 1.345 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-345) — *"Starting with OneAgent version 1.345, the OS Agent derives primary_tags from host tags (hostautotag.conf) rather than from host properties (hostcustomproperties.conf) at the host level."*</sub>
-> - <sub>[IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — record-level conditions on `storage:logs:read` and `storage:metrics:read` include `storage:dt.host_group.id`, `storage:k8s.namespace.name`, `storage:host.name`, `storage:aws.account.id` and `storage:dt.security_context`; no `primary_tags` condition is listed.</sub>
+> - <sub>[Management zones settings schema (DT docs)](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-management-zones) — property-key enum</sub>
+> - <sub>[Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent) — *"Enriching all data from a host based on a process or service property is not supported."* and *"Cloud tags are not yet available as input fields for OneAgent."*</sub>
+> - <sub>[Enrich AWS telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-aws) — *"This page applies to new cloud connections only."* and *"Primary Grail tags: This option isn't available as a Target."* (page updated 11/16/2026)</sub>
+> - <sub>[Apply primary Grail tags across an example AWS estate (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-example-end-to-end-aws) — *"Cloud rules apply only to data that arrives through the cloud connection, so OneAgent on a cloud VM doesn't evaluate them."* and *"OneAgent reads them through the instance metadata service and exposes them as host properties named aws.tags.<key>."*</sub>
+> - <sub>[What's new in OneAgent 1.345 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-345) — *"Starting with OneAgent version 1.345, the OS Agent derives primary_tags from host tags (hostautotag.conf) rather than from host properties (hostcustomproperties.conf) at the host level."*</sub>
+> - <sub>[IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — record-level conditions on `storage:logs:read` and `storage:metrics:read` include `storage:dt.host_group.id`, `storage:k8s.namespace.name`, `storage:host.name`, `storage:aws.account.id` and `storage:dt.security_context`; no `primary_tags` condition is listed.</sub>
 > - <sub>**Dictionary:** `dt.host_group.id`, `k8s.cluster.name`, `k8s.namespace.name`, `aws.account.id`, `azure.subscription`, `gcp.project.id` (`stable`, tagged `permission`, `primary-field`); `frontend.name` (`stable`, `permission`); `host.name` (`experimental`, `permission`); `primary_tags.__key__` (`experimental`, no tags), read 10/13/2026.</sub>
-> - <sub>[What's new in Dynatrace Managed 1.350 (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-350) — *"Resource attributes available as part of the topology model, management zones, and auto-tagging rules"*</sub>
-> - <sub>[What's new in OneAgent 1.331 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-331) — *"All primary fields and primary tags are added as top-level fields for metrics, spans, logs, business events, and Smartscape entities"*</sub>
+> - <sub>[What's new in Dynatrace Managed 1.350 (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-350) — *"Resource attributes available as part of the topology model, management zones, and auto-tagging rules"*</sub>
+> - <sub>[What's new in OneAgent 1.331 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-331) — *"All primary fields and primary tags are added as top-level fields for metrics, spans, logs, business events, and Smartscape entities"*</sub>
 > - <sub>**Derived:** the family grouping and "where the value comes from now" column combine the schema keys with the per-producer enrichment paths in FAQ-26 §5.</sub>
 
 <a id="operator-translation"></a>
@@ -204,12 +204,12 @@ For environments where SVG doesn't render
 - **IAM record-level conditions are positive only.** The policy syntax lists `=`, `!=`, `<`, `>`, `IN`, `startsWith`, `NOT IN`, `NOT startsWith` and `MATCH`, and adds *"Not every operator applies to every service attribute."* The IAM policy reference shows what that means for Grail data: on `storage:logs:read`, record fields such as `storage:dt.host_group.id`, `storage:k8s.namespace.name`, `storage:log.source` and `storage:dt.security_context` take `=`, `IN`, `startsWith` and `MATCH`. The negative forms appear only on `storage:bucket-name`. So a boundary cannot say "everything except legacy" on a record field either — the exclusion has to become a value (§5). MZ2POL-04 covers boundary syntax.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent) — conditions support *"matchesValue (equals), matchesPhrase (contains, begins/ends with), isNull , isNotNull , and the AND , OR , NOT operators."*</sub>
-> - <sub>[String functions (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/functions/string-functions) — `matchesValue`: *"Values are matched case-insensitive by default"*</sub>
-> - <sub>[IAM policy statement syntax and examples (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policystatement-syntax) — *"Not every operator applies to every service attribute."*</sub>
-> - <sub>[IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `storage:logs:read`: *"storage:dt.host_group.id - Id of the host group."* with operators `=`, `IN`, `startsWith`, `MATCH`; the negative operators are listed only for `storage:bucket-name`.</sub>
-> - <sub>[Segment limits (DT docs)](https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits) — classic entities: *"Other properties only support equals"*</sub>
-> - <sub>[Management zones settings schema (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-management-zones) — operator enum</sub>
+> - <sub>[Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent) — conditions support *"matchesValue (equals), matchesPhrase (contains, begins/ends with), isNull , isNotNull , and the AND , OR , NOT operators."*</sub>
+> - <sub>[String functions (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/functions/string-functions) — `matchesValue`: *"Values are matched case-insensitive by default"*</sub>
+> - <sub>[IAM policy statement syntax and examples (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policystatement-syntax) — *"Not every operator applies to every service attribute."*</sub>
+> - <sub>[IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `storage:logs:read`: *"storage:dt.host_group.id - Id of the host group."* with operators `=`, `IN`, `startsWith`, `MATCH`; the negative operators are listed only for `storage:bucket-name`.</sub>
+> - <sub>[Segment limits (DT docs)](https://docs.dynatrace.com/latest/administer/segments/reference/segments-reference-limits) — classic entities: *"Other properties only support equals"*</sub>
+> - <sub>[Management zones settings schema (DT docs)](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-management-zones) — operator enum</sub>
 
 <a id="exclusions"></a>
 ## 5. Exclusions: Push the NOT into Enrichment
@@ -237,7 +237,7 @@ Three things to get right:
 2. **Give the excluded set a value too, if anyone needs to see it.** A second rule for the legacy hosts (`tier = legacy-prod`) keeps them findable rather than invisible.
 3. **Apply it forward.** The rule tags data ingested after it is active (MZ2POL-10 §8), so an exclusion-based segment has no history before that point.
 
-> <sub>**Sources:** [Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent), [Best practice examples: from Management Zones to Segments (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/upgrade-guide-segments). **Derived:** moving the exclusion into the enrichment condition combines the rule's `NOT` operator with the segment's lack of exclusions.</sub>
+> <sub>**Sources:** [Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent), [Best practice examples: from Management Zones to Segments (DT docs)](https://docs.dynatrace.com/latest/best-practices/foundations/upgrade-guide-segments). **Derived:** moving the exclusion into the enrichment condition combines the rule's `NOT` operator with the segment's lack of exclusions.</sub>
 
 <a id="dimension-rules"></a>
 ## 6. Dimensional-Data Rules
@@ -255,7 +255,7 @@ Two cautions:
 - **The classic rule's field may not be the one you want long-term.** The classic page's own example scopes logs by `k8s.deployment.name` *begins with* a value. That still works as a segment filter, but a deployment name is not a team. If the zone is really "team X's logs", promote the team to a primary tag at the namespace (K8S-10) and filter on that.
 - **Access by `log.source` is fragile.** File paths change with releases. Use it where the path is the real boundary (an audit log, a security log), not as a proxy for ownership.
 
-> <sub>**Sources:** [Management-zone rules (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management-classic/permission-management/management-zones/management-zone-rules) — *"Allowed operators are begins with and equals ."* **Dictionary:** `log.source`, `metric.key` (`stable`, tagged `permission`), read 10/13/2026.</sub>
+> <sub>**Sources:** [Management-zone rules (DT docs)](https://docs.dynatrace.com/classic/administer/management-zones/management-zone-rules) — *"Allowed operators are begins with and equals ."* **Dictionary:** `log.source`, `metric.key` (`stable`, tagged `permission`), read 10/13/2026.</sub>
 
 <a id="selector-rules"></a>
 ## 7. Entity-Selector Rules
@@ -277,7 +277,7 @@ Relationships also **change**. A selector zone re-evaluated its relationships pe
 
 Selector rules also **did not propagate**: implicit propagation *"does not apply to entity-selector-based rules"*. A selector zone that listed services did not include their hosts. Do not widen the replacement by accident when you tag at host level.
 
-> <sub>**Sources:** [Management-zone rules (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management-classic/permission-management/management-zones/management-zone-rules) — *"with text-based rules, you can explicitly use relationships to filter your entity selection."* and *"This does not apply to entity-selector-based rules."* **Derived:** the list-vs-scope split applies FAQ-16's dimension-first rule to selector zones.</sub>
+> <sub>**Sources:** [Management-zone rules (DT docs)](https://docs.dynatrace.com/classic/administer/management-zones/management-zone-rules) — *"with text-based rules, you can explicitly use relationships to filter your entity selection."* and *"This does not apply to entity-selector-based rules."* **Derived:** the list-vs-scope split applies FAQ-16's dimension-first rule to selector zones.</sub>
 
 <a id="worked-translations"></a>
 ## 8. Worked Translations
@@ -341,7 +341,7 @@ Six common zone shapes, each taken from the MZ rule to the value, the segment fi
 | **Data scope** | Tag the calling services' processes `primary_tags.consumer_of = journey` at deploy time, owned by the API team; filter on it |
 | **Watch** | New callers no longer join automatically (§7) |
 
-> <sub>**Sources:** [Management-zone rules (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management-classic/permission-management/management-zones/management-zone-rules) — examples 4 and 5, [Best practice examples: from Management Zones to Segments (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/upgrade-guide-segments) — *"For most production environments, use Namespace annotations and labels as the baseline."*, — for shared hosts: *"Set DT_TAGS and OTEL_RESOURCE_ATTRIBUTES on each process with the same metadata fields used for dedicated infrastructure"*, listing `dt.security_context=<value>` among them, [Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent), [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"Using = , STARTSWITH or IN when the field holds an array will always return false ."* **Derived:** each worked example combines the rule-type and operator mappings in §3–§7.</sub>
+> <sub>**Sources:** [Management-zone rules (DT docs)](https://docs.dynatrace.com/classic/administer/management-zones/management-zone-rules) — examples 4 and 5, [Best practice examples: from Management Zones to Segments (DT docs)](https://docs.dynatrace.com/latest/best-practices/foundations/upgrade-guide-segments) — *"For most production environments, use Namespace annotations and labels as the baseline."*, — for shared hosts: *"Set DT_TAGS and OTEL_RESOURCE_ATTRIBUTES on each process with the same metadata fields used for dedicated infrastructure"*, listing `dt.security_context=<value>` among them, [Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent), [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"Using = , STARTSWITH or IN when the field holds an array will always return false ."* **Derived:** each worked example combines the rule-type and operator mappings in §3–§7.</sub>
 
 <a id="verifying"></a>
 ## 9. Verifying Translations with DQL
@@ -444,13 +444,13 @@ Keep the worksheet with the migration plan (MZ2POL-03). It is the record that le
 
 ## Additional Resources
 
-- [Management-zone rules (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management-classic/permission-management/management-zones/management-zone-rules)
-- [Management zones settings schema (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-management-zones)
-- [Upgrade OneAgent classic auto-tagging to primary Grail tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/migrate/upgrade-from-oneagent-tagging-classic)
-- [Best practice examples: from Management Zones to Segments (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/upgrade-guide-segments)
-- [Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent)
-- [IAM policy statement syntax and examples (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policystatement-syntax)
-- [Segment limits (DT docs)](https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits)
+- [Management-zone rules (DT docs)](https://docs.dynatrace.com/classic/administer/management-zones/management-zone-rules)
+- [Management zones settings schema (DT docs)](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-management-zones)
+- [Upgrade OneAgent classic auto-tagging to primary Grail tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/migrate/upgrade-from-oneagent-tagging-classic)
+- [Best practice examples: from Management Zones to Segments (DT docs)](https://docs.dynatrace.com/latest/best-practices/foundations/upgrade-guide-segments)
+- [Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent)
+- [IAM policy statement syntax and examples (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policystatement-syntax)
+- [Segment limits (DT docs)](https://docs.dynatrace.com/latest/administer/segments/reference/segments-reference-limits)
 
 ---
 

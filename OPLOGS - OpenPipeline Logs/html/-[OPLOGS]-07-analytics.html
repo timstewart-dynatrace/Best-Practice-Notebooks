@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-07: Analytics &amp; Dashboards</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/21/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Aggregation, Time Series, and Visualization Queries</h2>
 <p>This notebook covers aggregation functions, time series analysis, statistical patterns, and dashboard-ready queries for log analytics.</p>
@@ -170,7 +170,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h2>Prerequisites</h2>
 <ul>
 <li>✅ Access to a Dynatrace environment with log data</li>
-<li>✅ Permissions to run the DQL cells: <code>storage:logs:read</code> and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a>)</li>
+<li>✅ Permissions to run the DQL cells: <code>storage:logs:read</code> and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a>)</li>
 <li>✅ Completed OPLOGS-01 through OPLOGS-06</li>
 <li>✅ Familiarity with dashboard concepts</li>
 </ul>
@@ -397,7 +397,7 @@ fetch logs, from: bin(now(), 24h) - 7d, to: bin(now(), 24h)
 <p>💰 <strong>Cost-aware design — prefer a metric for queries that run on a schedule.</strong> Dashboard tiles and alerts re-run their query on every render and evaluation. A <code>fetch logs … | summarize</code> behind a recurring tile pays the Grail <strong>log Query</strong> cost every time under the usage-based model (with the Retain with Included Queries bucket option, data within the Included Queries retention period can be queried <em>&quot;as often as you want, with no Query consumption.&quot;</em>), whereas the same answer sourced from a metric does not — the Metrics powered by Grail <strong>Query</strong> dimension is always included at no additional charge, so metric reads never appear on the bill. For any recurring aggregate, check for an out-of-the-box metric first, and otherwise extract one from the log stream at ingest (OpenPipeline metric extraction — see OPLOGS-03 §3). Reserve <code>fetch logs</code> for one-shot investigation. <strong>FAQ-09</strong> covers the full decision and the DPS query economics.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/license/log-analytics">Log Analytics (DT docs)</a> — <em>&quot;you can query it as often as you want, with no Query consumption.&quot;</em>, <a href="https://docs.dynatrace.com/docs/license/capabilities/telemetry/dps-metrics">dps-metrics (DT docs)</a> — <em>&quot;querying metrics never generates a separate charge&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/license/log-analytics">Log Analytics (DT docs)</a> — <em>&quot;you can query it as often as you want, with no Query consumption.&quot;</em>, <a href="https://docs.dynatrace.com/latest/administer/license/telemetry/metrics">dps-metrics (DT docs)</a> — <em>&quot;querying metrics never generates a separate charge&quot;</em></sub></p>
 </blockquote>
 <p><a id="trend-analysis"></a></p>
 <h2>5. Trend Analysis</h2>
@@ -442,7 +442,7 @@ fetch logs, from: bin(now(), 15m) - 6h, to: bin(now(), 15m)
 <h2>6. Log Pattern Analysis</h2>
 <blockquote>
 <p><strong>SaaS 1.349 (Preview; rollout started Oct 27, 2026):</strong> <em>&quot;Pattern analytics in Logs is now available as a preview feature in all Dynatrace environments.&quot;</em> <em>&quot;Pattern analytics lets you aggregate your query results into patterns of data that show similar logs clustered together&quot;</em>, and you can <em>&quot;Reuse the generated DPL for the log pattern for other queries or in OpenPipeline&quot;</em>. Verify it has reached your tenant before relying on it; until then, the DQL pattern queries below remain the working path.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-349">SaaS 1.349 release notes (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-349">SaaS 1.349 release notes (DT docs)</a>.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Top log patterns (by content prefix)
 fetch logs, from: now() - 1h
@@ -495,9 +495,9 @@ fetch logs, from: now() - 1h
 <p><a id="references"></a></p>
 <h2>📚 References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/functions/aggregation-functions">Aggregation functions (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/aggregation-commands#makeTimeseries">DQL aggregation commands (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks">Dashboards and Notebooks (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language/functions/aggregation-functions">Aggregation functions (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/aggregation-commands#maketimeseries">DQL aggregation commands (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/differences-dashboards-notebooks">Dashboards and Notebooks (DT docs)</a></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

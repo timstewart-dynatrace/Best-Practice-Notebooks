@@ -1,6 +1,6 @@
 # FAQ-24: Can We Trust Dynatrace With Our Data?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 24 — Trusting the Platform With Your Data | **Created:** September 2026 | **Last Updated:** 12/21/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 24 — Trusting the Platform With Your Data | **Created:** September 2026 | **Last Updated:** 12/22/2026
 
 > **Applies to: Dynatrace SaaS** with Grail.
 
@@ -145,11 +145,11 @@ That second point is the one that catches teams out. A OneAgent rule applies onl
 | Rule maintenance | One rule assumed to cover everything | One rule per layer, in that layer's language | Coverage you can actually state |
 
 > <sub>**Sources:**</sub>
-> - <sub>[Methods of masking sensitive data (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-use-cases/methods-of-masking-sensitive-data)</sub>
-> - <sub>[Sensitive data masking in OneAgent (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-via-oa/lma-sensitive-data-masking)</sub>
-> - <sub>[Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing)</sub>
+> - <sub>[Methods of masking sensitive data (DT docs)](https://docs.dynatrace.com/latest/ingest/logs/lma-use-cases/methods-of-masking-sensitive-data)</sub>
+> - <sub>[Sensitive data masking in OneAgent (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/lma-log-ingestion-via-oa/lma-sensitive-data-masking)</sub>
+> - <sub>[Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors)</sub>
 > - <sub>[What's new in SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352) — *"You can now process logs that Dynatrace collects from OneAgent, extensions, and the REST API before they leave your environment."*</sub>
-> - <sub>[Mask sensitive data with the OTel Collector (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector-use-cases/redact) — *"One of the following Collector distributions with the transform and/or redaction processors:"*, with the Dynatrace OTel Collector listed</sub>
+> - <sub>[Mask sensitive data with the OTel Collector (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/collector-use-cases/redact) — *"One of the following Collector distributions with the transform and/or redaction processors:"*, with the Dynatrace OTel Collector listed</sub>
 > - <sub>[Dynatrace OTel Collector manifest (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-otel-collector/blob/v0.59.0/manifest.yaml) — `redactionprocessor` and `transformprocessor` both listed in v0.59.0</sub>
 > - <sub>**Derived:** that OpenPipeline's pattern functions take DPL rather than regular expressions rests on FAQ-15's reading of those functions; that the Collector processors take regular expressions rests on the sources in FAQ-15 § 3.5.</sub>
 
@@ -170,10 +170,10 @@ Backups stay in the region. For AWS: *"Every 24 hours, Dynatrace SaaS on AWS per
 **Dynatrace's own certifications** are published in its Trust Center: *"Learn more about the certifications and compliance frameworks Dynatrace supports in our Trust Portal"* — the list includes SOC 2 Type II and ISO 27001:2022. Those describe Dynatrace as a vendor. They do not make your configuration compliant; the other three axes do that.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Data security controls (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-security/data-security-controls)</sub>
-> - <sub>[Data protection at Dynatrace (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/data-protection)</sub>
+> - <sub>[Data security controls (DT docs)](https://docs.dynatrace.com/latest/administer/data-security)</sub>
+> - <sub>[Data protection at Dynatrace (DT docs)](https://docs.dynatrace.com/latest/administer/data-privacy)</sub>
 > - <sub>[Trust Center (Dynatrace)](https://www.dynatrace.com/company/trust-center/)</sub>
-> - <sub>[Data privacy and security (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security)</sub>
+> - <sub>[Data privacy and security (DT docs)](https://docs.dynatrace.com/latest/administer/data-privacy)</sub>
 > - <sub>**Derived:** that residency is decided at provisioning follows from data being stored in the environment's cloud region, with backups kept in the same region</sub>
 
 <a id="accessed"></a>
@@ -241,11 +241,11 @@ It returns `array` for the first record and `string` for the second. If it ever 
 **Entity permissions do not cascade to data.** This is the assumption that follows people out of management zones. Verbatim: *"Unlike management zones, an IAM policy that is set up to filter entities (allow `storage:entities:read`) will not filter related metrics, logs, or traces."* Scoping which hosts a team can see does not scope those hosts' logs — each data type needs its own permission. **MZ2POL-02** covers the model change in full.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail)</sub>
-> - <sub>[Configure advanced permissions with security context (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/advanced-permission-setup)</sub>
-> - <sub>[IAM policy statement syntax and examples (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policystatement-syntax)</sub>
-> - <sub>[IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)</sub>
-> - <sub>[Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-security-context)</sub>
+> - <sub>[Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail)</sub>
+> - <sub>[Configure advanced permissions with security context (DT docs)](https://docs.dynatrace.com/latest/operate/setup/advanced-permission-setup)</sub>
+> - <sub>[IAM policy statement syntax and examples (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policystatement-syntax)</sub>
+> - <sub>[IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)</sub>
+> - <sub>[Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context)</sub>
 > - <sub>**Derived:** using `MATCH` on Smartscape nodes combines the array-typed node values above with `storage:smartscape:read` accepting `MATCH` in the IAM policy reference</sub>
 > - <sub>**Derived:** that a record without a security context is invisible to security-context-scoped access and visible to unscoped access follows from a condition on an absent field never matching</sub>
 
@@ -260,7 +260,7 @@ Controls that held are only half of trust. The other half is being able to show 
 
 **Governance is who owns each control.** An audit trail shows what happened; it does not say whose job it was to prevent it. **IAM-01** sets out the governance model — centralized or federated ownership, and who administers which layer — and **IAM-06** covers the user lifecycle, where most access drift starts.
 
-> <sub>**Sources:** [Account Management audit logs (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/audit-logs) — *"To view the Audit logs page, you need the View and manage account and billing information permission (account-company-info)."*, [Upgrade from classic audit logs (DT docs)](https://docs.dynatrace.com/classic/best-practices/set-up-your-environment/upgrade-from-audit-logs-classic).</sub>
+> <sub>**Sources:** [Account Management audit logs (DT docs)](https://docs.dynatrace.com/latest/administer/audit-logs) — *"To view the Audit logs page, you need the View and manage account and billing information permission (account-company-info)."*, [Upgrade from classic audit logs (DT docs)](https://docs.dynatrace.com/classic/best-practices/set-up-your-environment/upgrade-from-audit-logs-classic).</sub>
 
 <a id="three-ways-this-goes-wrong"></a>
 ## 8. Three Ways This Goes Wrong
@@ -284,7 +284,7 @@ All three pass every validator. The policy is valid, the segment works, the mask
 
 **3. One masking layer treated as complete.** A OneAgent masking rule covers what OneAgent captures, and nothing else: *"If you import your data to Dynatrace via generic ingest, you need to mask the sensitive data on the source level, before ingestion."* Data from the API, an OpenTelemetry Collector or a log shipper reaches Grail without meeting that rule. Inventory your ingest channels, and decide for each one which layer masks it.
 
-> <sub>**Sources:** [Visibility of segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-visibility), [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail), [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements), [Sensitive data masking in OneAgent (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-via-oa/lma-sensitive-data-masking).</sub>
+> <sub>**Sources:** [Visibility of segments (DT docs)](https://docs.dynatrace.com/latest/administer/segments/concepts/segments-concepts-visibility), [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail), [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements), [Sensitive data masking in OneAgent (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/lma-log-ingestion-via-oa/lma-sensitive-data-masking).</sub>
 
 <a id="recommended-approach"></a>
 ## 9. Recommended Approach

@@ -1,6 +1,6 @@
 # MZ2POL-01: Introduction - Why Migrate from Management Zones
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 2 of 17 | **Created:** December 2025 | **Last Updated:** 12/15/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 2 of 17 | **Created:** December 2025 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -55,7 +55,7 @@ What this means for the migration program:
 - **New automation:** in community practice, new configuration avoids deprecated properties — author new calculated metrics and naming rules without the zone property.
 - **A related OneAgent change:** OneAgent 1.337 made `DT_TAGS` primary fields reach Lambda data — *"Primary fields set via DT_TAGS are now added to logs and spans in AWS Lambda deployments of OneAgent."* The general tagging-at-source model is in MZ2POL-10.
 
-> <sub>**Sources:** [Dynatrace API 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-337) — `managementZone`: *"Deprecated changed to true"*, [OneAgent 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-337).</sub>
+> <sub>**Sources:** [Dynatrace API 1.337 (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-337) — `managementZone`: *"Deprecated changed to true"*, [OneAgent 1.337 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-337).</sub>
 
 ---
 
@@ -80,7 +80,7 @@ Management Zones were designed for **classic Dynatrace** and have fundamental li
 | Not compatible with Grail | Cannot filter Grail-stored data |
 | Tight coupling | Access, filtering and alerting scope in a single construct |
 
-> <sub>**Sources:** [Management-zone rules (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management-classic/permission-management/management-zones/management-zone-rules) — *"100,000 conditions for all management-zone rules taken together (does not apply to entity selector rules )"*; *"100,000 conditions for all rules taken together per environment."*</sub>
+> <sub>**Sources:** [Management-zone rules (DT docs)](https://docs.dynatrace.com/classic/administer/management-zones/management-zone-rules) — *"100,000 conditions for all management-zone rules taken together (does not apply to entity selector rules )"*; *"100,000 conditions for all rules taken together per environment."*</sub>
 
 ### The New Platform Architecture
 
@@ -108,7 +108,7 @@ The modern Dynatrace access control framework is based on **ABAC (Attribute-Base
 For environments where SVG doesn't render
 -->
 
-> <sub>**Sources:** [tags-difference-classic (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/tags-difference-classic) — *"are not supported by any platform feature or Dynatrace app"*, *"have no effect on Smartscape on Grail"*.</sub>
+> <sub>**Sources:** [tags-difference-classic (DT docs)](https://docs.dynatrace.com/latest/best-practices/foundations/tags-difference-classic) — *"are not supported by any platform feature or Dynatrace app"*, *"have no effect on Smartscape on Grail"*.</sub>
 
 ### Policies
 
@@ -205,7 +205,7 @@ fetch dt.entity.service, from:-7d
 - In community practice, the Latest Dynatrace apps are where new capability lands, and they filter with segments
 - Alerting profiles give way to **problem-triggered workflows** — not to Segments (see §5)
 
-> <sub>**Sources:** [Upgrade guide: management zones to segments (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/upgrade-guide-segments) — *"Segments do not replace this aspect of management zones."* (access control, which policies take over).</sub>
+> <sub>**Sources:** [Upgrade guide: management zones to segments (DT docs)](https://docs.dynatrace.com/latest/best-practices/foundations/upgrade-guide-segments) — *"Segments do not replace this aspect of management zones."* (access control, which policies take over).</sub>
 
 > **Segments do not scope alerting.** A common misreading of this migration is that alerting profiles will eventually accept a segment the way a dashboard does. They will not. Alerting profiles are scoped by Management Zone plus severity-rule tag matching; their Gen3 successor is a problem-triggered workflow whose trigger filters on affected-entity tags and an optional DQL matcher. Segments touch alerting in exactly one place — scoping an *anomaly detector* — and never scope triggers, notifications, or problem visibility. §5 gives the full mapping.
 
@@ -258,7 +258,7 @@ Segments are not an access-control mechanism and are not a routing mechanism. An
 5. **Cutover**: Transition users to new model
 6. **Cleanup**: Remove deprecated MZ configurations
 
-> <sub>**Sources:** [Event trigger (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger) — the **Minimum duration** option and the `dt.duration_marker` field quoted above; [Upgrade from Classic problem notification to simple workflows (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — the Problem-trigger filtering, primary_tags and delay/update/severity quotes; [Visibility of segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-visibility) — *"Regardless of configured visibility, any segment can be accessed with `storage:filter-segments:read` permission."*</sub>
+> <sub>**Sources:** [Event trigger (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger) — the **Minimum duration** option and the `dt.duration_marker` field quoted above; [Upgrade from Classic problem notification to simple workflows (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — the Problem-trigger filtering, primary_tags and delay/update/severity quotes; [Visibility of segments (DT docs)](https://docs.dynatrace.com/latest/administer/segments/concepts/segments-concepts-visibility) — *"Regardless of configured visibility, any segment can be accessed with `storage:filter-segments:read` permission."*</sub>
 
 <a id="choose-your-reading-path"></a>
 ## 6. Choose Your Reading Path
@@ -312,13 +312,13 @@ For the alerting side of the migration specifically, see **WFLOW-02** (problem-t
 
 <a id="additional-resources"></a>
 ## Additional Resources
-- [Access Management Concepts](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/access-concepts)
-- [Policy Boundaries](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries)
-- [Upgrade from RBAC to ABAC](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/migrate-roles)
-- [Segments Documentation](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-queries)
-- [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — the authoritative old→new mapping, including where filtering goes in a workflow and the connector equivalence table
-- [Alerting profiles (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications-classic/alerting-profiles) — Dynatrace Classic surface; carries the steer *"Use simple workflows instead of Problem notification in Latest Dynatrace"*
-- [Use segments in anomaly detection (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/use-segments-anomaly-detection) — the one documented intersection of segments and alerting
+- [Access Management Concepts](https://docs.dynatrace.com/latest/administer/access-management)
+- [Policy Boundaries](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries)
+- [Upgrade from RBAC to ABAC](https://docs.dynatrace.com/latest/administer/access-management/advanced/migrate-roles)
+- [Segments Documentation](https://docs.dynatrace.com/latest/administer/segments/concepts/segments-concepts-queries)
+- [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — the authoritative old→new mapping, including where filtering goes in a workflow and the connector equivalence table
+- [Alerting profiles (DT docs)](https://docs.dynatrace.com/classic/operate/alerting-profiles) — Dynatrace Classic surface; carries the steer *"Use simple workflows instead of Problem notification in Latest Dynatrace"*
+- [Use segments in anomaly detection (DT docs)](https://docs.dynatrace.com/latest/intelligence/use-segments-anomaly-detection) — the one documented intersection of segments and alerting
 
 ---
 

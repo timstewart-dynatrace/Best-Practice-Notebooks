@@ -1,6 +1,6 @@
 # IAM-06: User Lifecycle and Provisioning
 
-> **Series:** IAM — IAM Administration | **Notebook:** 6 of 12 | **Created:** January 2026 | **Last Updated:** 12/21/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 6 of 12 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Automating User Management at Scale
 Manual user management doesn't scale. This notebook covers user lifecycle automation including SCIM provisioning, JIT access, service accounts, token management, and inviting external users from other domains.
@@ -27,7 +27,7 @@ Manual user management doesn't scale. This notebook covers user lifecycle automa
 | **Dynatrace Environment** | SaaS with Gen3 IAM enabled |
 | **Permissions** | `account-user-management` for user/token management |
 | **IdP** | Enterprise IdP (Okta, Azure AD, etc.) for SCIM |
-| **Grail read permissions** | To run the DQL cells: `storage:system:read` (`dt.system.events`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
+| **Grail read permissions** | To run the DQL cells: `storage:system:read` (`dt.system.events`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="user-lifecycle-overview"></a>
 ## 1. User Lifecycle Overview
@@ -144,7 +144,7 @@ Every group SCIM creates appears in Account Management as a group of type `SCIM`
 - **Use consistent naming** between IdP and Dynatrace
 - **Monitor sync status** for failures
 
-> <sub>**Sources:** [SCIM (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-scim) — *"Verification is based on a DNS TXT Record check."*; *"Groups of type `SCIM` are managed by SCIM only and cannot be removed or modified through Account Management"*; *"Permissions to SCIM groups still have to be assigned manually in Dynatrace"*. [What's new in Dynatrace SaaS 1.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-347) — the SCIM `GET /Users` `startIndex` change quoted above.</sub>
+> <sub>**Sources:** [SCIM (DT docs)](https://docs.dynatrace.com/latest/administer/identity-management/scim) — *"Verification is based on a DNS TXT Record check."*; *"Groups of type `SCIM` are managed by SCIM only and cannot be removed or modified through Account Management"*; *"Permissions to SCIM groups still have to be assigned manually in Dynatrace"*. [What's new in Dynatrace SaaS 1.347 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-347) — the SCIM `GET /Users` `startIndex` change quoted above.</sub>
 
 <a id="just-in-time-provisioning"></a>
 ## 3. Just-in-Time Provisioning
@@ -195,7 +195,7 @@ SAML assertion includes groups, which are mapped to Dynatrace groups:
 | No pre-provisioning needed | Group sync only at login |
 | Self-service access | Harder to audit who has access |
 
-> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"During sign-in, a user that doesn't already exist in Dynatrace is created automatically."*; *"Upon a federated user's successful login, Dynatrace checks incoming group claims against SAML Group Attribute Values"*; *"Federated users are created or updated on the fly after successful authentication"*. **Derived:** the page documents JIT creation and update but no expiry or deactivation, so a JIT user stays until removed.</sub>
+> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/latest/administer/saml) — *"During sign-in, a user that doesn't already exist in Dynatrace is created automatically."*; *"Upon a federated user's successful login, Dynatrace checks incoming group claims against SAML Group Attribute Values"*; *"Federated users are created or updated on the fly after successful authentication"*. **Derived:** the page documents JIT creation and update but no expiry or deactivation, so a JIT user stays until removed.</sub>
 
 <a id="user-onboarding-workflows"></a>
 ## 4. User Onboarding Workflows
@@ -288,7 +288,7 @@ Tokens live in two places, so revoke in both:
 
 For evidence an auditor can keep, the token-lifecycle query in **IAM-07** (§ 4) lists every token creation and deletion in the environment, with who did it.
 
-> <sub>**Sources:** [Access tokens classic (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management-classic/access-tokens-and-oauth-clients/access-tokens), [List Api Tokens (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/access-tokens/api-tokens-get) — *"Lists all available API tokens"*; [Platform tokens (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens) — *"Account admins can disable or delete platform tokens created by all users under their account."*</sub>
+> <sub>**Sources:** [Access tokens classic (DT docs)](https://docs.dynatrace.com/classic/administer/access-tokens), [List Api Tokens (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/access-tokens/api-tokens-get) — *"Lists all available API tokens"*; [Platform tokens (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens) — *"Account admins can disable or delete platform tokens created by all users under their account."*</sub>
 
 ### Verification
 
@@ -395,9 +395,9 @@ API tokens provide access for scripts, tools, and legacy integrations.
 4. Revoke old token
 5. Document rotation
 
-> **Deprecation — Dynatrace API 1.348 (rollout start 10/12/2026, staged tenant rollout).** The [API 1.348 changelog (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-348) marks the whole `/apiTokens` endpoint family deprecated — *"The following endpoints are deprecated"*: `GET`/`POST /apiTokens`, `POST /apiTokens/lookup`, and `GET`/`PUT`/`DELETE /apiTokens/{id}`. That changelog names no successor. Deprecated endpoints keep working during the deprecation period, so the rotation steps above remain the working path; re-check the changelog for a successor before building new rotation automation on these endpoints.
+> **Deprecation — Dynatrace API 1.348 (rollout start 10/12/2026, staged tenant rollout).** The [API 1.348 changelog (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-348) marks the whole `/apiTokens` endpoint family deprecated — *"The following endpoints are deprecated"*: `GET`/`POST /apiTokens`, `POST /apiTokens/lookup`, and `GET`/`PUT`/`DELETE /apiTokens/{id}`. That changelog names no successor. Deprecated endpoints keep working during the deprecation period, so the rotation steps above remain the working path; re-check the changelog for a successor before building new rotation automation on these endpoints.
 >
-> **Phase 3 environments cannot run step 1.** Once an environment opts into **Phase 3** of the upgrade to Latest Dynatrace, *"classic API token creation is disabled; all new integrations must use platform tokens"* ([Best practices for upgrading App Observability API endpoints (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-11-api-tokens/upgrade-api-endpoints)). "Create new token with same scopes" then fails. Check your environment's upgrade phase before you rotate. In a Phase 3 environment, move the consumer onto a platform token or an OAuth client instead of minting a replacement classic token.
+> **Phase 3 environments cannot run step 1.** Once an environment opts into **Phase 3** of the upgrade to Latest Dynatrace, *"classic API token creation is disabled; all new integrations must use platform tokens"* ([Best practices for upgrading App Observability API endpoints (DT docs)](https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-11-api-tokens/upgrade-api-endpoints)). "Create new token with same scopes" then fails. Check your environment's upgrade phase before you rotate. In a Phase 3 environment, move the consumer onto a platform token or an OAuth client instead of minting a replacement classic token.
 
 ### Tenant Token Rotation — a Different Object
 
@@ -543,7 +543,7 @@ ALLOW storage:logs:read
 
 The two alerting lines give read access to notification workflows and custom alerts (anomaly detectors) in Latest Dynatrace. On a **Dynatrace Classic** environment, read access to alerting profiles and problem notifications is `ALLOW settings:objects:read WHERE settings:schemaId startsWith "builtin:alerting";` (plus `"builtin:problem"`) instead — those schemas are not visible in Latest Dynatrace, so the classic line grants nothing there.
 
-> <sub>**Sources:** [Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas) — *"None of the schemas on this page are visible in Latest Dynatrace."*; `builtin:problem.notifications` and `builtin:alerting.profile` are *"Replaced by Workflows"*.</sub>
+> <sub>**Sources:** [Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/removed-schemas) — *"None of the schemas on this page are visible in Latest Dynatrace."*; `builtin:problem.notifications` and `builtin:alerting.profile` are *"Replaced by Workflows"*.</sub>
 
 3. **Invite user:** consultant@acme.com
 4. **Add to group:** `external-acme-consultants`
@@ -622,18 +622,18 @@ In this notebook, you learned:
 
 ## References
 
-- [Manage Users, Groups, and Permissions](https://docs.dynatrace.com/docs/manage/account-management/identity-access-management)
-- [SCIM Provisioning](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-scim)
-- [SAML Federation](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml)
-- [OAuth Clients](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/oauth-clients)
-- [API Tokens](https://docs.dynatrace.com/docs/manage/identity-access-management-classic/access-tokens-and-oauth-clients/access-tokens)
-- [Dynatrace API 1.348 changelog (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-348) — *"The following endpoints are deprecated"* (the `/apiTokens` family; rollout start 10/12/2026)
-- [Best practices for upgrading App Observability API endpoints (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-11-api-tokens/upgrade-api-endpoints) — *"For Phase 3 environments, classic API token creation is disabled; all new integrations must use platform tokens."*
-- [Account Management API](https://docs.dynatrace.com/docs/dynatrace-api/account-management-api)
-- [Add a user to groups (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/user-management-api/post-user-groups) — *"Adds a user to groups. Any existing group membership remains unaffected."*
-- [Remove a user from groups (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/user-management-api/delete-user-groups)
-- [Token concepts (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/token-concepts) — the IAM token types table lists *"Expiry configurable?"* as *"No"* for OAuth tokens
-- [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"Configuring multi-factor authentication (MFA) is not supported by Dynatrace."*; break-glass: *"we recommend that you invite a non-federated user to the environment with the View and manage users and groups permission and use that as your Break Glass account"*; *"enter a non-federated email address (an email address with a different domain from the one for which you are setting up SAML)"*
+- [Manage Users, Groups, and Permissions](https://docs.dynatrace.com/latest/administer/identity-access-management)
+- [SCIM Provisioning](https://docs.dynatrace.com/latest/administer/identity-management/scim)
+- [SAML Federation](https://docs.dynatrace.com/latest/administer/saml)
+- [OAuth Clients](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/oauth-clients)
+- [API Tokens](https://docs.dynatrace.com/classic/administer/access-tokens)
+- [Dynatrace API 1.348 changelog (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-348) — *"The following endpoints are deprecated"* (the `/apiTokens` family; rollout start 10/12/2026)
+- [Best practices for upgrading App Observability API endpoints (DT docs)](https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-11-api-tokens/upgrade-api-endpoints) — *"For Phase 3 environments, classic API token creation is disabled; all new integrations must use platform tokens."*
+- [Account Management API](https://docs.dynatrace.com/latest/reference/account-management-api)
+- [Add a user to groups (DT docs)](https://docs.dynatrace.com/latest/reference/account-management-api/user-management/iam-v1-accounts-account-uuid-users-email-post) — *"Adds a user to groups. Any existing group membership remains unaffected."*
+- [Remove a user from groups (DT docs)](https://docs.dynatrace.com/latest/reference/account-management-api/user-management/iam-v1-accounts-account-uuid-users-email-groups-delete)
+- [Token concepts (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients) — the IAM token types table lists *"Expiry configurable?"* as *"No"* for OAuth tokens
+- [SAML (DT docs)](https://docs.dynatrace.com/latest/administer/saml) — *"Configuring multi-factor authentication (MFA) is not supported by Dynatrace."*; break-glass: *"we recommend that you invite a non-federated user to the environment with the View and manage users and groups permission and use that as your Break Glass account"*; *"enter a non-federated email address (an email address with a different domain from the one for which you are setting up SAML)"*
 
 ---
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-05: Step 5 — Execute: Configuration Import and Agent Cutover</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Execute | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Execute | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>With the target tenant provisioned and all prerequisites staged (Step 4), this step performs the actual migration: importing configuration, redirecting agents, and validating data flow. Execution follows a wave-based approach — non-production environments first, production last — with DQL validation gates between each wave.</p>
@@ -240,7 +240,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td>To run the DQL cells: <code>storage:entities:read</code>, <code>storage:smartscape:read</code>, <code>storage:events:read</code>, <code>storage:logs:read</code>, <code>storage:spans:read</code>, <code>storage:metrics:read</code> and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
+<td>To run the DQL cells: <code>storage:entities:read</code>, <code>storage:smartscape:read</code>, <code>storage:events:read</code>, <code>storage:logs:read</code>, <code>storage:spans:read</code>, <code>storage:metrics:read</code> and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -601,7 +601,7 @@ monaco deploy ./export/manifest.yaml --environment target-tenant
 monaco deploy ./export/manifest.yaml --environment target-tenant --project project
 </code></pre>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/reference/commands-saas">Monaco CLI commands (DT docs)</a> — <em>&quot;A dry-run doesn't connect to Dynatrace and can't validate the content of the JSON sent to Dynatrace.&quot;</em>, <a href="https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/cmd/monaco/deploy/command.go">monaco deploy flags, v2.30.0 (Dynatrace GitHub)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/monaco/monaco-reference/commands-saas">Monaco CLI commands (DT docs)</a> — <em>&quot;A dry-run doesn't connect to Dynatrace and can't validate the content of the JSON sent to Dynatrace.&quot;</em>, <a href="https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/cmd/monaco/deploy/command.go">monaco deploy flags, v2.30.0 (Dynatrace GitHub)</a>.</sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Monaco resolves dependencies automatically</strong> within a single deploy run. The 24-item deployment order (Section 1) is the reference model for understanding dependencies. If you deploy everything in one run, Monaco handles the ordering.</p>
@@ -650,7 +650,7 @@ resource &quot;dynatrace_iam_policy&quot; &quot;sre_access&quot; {
 <p><strong>Provider deprecation.</strong> The Terraform provider marks <code>environment</code> on <code>dynatrace_iam_policy</code> as deprecated: <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/iam_policy.md">iam_policy (Dynatrace GitHub)</a> — <em>&quot;<code>environment</code> (String, Deprecated) The ID of the environment&quot;</em>. Its deprecation message reads <em>&quot;Configuring policies on environment level has been deprecated by Dynatrace. Please consider creating an account wide policy instead&quot;</em> (<a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/dynatrace/api/iam/policies/settings/policy.go">policy.go (Dynatrace GitHub)</a>). Both examples above set it. Run <code>terraform plan</code> with your provider version and read its warnings before you build on these examples.</p>
 </blockquote>
 <blockquote>
-<p><strong>Bucket permission.</strong> Each table read is paired with <code>storage:buckets:read</code>, which the <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference (DT docs)</a> describes as <em>&quot;Required additionally to a table permission&quot;</em>. Scoping that permission by <code>storage:bucket-name</code> is what limits a team to specific buckets.</p>
+<p><strong>Bucket permission.</strong> Each table read is paired with <code>storage:buckets:read</code>, which the <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a> describes as <em>&quot;Required additionally to a table permission&quot;</em>. Scoping that permission by <code>storage:bucket-name</code> is what limits a team to specific buckets.</p>
 </blockquote>
 <blockquote>
 <p><strong>Deploy IAM last</strong> (Phase 5 in the deployment order). If you tighten IAM too early, it may block subsequent Monaco deploys or agent registrations.</p>
@@ -715,7 +715,7 @@ echo &quot;Applications: $(grep -c 'APPLICATION-' entity-id-references.txt)&quot
 </code></pre>
 <blockquote>
 <p><strong>OneAgent and application restarts required.</strong> <code>--set-tenant</code> and <code>--set-tenant-token</code> always go together — the environment ID changes with the tenant. The OneAgent CLI docs: <em>&quot;These parameters require restart of OneAgent, as well as restart of all the applications monitored with deep code modules. Add --restart-service to the command to restart OneAgent automatically or stop and start OneAgent process manually.&quot;</em> <code>--restart-service</code> handles OneAgent; plan the application restarts as part of the wave execution.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-configuration-via-command-line-interface">OneAgent configuration via command-line interface (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-configuration-via-command-line-interface">OneAgent configuration via command-line interface (DT docs)</a>.</sub></p>
 </blockquote>
 <h3>ActiveGate Routing for Firewall-Restricted Hosts</h3>
 <p>On-premises or DMZ hosts that cannot reach the SaaS target directly must route through ActiveGates. Use the ActiveGate communication endpoint instead of the SaaS URL:</p>
@@ -802,7 +802,7 @@ echo &quot;Applications: $(grep -c 'APPLICATION-' entity-id-references.txt)&quot
 </tbody>
 </table>
 <blockquote>
-<p><strong>Tip — OneAgent Attribute Enrichment (1.333+):</strong> During agent redirect, consider adding primary tags and fields in the same call using <code>--set-host-tag</code> (for example <code>--set-host-tag=&quot;dt.cost.costcenter=12345&quot;</code>). This enriches all telemetry at the source with <code>primary_tags.environment</code>, <code>dt.security_context</code>, <code>dt.cost.costcenter</code>, etc. — eliminating the need for some server-side auto-tagging rules. See <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment">docs</a>.</p>
+<p><strong>Tip — OneAgent Attribute Enrichment (1.333+):</strong> During agent redirect, consider adding primary tags and fields in the same call using <code>--set-host-tag</code> (for example <code>--set-host-tag=&quot;dt.cost.costcenter=12345&quot;</code>). This enriches all telemetry at the source with <code>primary_tags.environment</code>, <code>dt.security_context</code>, <code>dt.cost.costcenter</code>, etc. — eliminating the need for some server-side auto-tagging rules. See <a href="https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-attribute-enrichment">docs</a>.</p>
 </blockquote>
 <h3>Validate Host Migration</h3>
 <p>After each wave, verify hosts are reporting to the target tenant:</p>
@@ -885,7 +885,7 @@ kubectl get pods -n dynatrace -l app.kubernetes.io/name=oneagent
 <p>The Dynatrace docs give the same sequence: <em>&quot;Delete the existing DynaKube (starting with Dynatrace Operator version 1.3.0, editing spec.apiUrl is not allowed).&quot;</em> Their example reuses the secret name <code>dynakube</code>; this series creates a separate <code>dynakube-target</code> secret in Step 4, so the source tokens stay available for rollback.</p>
 <p><strong>Helm-installed Operators</strong> are switched the same way: the tenant URL and tokens live in the DynaKube CR and its secret, so use the delete-and-recreate steps above rather than looking for a Helm value to change.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/migration/migrate-dto-to-tenant">Migrate Dynatrace Operator to a new environment (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/k8s-guides/migration/migrate-dto-to-tenant">Migrate Dynatrace Operator to a new environment (DT docs)</a>.</sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Rollout timing:</strong> the new DynaKube's OneAgent pods start on every node, and rollout time grows with cluster size. The docs give no figure, so time the first non-production cluster and plan the maintenance window from that measurement. Watch progress with <code>kubectl get pods -n dynatrace -w</code>.</p>

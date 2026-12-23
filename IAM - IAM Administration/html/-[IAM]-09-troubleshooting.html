@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-09: Troubleshooting Access Issues</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 9 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 9 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Systematic Diagnosis of IAM Problems</h2>
 <p>Access issues are among the most common support requests. This notebook provides a systematic methodology for diagnosing and resolving IAM-related problems including permission denials, policy conflicts, and boundary issues.</p>
@@ -191,7 +191,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Grail read permissions</strong></td>
-<td>To run the DQL cells: <code>storage:system:read</code> (<code>dt.system.events</code>) and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
+<td>To run the DQL cells: <code>storage:system:read</code> (<code>dt.system.events</code>) and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -267,7 +267,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </table>
 <p><strong>Start with Effective policies.</strong> Account Management lists it under Identity &amp; access management as the place to <em>learn which permissions are assigned to users through policies and groups</em>. It answers steps 3–5 in one view before you open individual groups and policies.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/account-management/identity-access-management">Manage users, groups, and permissions (DT docs)</a> — <em>&quot;Effective policies&quot; to learn which permissions are assigned to users through policies and groups</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/identity-access-management">Manage users, groups, and permissions (DT docs)</a> — <em>&quot;Effective policies&quot; to learn which permissions are assigned to users through policies and groups</em>.</sub></p>
 </blockquote>
 <h3>Information Gathering</h3>
 <p>Before troubleshooting, collect:</p>
@@ -365,7 +365,7 @@ Environment Information:
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries">IAM policy boundaries (DT docs)</a> — <em>&quot;it further restricts the existing policy, which can also result in no access for the user&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries">IAM policy boundaries (DT docs)</a> — <em>&quot;it further restricts the existing policy, which can also result in no access for the user&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="permission-denied-debugging"></a></p>
 <h2>3. Permission Denied Debugging</h2>
@@ -611,7 +611,7 @@ Environment Information:
 </table>
 <p>Two consequences catch most teams out. A service (domain) left out of a boundary is <strong>unscoped, not blocked</strong>: only conditions added for a service are applied to that service's permissions. And when more than one boundary applies to a policy, effective statements are calculated for each boundary separately, so two narrow boundaries on one binding can each leave the other's domain unconditional.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries">IAM policy boundaries (DT docs)</a> — <em>&quot;Boundaries don't apply to DENY statements.&quot;</em>; <em>&quot;Only conditions added to service configuration will be applied to relative permissions.&quot;</em>; <em>&quot;When more than one boundary applies to a policy, then effective statements are calculated for each boundary separately.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries">IAM policy boundaries (DT docs)</a> — <em>&quot;Boundaries don't apply to DENY statements.&quot;</em>; <em>&quot;Only conditions added to service configuration will be applied to relative permissions.&quot;</em>; <em>&quot;When more than one boundary applies to a policy, then effective statements are calculated for each boundary separately.&quot;</em></sub></p>
 </blockquote>
 <h3>Common Boundary Issues</h3>
 <table>
@@ -674,7 +674,7 @@ Environment Information:
 <li>A domain with no condition in the boundary → add a condition for it (unscoped, not blocked — see above)</li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-platform">Grant access to Dynatrace (DT docs)</a> — <em>&quot;Use Effective policies to troubleshoot unexpected access denials.&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-mgt">Manage IAM policies (DT docs)</a> — <em>&quot;defining one policy on the account level and binding it to environment levels.&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries">IAM policy boundaries (DT docs)</a> — <em>&quot;Boundaries alone don't restrict anything, they are always used together with policies in the process of assigning policies to your user groups.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/iam-use-cases/access-platform">Grant access to Dynatrace (DT docs)</a> — <em>&quot;Use Effective policies to troubleshoot unexpected access denials.&quot;</em>; <a href="https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-mgt">Manage IAM policies (DT docs)</a> — <em>&quot;defining one policy on the account level and binding it to environment levels.&quot;</em>; <a href="https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries">IAM policy boundaries (DT docs)</a> — <em>&quot;Boundaries alone don't restrict anything, they are always used together with policies in the process of assigning policies to your user groups.&quot;</em></sub></p>
 </blockquote>
 <p><a id="sso-and-authentication-issues"></a></p>
 <h2>6. SSO and Authentication Issues</h2>
@@ -717,7 +717,7 @@ Environment Information:
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml">SAML (DT docs)</a> — <em>&quot;Session timeout is 1 hour and is not configurable.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/saml">SAML (DT docs)</a> — <em>&quot;Session timeout is 1 hour and is not configurable.&quot;</em></sub></p>
 </blockquote>
 <h3>SAML Debugging</h3>
 <p><strong>Check SAML Response:</strong></p>
@@ -826,7 +826,7 @@ curl -H &quot;Authorization: Api-Token &lt;TOKEN&gt;&quot; \
   https://&lt;env&gt;.live.dynatrace.com/api/v2/settings/schemas
 </code></pre>
 <blockquote>
-<p><strong>Do not use <code>/api/v2/entities</code> for this test.</strong> The <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/entity-v2">Monitored entities API (DT docs)</a> page says <em>&quot;Classic entity queries and the classic Monitored entities API should no longer be used&quot;</em>, so a failure there may have nothing to do with the token. <code>/api/v2/settings/schemas</code> needs only <code>settings.read</code>, which makes it a cleaner probe. To check an entity actually resolves, use DQL (<code>smartscapeNodes</code>) rather than the classic Entities API — see FAQ entry 16.</p>
+<p><strong>Do not use <code>/api/v2/entities</code> for this test.</strong> The <a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/monitored-entities">Monitored entities API (DT docs)</a> page says <em>&quot;Classic entity queries and the classic Monitored entities API should no longer be used&quot;</em>, so a failure there may have nothing to do with the token. <code>/api/v2/settings/schemas</code> needs only <code>settings.read</code>, which makes it a cleaner probe. To check an entity actually resolves, use DQL (<code>smartscapeNodes</code>) rather than the classic Entities API — see FAQ entry 16.</p>
 </blockquote>
 <h3>OAuth Client Issues</h3>
 <table>
@@ -1186,11 +1186,11 @@ DATA
 <hr />
 <h2>References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management">IAM Troubleshooting</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml">SAML Configuration</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients">API Authentication</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries">IAM policy boundaries (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/token-concepts">Token concepts (DT docs)</a> — the IAM token types table lists <em>&quot;Expiry configurable?&quot;</em> as <em>&quot;No&quot;</em> for OAuth tokens</li>
+<li><a href="https://docs.dynatrace.com/latest/administer/iam-overview">IAM Troubleshooting</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/saml">SAML Configuration</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients">API Authentication</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries">IAM policy boundaries (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients">Token concepts (DT docs)</a> — the IAM token types table lists <em>&quot;Expiry configurable?&quot;</em> as <em>&quot;No&quot;</em> for OAuth tokens</li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

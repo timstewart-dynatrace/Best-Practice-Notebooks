@@ -1,6 +1,6 @@
 # AUTOM-97 LAB: Monaco Configuration as Code
 
-> **Series:** AUTOM — Dynatrace Automation | **Reference:** 97 — Monaco Hands-On LAB | **Created:** April 2026 | **Last Updated:** 12/19/2026
+> **Series:** AUTOM — Dynatrace Automation | **Reference:** 97 — Monaco Hands-On LAB | **Created:** April 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -39,7 +39,7 @@ Hands-on lab for installing Monaco CLI, downloading existing Dynatrace configura
 <a id="install-monaco-cli"></a>
 ## 1. Install Monaco CLI
 
-Monaco is a standalone binary with no runtime dependencies. Choose the release asset for your platform — Monaco is distributed as GitHub release binaries and as a container image (`dynatrace/dynatrace-configuration-as-code`); there is no Homebrew formula. [Download the Monaco container image (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/installation/download-container-image) — *"A container image of the Dynatrace Monaco CLI is available to simplify usage in CI/CD pipelines."*
+Monaco is a standalone binary with no runtime dependencies. Choose the release asset for your platform — Monaco is distributed as GitHub release binaries and as a container image (`dynatrace/dynatrace-configuration-as-code`); there is no Homebrew formula. [Download the Monaco container image (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/installation/download-container-image) — *"A container image of the Dynatrace Monaco CLI is available to simplify usage in CI/CD pipelines."*
 
 ### macOS (Apple silicon)
 
@@ -105,7 +105,7 @@ Add the scopes for the other platform types only if the project will manage them
 
 Checking the deployed SLO's evaluation in the app is done as *you*, so your own user needs read access to the data its SLI queries.
 
-> <sub>**Sources:** [Monaco manifest and resources (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/monaco-manage-resources) — `app-engine:apps:run`: *"This permission is required to access Dynatrace Platform metadata endpoints."*; [Monaco API support and access handling (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/monaco-api-support-and-access-handling) — `slo-v2` row: `slo:slos:read`, `slo:slos:write`, `slo:objective-templates:read`; [Platform tokens (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens) — *"This opens https://myaccount.dynatrace.com/platformTokens"*; [client set (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/pkg/client/clientset.go). **Derived:** Settings 2.0 through the platform token is read from that file at v2.30.0, which builds the classic settings client only when no platform credential is configured.</sub>
+> <sub>**Sources:** [Monaco manifest and resources (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/configuration/monaco-manage-resources) — `app-engine:apps:run`: *"This permission is required to access Dynatrace Platform metadata endpoints."*; [Monaco API support and access handling (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/monaco-api-support-and-access-handling) — `slo-v2` row: `slo:slos:read`, `slo:slos:write`, `slo:objective-templates:read`; [Platform tokens (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens) — *"This opens https://myaccount.dynatrace.com/platformTokens"*; [client set (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/pkg/client/clientset.go). **Derived:** Settings 2.0 through the platform token is read from that file at v2.30.0, which builds the classic settings client only when no platform credential is configured.</sub>
 
 ### Access Token Scopes (classic Configuration APIs; Settings 2.0 only when no platform credential is configured)
 
@@ -122,7 +122,7 @@ Checking the deployed SLO's evaluation in the app is done as *you*, so your own 
 
 Create the token in the environment under **Access Tokens** with the scopes above.
 
-> <sub>**Sources:** [Monaco manifest and resources (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/monaco-manage-resources) — *"Access tokens for the Dynatrace Monaco CLI always require at least the Access problem and event feed, metrics, and topology"*</sub>
+> <sub>**Sources:** [Monaco manifest and resources (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/configuration/monaco-manage-resources) — *"Access tokens for the Dynatrace Monaco CLI always require at least the Access problem and event feed, metrics, and topology"*</sub>
 
 ### Set Environment Variables
 
@@ -245,11 +245,11 @@ Monaco organizes downloaded configuration by type:
 | `settings` | Settings 2.0 objects | `builtin:davis.anomaly-detectors`, `builtin:ownership.teams`; classic estates also `builtin:alerting.profile`, `builtin:management-zones` |
 | `api` (internally `classic`) | Classic Configuration APIs | `type: {api: request-attributes}` — request attributes, classic dashboards |
 
-The type names are the `type:` fields from the [Monaco type-fields reference (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/yaml-configuration-saas-type-fields); a classic config is written `type: {api: <name>}`, not `type: classic`. The matching `--only-*` download flags are `--only-slo-v2`, `--only-segments`, `--only-automation`, `--only-documents`, `--only-buckets`, `--only-settings`, `--only-apis` (and, up to v2.30.x, `--only-openpipeline`), and can be combined. Monaco 2.31.0 (10/23/2026) removed the deprecated `openpipeline` type — the [release notes (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/releases/tag/v2.31.0): *"Removed support for deprecated OpenPipeline configurations (type `openpipeline`)"* — and its download command no longer has `--only-openpipeline`. OpenPipeline configuration is Settings 2.0 objects, so download it with `--only-settings` or `--settings-schema` with each `builtin:openpipeline.*` schema in use, plus `--admin-access` for pipelines other users own.
+The type names are the `type:` fields from the [Monaco type-fields reference (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/configuration/yaml-configuration-saas-type-fields); a classic config is written `type: {api: <name>}`, not `type: classic`. The matching `--only-*` download flags are `--only-slo-v2`, `--only-segments`, `--only-automation`, `--only-documents`, `--only-buckets`, `--only-settings`, `--only-apis` (and, up to v2.30.x, `--only-openpipeline`), and can be combined. Monaco 2.31.0 (10/23/2026) removed the deprecated `openpipeline` type — the [release notes (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/releases/tag/v2.31.0): *"Removed support for deprecated OpenPipeline configurations (type `openpipeline`)"* — and its download command no longer has `--only-openpipeline`. OpenPipeline configuration is Settings 2.0 objects, so download it with `--only-settings` or `--settings-schema` with each `builtin:openpipeline.*` schema in use, plus `--admin-access` for pipelines other users own.
 
 > **Platform types need platform auth.** `slo-v2`, `document`, `automation`, `bucket` and `segment` configs come through the Platform APIs, so they appear only when the manifest environment has `auth.platformToken` or `auth.oAuth` (see §3).
 
-> **Note:** Some classic API types (`aws-credentials`, `azure-credentials`, `kubernetes-credentials`, `credential-vault`, `extension`) support deploy but **not** download — the [Monaco API support and access handling (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/monaco-api-support-and-access-handling) page marks each *"It can't be downloaded."*
+> **Note:** Some classic API types (`aws-credentials`, `azure-credentials`, `kubernetes-credentials`, `credential-vault`, `extension`) support deploy but **not** download — the [Monaco API support and access handling (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/monaco-api-support-and-access-handling) page marks each *"It can't be downloaded."*
 
 > **Monaco 2.33.0:** the classic `credential-vault` type is deprecated — the [Monaco API support and access handling (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/monaco-api-support-and-access-handling) page now reads *"Deprecated since Dynatrace Monaco CLI version 2.33.0. Use `credential-vault-v2` instead."* `credential-vault-v2` is a platform type (`/platform/credential-vault/v1/entries`, permissions `credential-vault:entries:read` and `credential-vault:entries:write`, Monaco 2.33.0+). On older Monaco versions, `credential-vault` remains the working type.
 
@@ -284,7 +284,7 @@ downloaded/
 
 A manifest download writes a project named `project` with the environment appended — `project_dev` here — unless you pass `--project <name>` (and `--force` to stop the environment suffix). Folder names follow the config type, stripped of characters other than letters, digits, `-`, `_` and `.`; a Settings 2.0 download produces one folder per schema, so `builtin:management-zones` lands in `builtinmanagement-zones/`. Check your own download rather than relying on the exact names here.
 
-> <sub>**Sources:** [Monaco commands reference (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/reference/commands-saas) — *"By default, the project name is project ."*; [download command (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/cmd/monaco/download/download_command.go) — `--force`: *"Manifest download: Never append the source environment name to the project folder name."*; [name sanitizer (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/internal/strings/sanitize.go).</sub>
+> <sub>**Sources:** [Monaco commands reference (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/monaco-reference/commands-saas) — *"By default, the project name is project ."*; [download command (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/cmd/monaco/download/download_command.go) — `--force`: *"Manifest download: Never append the source environment name to the project folder name."*; [name sanitizer (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/internal/strings/sanitize.go).</sub>
 
 ### Example config.yaml
 
@@ -326,7 +326,7 @@ python3 -m json.tool "$f" | head -30
 
 Create a new **SLO** from scratch to understand how Monaco configurations are authored. An SLO is a good first target: it is a single self-contained payload, it changes nothing about how your tenant alerts, and you can see it evaluate in the SLO app minutes after deploying.
 
-> **Classic equivalent — earlier versions of this LAB** created an alerting profile here. That still works on a tenant that has not been upgraded, but `builtin:alerting.profile` is on Dynatrace's list of [Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas); its successor is a problem-triggered workflow (`type: {automation: {resource: workflow}}`). The classic walkthrough is kept as a labelled block at the end of this section.
+> **Classic equivalent — earlier versions of this LAB** created an alerting profile here. That still works on a tenant that has not been upgraded, but `builtin:alerting.profile` is on Dynatrace's list of [Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/removed-schemas); its successor is a problem-triggered workflow (`type: {automation: {resource: workflow}}`). The classic walkthrough is kept as a labelled block at the end of this section.
 
 ### Step 1: Create the Directory
 
@@ -403,7 +403,7 @@ configs:
 
 > **Dynatrace Classic — unupgraded tenants only.** Kept for estates that still maintain alerting profiles. *"Alerting profiles and problem notifications are Dynatrace Classic."* Delay (`delayInMinutes`) has no field on the successor object; it becomes the workflow trigger's **Minimum duration** option.
 >
-> <sub>**Sources:** [Upgrade from Classic problem notification to simple workflows (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — *"The delay, update, and severity capabilities described in this guide exist only on the workflow trigger."*, [Problem and event triggers (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger) — *"The Minimum duration option postpones the trigger until the problem has been open for at least the configured duration."*</sub>
+> <sub>**Sources:** [Upgrade from Classic problem notification to simple workflows (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — *"The delay, update, and severity capabilities described in this guide exist only on the workflow trigger."*, [Problem and event triggers (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger) — *"The Minimum duration option postpones the trigger until the problem has been open for at least the configured duration."*</sub>
 
 `dynatrace-config/my-project/alerting-profiles/config.yaml`:
 
@@ -554,7 +554,7 @@ monaco deploy manifest.yaml --project my-project
 
 > **Tip:** Re-deploying the same configuration updates the existing object rather than creating a duplicate. How Monaco finds that object depends on the type. For `api` configurations, *"the name is used to identify configurations in a Dynatrace environment"*. For other types, *"the configuration's coordinate, a combination of project, type, and configuration ID, or originObjectId, if present, is used."* So changing an `api` config's name, or another config's project, type or ID, deploys a new object instead of updating the old one, unless the config carries an `originObjectId` (written by `monaco download`): Monaco *"uses it as an additional identifier to update the existing resource when redeployed."*
 
-> <sub>**Sources:** [YAML configuration (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/yaml-configuration-saas). **Derived:** the last sentence's first clause follows from the two identification rules.</sub>
+> <sub>**Sources:** [YAML configuration (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/configuration/yaml-configuration-saas). **Derived:** the last sentence's first clause follows from the two identification rules.</sub>
 
 ---
 
@@ -594,7 +594,7 @@ monaco delete --manifest manifest.yaml --file delete.yaml --environment dev
 
 > **Warning:** The `delete` command is irreversible for the target environment, and it has **no `--dry-run`**. Review `delete.yaml` in a pull request and run it against a non-production environment first (`--environment dev`).
 
-> <sub>**Sources:** [Monaco manifest and resources (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/monaco-manage-resources) — *"Monaco can delete objects that are created by, and/or onboarded to, Monaco."* and *"When using an indirect reference entry, Monaco can only delete documents that it has originally created. Monaco cannot delete documents that have been onboarded."*; [delete command (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/cmd/monaco/delete/command.go) — flags `--manifest`, `--file`, `--group`, `--environment` only; [classic deleter (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/pkg/resource/classic/delete.go) — resolves a `name` entry against every object the API returns.</sub>
+> <sub>**Sources:** [Monaco manifest and resources (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/configuration/monaco-manage-resources) — *"Monaco can delete objects that are created by, and/or onboarded to, Monaco."* and *"When using an indirect reference entry, Monaco can only delete documents that it has originally created. Monaco cannot delete documents that have been onboarded."*; [delete command (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/cmd/monaco/delete/command.go) — flags `--manifest`, `--file`, `--group`, `--environment` only; [classic deleter (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/pkg/resource/classic/delete.go) — resolves a `name` entry against every object the API returns.</sub>
 
 ---
 
@@ -711,7 +711,7 @@ This deploys the debug dashboard to dev and staging but skips production entirel
 
 For dashboard configs specifically, `--dry-run` is necessary but not sufficient: it validates the Monaco configuration around the template, not the dashboard document inside `template: <file>.json`. To Monaco that file is an opaque payload.
 
-> **SaaS 1.346: a dashboard that fails validation will no longer load.** Staged tenant rollout from 08/25/2026 ([What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346)) — verify whether it has reached your tenant. Before 1.346 a failing dashboard still loaded and surfaced validation warnings; after, it does not load at all, and Dynatrace names **API- and AI-authored** dashboards as the most affected population — which is what a Monaco-templated dashboard is. So after a dry-run passes, deploy to a non-production environment and **open the dashboard in the Dashboards app to confirm zero validation warnings** before promoting to prod. Prefer exporting a working UI-authored dashboard as your template over hand-writing the tile map. Full gate: **DASH-07 §5**.
+> **SaaS 1.346: a dashboard that fails validation will no longer load.** Staged tenant rollout from 08/25/2026 ([What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-346)) — verify whether it has reached your tenant. Before 1.346 a failing dashboard still loaded and surfaced validation warnings; after, it does not load at all, and Dynatrace names **API- and AI-authored** dashboards as the most affected population — which is what a Monaco-templated dashboard is. So after a dry-run passes, deploy to a non-production environment and **open the dashboard in the Dashboards app to confirm zero validation warnings** before promoting to prod. Prefer exporting a working UI-authored dashboard as your template over hand-writing the tile map. Full gate: **DASH-07 §5**.
 
 ---
 
@@ -882,7 +882,7 @@ jobs:
 
 Add the nine `DT_<ENV>_URL` / `DT_<ENV>_TOKEN` / `DT_<ENV>_PLATFORM_TOKEN` secrets. Each deploy job waits for the previous one, so prod only runs after staging succeeds.
 
-> <sub>**Sources:** [Monaco commands reference (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/reference/commands-saas) — *"If neither --group nor --environment is present, all environments are used."*; [manifest loader (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/pkg/manifest/loader/manifest_loader.go) — `environment-variable %q was not found`, `requested environment %q not found`.</sub>
+> <sub>**Sources:** [Monaco commands reference (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/monaco-reference/commands-saas) — *"If neither --group nor --environment is present, all environments are used."*; [manifest loader (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/pkg/manifest/loader/manifest_loader.go) — `environment-variable %q was not found`, `requested environment %q not found`.</sub>
 
 Use GitHub [Environments](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) with required reviewers to gate production deployments.
 
@@ -922,13 +922,13 @@ Use GitHub [Environments](https://docs.github.com/en/actions/how-tos/deploy/conf
 
 ### References
 
-- [Monaco Documentation](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco)
+- [Monaco Documentation](https://docs.dynatrace.com/latest/operate/monaco)
 - [Monaco GitHub Repository](https://github.com/Dynatrace/dynatrace-configuration-as-code)
-- [Monaco API support and access handling (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/monaco-api-support-and-access-handling)
-- [Settings Schema Reference](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas)
-- [Monaco commands reference (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/reference/commands-saas)
-- [Monaco configuration YAML reference (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/yaml-configuration-saas)
-- [Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas)
+- [Monaco API support and access handling (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/monaco-api-support-and-access-handling)
+- [Settings Schema Reference](https://docs.dynatrace.com/latest/reference/settings-api/available-schemas)
+- [Monaco commands reference (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/monaco-reference/commands-saas)
+- [Monaco configuration YAML reference (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/configuration/yaml-configuration-saas)
+- [Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/removed-schemas)
 
 ---
 
@@ -968,7 +968,7 @@ Monaco configurations for ingesting CI/CD pipeline events via OpenPipeline, unde
 
 > **Azure DevOps sample and Monaco 2.31.0:** [Monaco v2.31.0 release (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/releases/tag/v2.31.0) — *"Removed support for deprecated OpenPipeline configurations (type `openpipeline`)"*.
 
-> **Note:** Monaco v1 (`dynatrace-oss/dynatrace-monitoring-as-code`) is no longer supported. Current Monaco releases have no conversion command: *"The last Monaco version to support the convert command is Monaco version 2.19.0."* Either run Monaco 2.19.0's `convert` per the [migrating to v2 guide (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/guides/migrating-to-v2), or re-run `monaco download` against the source tenant.
+> **Note:** Monaco v1 (`dynatrace-oss/dynatrace-monitoring-as-code`) is no longer supported. Current Monaco releases have no conversion command: *"The last Monaco version to support the convert command is Monaco version 2.19.0."* Either run Monaco 2.19.0's `convert` per the [migrating to v2 guide (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/monaco-guides/migrating-to-v2), or re-run `monaco download` against the source tenant.
 
 ---
 

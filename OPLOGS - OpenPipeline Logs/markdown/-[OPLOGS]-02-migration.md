@@ -1,6 +1,6 @@
 # OPLOGS-02: Migration to OpenPipeline
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 2 of 8 | **Created:** December 2025 | **Last Updated:** 12/21/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 2 of 8 | **Created:** December 2025 | **Last Updated:** 12/22/2026
 
 ## Planning and Executing Your Log Migration
 This notebook guides you through assessing your current log environment and planning migration to OpenPipeline.
@@ -25,7 +25,7 @@ This notebook guides you through assessing your current log environment and plan
 ## Prerequisites
 
 - ✅ Access to a Dynatrace environment with log data
-- ✅ Permissions to run the DQL cells: `storage:logs:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements))
+- ✅ Permissions to run the DQL cells: `storage:logs:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements))
 - ✅ Completed OPLOGS-01 fundamentals
 - ✅ Knowledge of your current log sources and volumes
 
@@ -122,7 +122,7 @@ So the migration is: build pipelines, add routes for each data set, compare the 
 - **Technology parsers:** *"Add a Technology bundle in the Processing stage for each relevant built-in technology rule of the classic pipeline."*
 - **Classic references:** *"Classic entities, classic metrics, and classic-entity fields aren't applicable to Latest Dynatrace."*
 
-> <sub>**Sources:** [Upgrade from classic pipeline to OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-your-data-pipeline/migration-classic-pipeline) — *"Some behaviors differ between the classic pipeline and OpenPipeline and can break downstream consumers (DQL queries, dashboards, alerts, automations)."*</sub>
+> <sub>**Sources:** [Upgrade from classic pipeline to OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/best-practices/upgrade-your-data-pipeline/migration-classic-pipeline) — *"Some behaviors differ between the classic pipeline and OpenPipeline and can break downstream consumers (DQL queries, dashboards, alerts, automations)."*</sub>
 
 The upgrade guide also describes a single catch-all path: *"You'll then create a catch-all pipeline, containing all the classic processing rules translated via the OpenPipeline API - GET translate classic pipeline endpoint, and a catch-all route for all records."* After that, *"Once the migration is stable, you can split the OpenPipeline processors into dedicated pipelines per team or data type."* **OPMIG-04** covers the translate endpoint. Paths A–C below are the per-source alternative.
 
@@ -146,7 +146,7 @@ The upgrade guide also describes a single catch-all path: *"You'll then create a
 
 **OPMIG-04** covers translating the classic rules, and OPMIG-09 covers checking the classic-pipeline cut-over, including the business-events scope.
 
-> <sub>**Sources:** [Upgrade from classic pipeline to OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-your-data-pipeline/migration-classic-pipeline) — the quote above, and the `in(dt.openpipeline.pipelines, "logs:default")` filter for records the classic pipeline processed. [migration-classic-pipeline (DT docs)](https://docs.dynatrace.com/latest/best-practices/upgrade-your-data-pipeline/migration-classic-pipeline) — the catch-all pipeline quotes.</sub>
+> <sub>**Sources:** [Upgrade from classic pipeline to OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/best-practices/upgrade-your-data-pipeline/migration-classic-pipeline) — the quote above, and the `in(dt.openpipeline.pipelines, "logs:default")` filter for records the classic pipeline processed. [migration-classic-pipeline (DT docs)](https://docs.dynatrace.com/latest/best-practices/upgrade-your-data-pipeline/migration-classic-pipeline) — the catch-all pipeline quotes.</sub>
 
 ```dql
 // How much log volume is still processed by the classic pipeline, by ingest source.
@@ -263,7 +263,7 @@ fieldsAdd parsed_levels = parseAll(content, "'[' LD:l ']'")
 >
 > `parseAll`, `arrayRemoveNulls`, `coalesce`, `in` and `upper` are listed among the OpenPipeline DQL processor functions, and `iCollectArray` among its iterative operators. The statement above was executed at query time (10/12/2026); verify it saves in your pipeline before relying on it.
 >
-> <sub>**Sources:** [DQL functions in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/openpipeline-dql-functions) — *"These functions apply exclusively to the DQL processor."*, [DQL operators in OpenPipeline DQL processor (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/openpipeline-dql-operators) — *"Collects the results of an iterative expression into an array."*</sub>
+> <sub>**Sources:** [DQL functions in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/openpipeline-dql-functions) — *"These functions apply exclusively to the DQL processor."*, [DQL operators in OpenPipeline DQL processor (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/openpipeline-dql-operators) — *"Collects the results of an iterative expression into an array."*</sub>
 
 ### Pattern 2: Drop Debug Logs
 
@@ -349,9 +349,9 @@ Continue to **OPLOGS-03: OpenPipeline Processing** to configure parsing, enrichm
 
 <a id="references"></a>
 ## 📚 References
-- [OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline)
-- [Log Monitoring API v2 - POST ingest logs (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/log-monitoring-v2/post-ingest-logs)
-- [Ingest OTLP logs (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/ingest-logs)
+- [OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow)
+- [Log Monitoring API v2 - POST ingest logs (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/logs/logs-ingest-post)
+- [Ingest OTLP logs (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/ingest-logs)
 
 ---
 

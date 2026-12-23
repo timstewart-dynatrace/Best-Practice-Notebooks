@@ -1,6 +1,6 @@
 # DTM-02: Cluster Configuration Best Practices
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 02 — Cluster Configuration Best Practices | **Created:** October 2026 | **Last Updated:** 12/07/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 02 — Cluster Configuration Best Practices | **Created:** October 2026 | **Last Updated:** 12/22/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -59,7 +59,7 @@ The documented way is a `custom.settings` file in `/opt/dynatrace-managed/instal
 
 **Best practice:** keep the same `custom.settings` on every node, and keep a copy under change control. A new node or a restored cluster needs it too, and the file is easy to forget.
 
-> <sub>**Sources:** [Configure Cluster properties (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-properties) — *"Place this custom.settings file on all Cluster nodes in the /opt/dynatrace-managed/installer directory."*</sub>
+> <sub>**Sources:** [Configure Cluster properties (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/configure-cluster-properties) — *"Place this custom.settings file on all Cluster nodes in the /opt/dynatrace-managed/installer directory."*</sub>
 
 <a id="email"></a>
 ## 3. Make Cluster Email Reliable
@@ -78,7 +78,7 @@ Cluster event notifications are only as good as the mail path. Three delivery me
 
 **Fill in both recipient lists.** Under **Settings > Emails > Email notifications**, set the notification recipients to a monitored, shared mailbox, and set the **emergency contacts**, who *"receive notifications from Dynatrace product experts in the event of catastrophic Managed Cluster states or critical security vulnerabilities that you must address."* Which cluster events to route, and which never email, is in DTM-10 §6–§7.
 
-> <sub>**Sources:** [Configure SMTP server connection (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-smtp-server-connection), [Configure Cluster event notifications (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-event-notifications) — *"Optional: Turn on Also notify all active users with cluster admin rights ."*</sub>
+> <sub>**Sources:** [Configure SMTP server connection (DT docs)](https://docs.dynatrace.com/managed/cluster/network-and-endpoints/configure-smtp-server-connection), [Configure Cluster event notifications (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/configure-cluster-event-notifications) — *"Optional: Turn on Also notify all active users with cluster admin rights ."*</sub>
 
 <a id="mission-control"></a>
 ## 4. The Mission Control Relationship
@@ -100,7 +100,7 @@ Cluster event notifications are only as good as the mail path. Three delivery me
 
 Each remote-access user gets the **Admin**, **User** or **Viewer** role. Review what the role allows before granting it: the permissions include *"Run diagnostic operations"*, which *"Allows the user to run diagnostic operations such as service restarts, run diagnostic scripts on Cluster node hosts, and access the database."*
 
-> <sub>**Sources:** [Configure Cluster preferences (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-preferences) — *"All Managed Cluster preference settings are turned on by default."*, [Configure Cluster remote access (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-remote-access) — *"With the Approved scope, your Managed Cluster administrators receive email notifications about pending remote access requests."*, [Remote access reference (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-remote-access-reference)</sub>
+> <sub>**Sources:** [Configure Cluster preferences (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/configure-cluster-preferences) — *"All Managed Cluster preference settings are turned on by default."*, [Configure Cluster remote access (DT docs)](https://docs.dynatrace.com/managed/cluster/access-and-security/configure-cluster-remote-access) — *"With the Approved scope, your Managed Cluster administrators receive email notifications about pending remote access requests."*, [Remote access reference (DT docs)](https://docs.dynatrace.com/managed/cluster/access-and-security/cluster-remote-access-reference)</sub>
 
 <a id="internet-proxy"></a>
 ## 5. The Internet Proxy
@@ -113,7 +113,7 @@ Three settings decide whether it keeps working:
 - **Exclusions for internal targets.** When problem notifications go to internal systems, *"add them to the exclusion list."* Otherwise internal webhooks are sent to the proxy.
 - **Inspecting proxies are supported** if the cluster trusts the proxy's root certificate: *"Configure Dynatrace Managed to trust a root certificate whose private key is known to the proxy."* When that certificate changes, the cluster has to be told (the page gives the `reconfigure.sh --update-cert` command).
 
-> <sub>**Sources:** [Configure internet proxy (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-internet-proxy) — *"Yes, Dynatrace supports transparent proxy configuration."*</sub>
+> <sub>**Sources:** [Configure internet proxy (DT docs)](https://docs.dynatrace.com/managed/cluster/network-and-endpoints/configure-internet-proxy) — *"Yes, Dynatrace supports transparent proxy configuration."*</sub>
 
 <a id="sign-in"></a>
 ## 6. Sign-in and Session Security
@@ -126,7 +126,7 @@ Three settings decide whether it keeps working:
 
 **Set an automatic sign-out.** There is none by default for pages that refresh themselves: *"By default, there's no automatic sign-out for users who stay on pages that automatically refresh."* It is set through the REST API.
 
-> <sub>**Sources:** [Password complexity rules (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/password-complexity-rules), [Manage user sessions (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/manage-user-sessions) — *"Use the REST API to update the automatic sign-out policy."*</sub>
+> <sub>**Sources:** [Password complexity rules (DT docs)](https://docs.dynatrace.com/managed/cluster/access-and-security/password-complexity-rules), [Manage user sessions (DT docs)](https://docs.dynatrace.com/managed/cluster/access-and-security/manage-user-sessions) — *"Use the REST API to update the automatic sign-out policy."*</sub>
 
 <a id="elevated-permissions"></a>
 ## 7. Elevated Operating System Permissions
@@ -139,7 +139,7 @@ Maintenance needs root. The Dynatrace service user needs elevated permissions to
 - **Watch the service user's password expiry.** The troubleshooting checks include `chage -l dynatrace`, because *"Password expiration can cause issues with sudo access."* An expired password can block node operations at the worst moment, such as during an update.
 - **Keep `dtrun.conf` as installed.** It is the allow-list of what the cluster may run as root.
 
-> <sub>**Sources:** [Configure elevated permissions (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-elevated-permissions) — *"By default, Dynatrace Managed uses sudo to elevate permissions for maintenance operations."*</sub>
+> <sub>**Sources:** [Configure elevated permissions (DT docs)](https://docs.dynatrace.com/managed/cluster/access-and-security/configure-elevated-permissions) — *"By default, Dynatrace Managed uses sudo to elevate permissions for maintenance operations."*</sub>
 
 <a id="node-roles"></a>
 ## 8. Node Traffic Roles
@@ -148,7 +148,7 @@ Each node can serve web UI traffic, OneAgent traffic, or both. Splitting them is
 
 For a small cluster, leave every node serving both: a three-node cluster that dedicates a node to the UI has fewer nodes left to absorb a failure. In community practice, splitting roles starts to pay off only on larger clusters — verify against your own UI and ingest load. Disabling OneAgent traffic is also the first step before removing a node (DTM-11 §5).
 
-> <sub>**Sources:** [Configure Cluster capabilities (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-capabilities) — *"Certain deployments may require that specific nodes only serve UI traffic and not process OneAgent data."*</sub>
+> <sub>**Sources:** [Configure Cluster capabilities (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/configure-cluster-capabilities) — *"Certain deployments may require that specific nodes only serve UI traffic and not process OneAgent data."*</sub>
 
 <a id="backups"></a>
 ## 9. Backups From Day One
@@ -161,7 +161,7 @@ Backups are configured in the CMC (**Settings > Backup**), and they are not some
 
 What a backup does and doesn't protect, sizing, and restore are in DTM-16 §2–§4.
 
-> <sub>**Sources:** [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster) — *"The shared file system mount must be available at system restart."*</sub>
+> <sub>**Sources:** [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster) — *"The shared file system mount must be available at system restart."*</sub>
 
 <a id="doc-gaps"></a>
 ## 10. What the Documentation Does Not Say
@@ -173,7 +173,7 @@ What a backup does and doesn't protect, sizing, and restore are in DTM-16 §2–
 | A recommended automatic sign-out value | Set one that matches your organization's session policy (§6) |
 | When to start splitting node traffic roles below the 13-node default | Keep both roles on every node in small clusters (§8) |
 
-> <sub>**Sources:** [Configure Cluster preferences (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-preferences), [Configure Cluster remote access (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-remote-access), [Manage user sessions (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/manage-user-sessions), [Configure Cluster capabilities (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-capabilities).</sub>
+> <sub>**Sources:** [Configure Cluster preferences (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/configure-cluster-preferences), [Configure Cluster remote access (DT docs)](https://docs.dynatrace.com/managed/cluster/access-and-security/configure-cluster-remote-access), [Manage user sessions (DT docs)](https://docs.dynatrace.com/managed/cluster/access-and-security/manage-user-sessions), [Configure Cluster capabilities (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/configure-cluster-capabilities).</sub>
 
 <a id="recommendation"></a>
 ## 11. Recommended Approach

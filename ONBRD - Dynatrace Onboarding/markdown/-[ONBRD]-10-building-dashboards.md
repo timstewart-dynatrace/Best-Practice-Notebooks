@@ -1,6 +1,6 @@
 # ONBRD-10: Building Dashboards
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 10 of 10 | **Created:** December 2025 | **Last Updated:** 12/11/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 10 of 10 | **Created:** December 2025 | **Last Updated:** 12/22/2026
 
 ## Visualizing Your Data
 Dashboards provide at-a-glance visibility into your environment's health and performance. This notebook covers dashboard creation, common visualization patterns, and sharing with your team.
@@ -41,7 +41,7 @@ Dynatrace offers two visualization tools:
 
 This notebook uses **Dashboards**, the Latest Dynatrace app. Dashboards Classic is the older surface, and its docs page now points readers to the new app: *"This page describes dashboards in Dashboards Classic. To use the newer Dashboards, upgrade to the latest Dynatrace."* Classic tiles such as **Host health** and **Service health** do not exist in the Dashboards app; their job is done with DQL tiles (§5).
 
-> <sub>**Sources:** [Dashboards Classic (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-classic).</sub>
+> <sub>**Sources:** [Dashboards Classic (DT docs)](https://docs.dynatrace.com/classic/observe/dashboards).</sub>
 
 ### When to Use Each
 
@@ -79,7 +79,7 @@ This notebook uses **Dashboards**, the Latest Dynatrace app. Dashboards Classic 
 | **Owner** | Dashboard owner |
 | **Sharing** | Who can view/edit (§6) |
 
-> <sub>**Sources:** [Dashboards (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new).</sub>
+> <sub>**Sources:** [Dashboards (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new).</sub>
 
 <a id="common-tile-types"></a>
 ## 3. Tile and Visualization Types
@@ -110,7 +110,7 @@ Variables are not a tile type: the Dashboards documentation lists them separatel
 | **Meter bar / Gauge** | Value against a range |
 | **Maps** (choropleth, dot, connection, bubble) | Geographic data |
 
-> **SaaS 1.349 (staged tenant rollout from 10/27/2026):** *"Top list visualizations are now integrated into Dashboards and Notebooks"* ([What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349)) — use it to *"Rank entities by a metric. For example, to identify the top 10 hosts by CPU usage or the bottom 5 services by availability."* ([Top list visualization (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-top-list)). Verify it has reached your tenant; until then a ranked list is a bar or categorical chart (or a table) over a query that ends in `sort … | limit N`.
+> **SaaS 1.349 (staged tenant rollout from 10/27/2026):** *"Top list visualizations are now integrated into Dashboards and Notebooks"* ([What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-349)) — use it to *"Rank entities by a metric. For example, to identify the top 10 hosts by CPU usage or the bottom 5 services by availability."* ([Top list visualization (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-top-list)). Verify it has reached your tenant; until then a ranked list is a bar or categorical chart (or a table) over a query that ends in `sort … | limit N`.
 
 ### Visualization Types
 
@@ -130,7 +130,7 @@ Variables are not a tile type: the Dashboards documentation lists them separatel
 | SLO status | Service-Level Objective tile |
 -->
 
-> <sub>**Sources:** [Dashboards (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new) — tile types; [Edit visualizations (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations) — the visualization list; [Categorical chart (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar-categorical) — *"compare their aggregated values rather than see them over time"*; [Bar chart (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar) — *"When you want to show the frequency of a single or a few (2-3) different categories over time."*</sub>
+> <sub>**Sources:** [Dashboards (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new) — tile types; [Edit visualizations (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations) — the visualization list; [Categorical chart (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar-categorical) — *"compare their aggregated values rather than see them over time"*; [Bar chart (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar) — *"When you want to show the frequency of a single or a few (2-3) different categories over time."*</sub>
 
 <a id="dashboard-patterns"></a>
 ## 4. Dashboard Patterns
@@ -170,13 +170,13 @@ Key elements:
 ## 5. Useful Queries for Dashboards
 These queries work well as dashboard tiles. Each sets its own timeframe with `from:`, and *"If the timeframe is defined in the query itself, the dropdown list is disabled."* Remove `from:` when the tile should follow the dashboard timeframe.
 
-> <sub>**Sources:** [Dashboards (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new).</sub>
+> <sub>**Sources:** [Dashboards (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new).</sub>
 
 ### Service Health Queries
 
 The service tiles read the service request metrics `dt.service.request.count` and `dt.service.request.failure_count` rather than counting spans. Counting `span.kind == "server"` spans with `span.status_code == "error"` gives a different and misleading number. A service request is its request root span, which is not always a server span, and *"a transaction counts as failed only when failure detection marks it as such."* On a validation tenant (1 hour, 10/02/2026) the span version read an error rate of 0.35 % (407 of 115,103 server spans); the service metrics read 4.61 % (4,807 failures in 104,191 requests).
 
-> <sub>**Sources:** [Service-related concepts (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/services-concepts).</sub>
+> <sub>**Sources:** [Service-related concepts (DT docs)](https://docs.dynatrace.com/latest/observe/services/services-concepts).</sub>
 
 ```dql
 // Total request count (Single Value tile)
@@ -261,7 +261,7 @@ fetch dt.entity.host
 
 Filter error logs on `status`, not `loglevel`. `loglevel` is the source's own severity, while *"for each log event, a status attribute is created with a value that is a sum of loglevel values"*, and the levels `SEVERE`, `ERROR`, `CRITICAL`, `ALERT`, `FATAL` and `EMERGENCY` all map to `status == "ERROR"`. Java applications log `SEVERE`, so `loglevel == "ERROR"` misses them. On a validation tenant (1 hour, 10/02/2026) `status == "ERROR"` returned 118,086 records and `loglevel == "ERROR"` 63,551; the whole difference was 54,535 `SEVERE` records.
 
-> <sub>**Sources:** [Automatic log enrichment (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-via-api/lma-log-data-transformation).</sub>
+> <sub>**Sources:** [Automatic log enrichment (DT docs)](https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-logs/lma-log-data-transformation).</sub>
 
 ```dql
 // Error log count (Single Value tile)
@@ -343,7 +343,7 @@ The Dashboards documentation describes no saved presets. To give one dashboard s
 
 > **Edited or generated JSON can stop displaying (SaaS 1.346, staged rollout from 08/25/2026).** *"Starting with Dynatrace version 1.346, Dynatrace applies stricter validation rules to dashboards and won't display dashboards that fail validation until you fix them."* It *"will mainly affect dashboards created or modified via the API or external AI tools."* Import edited or generated JSON into a test environment first and confirm it displays (DASH-07). Tenants not yet on 1.346 still display such dashboards. From SaaS 1.350 (staged rollout from 11/04/2026), *"Dashboard tiles that contain invalid data in the querySettings or davis configuration in their JSON will see those settings removed"*, so a dashboard that displays may still have lost tile settings: check them after import. *"The old configuration can be recovered from the version history."*
 
-> <sub>**Sources:** [Share documents (DT docs)](https://docs.dynatrace.com/docs/discover-dynatrace/get-started/dynatrace-ui/share); [Dashboards (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new) — segments, variables and Download; [SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346); [SaaS 1.350 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-350).</sub>
+> <sub>**Sources:** [Share documents (DT docs)](https://docs.dynatrace.com/latest/adopt/dynatrace-ui/share); [Dashboards (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new) — segments, variables and Download; [SaaS 1.346 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-346); [SaaS 1.350 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-350).</sub>
 
 <a id="next-steps"></a>
 ## 7. Next Steps
@@ -418,13 +418,13 @@ In this notebook, you learned:
 
 ## References
 
-- [Dashboards (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new)
-- [Dashboards and notebooks (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks)
-- [Edit visualizations (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations)
-- [Share documents (DT docs)](https://docs.dynatrace.com/docs/discover-dynatrace/get-started/dynatrace-ui/share)
-- [Dashboards Classic (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-classic)
-- [Notebooks (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/notebooks)
-- [Dynatrace Query Language (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language)
+- [Dashboards (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new)
+- [Dashboards and notebooks (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/differences-dashboards-notebooks)
+- [Edit visualizations (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations)
+- [Share documents (DT docs)](https://docs.dynatrace.com/latest/adopt/dynatrace-ui/share)
+- [Dashboards Classic (DT docs)](https://docs.dynatrace.com/classic/observe/dashboards)
+- [Notebooks (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/notebooks)
+- [Dynatrace Query Language (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language)
 - [Dynatrace Community](https://community.dynatrace.com/)
 
 ---

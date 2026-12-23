@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-13: Kafka Monitoring with Kpow</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 13 of 14 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 13 of 14 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Kpow (by Factor House) is an all-in-one toolkit for managing, monitoring, and learning about Apache Kafka clusters. When deployed on Kubernetes alongside Dynatrace, you get deep Kafka observability by combining Kpow's calculated telemetry with Dynatrace's infrastructure monitoring and alerting capabilities.</p>
@@ -200,7 +200,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Grail read permissions</strong></td>
-<td>To run the DQL cells: <code>storage:metrics:read</code> (<code>timeseries</code>), <code>storage:events:read</code>, <code>storage:logs:read</code>, <code>storage:spans:read</code>, <code>storage:entities:read</code> (<code>dt.entity.process_group_instance</code>) and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
+<td>To run the DQL cells: <code>storage:metrics:read</code> (<code>timeseries</code>), <code>storage:events:read</code>, <code>storage:logs:read</code>, <code>storage:spans:read</code>, <code>storage:entities:read</code> (<code>dt.entity.process_group_instance</code>) and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -592,7 +592,7 @@ spec:
 <p><strong>Note:</strong> Dynatrace ingests Prometheus Counter, Gauge, Histogram and Summary types. Kpow's glossary also lists <em>meter</em> types (for example <code>topic_urp_total</code>); Factor House states that these are exposed as gauges: <em>&quot;All metrics in the glossary marked as a meter are also represented as a gauge in the metrics endpoints.&quot;</em></p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability-classic/container-platform-monitoring-classic/kubernetes-monitoring/monitor-prometheus-metrics">Monitor Prometheus metrics on Kubernetes (DT docs)</a> — <em>&quot;For new deployments, and for any setup approaching these limits, we recommend scraping Prometheus with the OpenTelemetry Collector instead.&quot;</em>, <em>&quot;If you have Dynatrace classic licensing, Prometheus metrics in Kubernetes environments are subject to DDU consumption.&quot;</em>, <em>&quot;If you have DPS licensing, you can get more information about your environment's custom metric consumption from our licensing documentation.&quot;</em>; <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-cloud-kubernetes-monitoring">Kubernetes monitoring settings schema (DT docs)</a>; <a href="https://docs.factorhouse.io/kpow/integration/prometheus/overview">Prometheus overview (Factor House)</a></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/observe/kubernetes-monitoring/monitor-prometheus-metrics">Monitor Prometheus metrics on Kubernetes (DT docs)</a> — <em>&quot;For new deployments, and for any setup approaching these limits, we recommend scraping Prometheus with the OpenTelemetry Collector instead.&quot;</em>, <em>&quot;If you have Dynatrace classic licensing, Prometheus metrics in Kubernetes environments are subject to DDU consumption.&quot;</em>, <em>&quot;If you have DPS licensing, you can get more information about your environment's custom metric consumption from our licensing documentation.&quot;</em>; <a href="https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-cloud-kubernetes-monitoring">Kubernetes monitoring settings schema (DT docs)</a>; <a href="https://docs.factorhouse.io/kpow/integration/prometheus/overview">Prometheus overview (Factor House)</a></sub></p>
 </blockquote>
 <pre><code class="language-dql">// Verify Kpow metrics are being ingested
 timeseries brokerCount = avg(broker_count), from:-1h
@@ -822,7 +822,7 @@ fetch events, from:-24h
 <p>Dynatrace provides native Kafka monitoring through OneAgent, which automatically detects Kafka broker processes and collects JMX-based metrics.</p>
 <blockquote>
 <p><strong>The JMX Kafka metrics come from an Extension Framework 1.0 extension that is reaching end of support.</strong> The JMX monitoring toggle for Kafka under <strong>Settings Classic &gt; Monitored technologies &gt; Supported technologies</strong> is the EF1 extension <code>dynatrace.jmx.kafka</code>. Dynatrace: <em>&quot;As of July 1, 2027, all Extension Framework 1.0 JMX and PMI extensions will be out of support for SaaS Environments.&quot;</em> Its EF2 replacement is <strong>Apache Kafka</strong> (<code>com.dynatrace.extension.jmx-kafka</code>) — the Hub extension below. The migration guide: deploy the EF2 extension, then <em>&quot;disable JMX monitoring for the technology with Monitor the environment toggle.&quot;</em></p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/extensions/end-of-support/jmx-pmi-ef1-deprecation">EF1 JMX and PMI extensions end of support (DT docs)</a> — <em>&quot;As of July 1, 2027, all Extension Framework 1.0 JMX and PMI extensions will be out of support for SaaS Environments.&quot;</em>; mapping row <code>dynatrace.jmx.kafka</code> → <em>&quot;Apache Kafka ( com.dynatrace.extension.jmx-kafka )&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/extensions/end-of-support/jmx-pmi-ef1-deprecation">EF1 JMX and PMI extensions end of support (DT docs)</a> — <em>&quot;As of July 1, 2027, all Extension Framework 1.0 JMX and PMI extensions will be out of support for SaaS Environments.&quot;</em>; mapping row <code>dynatrace.jmx.kafka</code> → <em>&quot;Apache Kafka ( com.dynatrace.extension.jmx-kafka )&quot;</em></sub></p>
 </blockquote>
 <p>The split below is community practice, not a Dynatrace comparison — check the Kafka extension's Hub page and your OneAgent version for what each covers today.</p>
 <table>
@@ -1009,11 +1009,11 @@ fetch dt.entity.process_group_instance
 <li><a href="https://docs.factorhouse.io/kpow/integration/prometheus/overview">Kpow Prometheus integration (Factor House)</a></li>
 <li><a href="https://docs.factorhouse.io/kpow/integration/prometheus/metrics-glossary">Kpow metrics glossary (Factor House)</a></li>
 <li><a href="https://charts.factorhouse.io">Kpow Helm charts (Factor House)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability-classic/container-platform-monitoring-classic/kubernetes-monitoring/monitor-prometheus-metrics">Monitor Prometheus metrics on K8s (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/confluent-cloud-kafka">Confluent Cloud (Kafka) extension (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/classic/observe/kubernetes-monitoring/monitor-prometheus-metrics">Monitor Prometheus metrics on K8s (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/observe/extensions/confluent-cloud-kafka">Confluent Cloud (Kafka) extension (DT docs)</a></li>
 <li><a href="https://github.com/apache/kafka/blob/3.9/clients/src/main/java/org/apache/kafka/common/ConsumerGroupState.java">ConsumerGroupState.java (Apache Kafka GitHub)</a></li>
 <li><a href="https://www.dynatrace.com/hub/detail/apache-kafka/">Apache Kafka extension (Dynatrace Hub)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s">Set up Dynatrace on Kubernetes (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/setup-on-k8s">Set up Dynatrace on Kubernetes (DT docs)</a></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

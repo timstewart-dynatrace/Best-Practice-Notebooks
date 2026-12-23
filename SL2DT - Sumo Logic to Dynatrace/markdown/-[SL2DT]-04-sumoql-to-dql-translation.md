@@ -1,6 +1,6 @@
 # SL2DT-04: SumoQL → DQL Translation
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 4 of 11 | **Created:** April 2026 | **Last Updated:** 12/19/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 4 of 11 | **Created:** April 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -438,9 +438,9 @@ fetch logs, from:-1h
 ## 10. References
 
 ### Dynatrace query and pattern languages
-- [DQL Reference (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language)
-- [DPL Pattern Reference (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language)
-- [Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail)
+- [DQL Reference (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language)
+- [DPL Pattern Reference (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language)
+- [Grail (DT docs)](https://docs.dynatrace.com/latest/operate/dynatrace-grail)
 
 ### Sumo Logic source-language reference
 - [Sumo Logic search operators (Sumo Logic docs)](https://www.sumologic.com:443/help/docs/search/search-query-language/search-operators/)

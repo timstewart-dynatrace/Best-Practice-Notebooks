@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DTM-17: Running a Cluster Health Assessment</h1>
 <blockquote>
-<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 17 — Running a Cluster Health Assessment | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 17 — Running a Cluster Health Assessment | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Dynatrace Classic only.</strong> This series applies to <strong>Dynatrace Managed</strong>, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.</p>
@@ -379,7 +379,7 @@ For environments where SVG doesn't render
 </table>
 <p><strong>Which self-monitoring you can use depends on licensing</strong> (DTM-10 §6.3). Local self-monitoring is documented as DDU-only on one page and as on by default on another. Hosted self-monitoring is Dynatrace's, and private self-monitoring consumes licences. Find out which one exists before you plan a check that needs it.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console">Cluster Management Console (DT docs)</a> — <em>&quot;For all environment audit log entries, use the Audit Logs API.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/cluster/cluster-management-console">Cluster Management Console (DT docs)</a> — <em>&quot;For all environment audit log entries, use the Audit Logs API.&quot;</em></sub></p>
 </blockquote>
 <p><a id="request"></a></p>
 <h2>5. What to Request Before You Start</h2>
@@ -944,7 +944,7 @@ For environments where SVG doesn't render
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console">Cluster Management Console (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/analyze-explore-automate/metrics-classic/self-monitoring-metrics">Self-monitoring metrics (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/upgrade/up-information">Pre-upgrade information (DT docs)</a>. Every other value is quoted, with its source, in the notebook named in the Detail column. <strong>Derived:</strong> the daily-volume formula is unit arithmetic; the doubling applies the two-copy rule in DTM-13 §2.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/cluster/cluster-management-console">Cluster Management Console (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/observe/metrics-classic/self-monitoring-metrics">Self-monitoring metrics (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/best-practices/up-information">Pre-upgrade information (DT docs)</a>. Every other value is quoted, with its source, in the notebook named in the Detail column. <strong>Derived:</strong> the daily-volume formula is unit arithmetic; the doubling applies the two-copy rule in DTM-13 §2.</sub></p>
 </blockquote>
 <p><a id="roll-up"></a></p>
 <h2>7. Rolling Up the Findings</h2>
@@ -1103,7 +1103,7 @@ For environments where SVG doesn't render
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/analyze-explore-automate/metrics-classic/self-monitoring-metrics">Self-monitoring metrics (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/analyze-explore-automate/log-monitoring-classic/lmc-troubleshooting">Log Monitoring troubleshooting (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console">Cluster Management Console (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/operation/manage-your-monitoring-environments">Manage your monitoring environments (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements">Hardware requirements (DT docs)</a>. <strong>Observed 10/29/2026:</strong> the self-monitoring metrics page lists no garbage-collection, queue or sampling metric; the environments page describes log quotas and Log Monitoring storage, but no per-minute ingest limit; the CMC page gives no retention for the Audit log or Events.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/observe/metrics-classic/self-monitoring-metrics">Self-monitoring metrics (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/ingest/log-monitoring-classic/lmc-troubleshooting">Log Monitoring troubleshooting (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/cluster-management-console">Cluster Management Console (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/environments-and-licensing/manage-your-monitoring-environments">Manage your monitoring environments (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements">Hardware requirements (DT docs)</a>. <strong>Observed 10/29/2026:</strong> the self-monitoring metrics page lists no garbage-collection, queue or sampling metric; the environments page describes log quotas and Log Monitoring storage, but no per-minute ingest limit; the CMC page gives no retention for the Audit log or Events.</sub></p>
 </blockquote>
 <p><a id="recommendation"></a></p>
 <h2>9. Recommended Approach</h2>

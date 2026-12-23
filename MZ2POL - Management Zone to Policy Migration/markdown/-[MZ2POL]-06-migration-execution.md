@@ -1,6 +1,6 @@
 # MZ2POL-06: Migration Execution
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 7 of 17 | **Created:** December 2025 | **Last Updated:** 12/16/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 7 of 17 | **Created:** December 2025 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -115,7 +115,7 @@ For each MZ-based access pattern, create a corresponding group:
 
 Security context is the one record field that every Grail table accepts in an IAM condition (MZ2POL-12 §1). Before creating boundaries, the **data** — logs, spans, metrics, events — must carry it, not only the entities. Entity coverage alone is misleading: the classic *Grail Security Context* mapping can copy zone names onto entities, while the records from those entities *"do not inherit the management zones of that entity."*
 
-> <sub>**Sources:** [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-security-context) — *"Logs, spans, metrics, and events powered by Grail that are sent from an entity do not inherit the management zones of that entity."*</sub>
+> <sub>**Sources:** [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context) — *"Logs, spans, metrics, and events powered by Grail that are sent from an entity do not inherit the management zones of that entity."*</sub>
 
 ### Query Current Security Context Coverage
 
@@ -155,7 +155,7 @@ host tag team:frontend                  → dt.security_context = team-frontend
 host tag team:frontend + env:production → dt.security_context = prod/team-frontend
 ```
 
-> <sub>**Sources:** [Differences between classic auto-tagging and primary Grail tags (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/tags-difference-classic) — *"Auto-tagging rules have no effect on Smartscape on Grail and are not used in any Latest Dynatrace app."*</sub>
+> <sub>**Sources:** [Differences between classic auto-tagging and primary Grail tags (DT docs)](https://docs.dynatrace.com/latest/best-practices/foundations/tags-difference-classic) — *"Auto-tagging rules have no effect on Smartscape on Grail and are not used in any Latest Dynatrace app."*</sub>
 
 ### Checklist
 
@@ -528,9 +528,9 @@ Continue to **MZ2POL-07: Validation and Troubleshooting** to:
 
 <a id="additional-resources"></a>
 ## Additional Resources
-- [Upgrade from RBAC to IAM Policies](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/migrate-roles)
-- [Management Zones Documentation](https://docs.dynatrace.com/docs/manage/identity-access-management-classic/permission-management/management-zones)
-- [Grant Access to Dynatrace](https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-platform)
+- [Upgrade from RBAC to IAM Policies](https://docs.dynatrace.com/latest/administer/access-management/advanced/migrate-roles)
+- [Management Zones Documentation](https://docs.dynatrace.com/classic/administer/management-zones)
+- [Grant Access to Dynatrace](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-platform)
 
 ---
 

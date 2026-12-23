@@ -1,6 +1,6 @@
 # NRLC-09: Toolchain Reference & End-to-End Runbook
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 9 of 9 | **Created:** April 2026 | **Last Updated:** 12/17/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 9 of 9 | **Created:** April 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -152,7 +152,7 @@ LOG_LEVEL=INFO
 
 Settings are loaded via Pydantic; missing required values fail fast with descriptive errors.
 
-> <sub>**Sources:** [New Relic API keys (New Relic docs)](https://docs.newrelic.com/docs/apis/intro-apis/new-relic-api-keys/) — *"A user key is tied to a specific New Relic user and cannot be transferred."*, read 12/10/2026, [SLO Service Public API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-slo-v1) — *"Platform API endpoints use Platform token and OAuth client authentication."*, [Dynatrace provider — authentication (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md) — *"When specified, it is used in preference to `client_id`, `client_secret`"* (the `platform_token` attribute). **Derived:** the New Relic page describes user-key access through the user and lists no scopes for user keys.</sub>
+> <sub>**Sources:** [New Relic API keys (New Relic docs)](https://docs.newrelic.com/docs/apis/intro-apis/new-relic-api-keys/) — *"A user key is tied to a specific New Relic user and cannot be transferred."*, read 12/10/2026, [SLO Service Public API (DT docs)](https://docs.dynatrace.com/latest/reference/platform-slo-v1) — *"Platform API endpoints use Platform token and OAuth client authentication."*, [Dynatrace provider — authentication (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md) — *"When specified, it is used in preference to `client_id`, `client_secret`"* (the `platform_token` attribute). **Derived:** the New Relic page describes user-key access through the user and lists no scopes for user keys.</sub>
 
 <a id="cli"></a>
 ## 3. `migrate.py` CLI Reference
@@ -265,7 +265,7 @@ Migrating one entity type at a time is the safe pattern. The `--components` flag
 
 **Recommended order:** `workloads` first (foundations), then `dashboards`, then `synthetics`, then `alerts` (with `notification_channels`), then `slos`. Tag rules, log parsing, drop rules and the specialized surfaces in the table (cloud integrations, Kubernetes, Prometheus, database and on-host integrations, vulnerabilities, security signals, AI monitoring, OpenTelemetry, StatsD, CloudWatch metric streams, NPM, custom entities, metric normalization, saved-filter notebooks) are migrated by hand from the transformer guidance until `migrate` exports them.
 
-> <sub>**Sources:** [Settings schemas (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas) (read 12/07/2026: no schema ID starts with `builtin:iam`, `builtin:otel`, `builtin:statsd`, `builtin:aws.metric-streams` or `builtin:dynatrace.extension`), [migrate.py @ 78cbfce (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migrate.py) — *"Gen3 IAM policies live under the Account Management API"*</sub>
+> <sub>**Sources:** [Settings schemas (DT docs)](https://docs.dynatrace.com/latest/reference/settings-api/available-schemas) (read 12/07/2026: no schema ID starts with `builtin:iam`, `builtin:otel`, `builtin:statsd`, `builtin:aws.metric-streams` or `builtin:dynatrace.extension`), [migrate.py @ 78cbfce (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migrate.py) — *"Gen3 IAM policies live under the Account Management API"*</sub>
 
 <a id="exports"></a>
 ## 5. Export Formats — Monaco & Terraform
@@ -448,7 +448,7 @@ jobs:
 
 The `TF_VAR_*` names match the variables in the `provider.tf` that `export-terraform` writes; if you replace that provider block with your own, use the provider's environment variables instead (`DYNATRACE_ENV_URL`, `DYNATRACE_API_TOKEN`, and `DT_CLIENT_ID` / `DT_CLIENT_SECRET` / `DT_ACCOUNT_ID` or `DYNATRACE_PLATFORM_TOKEN`). The secret names on the right are placeholders.
 
-> <sub>**Sources:** [Dynatrace provider — authentication (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md) — *"Define `DYNATRACE_ENV_URL` for the Dynatrace environment URL."*, [dynatrace_platform_slo resource (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_slo.md) — *"please define the environment variables `DT_CLIENT_ID`, `DT_CLIENT_SECRET`, `DT_ACCOUNT_ID`"*, [SLO Service Public API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-slo-v1) — *"Platform API endpoints use Platform token and OAuth client authentication."*, [Monaco commands (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/reference/commands-saas), [SaaS Upgrade Assistant (DT docs)](https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant).</sub>
+> <sub>**Sources:** [Dynatrace provider — authentication (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md) — *"Define `DYNATRACE_ENV_URL` for the Dynatrace environment URL."*, [dynatrace_platform_slo resource (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_slo.md) — *"please define the environment variables `DT_CLIENT_ID`, `DT_CLIENT_SECRET`, `DT_ACCOUNT_ID`"*, [SLO Service Public API (DT docs)](https://docs.dynatrace.com/latest/reference/platform-slo-v1) — *"Platform API endpoints use Platform token and OAuth client authentication."*, [Monaco commands (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/monaco-reference/commands-saas), [SaaS Upgrade Assistant (DT docs)](https://docs.dynatrace.com/managed/best-practices/saas-upgrade-assistant/overview).</sub>
 
 ### Drift Detection
 

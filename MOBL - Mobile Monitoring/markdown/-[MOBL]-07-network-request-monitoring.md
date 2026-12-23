@@ -1,6 +1,6 @@
 # MOBL-07: Network Request Monitoring
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 7 of 12 | **Created:** February 2026 | **Last Updated:** 12/15/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 7 of 12 | **Created:** February 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -184,7 +184,7 @@ For environments where SVG doesn't render
 
 > **Correction (09/28/2026).** Earlier revisions named the mobile correlation header `x-dtc`. That is the web RUM JavaScript header; the mobile SDK uses `x-dynatrace` and, from 8.333, W3C trace context. OneAgent for Mobile 8.333 rolled out from 02/24/2026; mobile agent versions reach users with app releases, so older builds in the field still send only `x-dynatrace`.
 
-> <sub>**Sources:** [OneAgent SDK for Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-oneagent-sdk/oneagent-sdk-for-android) — *"To track web requests, add the x-dynatrace HTTP header with a unique value to the web request."*, [What's new in OneAgent for Mobile 8.333 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-333) — *"OneAgent for Mobile now injects W3C Trace Context headers ( traceparent and tracestate ) into outbound requests"*, [Frontend-backend linking (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/concepts/frontend-backend-linking) — *"If you use a custom networking stack on your mobile frontend, you need to propagate the trace context manually."*; *"When the trace context is set successfully, RUM populates the trace.id and span.id fields on the corresponding request event"*, [Web request performance — Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-06-web-request-performance) — *"Use Dynatrace.generateTraceContext(traceparent, tracestate)"*, [Web request performance — iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-06-web-request-performance) — *"Use Dynatrace.generateTraceContext(traceparent:tracestate:) (Swift)"*.</sub>
+> <sub>**Sources:** [OneAgent SDK for Android (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/android-oneagent-sdk/oneagent-sdk-for-android) — *"To track web requests, add the x-dynatrace HTTP header with a unique value to the web request."*, [What's new in OneAgent for Mobile 8.333 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-333) — *"OneAgent for Mobile now injects W3C Trace Context headers ( traceparent and tracestate ) into outbound requests"*, [Frontend-backend linking (DT docs)](https://docs.dynatrace.com/latest/observe/digital-experience/concepts/frontend-backend-linking) — *"If you use a custom networking stack on your mobile frontend, you need to propagate the trace context manually."*; *"When the trace context is set successfully, RUM populates the trace.id and span.id fields on the corresponding request event"*, [Web request performance — Android (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/android/06-web-request-performance) — *"Use Dynatrace.generateTraceContext(traceparent, tracestate)"*, [Web request performance — iOS (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/ios/06-web-request-performance) — *"Use Dynatrace.generateTraceContext(traceparent:tracestate:) (Swift)"*.</sub>
 
 <a id="querying-network-requests"></a>
 
@@ -222,7 +222,7 @@ fetch user.events, from:-1h
 
 Measure how many mobile requests carry W3C trace context. Per the linking docs, *"When the trace context is set successfully, RUM populates the trace.id and span.id fields on the corresponding request event"*, so `trace.id` on the event shows that the context was set, not that a backend captured the trace. A low rate points at app builds older than 8.333, or at HTTP stacks the SDK does not instrument automatically (library table above); `request.trace_context_hint` *"indicates whether and why the W3C trace context headers were set on the request."* To see the backend side, collect the `trace.id` values and query `fetch spans | filter in(trace.id, ...)`.
 
-> <sub>**Sources:** [frontend-backend-linking (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/concepts/frontend-backend-linking)</sub>
+> <sub>**Sources:** [frontend-backend-linking (DT docs)](https://docs.dynatrace.com/latest/observe/digital-experience/concepts/frontend-backend-linking)</sub>
 
 ```dql
 // Trace coverage of mobile-originated requests
@@ -346,9 +346,9 @@ Continue to **MOBL-08: Session Replay for Mobile** to see how Session Replay rec
 ## References
 
 - [Dynatrace Mobile App Monitoring](https://docs.dynatrace.com/latest/observe/mobile/mobile-frontends)
-- [instrument-hybrid-app (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-hybrid-app)
-- [Distributed tracing (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/distributed-tracing)
-- [Dynatrace Query Language (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language)
+- [instrument-hybrid-app (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/instrument-hybrid-app)
+- [Distributed tracing (DT docs)](https://docs.dynatrace.com/latest/observe/distributed-tracing)
+- [Dynatrace Query Language (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language)
 
 ---
 

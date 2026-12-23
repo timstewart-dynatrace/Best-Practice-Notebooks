@@ -1,6 +1,6 @@
 # ADOPT-99: Best Practice Summary
 
-> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/17/2026
+> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -50,7 +50,7 @@ This notebook consolidates every actionable best practice from the ADOPT series 
 | 1.7 | **Host CPU/memory health check** | Run a weekly health query confirming that every host without a `paasVendorType` reports CPU and memory metrics; a missing series there is an agent issue. PaaS hosts (Kubernetes application-only, Fargate) report no host metrics, so check them through their workloads instead | Recommended | ADOPT-02 |
 | 1.8 | **Read monitoring mode from billing** | Use the billing usage events, not the classic `monitoringMode` property, which is empty for many hosts | Recommended | ADOPT-02, ADOPT-06 |
 
-> <sub>**Sources:** [Monitoring modes (DT docs)](https://docs.dynatrace.com/docs/platform/oneagent/monitoring-modes/monitoring-modes) — *"We recommend deploying OneAgent in Full-Stack monitoring mode to monitor your business-critical applications."*, *"OneAgent in Discovery mode can be deployed across the remainder of your infrastructure"* (row 1.2).</sub>
+> <sub>**Sources:** [Monitoring modes (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/monitoring-modes/oneagent-monitoring-modes) — *"We recommend deploying OneAgent in Full-Stack monitoring mode to monitor your business-critical applications."*, *"OneAgent in Discovery mode can be deployed across the remainder of your infrastructure"* (row 1.2).</sub>
 
 <a id="data-ingestion"></a>
 

@@ -1,6 +1,6 @@
 # APPSEC-10: Dashboards, Reporting and Governance
 
-> **Series:** APPSEC — Application Security | **Notebook:** 10 of 10 | **Created:** June 2026 | **Last Updated:** 12/21/2026
+> **Series:** APPSEC — Application Security | **Notebook:** 10 of 10 | **Created:** June 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -56,7 +56,7 @@ Do **not** compare these counts across tenants or business units without normali
 
 > **Retention change in Dynatrace 1.353 (staged rollout from 12/14/2026, per [What's new in Dynatrace SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353)).** From that version, *"one bucket named default_security replaces both previous default buckets, and the default retention period becomes 35 days."* The vulnerability state reports this trend is built from *"remain in the default_security bucket"*, and *"Adjusting the retention period of default_security still applies to them."* To rebuild a 90-day trend from stored events after the change, extend that bucket's retention; *"Retention beyond 35 days is billable as Events powered by Grail - Retain"*. Until 1.353 reaches your tenant, the current bucket retention applies.
 
-> <sub>**Sources:** [Vulnerabilities concepts (DT docs)](https://docs.dynatrace.com/docs/secure/vulnerabilities/concepts) — *"This scoring system forms the foundation for the Dynatrace Security Score (DSS), which adds environmental context to help prioritize remediation."*; [Application Security (DT docs)](https://docs.dynatrace.com/docs/secure/application-security) — *"the DSS will be the same as the CVSS base score"* in Infrastructure Monitoring deployments (both re-read 09/18/2026); [Migrate to the new security.events bucket setup (DT docs)](https://docs.dynatrace.com/docs/secure/threat-observability/migrate-security-events-storage) for the 1.353 retention change (read 12/01/2026). **Derived:** the cross-tenant caution follows from DSS falling back to the CVSS base score in Infrastructure Monitoring.</sub>
+> <sub>**Sources:** [Vulnerabilities concepts (DT docs)](https://docs.dynatrace.com/latest/secure/vulnerabilities-concepts) — *"This scoring system forms the foundation for the Dynatrace Security Score (DSS), which adds environmental context to help prioritize remediation."*; [Application Security (DT docs)](https://docs.dynatrace.com/latest/secure/application-security-overview) — *"the DSS will be the same as the CVSS base score"* in Infrastructure Monitoring deployments (both re-read 09/18/2026); [Migrate to the new security.events bucket setup (DT docs)](https://docs.dynatrace.com/latest/secure/migrate-security-events-storage) for the 1.353 retention change (read 12/01/2026). **Derived:** the cross-tenant caution follows from DSS falling back to the CVSS base score in Infrastructure Monitoring.</sub>
 
 <a id="severity-mix"></a>
 ## 2. Open Vulnerabilities by Risk Level
@@ -109,7 +109,7 @@ Pick the primary framework (one) for governance reporting and use the others as 
 
 > <sub>**Sources:** [compliance-assistant (DT docs)](https://docs.dynatrace.com/latest/observe/business-observability/compliance-assistant).</sub>
 
-> <sub>**Sources:** [Security Posture Management (DT docs)](https://docs.dynatrace.com/docs/secure/application-security/spm) — *"Automated assessments against supported compliance standards"* (re-read 09/28/2026).</sub>
+> <sub>**Sources:** [Security Posture Management (DT docs)](https://docs.dynatrace.com/latest/secure/spm) — *"Automated assessments against supported compliance standards"* (re-read 09/28/2026).</sub>
 
 <a id="cadence"></a>
 ## 5. Governance Cadence
@@ -136,7 +136,7 @@ Runtime Vulnerability Analytics and Runtime Application Protection are DPS-bille
 
 Don't sacrifice security signal for cost savings without an explicit risk acceptance. But don't ignore cost either — it's a budget reality.
 
-> <sub>**Sources:** [Runtime Vulnerability Analytics (DPS) (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/application-security/runtime-vulnerability-analytics) — *"The unit of measure for Runtime Vulnerability Analytics is the GiB-hour"*; [Runtime Application Protection (DPS) (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/application-security/runtime-application-protection) — *"The unit of measure for Runtime Application Protection is a GiB hour"* (both re-read 09/18/2026) and *"Even if you configure a host to only run Runtime Application Protection, your environment will consume GiB-Hours for both Runtime Application Protection and Runtime Vulnerability Analytics."* (re-read 11/30/2026); [Runtime Vulnerability Analytics (DT docs)](https://docs.dynatrace.com/docs/secure/application-security/vulnerability-analytics) — *"You can also define custom monitoring rules based on certain criteria."*; [Runtime Application Protection (DT docs)](https://docs.dynatrace.com/docs/secure/application-security/application-protection) — *"If you define custom monitoring rules based on certain process groups or vulnerability types, the custom rules override the global attack control"* (both re-read 09/28/2026). **Derived:** practice 1 follows from the GiB-hour unit plus rule-based enablement. [What's new in SaaS 1.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-347) — *"Runtime Vulnerability Analytics dt.entity.host dt.smartscape.host"* (read 10/02/2026; re-read 10/12/2026).</sub>
+> <sub>**Sources:** [Runtime Vulnerability Analytics (DPS) (DT docs)](https://docs.dynatrace.com/latest/administer/license/application-security/runtime-vulnerability-analytics) — *"The unit of measure for Runtime Vulnerability Analytics is the GiB-hour"*; [Runtime Application Protection (DPS) (DT docs)](https://docs.dynatrace.com/latest/administer/license/application-security/runtime-application-protection) — *"The unit of measure for Runtime Application Protection is a GiB hour"* (both re-read 09/18/2026) and *"Even if you configure a host to only run Runtime Application Protection, your environment will consume GiB-Hours for both Runtime Application Protection and Runtime Vulnerability Analytics."* (re-read 11/30/2026); [Runtime Vulnerability Analytics (DT docs)](https://docs.dynatrace.com/latest/secure/vulnerability-analytics) — *"You can also define custom monitoring rules based on certain criteria."*; [Runtime Application Protection (DT docs)](https://docs.dynatrace.com/latest/secure/application-protection) — *"If you define custom monitoring rules based on certain process groups or vulnerability types, the custom rules override the global attack control"* (both re-read 09/28/2026). **Derived:** practice 1 follows from the GiB-hour unit plus rule-based enablement. [What's new in SaaS 1.347 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-347) — *"Runtime Vulnerability Analytics dt.entity.host dt.smartscape.host"* (read 10/02/2026; re-read 10/12/2026).</sub>
 
 <a id="series-wrap"></a>
 ## 7. Series Wrap
@@ -154,11 +154,11 @@ Where to go from here:
 
 | Source | Coverage |
 |--------|----------|
-| [Application Security (DT docs)](https://docs.dynatrace.com/docs/secure/application-security) | DSS + posture framing |
-| [Vulnerabilities concepts (DT docs)](https://docs.dynatrace.com/docs/secure/vulnerabilities/concepts) | DSS as a per-vulnerability score |
-| [Vulnerability events (DT semantic dictionary)](https://docs.dynatrace.com/docs/semantic-dictionary/model/security-events/vulnerability) | Fields used in § 2 |
-| [Runtime Vulnerability Analytics (DPS) (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/application-security/runtime-vulnerability-analytics) | RVA billing unit |
-| [Runtime Application Protection (DPS) (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/application-security/runtime-application-protection) | RAP billing unit |
+| [Application Security (DT docs)](https://docs.dynatrace.com/latest/secure/application-security-overview) | DSS + posture framing |
+| [Vulnerabilities concepts (DT docs)](https://docs.dynatrace.com/latest/secure/vulnerabilities-concepts) | DSS as a per-vulnerability score |
+| [Vulnerability events (DT semantic dictionary)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/security-events/vulnerability) | Fields used in § 2 |
+| [Runtime Vulnerability Analytics (DPS) (DT docs)](https://docs.dynatrace.com/latest/administer/license/application-security/runtime-vulnerability-analytics) | RVA billing unit |
+| [Runtime Application Protection (DPS) (DT docs)](https://docs.dynatrace.com/latest/administer/license/application-security/runtime-application-protection) | RAP billing unit |
 
 ---
 

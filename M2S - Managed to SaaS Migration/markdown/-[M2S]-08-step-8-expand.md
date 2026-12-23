@@ -1,6 +1,6 @@
 # M2S-08: Step 8 — Expand: Adopt New SaaS Capabilities
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 8 of 9 | **Phase:** Run | **Step:** Expand | **Created:** March 2026 | **Last Updated:** 12/21/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 8 of 9 | **Phase:** Run | **Step:** Expand | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 With the migration complete and integrations reconnected, the real value of moving to SaaS begins. Dynatrace SaaS includes an entire generation of capabilities that were never available in Managed — Grail, Notebooks, OpenPipeline, Dynatrace Assist, AppEngine, and AutomationEngine. This notebook provides a structured approach to adopting each capability, with a recommended timeline that avoids overwhelming teams while ensuring steady progress.
 
@@ -149,7 +149,7 @@ For teams accustomed to USQL, here are common translation patterns. RUM data liv
 
 > **Tip:** DQL uses a pipeline model (`|`) rather than SQL clauses, and the field names change too: Dynatrace maps USQL fields to the RUM field names in the Semantic Dictionary. **WEBRUM-09** has the full grammar and field mapping, and lists the USQL features and fields with no direct New RUM equivalent (such as `FUNNEL` and `matchingConversionGoals`).
 
-> <sub>**Sources:** [Recreate measurements, analysis, and operations (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-digital-experience-monitoring/upgrade-rum/measurements-analysis-and-operations) — *"Update field name references to RUM field names."*; *"For the exact field names, see User sessions and User events in the Semantic Dictionary."*</sub>
+> <sub>**Sources:** [Recreate measurements, analysis, and operations (DT docs)](https://docs.dynatrace.com/latest/best-practices/upgrade-digital-experience-monitoring/upgrade-rum/measurements-analysis-and-operations) — *"Update field name references to RUM field names."*; *"For the exact field names, see User sessions and User events in the Semantic Dictionary."*</sub>
 
 <a id="notebooks-adoption"></a>
 
@@ -189,7 +189,7 @@ Create these notebooks in the first two weeks to build team familiarity:
 5. Execute the query to see results inline
 6. Share the notebook with your team
 
-> **Tip:** Notebooks support version history. You can restore any of the 50 most recent versions, each kept for up to 30 days ([document versions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/document-version) — *"You can access the 50 most recent versions of your document. Each version is available for up to 30 days."*), which makes experimenting low-risk.
+> **Tip:** Notebooks support version history. You can restore any of the 50 most recent versions, each kept for up to 30 days ([document versions (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/document-version) — *"You can access the 50 most recent versions of your document. Each version is available for up to 30 days."*), which makes experimenting low-risk.
 
 ### Verify Notebook Availability
 
@@ -219,7 +219,7 @@ OpenPipeline is the SaaS-exclusive data processing engine that operates at inges
 | **Metric extraction** | Generate metrics from log data | Log metrics (limited) |
 | **Drop rules** | Discard noisy or irrelevant data before storage | Log ingest rules with the *Exclude from storage* rule type (Logs Classic) |
 
-> <sub>**Sources:** [Log processing (DT Managed docs)](https://docs.dynatrace.com/managed/analyze-explore-automate/log-monitoring-classic/log-processing) — *"allows you to add, transform, or remove"*; [Log storage (DT Managed docs)](https://docs.dynatrace.com/managed/analyze-explore-automate/log-monitoring-classic/acquire-log-data/log-storage) — *"Alternatively, you can select the Exclude from storage rule type."*</sub>
+> <sub>**Sources:** [Log processing (DT Managed docs)](https://docs.dynatrace.com/managed/ingest/log-monitoring-classic/log-processing) — *"allows you to add, transform, or remove"*; [Log storage (DT Managed docs)](https://docs.dynatrace.com/managed/ingest/log-monitoring-classic/acquire-log-data/log-storage) — *"Alternatively, you can select the Exclude from storage rule type."*</sub>
 
 ### Configuration Steps
 
@@ -455,7 +455,7 @@ If you use Session Replay (Digital Experience Monitoring), configure masking lev
 | **Block list** | Only the elements you specify (CSS selectors) | Mask specific sensitive areas |
 | **Allow list** | Everything *Mask all* masks, except the elements you specify (CSS selectors) | Dynatrace's recommendation for most applications |
 
-> <sub>**Sources:** [Configure Session Replay Classic for web (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/configure-session-replay-web) — *"Mask all All texts, user input, attributes values, and images"*; *"Allow list All elements in the Mask all option except for the elements that you've specified We recommend this option for most applications"*; *"Mask user input is the default masking option."*.</sub>
+> <sub>**Sources:** [Configure Session Replay Classic for web (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay/configure-session-replay-web) — *"Mask all All texts, user input, attributes values, and images"*; *"Allow list All elements in the Mask all option except for the elements that you've specified We recommend this option for most applications"*; *"Mask user input is the default masking option."*.</sub>
 
 <a id="feature-adoption-timeline"></a>
 
@@ -509,14 +509,14 @@ Do not proceed to Step 9 (Optimize) until the high-priority items are confirmed.
 
 ### Additional Resources
 
-- [Grail Data Lakehouse Documentation](https://docs.dynatrace.com/docs/platform/grail)
-- [DQL Documentation](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language)
-- [Notebooks Documentation](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/notebooks)
-- [OpenPipeline Documentation](https://docs.dynatrace.com/docs/platform/openpipeline)
-- [AutomationEngine (Workflows) Documentation](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows)
-- [Dynatrace Assist Documentation](https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai)
-- [AppEngine Documentation](https://docs.dynatrace.com/docs/platform/appengine)
-- [Dynatrace Hub](https://docs.dynatrace.com/docs/manage/hub)
+- [Grail Data Lakehouse Documentation](https://docs.dynatrace.com/latest/operate/dynatrace-grail)
+- [DQL Documentation](https://docs.dynatrace.com/latest/reference/dynatrace-query-language)
+- [Notebooks Documentation](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/notebooks)
+- [OpenPipeline Documentation](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow)
+- [AutomationEngine (Workflows) Documentation](https://docs.dynatrace.com/latest/operate/workflows-overview)
+- [Dynatrace Assist Documentation](https://docs.dynatrace.com/latest/intelligence/agentic-and-generative-ai-overview)
+- [AppEngine Documentation](https://docs.dynatrace.com/latest/adopt/appengine)
+- [Dynatrace Hub](https://docs.dynatrace.com/latest/adopt/hub)
 
 ---
 

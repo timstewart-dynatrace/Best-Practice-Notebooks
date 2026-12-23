@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ORGNZ-01: Introduction to Organizing Data in Grail</h1>
 <blockquote>
-<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 1 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 1 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Dynatrace Grail organizes data in <strong>buckets</strong>, <strong>tables</strong>, and <strong>views</strong> to ensure efficient storage, flexible access, and scalable querying. Understanding how to organize your data is fundamental to achieving optimal query performance, compliance requirements, and access control.</p>
@@ -261,9 +261,9 @@ For environments where SVG doesn't render
 <blockquote>
 <p><strong>Spaces — upcoming; not yet documented as an available feature (status 10/13/2026).</strong> <code>dt.space</code> is listed in the published semantic dictionary as an <code>experimental</code> permission field: <em>&quot;The space associated with the record. Spaces enable granular scoping and delegation of monitoring responsibilities.&quot;</em> An earlier pre-release version of the SaaS 1.348 release notes announced space-based data access control in Grail (read 09/24/2026); the GA notes (rollout start 10/12/2026) do not list it, and the IAM policy reference has no <code>dt.space</code> policy condition. Treat Spaces as <strong>announced and subject to change</strong> — the direction is a data-access control beside <code>dt.security_context</code>, deciding which <em>records</em> a team may read — and do not design access control around it until Dynatrace documents it as available on your tenant.</p>
 <p>The gap this column was first drawn for is only partly closed in what Dynatrace documents. Owner-based access control lets a team own individual settings objects where a schema supports it — in OpenPipeline, <em>&quot;Owner-based control is available for pipelines and ingest sources, and not routing&quot;</em>, and <em>&quot;Owners manage settings objects and can share access with other users or transfer ownership at any time, without relying on centralized administrator intervention.&quot;</em> There is no per-team container for all of a team's configuration, though: where a settings schema has no owner-based control, a change still goes through whoever holds the settings permissions, which is how a central team becomes a queue. Whether spaces will also delegate ownership of configuration objects is <strong>not documented</strong>: as of 10/13/2026 there is no docs page for spaces, and <code>dt.space</code> was not in this validation tenant's <code>dt.semantic_dictionary.fields</code> then; on 11/22/2026 it was, as an <code>experimental</code> field tagged <code>permission</code> and <code>primary-field</code> — check yours. The field description's &quot;delegation of monitoring responsibilities&quot; is not a documented mechanism for owning configuration objects. Until Spaces is documented — and for configuration ownership in any case — design against what the other columns give you today.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/access-control">Owner-based access control in OpenPipeline (DT docs)</a> — published 01/09/2026, as quoted. <a href="https://docs.dynatrace.com/docs/semantic-dictionary/tags/permission">Permission fields — semantic dictionary (DT docs)</a> — <em>&quot;The space associated with the record. Spaces enable granular scoping and delegation of monitoring responsibilities.&quot;</em> (listed <code>experimental</code>). <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">What's new in Dynatrace SaaS 1.348 (DT docs)</a> — read 09/24/2026 (pre-release) with a Spaces entry; 10/13/2026 and 10/23/2026 (GA, rollout start 10/12/2026) without one. <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference (DT docs)</a> — no <code>dt.space</code> condition, checked 10/13/2026. <strong>Dictionary:</strong> no row for <code>dt.space</code> in the validation tenant under <code>filter contains(name, &quot;space&quot;)</code>, read 10/13/2026 (control: the same filter returned 23 other fields, including <code>dt.security_context</code>); on 11/22/2026 <code>filter name == &quot;dt.space&quot;</code> returned 1 row (<code>experimental</code>, tags <code>permission</code> and <code>primary-field</code>).</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/access-control">Owner-based access control in OpenPipeline (DT docs)</a> — published 01/09/2026, as quoted. <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/tags/permission">Permission fields — semantic dictionary (DT docs)</a> — <em>&quot;The space associated with the record. Spaces enable granular scoping and delegation of monitoring responsibilities.&quot;</em> (listed <code>experimental</code>). <a href="https://docs.dynatrace.com/latest/news/saas/sprint-348">What's new in Dynatrace SaaS 1.348 (DT docs)</a> — read 09/24/2026 (pre-release) with a Spaces entry; 10/13/2026 and 10/23/2026 (GA, rollout start 10/12/2026) without one. <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a> — no <code>dt.space</code> condition, checked 10/13/2026. <strong>Dictionary:</strong> no row for <code>dt.space</code> in the validation tenant under <code>filter contains(name, &quot;space&quot;)</code>, read 10/13/2026 (control: the same filter returned 23 other fields, including <code>dt.security_context</code>); on 11/22/2026 <code>filter name == &quot;dt.space&quot;</code> returned 1 row (<code>experimental</code>, tags <code>permission</code> and <code>primary-field</code>).</sub></p>
 </blockquote>
-<p>Sources: <a href="https://docs.dynatrace.com/docs/manage/tags/tags-security-context">Configure security context (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags">Primary Grail fields and tags (DT docs)</a>.</p>
+<p>Sources: <a href="https://docs.dynatrace.com/latest/administer/tags/tags-security-context">Configure security context (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/administer/tags/primary-tags">Primary Grail fields and tags (DT docs)</a>.</p>
 <h3>1. Buckets (Physical Organization)</h3>
 <p>Buckets are logical storage containers where records are stored:</p>
 <table>
@@ -357,7 +357,7 @@ For environments where SVG doesn't render
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-includes">Segment includes (DT docs)</a> — <em>&quot;entity relationships in segments are only supported for backward compatibility with classic entities&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/segments/concepts/segments-concepts-includes">Segment includes (DT docs)</a> — <em>&quot;entity relationships in segments are only supported for backward compatibility with classic entities&quot;</em></sub></p>
 </blockquote>
 <p><a id="when-to-use-each-mechanism"></a></p>
 <h2>When to Use Each Mechanism</h2>
@@ -408,7 +408,7 @@ For environments where SVG doesn't render
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage-your-costs/allocate/plan-and-set-up">Set up Cost Allocation (DT docs)</a> — <em>&quot;Tags applied at the OneAgent, Kubernetes, or telemetry-ingest layer flow through Grail as dt.cost.costcenter and dt.cost.product attributes&quot;</em>; <em>&quot;Telemetry enrichment with Cost Allocation attributes is possible for all supported ingest methods, whether logs, traces, metrics, or events.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/manage-your-costs/allocate/plan-and-set-up">Set up Cost Allocation (DT docs)</a> — <em>&quot;Tags applied at the OneAgent, Kubernetes, or telemetry-ingest layer flow through Grail as dt.cost.costcenter and dt.cost.product attributes&quot;</em>; <em>&quot;Telemetry enrichment with Cost Allocation attributes is possible for all supported ingest methods, whether logs, traces, metrics, or events.&quot;</em></sub></p>
 </blockquote>
 <p><a id="permission-levels-in-grail"></a></p>
 <h2>Permission Levels in Grail</h2>
@@ -541,9 +541,9 @@ For environments where SVG doesn't render
 </ul>
 <h2>References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/organize-data">Organize data</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/organize-data">Grail data model</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/setup">Organize data</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail">Permissions in Grail</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/setup">Grail data model</a></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from Dynatrace documentation and enterprise best practices. It is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

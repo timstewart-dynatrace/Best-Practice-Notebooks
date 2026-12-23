@@ -1,6 +1,6 @@
 # K8S-06: Namespace Organization and Boundaries
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 6 of 14 | **Created:** January 2026 | **Last Updated:** 12/07/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 6 of 14 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Organizing Kubernetes Monitoring with Namespaces
 Namespaces provide logical boundaries in Kubernetes for resource isolation, access control, and organizational structure. This notebook covers namespace strategies and how to leverage them in Dynatrace for filtered views, access control, and cost allocation.
@@ -153,7 +153,7 @@ Service detection settings — including **Enhanced Endpoints for SDv1** (Dynatr
 
 **Tenant-creation-date reminder:** environments created at v1.333+ have Enhanced Endpoints always on and not configurable at any scope. Per-namespace overrides apply only to older environments where the setting is toggleable.
 
-> <sub>**Sources:** [Enhanced endpoints for SDv1 (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/service-detection/service-detection-v1/enhanced-endpoints-sdv1).</sub>
+> <sub>**Sources:** [Enhanced endpoints for SDv1 (DT docs)](https://docs.dynatrace.com/latest/observe/services/service-detection-v1/enhanced-endpoints-sdv1).</sub>
 
 <a id="resource-quotas-and-limits"></a>
 ## 3. Resource Quotas and Limits
@@ -273,7 +273,7 @@ Mirror the Kubernetes roles you already bind per namespace:
 | `view` ClusterRole bound in a namespace | Read policy with that namespace's condition |
 | `cluster-admin` | Read policy without a namespace condition |
 
-> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — *"storage:k8s.namespace.name - The name of the namespace."* (operators `=`, `IN`, `startsWith`, `MATCH`), and `storage:buckets:read` *"Required additionally to a table permission"*; [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail).</sub>
+> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — *"storage:k8s.namespace.name - The name of the namespace."* (operators `=`, `IN`, `startsWith`, `MATCH`), and `storage:buckets:read` *"Required additionally to a table permission"*; [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail).</sub>
 
 <a id="multi-tenant-clusters"></a>
 ## 5. Multi-Tenant Clusters
@@ -317,7 +317,7 @@ spec:
   # All namespaces monitored, access controlled via IAM namespace conditions
 ```
 
-> <sub>**Sources:** [multipleDynakubes.yaml (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/blob/release-1.11/assets/samples/dynakube/v1beta6/multipleDynakubes.yaml), [Dynatrace OneAgent (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent) — *"A single OneAgent per host is required to collect all relevant monitoring data—even if your hosts are deployed within Docker containers, microservices architectures, or cloud-based infrastructure."*</sub>
+> <sub>**Sources:** [multipleDynakubes.yaml (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/blob/release-1.11/assets/samples/dynakube/v1beta6/multipleDynakubes.yaml), [Dynatrace OneAgent (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent) — *"A single OneAgent per host is required to collect all relevant monitoring data—even if your hosts are deployed within Docker containers, microservices architectures, or cloud-based infrastructure."*</sub>
 
 ```dql
 // Workload count by namespace and kind — every workload kind, not only Deployments
@@ -431,14 +431,14 @@ In this notebook, you learned:
 
 ## References
 
-- [Set up Dynatrace on Kubernetes (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s)
-- [Kubernetes app — namespaces view (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/kubernetes-app)
-- [DynaKube parameters (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters)
-- [Manage user permissions / boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies)
+- [Set up Dynatrace on Kubernetes (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s)
+- [Kubernetes app — namespaces view (DT docs)](https://docs.dynatrace.com/latest/observe/kubernetes-app)
+- [DynaKube parameters (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-reference/dynakube-parameters)
+- [Manage user permissions / boundaries (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies)
 - [Kubernetes Namespaces (kubernetes.io)](https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/)
 - [Resource Quotas (kubernetes.io)](https://kubernetes.io/docs/concepts/policy/resource-quotas/)
-- [smartscapeNodes command (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/smartscape-commands)
-- [Effective pod resources (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/kubernetes-app/reference/effective-pod-resources)
+- [smartscapeNodes command (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/smartscape-commands)
+- [Effective pod resources (DT docs)](https://docs.dynatrace.com/latest/observe/kubernetes-app/reference/effective-pod-resources)
 
 ---
 

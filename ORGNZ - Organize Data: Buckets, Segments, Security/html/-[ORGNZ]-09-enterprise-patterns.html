@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ORGNZ-09: Enterprise Data Organization Patterns</h1>
 <blockquote>
-<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 9 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 9 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook brings together buckets, segments, and security context into comprehensive enterprise patterns. Learn how to combine these mechanisms for effective data governance at scale.</p>
@@ -307,7 +307,7 @@ retail_logs_90d (logs, 90 days)
 <p><strong>Corrected 09/24/2026.</strong> Earlier versions of this notebook showed <code>type: route</code> and <code>type: security-context</code> YAML processors keyed on <code>host.group</code>. Neither processor type exists in that form, and <code>host.group</code> is not a Grail field — use <code>dt.host_group.id</code>.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/dql-matcher-in-openpipeline">DQL matcher in OpenPipeline (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Processing in OpenPipeline (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/reference/dql-matcher-in-openpipeline">DQL matcher in OpenPipeline (DT docs)</a>.</sub></p>
 </blockquote>
 <p><strong>Step 4: Create IAM policies</strong></p>
 <pre><code class="language-text">// Finance policy
@@ -318,7 +318,7 @@ ALLOW storage:logs:read, storage:events:read WHERE storage:dt.security_context M
 <p><strong>Use <code>MATCH</code>, not <code>=</code>, for events.</strong> <code>dt.security_context</code> on events is an array — on the validation tenant every event carrying a security context held an array (522,703 events over 7 days, checked 11/07/2026) — and <em>&quot;Using <code>=</code>, <code>STARTSWITH</code> or <code>IN</code> when the field holds an array will always return <code>false</code>.&quot;</em> With <code>=</code>, the events half of this statement grants nothing and nothing errors. <code>MATCH</code> matches a single string or any element of an array, so one statement covers logs and events.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail (DT docs)</a> — <em>&quot;If you expect your record filters might contain an array, use the MATCH operator in your IAM statements.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail">Permissions in Grail (DT docs)</a> — <em>&quot;If you expect your record filters might contain an array, use the MATCH operator in your IAM statements.&quot;</em></sub></p>
 </blockquote>
 <p>Each pattern below shows only the record condition; combine it with the table permissions as in Pattern 1's policy above.</p>
 <p><a id="enterprise-pattern-2-environment-based-tiering"></a></p>
@@ -467,7 +467,7 @@ ALLOW storage:logs:read, storage:events:read WHERE storage:dt.security_context M
 </table>
 <p>Segment conditions take only <code>=</code> and <code>in()</code> — <em>&quot;Only operators <code>=</code>, and <code>in()</code> are supported.&quot;</em> — with <code>*</code> wildcards inside the value, so write <code>=</code> and double quotes, not DQL's <code>==</code>. One <code>Data (all types)</code> include replaces separate <code>logs</code> and <code>spans</code> includes. Check coverage first: <code>k8s.workload.name</code> is a <code>stable</code> semantic-dictionary field, but on the validation tenant on 10/14/2026 it was on 41% of logs in an hour, and records without it fall outside the segment (adapt the coverage audit in ORGNZ-10 §9).</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits">Segment limits (DT docs)</a> — as quoted, <a href="https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-data-types">Supported data types in segments (DT docs)</a> — <em>&quot;We recommend constructing segments with a single Data (all types) include block when possible.&quot;</em> <strong>Dictionary:</strong> <code>k8s.workload.name</code> (<code>stable</code>), read 10/14/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/segments/reference/segments-reference-limits">Segment limits (DT docs)</a> — as quoted, <a href="https://docs.dynatrace.com/latest/administer/segments/reference/segments-reference-data-types">Supported data types in segments (DT docs)</a> — <em>&quot;We recommend constructing segments with a single Data (all types) include block when possible.&quot;</em> <strong>Dictionary:</strong> <code>k8s.workload.name</code> (<code>stable</code>), read 10/14/2026.</sub></p>
 </blockquote>
 <p><a id="decision-framework"></a></p>
 <h2>Decision Framework</h2>
@@ -635,11 +635,11 @@ fetch logs, from:-1h
 </table>
 <h2>References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/organize-data">Organize data</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/advanced-permission-setup">Advanced permission setup</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/setup">Organize data</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail">Permissions in Grail</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/setup/advanced-permission-setup">Advanced permission setup</a></li>
 <li><a href="https://www.dynatrace.com/news/blog/enhance-data-management-with-grail-ultimate-guide-to-custom-buckets-and-security-policies/">Enhance data management with Grail</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage-your-costs/allocate/plan-and-set-up">Set up Cost Allocation (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/manage-your-costs/allocate/plan-and-set-up">Set up Cost Allocation (DT docs)</a></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from Dynatrace documentation and enterprise best practices. It is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

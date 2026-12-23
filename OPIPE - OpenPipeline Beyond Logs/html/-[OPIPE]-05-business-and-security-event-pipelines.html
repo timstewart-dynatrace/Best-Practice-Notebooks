@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPIPE-05: Business &amp; Security Event Pipelines</h1>
 <blockquote>
-<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 5 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
+<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 5 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Processing Business Transactions and Security Events at Ingestion</h2>
 <p>Business events and security events are two OpenPipeline scopes with distinct governance requirements. Business events drive revenue analytics, conversion tracking, and SLO calculations. Security events drive compliance reporting, threat detection, and audit trails. Both benefit from ingestion-time processing — enrichment, routing, and metric extraction — but the rules are different.</p>
@@ -447,14 +447,14 @@ fetch bizevents, from:-24h
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/secure/threat-observability/concepts">Threat Observability concepts (DT docs)</a> — event-type tables per category.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/secure/threat-observability-concepts">Threat Observability concepts (DT docs)</a> — event-type tables per category.</sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Platform audit events are not security events.</strong> Configuration changes and user actions are recorded as <code>AUDIT_EVENT</code> records in <code>dt.system.events</code>, outside the security-events scope.</p>
 </blockquote>
 <blockquote>
 <p><strong>SaaS 1.348 (rollout start 10/12/2026, staged tenant rollout): security events from logs.</strong> <em>&quot;You can now extract Detection findings or custom security events from your logs at ingest time using OpenPipeline.&quot;</em> To set it up, <em>&quot;configure a log processing pipeline in OpenPipeline and add a security event extraction processor with your matching condition and field mappings.&quot;</em> This notebook does not cover that processor. Check that the release has reached your tenant before relying on it.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">What's new in SaaS 1.348 (DT docs)</a> — <em>&quot;Rollout start: October 12, 2026&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-348">What's new in SaaS 1.348 (DT docs)</a> — <em>&quot;Rollout start: October 12, 2026&quot;</em>.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Security event overview (security events are stored in security.events, not events)
 fetch security.events, from:-24h
@@ -525,11 +525,11 @@ fetch security.events, from:-24h
 </table>
 <p>Tell the two kinds apart by <code>dt.openpipeline.source</code>, not by bucket name: <em>&quot;Every event Dynatrace generates has the dt.openpipeline.source field set to built-in-security-events, which separates the two kinds of security event wherever each one is stored.&quot;</em> To route only third-party events, the guide's routing condition is <code>dt.openpipeline.source != &quot;built-in-security-events&quot;</code>; for built-in events, use <code>==</code>. Add it to the conditions in the table above, and <em>&quot;Place your route before the built-in security.events pipelines so that it runs first.&quot;</em> The field is already set, so queries can switch from bucket filters to it now. The query after this section shows which kind you hold and where it is stored.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/secure/threat-observability/migrate-security-events-storage">Migrate to the new security.events bucket setup (DT docs)</a> — <em>&quot;Filter on dt.openpipeline.source instead.&quot;</em> <strong>Derived:</strong> that built-in events cannot be routed before 1.353 follows from the guide listing routing to custom buckets among the changes that come with the new bucket.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/secure/migrate-security-events-storage">Migrate to the new security.events bucket setup (DT docs)</a> — <em>&quot;Filter on dt.openpipeline.source instead.&quot;</em> <strong>Derived:</strong> that built-in events cannot be routed before 1.353 follows from the guide listing routing to custom buckets among the changes that come with the new bucket.</sub></p>
 </blockquote>
 <blockquote>
 <p><strong>SaaS 1.353 (staged rollout from 12/14/2026), announced in the SaaS 1.350 release notes:</strong> <em>&quot;With Dynatrace SaaS version 1.353, planned for December 2026, security events become fully configurable in OpenPipeline, and security event storage consolidates into a single Grail bucket with a new default retention period.&quot;</em> <em>&quot;All events will flow into the new default_security bucket automatically.&quot;</em> Four vulnerability types are excepted: <em>&quot;VULNERABILITY_STATE_REPORT_EVENT, VULNERABILITY_ASSESSMENT_CHANGE_EVENT, VULNERABILITY_TRACKING_LINK_CHANGE_EVENT, and VULNERABILITY_STATUS_CHANGE_EVENT remain non-configurable, because a future release will deprecate them in favor of native concepts.&quot;</em> A <code>VULNERABILITY_*</code> route such as <code>vulnerability-events</code> above therefore does not cover those four once 1.353 lands; their retention is set on <code>default_security</code>. Act before it reaches your tenant if you query security events by bucket name — <em>&quot;Notebooks, dashboards, and workflows filtering on default_securityevents or default_securityevents_builtin need updating.&quot;</em> — or if <em>&quot;You rely on retention beyond 35 days.&quot;</em> — <em>&quot;Either extend the retention of default_security, or add an OpenPipeline routing rule sending the data you need to keep to a longer-retention bucket.&quot;</em> Until SaaS 1.353 reaches your tenant, the routing above remains the working path.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-350">What's new in Dynatrace SaaS 1.350 (DT docs)</a> — <em>&quot;Rollout start: November 4, 2026&quot;</em>, <a href="https://docs.dynatrace.com/latest/news/saas/sprint-353">What's new in Dynatrace SaaS 1.353 (DT docs)</a> — <em>&quot;Rollout start: December 14, 2026&quot;</em>. <strong>Derived:</strong> the four excepted types cannot be routed to a custom bucket, so <code>default_security</code> retention is the only lever the note leaves for them.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-350">What's new in Dynatrace SaaS 1.350 (DT docs)</a> — <em>&quot;Rollout start: November 4, 2026&quot;</em>, <a href="https://docs.dynatrace.com/latest/news/saas/sprint-353">What's new in Dynatrace SaaS 1.353 (DT docs)</a> — <em>&quot;Rollout start: December 14, 2026&quot;</em>. <strong>Derived:</strong> the four excepted types cannot be routed to a custom bucket, so <code>default_security</code> retention is the only lever the note leaves for them.</sub></p>
 </blockquote>
 <h3>Compliance Framework Requirements</h3>
 <p>The periods below are the ones commonly cited for each framework, not legal advice — confirm the period that applies to you with your compliance team and auditor before you size a bucket:</p>
@@ -628,7 +628,7 @@ fetch security.events, from:-7d
 </table>
 <blockquote>
 <p><strong>Built-in security events need SaaS 1.353.</strong> The security-events migration guide lists metric extraction among the changes that <em>&quot;come with the new bucket&quot;</em>: <em>&quot;You can configure security events in OpenPipeline like any other data, including processing rules, metric extraction, dt.security_context for record-level access control, dt.cost.costcenter for cost allocation, and routing to custom buckets.&quot;</em> Until SaaS 1.353 reaches your tenant, these extraction rules see only security events ingested from third-party tools. Built-in events, such as Runtime Application Protection detections, are not processed by your pipelines until then (see <em>Today vs from SaaS 1.353</em> in §5).</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/secure/threat-observability/migrate-security-events-storage">Migrate to the new security.events bucket setup (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-350">What's new in Dynatrace SaaS 1.350 (DT docs)</a> — <em>&quot;Built-in security events are usable in OpenPipeline. From Dynatrace version 1.353, you can configure them exactly as you configure events, logs, and traces&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/secure/migrate-security-events-storage">Migrate to the new security.events bucket setup (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/news/saas/sprint-350">What's new in Dynatrace SaaS 1.350 (DT docs)</a> — <em>&quot;Built-in security events are usable in OpenPipeline. From Dynatrace version 1.353, you can configure them exactly as you configure events, logs, and traces&quot;</em>.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Security event trend over 7 days
 fetch security.events, from:-7d
@@ -654,13 +654,13 @@ fetch security.events, from:-7d
 <p><a id="references"></a></p>
 <h2>References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing">Business event capture (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/bo-events-capturing-logs-and-spans">Get business events from logs and spans (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/observe/business-observability/bo-event-processing/bo-bucket-assignment-openpipeline">Business event bucket assignment via OpenPipeline (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/secure/application-security">Application Security (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/secure/threat-observability/concepts">Threat Observability concepts (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a> — lists <code>storage:security.events:read</code></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/data-retention-periods">Data retention periods (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/observe/business-events">Business event capture (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/observe/business-events/bo-events-capturing/bo-events-capturing-logs-and-spans">Get business events from logs and spans (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/observe/business-events/bo-event-processing/bo-bucket-assignment-openpipeline">Business event bucket assignment via OpenPipeline (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/secure/application-security-overview">Application Security (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/secure/threat-observability-concepts">Threat Observability concepts (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a> — lists <code>storage:security.events:read</code></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/data-privacy/data-retention-periods">Data retention periods (DT docs)</a></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

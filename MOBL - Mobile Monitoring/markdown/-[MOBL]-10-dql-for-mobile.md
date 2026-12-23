@@ -1,6 +1,6 @@
 # MOBL-10: DQL for Mobile Analytics
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 10 of 12 | **Created:** February 2026 | **Last Updated:** 12/16/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 10 of 12 | **Created:** February 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -70,7 +70,7 @@ On `user.events`, `in(dt.rum.agent.type, {"android", "ios"})` selects mobile eve
 >
 > `user.sessions` has no agent-type field: its documented model lists `dt.rum.application.type` but no `dt.rum.agent.type` and no `frontend.*` field. On the validation tenant `dt.rum.application.type` was empty on every `user.sessions` record (11/11/2026 and 12/15/2026). The session-level queries therefore keep the session grain and select mobile sessions with a join on `dt.rum.session.id` (dictionary stability `stable`, read 12/15/2026; set on both session and event records on the validation tenant): `| join [fetch user.events, from:-24h | filter in(dt.rum.agent.type, {"android", "ios"}) | summarize n = count(), by:{dt.rum.session.id}], on:{dt.rum.session.id}, fields:{n}`, with the inner window matching the outer one. A session whose events fall outside the window is missed, and the join adds a `user.events` scan. On the validation tenant the join returned sessions with `javascript` as a control; it has not been run on mobile data, so check the result against your session counts before you rely on it.
 
-> <sub>**Sources:** [What's new in Dynatrace SaaS 1.344 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-344), [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events) — *"dt.rum.agent.type MUST be one of the following:"* (`android`, `ios`, `javascript`), [User sessions — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-sessions) — *"The application type determined based on dt.rum.agent.type."*, re-read 11/11/2026. **Dictionary:** `dt.rum.agent.type` (`experimental`), `dt.rum.application.type` (`experimental`, on the `rum.user_session` model only), read 11/11/2026. **Derived:** that Flutter and React Native events carry `android` or `ios` follows from the closed list of agent values.</sub>
+> <sub>**Sources:** [What's new in Dynatrace SaaS 1.344 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-344), [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events) — *"dt.rum.agent.type MUST be one of the following:"* (`android`, `ios`, `javascript`), [User sessions — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-sessions) — *"The application type determined based on dt.rum.agent.type."*, re-read 11/11/2026. **Dictionary:** `dt.rum.agent.type` (`experimental`), `dt.rum.application.type` (`experimental`, on the `rum.user_session` model only), read 11/11/2026. **Derived:** that Flutter and React Native events carry `android` or `ios` follows from the closed list of agent values.</sub>
 
 > **Correction (09/28/2026).** Earlier revisions of this notebook said mobile data is ingested as business events, identified by `event.provider == "www.dynatrace.com/mobile"`, with `useraction.*` fields and `event.type == "com.dynatrace.crash"`. None of that exists: every such query ran and returned zero rows, silently. The semantic dictionary (read 09/28/2026) places the mobile models -- `rum_mobile_user_action`, `rum_crash`, `rum_anr`, `rum_app_start`, `rum_request`, `rum_api_reported_error` -- in `user.events`, and the session model `rum.user_session` in `user.sessions`.
 
@@ -118,7 +118,7 @@ smartscapeNodes "FRONTEND"
 
 > **Tip:** Smartscape inventory queries (`smartscapeNodes`) do not require a `from:` time range because they return the current state of the entity, not time-series data. Classic `dt.entity.*` tables do: they return only entities whose lifetime overlaps the query timeframe, and the default timeframe is the last 2 hours. Give the classic fallback an explicit window, such as `from:-30d`.
 
-> <sub>**Sources:** [Querying monitored entities (DT docs)](https://docs.dynatrace.com/docs/platform/grail/querying-monitored-entities) — *"The lifetime of an entity needs to overlap with the query timeframe for the entity to be included in the query."*; *"By default, DQL queries are executed for the last 2 hours"*.</sub>
+> <sub>**Sources:** [Querying monitored entities (DT docs)](https://docs.dynatrace.com/latest/operate/setup/querying-monitored-entities) — *"The lifetime of an entity needs to overlap with the query timeframe for the entity to be included in the query."*; *"By default, DQL queries are executed for the last 2 hours"*.</sub>
 
 <a id="user-action-analytics"></a>
 
@@ -151,7 +151,7 @@ fetch user.events, from:-24h
 
 > **OneAgent for Mobile 8.351 (rollout from 11/18/2026).** *"For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions"*. The actions-per-session ratio divides by a session count, so it will shift as users move to app builds on 8.351. Compare app versions before and after the agent upgrade rather than reading the change as a change in engagement. MOBL-01 lists the new rules.
 >
-> <sub>**Sources:** [What's new in OneAgent for Mobile 8.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-351) — *"For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions"* **Derived:** values computed over sessions shift when the session start and end rules change.</sub>
+> <sub>**Sources:** [What's new in OneAgent for Mobile 8.351 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-351) — *"For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions"* **Derived:** values computed over sessions shift when the session start and end rules change.</sub>
 
 <a id="crash-error-analytics"></a>
 
@@ -202,7 +202,7 @@ fetch user.events, from:-24h
 
 > **OneAgent for Mobile 8.347 (rollout from 09/08/2026).** The agent *"caps inflated cold app-start durations so you see realistic warm-start timings"* and tracks *"an app start user action on every app launch"* (MOBL-05 §2). Builds on 8.347 or later can therefore report shorter launch times and more app-start user actions than earlier builds: re-baseline this chart, and any launch-time target set from it, after those builds ship.
 
-> <sub>**Sources:** [What's new in OneAgent for Mobile 8.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-347) — both quotes above. **Derived:** the re-baseline advice follows from the capped durations and the added app-start action.</sub>
+> <sub>**Sources:** [What's new in OneAgent for Mobile 8.347 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-347) — both quotes above. **Derived:** the re-baseline advice follows from the capped durations and the added app-start action.</sub>
 
 <a id="device-os-segmentation"></a>
 
@@ -286,7 +286,7 @@ fetch user.sessions, from:-7d
 
 > **OneAgent for Mobile 8.351 (rollout from 11/18/2026).** *"For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions"*. This crash rate is computed over sessions, so it will shift as users move to app builds on 8.351. Compare it across app versions before re-baselining a target. MOBL-01 lists the new rules.
 >
-> <sub>**Sources:** [What's new in OneAgent for Mobile 8.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-351) — *"For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions"* **Derived:** values computed over sessions shift when the session start and end rules change.</sub>
+> <sub>**Sources:** [What's new in OneAgent for Mobile 8.351 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-351) — *"For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions"* **Derived:** values computed over sessions shift when the session start and end rules change.</sub>
 
 > **Several mobile apps on one tenant.** The documented `user.sessions` model lists no `frontend.*` field, and this query groups by no app field, so on a tenant with more than one mobile app the same version string from different apps falls into one row.
 >

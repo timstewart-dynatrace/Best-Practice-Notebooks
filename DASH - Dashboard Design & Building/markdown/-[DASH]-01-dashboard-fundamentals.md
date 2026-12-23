@@ -1,6 +1,6 @@
 # DASH-01: Dashboard Fundamentals
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/19/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -12,20 +12,20 @@ Dashboards are the primary visualization layer in Dynatrace, turning raw observa
 >
 > Dynatrace names dashboards **created externally via API or by AI tooling** as the most affected population. If you build dashboards only in the UI, this changes little — the UI emits shapes it can render. If you deploy dashboards as code (Documents API, Monaco, Terraform) or generate them with a script or an assistant, treat the warning state as a grace period rather than a supported state: deploy to a non-production tenant, open the dashboard in the Dashboards app, and confirm zero validation warnings before merging. **DASH-07 §5** carries the full gate, including why a `2xx` from the Documents API is not render confirmation.
 >
-> <sub>**Sources:** [What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346) — *"Starting with Dynatrace version 1.346, Dynatrace applies stricter validation rules to dashboards and won't display dashboards that fail validation until you fix them."*</sub>
+> <sub>**Sources:** [What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-346) — *"Starting with Dynatrace version 1.346, Dynatrace applies stricter validation rules to dashboards and won't display dashboards that fail validation until you fix them."*</sub>
 
 ### New Dashboard Building Blocks
 
 Recent platform changes make several dashboard patterns simpler:
 
 1. **OneAgent primary fields/tags as top-level fields** (OneAgent 1.333+, Latest Dynatrace) on metrics, spans, logs, events and entities. Filters and `by:` groupings can dispatch on `dt.security_context`, `dt.cost.costcenter`, `dt.cost.product`, and customer-defined `primary_tags.<key>` directly — no more `parse(content, ...)` in dashboard tile queries. Particularly impactful for executive dashboards (DASH-03) that need cost-by-business-unit views.
-2. **Ownership by team** — split by owning team with primary Grail tags, not a node attribute. There is no `ownership.*` field on Smartscape nodes: on a validation tenant (09/24/2026) `getNodeField(id, "ownership.team")` returned null for 35 of 35 services while `getNodeField(id, "name")` resolved all 35, and `dt.semantic_dictionary.fields` has no field containing `ownership`. Primary tags do reach metrics: *"Dynatrace enriches all derived signals (service metrics, Davis events, and problems) with the same tags"* ([Primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags)). So a tile can split by `primary_tags.team` directly:
+2. **Ownership by team** — split by owning team with primary Grail tags, not a node attribute. There is no `ownership.*` field on Smartscape nodes: on a validation tenant (09/24/2026) `getNodeField(id, "ownership.team")` returned null for 35 of 35 services while `getNodeField(id, "name")` resolved all 35, and `dt.semantic_dictionary.fields` has no field containing `ownership`. Primary tags do reach metrics: *"Dynatrace enriches all derived signals (service metrics, Davis events, and problems) with the same tags"* ([Primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/primary-tags)). So a tile can split by `primary_tags.team` directly:
 
    ```dql
    timeseries requests = sum(dt.service.request.count), by:{primary_tags.team}, from:-2h
    ```
 
-   The split is only as good as the tag — where no `team` primary tag is set, every series lands in one null group. For notifying the owning team from a workflow, the Ownership app's *Get owners* action *"Retrieves owners from entities and team identifiers"* ([Actions for Ownership (DT docs)](https://docs.dynatrace.com/docs/deliver/ownership/ownership-app/ownership-actions)).
+   The split is only as good as the tag — where no `team` primary tag is set, every series lands in one null group. For notifying the owning team from a workflow, the Ownership app's *Get owners* action *"Retrieves owners from entities and team identifiers"* ([Actions for Ownership (DT docs)](https://docs.dynatrace.com/latest/operate/ownership-app/ownership-actions)).
 
 3. **`dt.service.name`** (semantic dictionary: `stable`, *"equal to the Smartscape service node name"*) sits beside the OTel `service.name` — split service-level tiles by name without joining through entity enrichment.
 
@@ -119,13 +119,13 @@ Tiles are the individual visualization units. Each data tile runs a DQL query an
 | **Honeycomb** | Entity health at a glance | Host health grid |
 | **Markdown** | Static text, instructions | Section headers, links |
 
-> <sub>**Sources:** [Top list visualization (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-top-list) — *"Rank entities by a metric. For example, to identify the top 10 hosts by CPU usage"*; [What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349) — *"Top list visualizations are now integrated into Dashboards and Notebooks"* (rollout start 10/27/2026, staged tenant rollout; verify it has reached your tenant, and until then use a Table); [Categorical chart (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar-categorical) — *"compare their aggregated values rather than see them over time"*; [Bar chart (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar) — *"When you want to show the frequency of a single or a few (2-3) different categories over time."*; [Dashboards (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new) — *"In the numbered Code box, enter custom JavaScript to fetch external data from any available API."*; [Base query (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new/dashboard-component-base-query) — *"A base query is a DQL query that you define once on a dashboard and reuse as the first part of the query in several tiles."*; [What's new in Dynatrace SaaS 1.350 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-350) — *"Dashboards now let you define base queries centrally and reference them across multiple tiles"*.</sub>
+> <sub>**Sources:** [Top list visualization (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-top-list) — *"Rank entities by a metric. For example, to identify the top 10 hosts by CPU usage"*; [What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-349) — *"Top list visualizations are now integrated into Dashboards and Notebooks"* (rollout start 10/27/2026, staged tenant rollout; verify it has reached your tenant, and until then use a Table); [Categorical chart (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar-categorical) — *"compare their aggregated values rather than see them over time"*; [Bar chart (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar) — *"When you want to show the frequency of a single or a few (2-3) different categories over time."*; [Dashboards (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new) — *"In the numbered Code box, enter custom JavaScript to fetch external data from any available API."*; [Base query (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new/dashboard-component-base-query) — *"A base query is a DQL query that you define once on a dashboard and reuse as the first part of the query in several tiles."*; [What's new in Dynatrace SaaS 1.350 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-350) — *"Dashboards now let you define base queries centrally and reference them across multiple tiles"*.</sub>
 
 ### Grouping Tiles
 
 Group related tiles with a **row** — for example, a "Service Health" row for the service tiles and an "Infrastructure" row for the host tiles. Rows arrived with SaaS 1.350 (staged tenant rollout from 11/04/2026): *"A row is a full-width container for a group of tiles. You can give it a title and a color, and collapse it when you don't need those tiles."* and *"You no longer need a Markdown tile as a section heading."* Until 1.350 reaches your tenant, a dashboard has no collapsible container, so place related tiles together under a **Markdown tile** used as a header.
 
-> <sub>**Sources:** [Group dashboard tiles into rows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new/components/dashboard-component-row); [What's new in Dynatrace SaaS 1.350 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-350) — *"Bring structure to dashboards with collapsible rows"*.</sub>
+> <sub>**Sources:** [Group dashboard tiles into rows (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new/dashboard-component-row); [What's new in Dynatrace SaaS 1.350 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-350) — *"Bring structure to dashboards with collapsible rows"*.</sub>
 
 ### Variables
 
@@ -137,11 +137,11 @@ Recent additions to the dashboard authoring surface:
 
 | Addition | What it does | Where it helps |
 |---|---|---|
-| **Treemap visualization** | New tile type for hierarchical data — area encodes magnitude so dominant categories pop out (e.g. requests per service, grouped by Kubernetes namespace) ([SaaS 1.336 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-336)) | Spotting the big contributors in nested categories where a bar chart would need many rows |
-| **Row marker coloring (tables)** | Color-coded row markers visually group related rows while keeping the table readable ([SaaS 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-337)) | Operations tables (DASH-04) where rows belong to tiers, teams, or severities |
-| **Centralized tile indicator controls** | Show/hide warnings, descriptions, and custom timeframes across *all* tiles from one dashboard-level control ([SaaS 1.336 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-336)) | Cleaning up a dense dashboard for a wall screen vs. an editing session |
-| **Dashboard variables for dynamic coloring** | Variables can drive coloring and threshold conditions, so visual rules stay in sync with the selected environment/team ([SaaS 1.336 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-336)) | Reusable templates — see **DASH-06** |
-| **Direct image upload in Markdown** | Built-in image library: upload images directly inside Markdown tiles across Dashboards, Notebooks, and Launcher ([SaaS 1.336 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-336)) | Embedding logos, legends, or architecture snippets without an external host |
+| **Treemap visualization** | New tile type for hierarchical data — area encodes magnitude so dominant categories pop out (e.g. requests per service, grouped by Kubernetes namespace) ([SaaS 1.336 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-336)) | Spotting the big contributors in nested categories where a bar chart would need many rows |
+| **Row marker coloring (tables)** | Color-coded row markers visually group related rows while keeping the table readable ([SaaS 1.337 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-337)) | Operations tables (DASH-04) where rows belong to tiers, teams, or severities |
+| **Centralized tile indicator controls** | Show/hide warnings, descriptions, and custom timeframes across *all* tiles from one dashboard-level control ([SaaS 1.336 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-336)) | Cleaning up a dense dashboard for a wall screen vs. an editing session |
+| **Dashboard variables for dynamic coloring** | Variables can drive coloring and threshold conditions, so visual rules stay in sync with the selected environment/team ([SaaS 1.336 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-336)) | Reusable templates — see **DASH-06** |
+| **Direct image upload in Markdown** | Built-in image library: upload images directly inside Markdown tiles across Dashboards, Notebooks, and Launcher ([SaaS 1.336 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-336)) | Embedding logos, legends, or architecture snippets without an external host |
 
 Add **Treemap** to the tile-type vocabulary alongside the chart types in the table above. It is the right choice when you want *share-of-total within a hierarchy* at a glance, rather than precise per-category values.
 
@@ -186,7 +186,7 @@ If a tile does not lead to a decision, consider removing it.
 - **Limit tile count** — aim for 8-12 tiles per dashboard; more than 15 creates cognitive overload
 - **Keep headline KPIs out of rows (SaaS 1.350+)** — *"Rows are collapsed by default when someone opens the dashboard"*, while *"Tiles that aren't in a row sit at the top of the dashboard, above the first row"*. Put the top-left KPIs above the first row, or change that row's **Default state** setting.
 
-> <sub>**Sources:** [Group dashboard tiles into rows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new/components/dashboard-component-row) — *"Rows are collapsed by default when someone opens the dashboard. To change this for a row, use its Default state setting."*</sub>
+> <sub>**Sources:** [Group dashboard tiles into rows (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new/dashboard-component-row) — *"Rows are collapsed by default when someone opens the dashboard. To change this for a row, use its Default state setting."*</sub>
 
 <a id="dashboard-creation-workflow"></a>
 

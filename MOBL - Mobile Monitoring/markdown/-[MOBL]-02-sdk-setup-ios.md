@@ -38,7 +38,7 @@ The Dynatrace iOS SDK provides:
 | **Build Mac (from April 2027)** | Apple Silicon: *"In April 2027, the SDK will switch to Xcode 27. This removes x86_64 (Intel) support for the Swift instrumentor (DTSwiftInstrumentor) and the symbol extractor (DSSClient)."* |
 | **Permissions** | `storage:user.events:read`, `storage:user.sessions:read` (mobile RUM on Grail), `storage:buckets:read`, `storage:smartscape:read` (app inventory) |
 
-> <sub>**Sources:** [Initial setup for iOS frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-01-initial-setup) — *"iOS 15.0+ tvOS 15.0+ Xcode 16.0+"*, *"Starting April 2027 Dynatrace will stop supporting iOS 15 and iOS 16."*; [Instrument SwiftUI controls (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/instrumentation/instrument-swiftui-controls) — *"Only Apple Silicon (arm64) will be supported from that point on."*</sub>
+> <sub>**Sources:** [Initial setup for iOS frontends (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/ios/01-initial-setup) — *"iOS 15.0+ tvOS 15.0+ Xcode 16.0+"*, *"Starting April 2027 Dynatrace will stop supporting iOS 15 and iOS 16."*; [Instrument SwiftUI controls (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/ios-instrumentation/instrument-swiftui-controls) — *"Only Apple Silicon (arm64) will be supported from that point on."*</sub>
 
 <a id="creating-mobile-app"></a>
 
@@ -58,7 +58,7 @@ Before integrating the SDK into your iOS project, you need to create a **mobile 
 
 > **Tip:** The instrumentation wizard in Experience Vitals shows your Application ID and Beacon URL at any time. (RUM Classic tenants find them under **Mobile > Your App > Settings > General**.)
 
-> <sub>**Sources:** [Initial setup for iOS frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-01-initial-setup) — *"Select Add Frontend in the upper-right corner. Follow the steps in the Frontend creation wizard . Select iOS as your platform."*; [Enable RUM for iOS frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-01-initial-setup/enable-rum-for-ios-frontends) — *"If you already monitor your iOS frontends with RUM Classic, upgrading to RUM requires only a configuration change."*, *"Under Enablement and cost control , turn on RUM ."*, *"The OneAgent for Mobile version is OneAgent for iOS version 8.329+."*, *"user actions require OneAgent for iOS version 8.343+"*</sub>
+> <sub>**Sources:** [Initial setup for iOS frontends (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/ios/01-initial-setup) — *"Select Add Frontend in the upper-right corner. Follow the steps in the Frontend creation wizard . Select iOS as your platform."*; [Enable RUM for iOS frontends (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/ios/enable-rum-for-ios-frontends) — *"If you already monitor your iOS frontends with RUM Classic, upgrading to RUM requires only a configuration change."*, *"Under Enablement and cost control , turn on RUM ."*, *"The OneAgent for Mobile version is OneAgent for iOS version 8.329+."*, *"user actions require OneAgent for iOS version 8.343+"*</sub>
 
 <a id="installing-sdk"></a>
 
@@ -123,7 +123,7 @@ Add the following keys to your `Info.plist`:
 | `DTXStartupWithGrailEnabled` | Boolean | When `true`, sends data to Grail from the **first** app start (default `false`) |
 | `DTXEnvironmentID` | String | Your environment ID, from the instrumentation section. On RUM on Grail it is mandatory when `DTXStartupWithGrailEnabled` or `DTXHybridApplication` is `true`; a missing value is a configuration error, like a missing application ID |
 
-> <sub>**Sources:** [Configuration (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-03-configuration) — *"DTXAutoStart Boolean true When true, OneAgent starts automatically when your app launches."*, *"DTXCrashReportingEnabled Boolean true Enables or disables automatic crash reporting."*; [Initial setup for iOS frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-01-initial-setup) — *"DTXStartupWithGrailEnabled false Sends data to Grail from the first app start"*; [Migrate hybrid iOS apps from RUM Classic (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/ios/12-migration) — *"It is mandatory when DTXStartupWithGrailEnabled or DTXHybridApplication is set to true, which is the case for all apps covered by this guide. A missing value is treated as a configuration error in the same way as a missing application ID."*</sub>
+> <sub>**Sources:** [Configuration (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/ios/03-configuration) — *"DTXAutoStart Boolean true When true, OneAgent starts automatically when your app launches."*, *"DTXCrashReportingEnabled Boolean true Enables or disables automatic crash reporting."*; [Initial setup for iOS frontends (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/ios/01-initial-setup) — *"DTXStartupWithGrailEnabled false Sends data to Grail from the first app start"*; [Migrate hybrid iOS apps from RUM Classic (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/ios/12-migration) — *"It is mandatory when DTXStartupWithGrailEnabled or DTXHybridApplication is set to true, which is the case for all apps covered by this guide. A missing value is treated as a configuration error in the same way as a missing application ID."*</sub>
 
 > **Important:** Replace `YOUR_APP_ID` and `YOUR_BEACON_URL` with the actual values from your Dynatrace mobile app configuration (see Section 1).
 
@@ -146,12 +146,12 @@ When the SDK is properly configured and `DTXAutoStart` is enabled, the Dynatrace
 | **Crashes** | Exception name and reason, signal name and number, and the full stack trace. Upload dSYM files for human-readable stack traces |
 
 > <sub>**Sources:**</sub>
-> - <sub>[App performance (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-05-app-performance) — *"Based on this information, OneAgent can automatically detect views for UIViewController subclasses."*, *"The App Start event measures how long it takes for an app to become ready after a startup or foreground transition."*, *"OneAgent automatically detects view controllers within container controllers"*, *"Visibility change to background—a navigation with a source view but no current view."*</sub>
-> - <sub>[User action instrumentation (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-10-user-actions) — *"Only user interactions that have an action handler attached can produce a user action."*, *"OneAgent automatically creates a user action for each app start (cold, warm, or hot)."*</sub>
-> - <sub>[Mobile RUM concepts (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/mobile-rum-concepts) — *"A navigation represents the transition between views in a mobile application."*</sub>
-> - <sub>[Web request performance (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-06-web-request-performance) — *"The OneAgent for iOS automatically instruments web requests made using Apple's URLSession API"*</sub>
-> - <sub>[Auto-instrumentation features (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/instrumentation/ios-auto-instrumentation-features) — *"Note that OneAgent does not monitor requests issued inside WKWebView."*; [iOS configuration keys (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/instrument-ios-app/ios-configuration-keys) — *"This is necessary to share the same visit for user actions created by the RUM JavaScript."*</sub>
-> - <sub>[Error and crash reporting (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-07-error-and-crash-reporting) — *"Without symbolication, stack traces contain memory addresses instead of function names and line numbers."*</sub>
+> - <sub>[App performance (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/ios/05-app-performance) — *"Based on this information, OneAgent can automatically detect views for UIViewController subclasses."*, *"The App Start event measures how long it takes for an app to become ready after a startup or foreground transition."*, *"OneAgent automatically detects view controllers within container controllers"*, *"Visibility change to background—a navigation with a source view but no current view."*</sub>
+> - <sub>[User action instrumentation (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/ios/10-user-actions) — *"Only user interactions that have an action handler attached can produce a user action."*, *"OneAgent automatically creates a user action for each app start (cold, warm, or hot)."*</sub>
+> - <sub>[Mobile RUM concepts (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/mobile-rum-concepts) — *"A navigation represents the transition between views in a mobile application."*</sub>
+> - <sub>[Web request performance (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/ios/06-web-request-performance) — *"The OneAgent for iOS automatically instruments web requests made using Apple's URLSession API"*</sub>
+> - <sub>[Auto-instrumentation features (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/ios-instrumentation/ios-auto-instrumentation-features) — *"Note that OneAgent does not monitor requests issued inside WKWebView."*; [iOS configuration keys (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/instrument-ios-app/ios-configuration-keys) — *"This is necessary to share the same visit for user actions created by the RUM JavaScript."*</sub>
+> - <sub>[Error and crash reporting (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/ios/07-error-and-crash-reporting) — *"Without symbolication, stack traces contain memory addresses instead of function names and line numbers."*</sub>
 
 ### How It Works
 
@@ -204,7 +204,7 @@ Use the manual action API only for **business flows the instrumentor cannot see*
 
 > **New RUM experience:** the Android API reference marks `enterAction` and `DTXAction` (including action-scoped `reportValue` / `reportEvent` / `reportError`) *"only supported for RUM Classic"*. To start an API-triggered user action on the New RUM experience, use `Dynatrace.createUserAction(UserActionConfiguration)` (Android) or `Dynatrace.createUserAction(configuration:)` (Swift). The samples below are the RUM Classic calls.
 >
-> <sub>**Sources:** [Dynatrace class (Android Javadoc)](https://docs.dynatrace.com/javadoc/oneagent/android/agent/com/dynatrace/android/agent/Dynatrace.html) — *"Note: This feature is only supported for RUM Classic."*; [DTXAction (Android Javadoc)](https://docs.dynatrace.com/javadoc/oneagent/android/agent/com/dynatrace/android/agent/DTXAction.html) — *"This interface provides functionality to create (child) actions, report events/values/errors and tracing web requests in RUM Classic."*; [User actions — Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-10-user-actions) — *"Pass a UserActionConfiguration with a custom name that describes the workflow you are tracking."*; [User actions — iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-10-user-actions) — *"Pass a DTXUserActionConfiguration with a custom name that describes the workflow you track."*</sub>
+> <sub>**Sources:** [Dynatrace class (Android Javadoc)](https://docs.dynatrace.com/javadoc/oneagent/android/agent/com/dynatrace/android/agent/Dynatrace.html) — *"Note: This feature is only supported for RUM Classic."*; [DTXAction (Android Javadoc)](https://docs.dynatrace.com/javadoc/oneagent/android/agent/com/dynatrace/android/agent/DTXAction.html) — *"This interface provides functionality to create (child) actions, report events/values/errors and tracing web requests in RUM Classic."*; [User actions — Android (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/android/10-user-actions) — *"Pass a UserActionConfiguration with a custom name that describes the workflow you are tracking."*; [User actions — iOS (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/ios/10-user-actions) — *"Pass a DTXUserActionConfiguration with a custom name that describes the workflow you track."*</sub>
 
 ```swift
 import Dynatrace
@@ -216,7 +216,7 @@ checkout?.leave()
 
 > **Correction (09/28/2026).** Earlier revisions of this section told readers to decorate SwiftUI views with a `.dtAction(name:)` modifier. No such modifier exists in the Dynatrace iOS SDK, so those samples did not compile. SwiftUI controls are instrumented by `DTSwiftInstrumentor`.
 
-> <sub>**Sources:** [Instrument SwiftUI controls (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/instrumentation/instrument-swiftui-controls) — *"Run brew install DTSwiftInstrumentor to install our SwiftUI instrumentor."*, *"As a workaround, we disabled the SwiftUI instrumentation for simulator builds. If you want to add the SwiftUI instrumentation to simulator builds, see Instrument simulator builds."*, *"With the withCustomInstrumentationConfig(.skipInstrumentation) function, you can locally exclude controls from SwiftUI instrumentation."*, [OneAgent SDK for iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/customization/oneagent-sdk-for-ios).</sub>
+> <sub>**Sources:** [Instrument SwiftUI controls (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/ios-instrumentation/instrument-swiftui-controls) — *"Run brew install DTSwiftInstrumentor to install our SwiftUI instrumentor."*, *"As a workaround, we disabled the SwiftUI instrumentation for simulator builds. If you want to add the SwiftUI instrumentation to simulator builds, see Instrument simulator builds."*, *"With the withCustomInstrumentationConfig(.skipInstrumentation) function, you can locally exclude controls from SwiftUI instrumentation."*, [OneAgent SDK for iOS (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/instrument-ios-app/oneagent-sdk-for-ios).</sub>
 
 <a id="manual-startup"></a>
 
@@ -279,7 +279,7 @@ For consent, the documented mechanism is **user opt-in mode**, not deferring sta
 
 > **Important:** Replace `YOUR_APP_ID` and `YOUR_BEACON_URL` with the actual values from your Dynatrace mobile app configuration.
 
-> <sub>**Sources:** [Configuration (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-03-configuration) — *"Make sure to disable auto-start if you plan on starting the agent manually."*, *"Manual startup occurs later, meaning those early events aren't captured until the agent is initialized."*</sub>
+> <sub>**Sources:** [Configuration (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/ios/03-configuration) — *"Make sure to disable auto-start if you plan on starting the agent manually."*, *"Manual startup occurs later, meaning those early events aren't captured until the agent is initialized."*</sub>
 
 <a id="verifying-data"></a>
 
@@ -296,7 +296,7 @@ After installing and configuring the SDK, launch your iOS app on a device and in
 | **Your frontend's requests view** | HTTP calls from URLSession appear |
 | **Notebooks / DQL** | Query for mobile entities and actions programmatically |
 
-> <sub>**Sources:** [Error and crash reporting — iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-07-error-and-crash-reporting) — *"Crash reports are sent only when the app is restarted after a crash."*; *"Crash detection is automatically disabled when a debugger is attached to avoid interference during development."*</sub>
+> <sub>**Sources:** [Error and crash reporting — iOS (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/ios/07-error-and-crash-reporting) — *"Crash reports are sent only when the app is restarted after a crash."*; *"Crash detection is automatically disabled when a debugger is attached to avoid interference during development."*</sub>
 
 The following DQL queries help confirm that data is arriving from your iOS app.
 
@@ -389,10 +389,10 @@ Continue to **MOBL-03: Android SDK Setup (Kotlin & Jetpack Compose)** for the An
 ## References
 
 - [Dynatrace Mobile Monitoring Documentation](https://docs.dynatrace.com/latest/observe/mobile/mobile-frontends)
-- [iOS SDK Integration Guide](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/instrumentation/get-started-with-ios-monitoring)
-- [SwiftUI Instrumentation](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/instrumentation/instrument-swiftui-controls)
-- [OneAgent SDK for iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/customization/oneagent-sdk-for-ios)
-- [Mobile App Configuration Settings](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/customization/configuration-settings)
+- [iOS SDK Integration Guide](https://docs.dynatrace.com/classic/observe/mobile/ios-instrumentation/get-started-with-ios-monitoring)
+- [SwiftUI Instrumentation](https://docs.dynatrace.com/classic/observe/mobile/ios-instrumentation/instrument-swiftui-controls)
+- [OneAgent SDK for iOS (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/instrument-ios-app/oneagent-sdk-for-ios)
+- [Mobile App Configuration Settings](https://docs.dynatrace.com/classic/observe/mobile/instrument-ios-app/configuration-settings)
 
 ---
 

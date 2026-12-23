@@ -1,6 +1,6 @@
 # OPLOGS-08: Security & Data Protection
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 8 of 8 | **Created:** December 2025 | **Last Updated:** 12/21/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 8 of 8 | **Created:** December 2025 | **Last Updated:** 12/22/2026
 
 ## Sensitive Data Discovery, Masking, and Compliance
 This notebook covers sensitive data discovery, OpenPipeline masking configuration, security event monitoring, and compliance reporting.
@@ -26,7 +26,7 @@ This notebook covers sensitive data discovery, OpenPipeline masking configuratio
 ## Prerequisites
 
 - ✅ Access to a Dynatrace environment with log data
-- ✅ Permissions to run the DQL cells: `storage:logs:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements))
+- ✅ Permissions to run the DQL cells: `storage:logs:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements))
 - ✅ Completed OPLOGS-01 through OPLOGS-07
 - ✅ Understanding of data privacy requirements
 
@@ -139,7 +139,7 @@ OpenPipeline masks sensitive data at ingestion time with a **DQL processor** in 
 
 **Masking before logs leave your environment.** The masking page describes *"two complementary ways to mask sensitive data in logs"*; masking at capture *"allows masking sensitive data in your environment, hosts, or processes before it's transferred to the Dynatrace SaaS environment."* SaaS 1.352 (staged rollout from 12/01/2026) adds Edge Processing: *"You can now process logs that Dynatrace collects from OneAgent, extensions, and the REST API before they leave your environment."* Edge Processing on host-based or Kubernetes ActiveGates *"sends logs through a Bindplane Gateway that you run"*, and one of its uses is to *"Mask sensitive attributes to support your compliance and data residency requirements."* Verify it has reached your tenant before relying on it. Until then, masking at capture, or OpenPipeline masking at ingest (below), remains the working path.
 
-> <sub>**Sources:** [Mask sensitive data in logs (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-use-cases/methods-of-masking-sensitive-data) — *"This approach allows masking sensitive data in your environment, hosts, or processes before it's transferred to the Dynatrace SaaS environment."*; [What's new in SaaS 1.352 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-352) — *"You can now process logs that Dynatrace collects from OneAgent, extensions, and the REST API before they leave your environment."*</sub>
+> <sub>**Sources:** [Mask sensitive data in logs (DT docs)](https://docs.dynatrace.com/latest/ingest/logs/lma-use-cases/methods-of-masking-sensitive-data) — *"This approach allows masking sensitive data in your environment, hosts, or processes before it's transferred to the Dynatrace SaaS environment."*; [What's new in SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352) — *"You can now process logs that Dynatrace collects from OneAgent, extensions, and the REST API before they leave your environment."*</sub>
 
 ![Masking Pipeline Flow](images/08-masking-pipeline.png)
 
@@ -477,8 +477,8 @@ OpenPipeline processes more than logs. To extend these concepts to spans, metric
 <a id="references"></a>
 ## 📚 References
 - [OpenPipeline processing examples (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/use-cases/processing-examples#mask-data)
-- [Set up Grail permissions for logs (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-security-context)
-- [Data privacy and security (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security)
+- [Set up Grail permissions for logs (DT docs)](https://docs.dynatrace.com/latest/ingest/logs/lma-security-context)
+- [Data privacy and security (DT docs)](https://docs.dynatrace.com/latest/administer/data-privacy)
 
 ---
 

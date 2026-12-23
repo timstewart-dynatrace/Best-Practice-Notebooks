@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-08: Validation, Diff &amp; Rollback</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 8 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 8 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Validation is what separates a real migration from &quot;we hope this works.&quot; This deep dive covers DQL syntax validation, live tenant validation against the DT Environment Registry, diff against existing DT configuration, the rollback manifest pattern, and conversion-quality reports. These are the safety nets the migration runs through before each cutover gate.</p>
@@ -314,7 +314,7 @@ For environments where SVG doesn't render
 </table>
 <blockquote>
 <p><strong>Note — OpenPipeline API deprecation:</strong> The direct <code>GET</code> / <code>POST /platform/openpipeline/v1/configurations/{id}</code> endpoints were deprecated in SaaS 1.327 and reached end of life on <strong>June 29, 2026</strong>. Read and manage OpenPipeline configuration through Settings 2.0 with the <code>builtin:openpipeline.&lt;scope&gt;.routing</code>, <code>builtin:openpipeline.&lt;scope&gt;.pipelines</code>, and <code>builtin:openpipeline.&lt;scope&gt;.ingest-sources</code> schemas. The current OpenPipeline API reference still documents <strong>List configuration identifiers</strong> (<code>GET /platform/openpipeline/v1/configurations</code>, scope <code>openpipeline:configurations:read</code>), which lists configuration identifiers only. The SaaS 1.327 and 1.342 release notes in the Sources below record the deprecation and the end-of-life date.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-327">SaaS 1.327 release notes (DT docs)</a> — <em>&quot;are marked as deprecated.&quot;</em>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-342">SaaS 1.342 release notes (DT docs)</a> — <em>&quot;On June 29, 2026, we will deactivate the legacy Configurations API and migrate all environments to the new configuration based on the Settings API.&quot;</em>, <a href="https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-openpipeline-v1/configurations-get">List configuration identifiers (DT docs)</a> — <em>&quot;you need a platform token or OAuth access token with openpipeline:configurations:read scope&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-327">SaaS 1.327 release notes (DT docs)</a> — <em>&quot;are marked as deprecated.&quot;</em>, <a href="https://docs.dynatrace.com/latest/news/saas/sprint-342">SaaS 1.342 release notes (DT docs)</a> — <em>&quot;On June 29, 2026, we will deactivate the legacy Configurations API and migrate all environments to the new configuration based on the Settings API.&quot;</em>, <a href="https://docs.dynatrace.com/latest/reference/platform-openpipeline-v1/configurations-get">List configuration identifiers (DT docs)</a> — <em>&quot;you need a platform token or OAuth access token with openpipeline:configurations:read scope&quot;</em>.</sub></p>
 </blockquote>
 <p>Common failures caught here:</p>
 <ul>

@@ -1,6 +1,6 @@
 # OPMIG-02: OpenPipeline Migration Guide: Part 2
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 2 of 10 | **Created:** December 2025 | **Last Updated:** 12/15/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 2 of 10 | **Created:** December 2025 | **Last Updated:** 12/22/2026
 
 ## Architecture & Key Concepts
 ---
@@ -43,7 +43,7 @@ By the end of this notebook, you will:
 | **API Access** | `storage:logs:read` and `storage:spans:read`, with `storage:buckets:read`, for DQL validation |
 | **Knowledge** | OPMIG-01 or familiarity with Classic log ingestion concepts |
 
-> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"Besides granting access to buckets, you also need to configure table permissions."*; table rows *"logs storage:logs:read fetch"* and *"spans storage:spans:read fetch"*.</sub>
+> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"Besides granting access to buckets, you also need to configure table permissions."*; table rows *"logs storage:logs:read fetch"* and *"spans storage:spans:read fetch"*.</sub>
 
 ---
 
@@ -67,7 +67,7 @@ Understanding how data flows through OpenPipeline is essential for designing eff
 
 > **Stage model (verified 09/24/2026):** data flows Ingest → Routing → pipeline → Storage, with optional pre-processing on custom sources. Inside a pipeline, per *Pipelines in OpenPipeline*, *"The sequence of stages is fixed for all pipelines and cannot be modified."* Masking, dropping, parsing and transformation are processors in the first stage, **Processing**; **Bucket assignment** comes seventh, and **Metric extraction**, **Alerts** (Davis before SaaS 1.351) and **Data extraction** run after it. The diagram's Processing box stands for that whole stage sequence.
 >
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — stage table, in execution order; [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"The Davis stage is now called Alerts stage"*; *"The change affects names in the UI only."*; [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines) — *"The sequence of stages is fixed for all pipelines and cannot be modified."*</sub>
+> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — stage table, in execution order; [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-351) — *"The Davis stage is now called Alerts stage"*; *"The change affects names in the UI only."*; [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines) — *"The sequence of stages is fixed for all pipelines and cannot be modified."*</sub>
 
 ### Key Principles
 
@@ -118,7 +118,7 @@ dt.openpipeline.source == "oneagent"
 
 Matchers accept a subset of DQL — use `matchesPhrase` (whole tokens or phrases) or `matchesValue` with `*` wildcards (any substring, e.g. `matchesValue(content, "*/health*")`); `contains()` and `in()` are not enabled in matchers and the configuration will not save. Validate a matcher before saving it. (`contains()` remains valid *inside* a DQL processor definition — only matcher positions reject it.)
 
-> <sub>**Sources:** [DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/dql-matcher-in-openpipeline) — *"With Dynatrace powered by Grail, you can use Dynatrace Query Language (DQL) functions and logical operators in matchers."* The page documents `matchesPhrase`, `matchesValue`, `isNull`/`isNotNull` and `duration`; `contains()` rejected by the OpenPipeline matcher validator with *The function `contains()` isn't enabled.* (09/28/2026). [Ingest sources in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/ingest-sources) — ingest-source types table, *"Routing option Dynamic Dynamic, static Dynamic, static"* (built-in, ready-made, custom), *"Pre-processing Not configurable Not configurable Configurable"* and *"Typically, a ready-made ingest source routes records to the generated pipeline via static routing, however dynamic routing is supported as well."* (re-read 11/30/2026), and *"Custom ingest sources are available only within event configuration scopes, excluding Davis problems and Davis events."* (re-read 12/08/2026). [Data flow in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow) — *"Applied by Dynatrace, on selected ingest sources. Available as read-only as follows:"*. **Derived:** Stage 2 does not apply to logs, which are not an event scope. See also: [Ingest sources in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/ingest-sources).</sub>
+> <sub>**Sources:** [DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/dql-matcher-in-openpipeline) — *"With Dynatrace powered by Grail, you can use Dynatrace Query Language (DQL) functions and logical operators in matchers."* The page documents `matchesPhrase`, `matchesValue`, `isNull`/`isNotNull` and `duration`; `contains()` rejected by the OpenPipeline matcher validator with *The function `contains()` isn't enabled.* (09/28/2026). [Ingest sources in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/ingest-sources) — ingest-source types table, *"Routing option Dynamic Dynamic, static Dynamic, static"* (built-in, ready-made, custom), *"Pre-processing Not configurable Not configurable Configurable"* and *"Typically, a ready-made ingest source routes records to the generated pipeline via static routing, however dynamic routing is supported as well."* (re-read 11/30/2026), and *"Custom ingest sources are available only within event configuration scopes, excluding Davis problems and Davis events."* (re-read 12/08/2026). [Data flow in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow) — *"Applied by Dynatrace, on selected ingest sources. Available as read-only as follows:"*. **Derived:** Stage 2 does not apply to logs, which are not an event scope. See also: [Ingest sources in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/ingest-sources).</sub>
 
 ### Stage 4: Pipeline — the Processing stage first
 
@@ -168,7 +168,7 @@ Technology parsing for common formats is not a pipeline type. It is the **Techno
 
 > 💡 **Best Practice:** Create focused pipelines for specific use cases rather than one large pipeline with complex conditionals.
 
-> <sub>**Sources:** [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines) — pipeline-type table; *"The default pipeline is a built-in pipeline that processes unassigned incoming data for storage."*, *"not available for log and business event configuration scopes where the Classic pipeline is available."*, *"For new accounts created from September 2026, classic pipeline is not available."*, *"Processing with the classic pipeline will be deactivated in a future release."*; [Upgrade from classic pipeline to OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-your-data-pipeline/migration-classic-pipeline) — *"Data that doesn't match is processed by the default route and continues to be processed by the classic pipeline until you turn off the rules."*</sub>
+> <sub>**Sources:** [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines) — pipeline-type table; *"The default pipeline is a built-in pipeline that processes unassigned incoming data for storage."*, *"not available for log and business event configuration scopes where the Classic pipeline is available."*, *"For new accounts created from September 2026, classic pipeline is not available."*, *"Processing with the classic pipeline will be deactivated in a future release."*; [Upgrade from classic pipeline to OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/best-practices/upgrade-your-data-pipeline/migration-classic-pipeline) — *"Data that doesn't match is processed by the default route and continues to be processed by the classic pipeline until you turn off the rules."*</sub>
 
 ---
 
@@ -214,7 +214,7 @@ Result: All DEBUG logs are dropped before storage
 
 The **Technology bundle** processor *"matches records for the selected technology and processes them according to predefined context-sensitive processing statements."* Pick the technology (for example a web server, a runtime or a syslog source) and the bundle parses its records for you. The fields each bundle produces are defined by the bundle, not by you — open the processor's preview on a sample record to see exactly which fields it adds before you write anything downstream that depends on them.
 
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — processor table, *Technology bundle*. [DQL commands in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/openpipeline-dql-commands) — *"This page provides a list of OpenPipeline DQL commands grouped by category."*</sub>
+> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — processor table, *Technology bundle*. [DQL commands in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/openpipeline-dql-commands) — *"This page provides a list of OpenPipeline DQL commands grouped by category."*</sub>
 
 ---
 
@@ -253,7 +253,7 @@ DPL is a powerful pattern matching language used in the `parse` command.
 | Alternatives | `('opt1'\|'opt2')` | Match either option |
 | Quantifier | `MATCHER{2,5}` | Bounds the characters the matcher consumes: `WORD{1,3}` on `hello` returns `hel` |
 
-> <sub>**Sources:** [DPL time and date (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/log-processing-time-date) — `ISO8601`. [Lines and strings (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-lines-strings) — `DATA`: *"Matches any characters until the next non-optional matcher of pattern expression."* `data record(content="a,b,c") | parse content, "DATA:d ','"` returns `d = "a"` (run 12/14/2026). Timestamp and quantifier results run with `data record(...)` on 10/30/2026.</sub>
+> <sub>**Sources:** [DPL time and date (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-time-date) — `ISO8601`. [Lines and strings (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-lines-strings) — `DATA`: *"Matches any characters until the next non-optional matcher of pattern expression."* `data record(content="a,b,c") | parse content, "DATA:d ','"` returns `d = "a"` (run 12/14/2026). Timestamp and quantifier results run with `data record(...)` on 10/30/2026.</sub>
 
 > **Quantifier caveat:** `{n,m}` is not universal. `INT` accepts only `*` and `+` —
 > `INT{3}` is rejected. For fixed-width digit runs use a character class: `[0-9]{3}`.
@@ -386,7 +386,7 @@ This reference collects the OpenPipeline limits that matter most for planning yo
 | **Max retention period** | 10 years, with an additional week | Per custom bucket |
 | **Bucket name** | 3–100 characters | Starts with a letter; lowercase letters, digits, underscores and hyphens |
 
-> <sub>**Sources:** [Data partitioning — upgrade best practices (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/data-partitioning) — *"The default bucket limit per environment is 80 buckets, which is typically sufficient for up to 5 TB/day per table."*; [Organize data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data) — *"The default limit per environment is 250 custom buckets."*, *"Unique bucket name. It has to be between 3-100 characters long and has to start with a letter. The bucket name can only contain lowercase alphanumeric characters, underscores and hyphens."*; [SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346) — *"Dynatrace now supports up to 250 custom Grail buckets by default"*. Retention: [Organize data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data) — *"For custom buckets, the possible retention periods range from 1 day to 10 years, with an additional week."*</sub>
+> <sub>**Sources:** [Data partitioning — upgrade best practices (DT docs)](https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-05-partition-data/data-partitioning) — *"The default bucket limit per environment is 80 buckets, which is typically sufficient for up to 5 TB/day per table."*; [Organize data (DT docs)](https://docs.dynatrace.com/latest/operate/setup) — *"The default limit per environment is 250 custom buckets."*, *"Unique bucket name. It has to be between 3-100 characters long and has to start with a letter. The bucket name can only contain lowercase alphanumeric characters, underscores and hyphens."*; [SaaS 1.346 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-346) — *"Dynatrace now supports up to 250 custom Grail buckets by default"*. Retention: [Organize data (DT docs)](https://docs.dynatrace.com/latest/operate/setup) — *"For custom buckets, the possible retention periods range from 1 day to 10 years, with an additional week."*</sub>
 
 ### Rate Limits
 
@@ -396,7 +396,7 @@ This reference collects the OpenPipeline limits that matter most for planning yo
 | **OTLP Endpoint** | 1000 requests/min † | Per token |
 | **Config API** | 100 requests/min † | Per token |
 
-> <sub>**Sources:** [Logs ingest API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/log-monitoring-v2/post-ingest-logs) — *"Too Many Requests. This may happen when ActiveGate is unable to process more requests at the moment."*; *"Retryable with exponential backoff strategy."*</sub>
+> <sub>**Sources:** [Logs ingest API (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/logs/logs-ingest-post) — *"Too Many Requests. This may happen when ActiveGate is unable to process more requests at the moment."*; *"Retryable with exponential backoff strategy."*</sub>
 
 ### Field & Matching Restrictions
 
@@ -434,7 +434,7 @@ dt.process.name  (classic pipelines only — use dt.process_group.detected_name 
 
 The limits page does not publish a general ban on creating `dt.*` fields, but that namespace belongs to the Dynatrace semantic dictionary. In community practice, custom fields use your own prefix (or none) so they never collide with a field Dynatrace adds later.
 
-> <sub>**Sources:** [OpenPipeline limits (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits) — *Restricted fields*: *"The following fields can be viewed-only; editing via OpenPipeline is not supported."*; *"The following fields are added after the Processing stage when Dynatrace runs its entity detection."* (list read 11/21/2026); *Metric configuration scope*: *"Fields excluded from dynamic route matching conditions and in the Processing stage"* — `dt.entity.*` (read 10/14/2026); the `k8s.cluster.name` footnote names Dynatrace Operator 1.4.2+ and the Log module in standalone mode, and no OneAgent version (read 12/15/2026).</sub>
+> <sub>**Sources:** [OpenPipeline limits (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/limits) — *Restricted fields*: *"The following fields can be viewed-only; editing via OpenPipeline is not supported."*; *"The following fields are added after the Processing stage when Dynatrace runs its entity detection."* (list read 11/21/2026); *Metric configuration scope*: *"Fields excluded from dynamic route matching conditions and in the Processing stage"* — `dt.entity.*` (read 10/14/2026); the `k8s.cluster.name` footnote names Dynatrace Operator 1.4.2+ and the Log module in standalone mode, and no OneAgent version (read 12/15/2026).</sub>
 
 ### Workarounds for Common Limit Issues
 
@@ -450,9 +450,9 @@ The limits page does not publish a general ban on creating `dt.*` fields, but th
 † Not stated on the *OpenPipeline limits* page (read 09/28/2026) or the *Log Management and Analytics default limits* page (read 10/30/2026) — treat as community-reported and verify in your tenant before planning to it. Every unmarked number in the tables above is on one of those pages. Where a record-type limit is stricter, *"the record-type limit takes precedence"*.
 
 > <sub>**Sources:**</sub>
-> - <sub>[OpenPipeline limits (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits) — *"Events, Business Events, System events The ingest time minus 24 hours"*; *"Metrics, extracted metrics, Davis events and Security events The ingest time minus 1 hour"*; pipelines: *"For all pipeline types, including custom pipelines used as standalone or as member pipelines, built-in pipelines, and base pipelines."*; *"If the timestamp is more than 10 minutes in the future, it's adjusted to the ingest server time plus 10 minutes."*; *"A processed log record is persisted only if all the following field conditions are satisfied. If the schema is not valid, the log is dropped."*; *"The request payload size maximum limit is 10 MB per configuration scope."*; *"Once the available processing memory is exhausted, the record is dropped."*</sub>
-> - <sub>[Log Management and Analytics default limits (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-limits) — *Nested objects*: 5 levels; *Number of log attributes*: 500; *"Attribute key 100 bytes The key of an attribute value"*; *"Attribute value length 32 kB The maximum length of an attribute value"*; *"Values per attribute 32 values The maximum number of individual values an attribute can contain"* (read 11/21/2026).</sub>
-> - <sub>[What's new in SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"The log ingestion pipeline now accepts log records with timestamps up to 72 hours in the past, extended from the previous 24-hour limit."*</sub>
+> - <sub>[OpenPipeline limits (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/limits) — *"Events, Business Events, System events The ingest time minus 24 hours"*; *"Metrics, extracted metrics, Davis events and Security events The ingest time minus 1 hour"*; pipelines: *"For all pipeline types, including custom pipelines used as standalone or as member pipelines, built-in pipelines, and base pipelines."*; *"If the timestamp is more than 10 minutes in the future, it's adjusted to the ingest server time plus 10 minutes."*; *"A processed log record is persisted only if all the following field conditions are satisfied. If the schema is not valid, the log is dropped."*; *"The request payload size maximum limit is 10 MB per configuration scope."*; *"Once the available processing memory is exhausted, the record is dropped."*</sub>
+> - <sub>[Log Management and Analytics default limits (DT docs)](https://docs.dynatrace.com/latest/ingest/logs/lma-limits) — *Nested objects*: 5 levels; *Number of log attributes*: 500; *"Attribute key 100 bytes The key of an attribute value"*; *"Attribute value length 32 kB The maximum length of an attribute value"*; *"Values per attribute 32 values The maximum number of individual values an attribute can contain"* (read 11/21/2026).</sub>
+> - <sub>[What's new in SaaS 1.348 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-348) — *"The log ingestion pipeline now accepts log records with timestamps up to 72 hours in the past, extended from the previous 24-hour limit."*</sub>
 > - <sub>[Log Management and Analytics default limits (DT docs)](https://docs.dynatrace.com/docs/shortlink/lma-limits) — *"For environments created on or after the release of Dynatrace version 1.348, the default log age limit is 72 hours."* *"For environments created before that release (Dynatrace version 1.347 and earlier), the default log age limit is 24 hours. The limit can be increased to 72 hours on request."* *"There is no ingestion limitation on log entries with future timestamps, but entries with timestamps further than 10 minutes into the future have their timestamps set to the moment of ingestion."*</sub>
 > - <sub>[SaaS 1.352 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352) — *"Import NDJSON archives from an external datastore into a dedicated bucket, preserving the original record timestamps."* *"Log archive import is available as a preview."*</sub>
 
@@ -516,7 +516,7 @@ Why: Entity fields available in storage stage
 
 > On Latest Dynatrace, the upgrade guide says *"classic-entity fields aren't applicable"*; new pipelines should prefer the Smartscape fields (for example `dt.smartscape.service`), which arrive on the same records.
 >
-> <sub>**Sources:** [Upgrade from classic pipeline (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-your-data-pipeline/migration-classic-pipeline) — *"Classic entities, classic metrics, and classic-entity fields aren't applicable to Latest Dynatrace."*</sub>
+> <sub>**Sources:** [Upgrade from classic pipeline (DT docs)](https://docs.dynatrace.com/latest/best-practices/upgrade-your-data-pipeline/migration-classic-pipeline) — *"Classic entities, classic metrics, and classic-entity fields aren't applicable to Latest Dynatrace."*</sub>
 
 ### Design Patterns
 
@@ -688,7 +688,7 @@ Two orders are in play, and only one of them is yours to choose:
 
 > 💡 **Tip:** Masking is not automatically first. Inside the Processing stage, place masking processors **before** any processor that copies, parses or extracts from the sensitive field — a processor listed ahead of the masking processor sees the raw value. Records reach Bucket assignment and storage only after the whole Processing stage has run. The platform enforces the stage sequence in the diagram; the order inside Processing is yours.
 >
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — stage table, in execution order; [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"The Davis stage is now called Alerts stage"*; *"The Davis events processor is now called Alerts processor"*; *"The change affects names in the UI only."*; [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines) — *"The sequence of stages is fixed for all pipelines and cannot be modified."*; *"The processor order in the stage; each processor output becomes the input for the next one."*</sub>
+> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — stage table, in execution order; [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-351) — *"The Davis stage is now called Alerts stage"*; *"The Davis events processor is now called Alerts processor"*; *"The change affects names in the UI only."*; [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines) — *"The sequence of stages is fixed for all pipelines and cannot be modified."*; *"The processor order in the stage; each processor output becomes the input for the next one."*</sub>
 
 ---
 
@@ -724,11 +724,11 @@ Now that you understand OpenPipeline architecture, continue with:
 
 ## References
 
-- [OpenPipeline Data Flow](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow)
-- [OpenPipeline Processing](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing)
-- [Dynatrace Pattern Language](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language)
-- [OpenPipeline Limits](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits)
-- [DPL Architect Tool](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/dpl-architect)
+- [OpenPipeline Data Flow](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow)
+- [OpenPipeline Processing](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors)
+- [Dynatrace Pattern Language](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language)
+- [OpenPipeline Limits](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/limits)
+- [DPL Architect Tool](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/dpl-architect)
 
 ---
 

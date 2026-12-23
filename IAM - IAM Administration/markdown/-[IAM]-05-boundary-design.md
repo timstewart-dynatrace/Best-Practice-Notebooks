@@ -1,6 +1,6 @@
 # IAM-05: Boundary Design Patterns
 
-> **Series:** IAM — IAM Administration | **Notebook:** 5 of 12 | **Created:** January 2026 | **Last Updated:** 12/21/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 5 of 12 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Controlling Data Visibility with Boundaries
 Boundaries determine **what data** users can see. While policies control actions, boundaries filter visibility. This notebook covers boundary syntax, patterns, and implementation strategies, including how to scope access to lookup files in Grail.
@@ -26,7 +26,7 @@ Boundaries determine **what data** users can see. While policies control actions
 | **Dynatrace Environment** | SaaS with Gen3 IAM enabled |
 | **Permissions** | `account-user-management` (boundaries are account-level objects) |
 | **Prior Knowledge** | **IAM-01** through **IAM-04** |
-| **Grail read permissions** | To run the DQL cells: `storage:logs:read`, `storage:system:read` (`dt.system.events`), `storage:entities:read` (`dt.entity.*`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
+| **Grail read permissions** | To run the DQL cells: `storage:logs:read`, `storage:system:read` (`dt.system.events`), `storage:entities:read` (`dt.entity.*`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="boundary-fundamentals"></a>
 ## 1. Boundary Fundamentals
@@ -62,7 +62,7 @@ Group: dt-checkout-editors
 └── Boundary: checkout-services-only
 ```
 
-> <sub>**Sources:** [Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries) — *"Boundaries alone don't restrict anything, they are always used together with policies in the process of assigning policies to your user groups."*</sub>
+> <sub>**Sources:** [Policy boundaries (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries) — *"Boundaries alone don't restrict anything, they are always used together with policies in the process of assigning policies to your user groups."*</sub>
 
 <a id="the-three-domain-model"></a>
 ## 2. The Three-Domain Model
@@ -111,7 +111,7 @@ A boundary never adds access, and a missing line never removes it. If the bound 
 | `storage:dt.security_context` | Every record the policy's `storage:*:read` permissions cover |
 | `settings:dt.security_context` | Every settings object the policy's `settings:objects:*` permissions cover |
 
-> <sub>**Sources:** [Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries) — *"Only conditions added to service configuration will be applied to relative permissions."*; the page's own example ends in *"would effectively grant unconditional read access to storage entities"* because boundary one's host-name condition does not apply to `storage:entities:read`.</sub>
+> <sub>**Sources:** [Policy boundaries (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries) — *"Only conditions added to service configuration will be applied to relative permissions."*; the page's own example ends in *"would effectively grant unconditional read access to storage entities"* because boundary one's host-name condition does not apply to `storage:entities:read`.</sub>
 
 <a id="boundary-syntax-reference"></a>
 ## 3. Boundary Syntax Reference
@@ -138,7 +138,7 @@ settings:dt.security_context IN ("checkout");
 environment:management-zone  IN ("checkout");
 ```
 
-> **Unverified — dry-run this shape before relying on it.** `settings:objects:read` and `settings:objects:write` accept both `environment:management-zone` and `settings:dt.security_context`, so two lines of this boundary land on the same settings statements. The boundary page defines what *repeated* condition names do — *"each policy statement is multiplied by such conditions"* — but not what two *different* names on one permission do. If they are ANDed, settings access needs the zone and the security context at once, and stops altogether when the scoped-settings change makes zone conditions never match. Resolve a pilot user's settings permissions with `POST /iam/resolution/{level-type}/{level-id}/effectivepermissions:dry-run` (bindings with their boundaries, before you apply them; listed in the [Dynatrace API changelog 1.332 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-332) under its Cluster API section), or use the two-binding shape below, which keeps the zone line away from the settings statements.
+> **Unverified — dry-run this shape before relying on it.** `settings:objects:read` and `settings:objects:write` accept both `environment:management-zone` and `settings:dt.security_context`, so two lines of this boundary land on the same settings statements. The boundary page defines what *repeated* condition names do — *"each policy statement is multiplied by such conditions"* — but not what two *different* names on one permission do. If they are ANDed, settings access needs the zone and the security context at once, and stops altogether when the scoped-settings change makes zone conditions never match. Resolve a pilot user's settings permissions with `POST /iam/resolution/{level-type}/{level-id}/effectivepermissions:dry-run` (bindings with their boundaries, before you apply them; listed in the [Dynatrace API changelog 1.332 (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-332) under its Cluster API section), or use the two-binding shape below, which keeps the zone line away from the settings statements.
 
 The `environment:management-zone` line (and the `environment:roles:viewer` statement it scopes) is transitional: delete both when classic pages are retired, without rebinding anything. `storage:buckets:read` is *"Required additionally to a table permission"*; it takes `storage:bucket-name` / `storage:table-name` conditions rather than `dt.security_context`, so the table permissions carry the record scoping.
 
@@ -146,13 +146,13 @@ The `environment:management-zone` line (and the `environment:roles:viewer` state
 
 **Never attach two single-domain boundaries to one binding.** *"When more than one boundary applies to a policy, then effective statements are calculated for each boundary separately"* — the zone-only boundary leaves the storage statements unconditional, the Grail-only boundary leaves the classic statements unconditional, and the union is unrestricted access in both domains.
 
-> <sub>**Sources:** [Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries) — *"Only conditions added to service configuration will be applied to relative permissions."*; *"When more than one boundary applies to a policy, then effective statements are calculated for each boundary separately"*; *"In certain configurations this may cause unintended unconditional access."* [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `storage:buckets:read`: *"Required additionally to a table permission."*</sub>
+> <sub>**Sources:** [Policy boundaries (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries) — *"Only conditions added to service configuration will be applied to relative permissions."*; *"When more than one boundary applies to a policy, then effective statements are calculated for each boundary separately"*; *"In certain configurations this may cause unintended unconditional access."* [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `storage:buckets:read`: *"Required additionally to a table permission."*</sub>
 
 > **`=` and `IN` only work while `dt.security_context` holds a single value.** Dynatrace's Grail permissions reference: *"Using `=`, `STARTSWITH` or `IN` when the field holds an array will always return `false`."* The failure is silent — the policy is valid, it evaluates, and it matches nothing. If any enrichment path can write an array into `dt.security_context`, use `MATCH` instead: *"you must use the `MATCH` operator to get 'for any value' set semantic."*
 >
 > Find out which case you are in before choosing an operator: `fetch logs, from:-1h | filter isNotNull(dt.security_context) | fieldsAdd sc_type = type(dt.security_context) | summarize records = count(), by:{sc_type}`. Any `array` row means an `=` or `IN` condition misses those records. **ORGNZ-04** covers the operator semantics in full.
 >
-> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — the array semantics quoted above.</sub>
+> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — the array semantics quoted above.</sub>
 
 **`MATCH` is not available everywhere.** `environment:management-zone` does accept it (the policy reference lists `IN`, `startsWith`, `NOT startsWith`, `=`, `!=` and `MATCH` on `environment:roles:viewer`), but `storage:entities:read` (classic entities) supports only `=`, `IN` and `startsWith` for `storage:dt.security_context`. `settings:dt.security_context` lists `IN`, `=`, `startsWith` and `MATCH`.
 
@@ -172,7 +172,7 @@ The `environment:management-zone` line (and the `environment:roles:viewer` state
 >
 > **`storage:entities:read` (classic entities) supports `=`, `IN` and `startsWith` only** — Dynatrace documents `startsWith` as evaluating for any matching value of the multi-value entity context. `storage:smartscape:read` and the record tables also accept `MATCH`.
 >
-> <sub>**Sources:** [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-security-context) — *"the security context of this entity. Can be a multi-value field and startsWith will evaluate for any matching value."* [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — operator lists per condition, read 12/13/2026; `settings:dt.security_context`: *"Operators: `IN`, `=`, `startsWith`, `MATCH`"*.</sub>
+> <sub>**Sources:** [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context) — *"the security context of this entity. Can be a multi-value field and startsWith will evaluate for any matching value."* [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — operator lists per condition, read 12/13/2026; `settings:dt.security_context`: *"Operators: `IN`, `=`, `startsWith`, `MATCH`"*.</sub>
 
 > **Place wildcards next to a word separator.** Dynatrace's guidance is to put the `*` immediately before or after a separator character — `-`, `_`, `.`, or `/`. `MATCH("db-tech-*")` evaluates more efficiently than `MATCH("db-tech*")`. This is why the structured `dt.security_context` format below uses `/` between dimensions and `:` within them: every boundary a transversal team needs then lands on a separator rather than mid-token.
 
@@ -227,7 +227,7 @@ ALLOW environment:roles:manage-settings, environment:roles:viewer;
 | **No AND inside a boundary** | One condition per line; repeated condition names multiply the statement | Need AND? Put it in the policy's WHERE clause (IAM-04). Multiple boundaries on one policy are evaluated separately — they widen, not narrow |
 | **No `MATCH` on classic entities** | `storage:entities:read` accepts only `=`, `IN`, `startsWith` | Use `IN`, or `startsWith` for a prefix |
 
-> <sub>**Sources:** [Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries) — *"Boundaries don't support the AND operator, every line of a boundary can only consist of one condition."*; *"When more than one boundary applies to a policy, then effective statements are calculated for each boundary separately"*. [IAM policy statement syntax (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policystatement-syntax) — *"A pattern can't consist only of a wildcard"*.</sub>
+> <sub>**Sources:** [Policy boundaries (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries) — *"Boundaries don't support the AND operator, every line of a boundary can only consist of one condition."*; *"When more than one boundary applies to a policy, then effective statements are calculated for each boundary separately"*. [IAM policy statement syntax (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policystatement-syntax) — *"A pattern can't consist only of a wildcard"*.</sub>
 
 <a id="security-context-and-data-partitioning-strategy"></a>
 ## 4. Security Context and Data Partitioning Strategy
@@ -272,7 +272,7 @@ These fields are automatically enriched from infrastructure metadata and provide
 | **By Compliance** | `pci_logs`, `general_logs` | Regulatory separation (an explicit bucket-scoped grant on top of the security context) |
 | **By Environment** | `prod_logs`, `dev_logs` | Different retention for prod and non-prod |
 
-> <sub>**Sources:** [Partition data with Grail buckets (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data) — *"Buckets are best used for organizing data by retention time, cost allocation, or query optimization. They are not intended as the primary mechanism for securing or segmenting data access."*</sub>
+> <sub>**Sources:** [Partition data with Grail buckets (DT docs)](https://docs.dynatrace.com/latest/operate/setup/partition-data) — *"Buckets are best used for organizing data by retention time, cost allocation, or query optimization. They are not intended as the primary mechanism for securing or segmenting data access."*</sub>
 
 ### Bucket Limitations
 
@@ -289,11 +289,11 @@ These fields are automatically enriched from infrastructure metadata and provide
 | **Split point (other tables)** | Above 2 TB/day — *"We recommend splitting up buckets that receive more than 2 TB of daily ingest."* |
 | **Maximum ingest** | No per-bucket ingest cap is documented. The default 500 GB scan limit shrinks the queryable window as a bucket grows, and Dynatrace's split guidance differs between pages — see the note below |
 
-> <sub>**Sources:** [How to organize your data stored in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data) — *"It has to be between 3-100 characters long and has to start with a letter. The bucket name can only contain lowercase alphanumeric characters, underscores and hyphens."*, *"The bucket name can't be edited or changed at a later time."*; [Partition data with Grail buckets (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data) — *"each record can only reside in one bucket, and you can't move data between buckets once it's been ingested"*</sub>
+> <sub>**Sources:** [How to organize your data stored in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup) — *"It has to be between 3-100 characters long and has to start with a letter. The bucket name can only contain lowercase alphanumeric characters, underscores and hyphens."*, *"The bucket name can't be edited or changed at a later time."*; [Partition data with Grail buckets (DT docs)](https://docs.dynatrace.com/latest/operate/setup/partition-data) — *"each record can only reside in one bucket, and you can't move data between buckets once it's been ingested"*</sub>
 
 > **Sizing guidance varies.** Dynatrace pages describe single buckets well above 3 TB/day as possible but slow to query, and they give different points at which to split. Size against your own query windows rather than a fixed ceiling.
 >
-> <sub>**Sources:** [Partition data with Grail buckets (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data) — *"We recommend splitting up buckets that receive more than 2 TB of daily ingest."*; [How to organize your data stored in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data) — *"The default limit per environment is 250 custom buckets."*; [Logs bucket strategy best practices (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/logs-bucket-strategy) — *"Design your bucket strategy so that each bucket receives between 1 TB and 3 TB of log data per day."*, *"At 100 TB/day in a single bucket, the same 500 GB scan covers only a few minutes of logs, making historical queries impractical without increasing scan limits."*</sub>
+> <sub>**Sources:** [Partition data with Grail buckets (DT docs)](https://docs.dynatrace.com/latest/operate/setup/partition-data) — *"We recommend splitting up buckets that receive more than 2 TB of daily ingest."*; [How to organize your data stored in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup) — *"The default limit per environment is 250 custom buckets."*; [Logs bucket strategy best practices (DT docs)](https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-05-partition-data/logs-bucket-strategy) — *"Design your bucket strategy so that each bucket receives between 1 TB and 3 TB of log data per day."*, *"At 100 TB/day in a single bucket, the same 500 GB scan covers only a few minutes of logs, making historical queries impractical without increasing scan limits."*</sub>
 
 ### Query Constraints
 
@@ -303,7 +303,7 @@ These fields are automatically enriched from infrastructure metadata and provide
 | **Records returned** | 1,000 by default; the caller can request more | Use aggregations for larger datasets |
 | **Response size** | Can be capped by the client or the API call | Large result sets may be truncated |
 
-> <sub>**Sources:** [Data source commands (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/data-source-commands) — *"The default value is 500GB unless specified otherwise."*, *"If set to -1, all data available in the query time range is analyzed."*</sub>
+> <sub>**Sources:** [Data source commands (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/data-source-commands) — *"The default value is 500GB unless specified otherwise."*, *"If set to -1, all data available in the query time range is analyzed."*</sub>
 >
 > <sub>**Tenant observation** (12/06/2026): a `fetch logs` query with no record limit set returned 1,000 records and the notification `Your result has been limited to 1000.` (`API_RECORDS_LIMIT_ADDED`); with the record limit raised, 20,000 records (about 8 MB) came back untruncated. No docs page found states a fixed record or payload maximum.</sub>
 
@@ -411,11 +411,11 @@ Group: Checkout-Team
     storage:dt.security_context MATCH ("checkout");
 ```
 
-> <sub>**Sources:** [Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries) — *"Policy boundaries can only be assigned to policies"*, *"When a policy binding contains boundaries the effective policy is calculated"*.</sub>
+> <sub>**Sources:** [Policy boundaries (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries) — *"Policy boundaries can only be assigned to policies"*, *"When a policy binding contains boundaries the effective policy is calculated"*.</sub>
 
 > **No management zone in `bnd-team-checkout`.** Dynatrace's upgrade guidance is explicit: *"Boundary definitions must not reference classic management zones."* That is the **target** model. If the group still needs classic pages during the transition, bind the classic statements (`ALLOW environment:roles:viewer;`) in a **separate** binding under a zone-only boundary — and keep that binding free of `storage:` and `settings:` permissions, or they come out unscoped (§3).
 >
-> <sub>**Sources:** [Upgrade management zones to IAM and segments (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-03-iam-segments).</sub>
+> <sub>**Sources:** [Upgrade management zones to IAM and segments (DT docs)](https://docs.dynatrace.com/latest/best-practices/upgrade-best-practices/stage-03-iam-segments).</sub>
 
 Adding a new team is one boundary YAML + one binding YAML — the policy stays unchanged. See **IAM-10: Templated Policy-Group Assignments** for binding mechanics and **IAM REFERENCE.md § Change-Management Caveat** for why parameter-shape decisions matter at design time.
 
@@ -435,7 +435,7 @@ These tags become first-class Grail attributes available for:
 
 Access control uses the permission-relevant primary Grail fields and `dt.security_context`, not primary Grail tags: the IAM policy statement reference lists no primary-tag condition.
 
-> <sub>**Sources:** [Primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags) — *"Kubernetes: Namespace or cluster labels and annotations, scoped to the environment or to a specific Kubernetes cluster."*, *"A subset of primary Grail fields can be used as conditions in IAM policies for record-level access control."*, [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements). **Derived:** the policy statement reference names no `primary_tags` condition.</sub>
+> <sub>**Sources:** [Primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/primary-tags) — *"Kubernetes: Namespace or cluster labels and annotations, scoped to the environment or to a specific Kubernetes cluster."*, *"A subset of primary Grail fields can be used as conditions in IAM policies for record-level access control."*, [IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements). **Derived:** the policy statement reference names no `primary_tags` condition.</sub>
 
 ### Assigning Security Context
 
@@ -453,7 +453,7 @@ Set at the source, the context is there before pipeline routing, and once set on
 
 > **Note:** Auto-tagging does not set it. *Automatically applied tags* (`builtin:tags.auto-tagging`) are listed as **Removed** in Latest Dynatrace.
 >
-> <sub>**Sources:** [Configure security context (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-security-context) — *"Set the dt.security_context field as early as possible in the data pipeline, ideally at the source."*; [Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas) — *"None of the schemas on this page are visible in Latest Dynatrace."*</sub>
+> <sub>**Sources:** [Configure security context (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-security-context) — *"Set the dt.security_context field as early as possible in the data pipeline, ideally at the source."*; [Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/removed-schemas) — *"None of the schemas on this page are visible in Latest Dynatrace."*</sub>
 
 ### Security Context Design Patterns
 
@@ -517,7 +517,7 @@ settings:dt.security_context IN ("checkout");
 environment:management-zone  IN ("checkout");   # transitional — delete at MZ retirement
 ```
 
-> <sub>**Sources:** [Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries) — *"When more than one boundary applies to a policy, then effective statements are calculated for each boundary separately"*.</sub>
+> <sub>**Sources:** [Policy boundaries (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries) — *"When more than one boundary applies to a policy, then effective statements are calculated for each boundary separately"*.</sub>
 
 ### Pattern 2: Team + Shared
 
@@ -585,7 +585,7 @@ Boundary:
 
 Scope settings with the `settings:dt.security_context` line: a zone line also applies to zone-matchable settings objects, and on Group 3 environments (SaaS 1.349) it never matches (§3). That condition applies only to settings objects on the scope of an entity that can carry a security context — verify how the environment-scoped schemas you grant behave before relying on it, and narrow them with `settings:schemaId` in the policy where needed.
 
-> <sub>**Sources:** [Default policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies) — *Standard User* and *All Grail data read access* policy statements; *All Grail data read access*: *"Grants unconditional access to ALL Grail tables and to ALL Grail buckets."* [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `settings:dt.security_context`: *"This condition is applicable to any settings object that is allowed on the scope of an entity that can have a security context assigned."*</sub>
+> <sub>**Sources:** [Default policies (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/default-policies) — *Standard User* and *All Grail data read access* policy statements; *All Grail data read access*: *"Grants unconditional access to ALL Grail tables and to ALL Grail buckets."* [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `settings:dt.security_context`: *"This condition is applicable to any settings object that is allowed on the scope of an entity that can have a security context assigned."*</sub>
 
 ### Pattern 6: Application Team — Structured Security Context
 
@@ -607,7 +607,7 @@ storage:dt.security_context startsWith "comp:lb/bu:digital/app:easytrade";
 
 > **The comments are a reading aid, not a routing rule.** A boundary cannot target a line at one permission: Dynatrace applies each condition to every statement whose service accepts it. Dynatrace lists no `MATCH` for `storage:entities:read`, so do not rely on a `MATCH` line to scope classic entities — the `startsWith` lines are what scope them. Check the effective statements per permission before binding.
 >
-> <sub>**Sources:** [Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries) — *"When a boundary contains repeated condition names, then each policy statement is multiplied by such conditions. Each of the repeated conditions appears separately in each applicable statement."*</sub>
+> <sub>**Sources:** [Policy boundaries (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries) — *"When a boundary contains repeated condition names, then each policy statement is multiplied by such conditions. Each of the repeated conditions appears separately in each applicable statement."*</sub>
 
 This grants access to all data tagged with any component prefix for that application:
 - `comp:app/bu:digital/app:easytrade`
@@ -656,7 +656,7 @@ This removes the dimension-ordering trade-off and simplifies all three team type
 
 Whichever model you choose, check what your data actually holds before writing conditions (the array check in Section 3).
 
-> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"// will match both "crn-70400-alpha" and ["crn-70131", "crn-70400-beta", "crn-70500"]"*; [OneAgent 1.349 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349) — *"You can now assign multiple dt.security_context values to a single host or process."* **Derived:** the "move to `MATCH` first" step combines the two.</sub>
+> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"// will match both "crn-70400-alpha" and ["crn-70131", "crn-70400-beta", "crn-70500"]"*; [OneAgent 1.349 release notes (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-349) — *"You can now assign multiple dt.security_context values to a single host or process."* **Derived:** the "move to `MATCH` first" step combines the two.</sub>
 
 ### Pattern 8: Path-Scoped Lookup Files
 
@@ -711,7 +711,7 @@ ALLOW storage:files:read, storage:files:write WHERE storage:file-path startsWith
 
 This uses no boundary, so the *Boundary assignments per policy* question below does not arise. The templating page says parameters *"can be used in a policy similarly to how regular condition values are used"*, but it shows them only with `=` and `IN`. Confirm that a `startsWith` parameter is enforced before you rely on it. Parameterized policies are bound only through the Account Management API, not in the group management UI.
 
-> <sub>**Sources:** [Templated policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policy-templating) — *"Parameters can be used in a policy similarly to how regular condition values are used."*</sub>
+> <sub>**Sources:** [Templated policies (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/advanced/iam-policy-templating) — *"Parameters can be used in a policy similarly to how regular condition values are used."*</sub>
 
 #### Why global read is a separate policy
 
@@ -754,10 +754,10 @@ A boundary *can* say "global **or** own folder". Two `storage:file-path` lines i
 The policy text above follows the Dynatrace docs. This guide has not bound it on a test account, so run the table before rolling it out.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Lookup data in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/lookup-data) — *"All permissions can be restricted to specific paths or prefixes, giving users access to only a limited set of files."*; folder example *"/lookups/my_team/allow_list"*</sub>
-> - <sub>[IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `storage:files:read` / `write` / `delete`, condition `storage:file-path`, operators `=`, `startsWith`, `IN`; *"Conditional DENY statements are supported only for the buckets:read permission."*</sub>
-> - <sub>[Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries) — *"Boundary will be applied no matter if the statement already contains the same condition"*; *"Boundaries don't apply to DENY statements"*; *"When a boundary contains repeated condition names, then each policy statement is multiplied by such conditions."*</sub>
-> - <sub>[IAM limits (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/iam-limits) — Policies 200, Policy boundaries 2,000, Boundary assignments per policy 10, none adjustable</sub>
+> - <sub>[Lookup data in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/lookup-data) — *"All permissions can be restricted to specific paths or prefixes, giving users access to only a limited set of files."*; folder example *"/lookups/my_team/allow_list"*</sub>
+> - <sub>[IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `storage:files:read` / `write` / `delete`, condition `storage:file-path`, operators `=`, `startsWith`, `IN`; *"Conditional DENY statements are supported only for the buckets:read permission."*</sub>
+> - <sub>[Policy boundaries (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries) — *"Boundary will be applied no matter if the statement already contains the same condition"*; *"Boundaries don't apply to DENY statements"*; *"When a boundary contains repeated condition names, then each policy statement is multiplied by such conditions."*</sub>
+> - <sub>[IAM limits (DT docs)](https://docs.dynatrace.com/latest/administer/iam-limits) — Policies 200, Policy boundaries 2,000, Boundary assignments per policy 10, none adjustable</sub>
 > - <sub>**Derived:** the trailing-slash, whole-path `IN` and folder-naming rules follow from the `startsWith` / `=` / `IN` operators and the path character rules; "Policy 2 leaks write on global" follows from the repeated-condition and applied-to-every-statement rules</sub>
 
 #### Audit who changes lookup files
@@ -843,11 +843,11 @@ environment:management-zone  IN ("platform", "shared");   # transitional — del
 
 Use the order in Section 4. When each tenant already has its own host group, the central primary Grail tag configuration (**Settings > Collect and capture**) can *"Set a fixed value for all signals within a given scope (environment, Kubernetes cluster, host group)"* — one value per tenant host group, with no per-host work. Where tenants share hosts, set the context per process with `DT_TAGS`, or per Kubernetes namespace with labels or annotations.
 
-> <sub>**Sources:** [Configure security context (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-security-context) — *"Set a fixed value for all signals within a given scope (environment, Kubernetes cluster, host group)."*</sub>
+> <sub>**Sources:** [Configure security context (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-security-context) — *"Set a fixed value for all signals within a given scope (environment, Kubernetes cluster, host group)."*</sub>
 
-You can also set the context on the OneAgent at deployment. The June-2026 [tags hub](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent) documents the host-tag form for `dt.*` primary fields (the older `--set-host-property` form remains documented in the oneagentctl reference):
+You can also set the context on the OneAgent at deployment. The June-2026 [tags hub](https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent) documents the host-tag form for `dt.*` primary fields (the older `--set-host-property` form remains documented in the oneagentctl reference):
 
-> **OneAgent 1.349 (rollout from 11/09/2026) — breaking change:** the [OneAgent 1.349 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349) say *"Code modules now drop any primary Grail tag attribute that is set via `oneagentctl --set-host-property`."* OneAgent updates roll out over weeks — check the version your hosts run; the host-tag form below is the one the tags hub documents.
+> **OneAgent 1.349 (rollout from 11/09/2026) — breaking change:** the [OneAgent 1.349 release notes (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-349) say *"Code modules now drop any primary Grail tag attribute that is set via `oneagentctl --set-host-property`."* OneAgent updates roll out over weeks — check the version your hosts run; the host-tag form below is the one the tags hub documents.
 
 ```bash
 # Set via OneAgent installer / oneagentctl (tags-hub form)
@@ -860,7 +860,7 @@ Verify boundaries work as expected before production use.
 
 > **Classic and Smartscape service coverage are not the same number.** A Smartscape `SERVICE` node holds `dt.security_context` as an array (`[]` when unset), and its value *"comes from the resource level, so from each deployed instance"*; one service can aggregate instances with different contexts, so the value can change between observations. Run the Smartscape form given in the query comments next to the classic query, and look into any difference before you rely on either.
 >
-> <sub>**Sources:** [Set up Grail permissions for Services (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/services-security-context) — *"A single service entity can aggregate instances with different dt.security_context values, which is why the value on the service entity can change between observations"*.</sub>
+> <sub>**Sources:** [Set up Grail permissions for Services (DT docs)](https://docs.dynatrace.com/latest/observe/services/services-security-context) — *"A single service entity can aggregate instances with different dt.security_context values, which is why the value on the service entity can change between observations"*.</sub>
 
 ```dql
 // Check security context distribution on services
@@ -982,12 +982,12 @@ In this notebook, you learned:
 
 ## References
 
-- [Permission Boundaries](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries)
-- [Security Context](https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-security-context)
-- [Primary Tags](https://docs.dynatrace.com/docs/manage/tags/primary-tags)
-- [Lookup data in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/lookup-data)
-- [IAM limits (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/iam-limits)
-- [Host properties and tags via OneAgent (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent)
+- [Permission Boundaries](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries)
+- [Security Context](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context)
+- [Primary Tags](https://docs.dynatrace.com/latest/administer/tags/primary-tags)
+- [Lookup data in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/lookup-data)
+- [IAM limits (DT docs)](https://docs.dynatrace.com/latest/administer/iam-limits)
+- [Host properties and tags via OneAgent (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent)
 
 ---
 

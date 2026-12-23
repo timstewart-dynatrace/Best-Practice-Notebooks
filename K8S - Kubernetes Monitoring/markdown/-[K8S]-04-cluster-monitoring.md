@@ -1,6 +1,6 @@
 # K8S-04: Cluster Health Monitoring
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 4 of 14 | **Created:** January 2026 | **Last Updated:** 12/16/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 4 of 14 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Deep-Dive into Kubernetes Cluster Metrics
 Cluster health monitoring provides visibility into the infrastructure layer of Kubernetes: nodes, control plane, and cluster-wide resources. This notebook covers key metrics, thresholds, and DQL queries for proactive cluster management.
@@ -87,7 +87,7 @@ The connection is **disabled, not deleted**, and the change cuts two ways:
 
 Tenants still on an earlier version keep stale connections enabled until someone removes them.
 
-> <sub>**Sources:** [Getting started with Kubernetes experience (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/kubernetes-app/enable-k8s-experience) — *"Starting with ActiveGate version 1.335+, ActiveGate supports monitoring up to five CRs."*, [SaaS 1.336 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-336) — the HPA and cloud-configuration quotes, [SaaS 1.344 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-344) — the stale-connection quote, [Kubernetes app (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/kubernetes-app) — the Explorer Classic quote.</sub>
+> <sub>**Sources:** [Getting started with Kubernetes experience (DT docs)](https://docs.dynatrace.com/latest/observe/kubernetes-app/enable-k8s-experience) — *"Starting with ActiveGate version 1.335+, ActiveGate supports monitoring up to five CRs."*, [SaaS 1.336 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-336) — the HPA and cloud-configuration quotes, [SaaS 1.344 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-344) — the stale-connection quote, [Kubernetes app (DT docs)](https://docs.dynatrace.com/latest/observe/kubernetes-app) — the Explorer Classic quote.</sub>
 
 SaaS 1.344 also adds **cross-app navigation with context preservation**, so a jump from the Kubernetes app into another app (for example, into logs or a dashboard) carries the cluster/namespace context with it instead of dropping you at an unfiltered start.
 
@@ -537,9 +537,9 @@ Dynatrace ships Kubernetes anomaly detection as settings at five scopes — `bui
 For conditions the built-in settings do not cover, create a custom alert on a DQL query such as the § 2 node-conditions query. From SaaS 1.344 custom alerts live in **Settings**; before that, in the Anomaly Detection app (see K8S-07 § 7).
 
 > <sub>**Sources:**</sub>
-> - <sub>[Kubernetes node anomaly detection schema (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-anomaly-detection-kubernetes-node) — *"node is not ready for at least `samplePeriodInMinutes`"*.</sub>
-> - <sub>[SaaS 1.348 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"Rollout start: October 12, 2026"*; *"New environments created in Dynatrace version 1.348+ get these defaults automatically. Existing environments adopt them in Anomaly detection settings for Kubernetes by selecting Apply recommended values."*</sub>
-> - <sub>[Kubernetes alerting (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/kubernetes-app/reference/kubernetes-alerting) — *"Dynatrace provides ready-made alerts for common Kubernetes issues across clusters, nodes, namespaces, workloads, and persistent volume claims."*; *"they are not applied automatically — your current configuration isn't affected until you explicitly apply them"*; *"The following alerts are currently disabled and become enabled with Critical severity when you apply the recommended defaults. Review them before applying, since they'll start opening problems."*; *"Kubernetes alerts that previously raised a problem have been reclassified as warning signals."*</sub>
+> - <sub>[Kubernetes node anomaly detection schema (DT docs)](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-anomaly-detection-kubernetes-node) — *"node is not ready for at least `samplePeriodInMinutes`"*.</sub>
+> - <sub>[SaaS 1.348 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-348) — *"Rollout start: October 12, 2026"*; *"New environments created in Dynatrace version 1.348+ get these defaults automatically. Existing environments adopt them in Anomaly detection settings for Kubernetes by selecting Apply recommended values."*</sub>
+> - <sub>[Kubernetes alerting (DT docs)](https://docs.dynatrace.com/latest/observe/kubernetes-app/reference/kubernetes-alerting) — *"Dynatrace provides ready-made alerts for common Kubernetes issues across clusters, nodes, namespaces, workloads, and persistent volume claims."*; *"they are not applied automatically — your current configuration isn't affected until you explicitly apply them"*; *"The following alerts are currently disabled and become enabled with Critical severity when you apply the recommended defaults. Review them before applying, since they'll start opening problems."*; *"Kubernetes alerts that previously raised a problem have been reclassified as warning signals."*</sub>
 
 ## Next Steps
 
@@ -569,13 +569,13 @@ In this notebook, you learned:
 
 ## References
 
-- [Set up Dynatrace on Kubernetes (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s)
-- [How K8s monitoring works (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/how-it-works)
-- [Full observability deployment (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/full-stack-observability)
-- [Kubernetes app — clusters and workloads view (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/kubernetes-app)
-- [Davis Problems app (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app)
-- [smartscapeNodes command (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/smartscape-commands)
-- [Effective pod resources (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/kubernetes-app/reference/effective-pod-resources)
+- [Set up Dynatrace on Kubernetes (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s)
+- [How K8s monitoring works (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s/how-it-works)
+- [Full observability deployment (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s/deployment/full-stack-observability)
+- [Kubernetes app — clusters and workloads view (DT docs)](https://docs.dynatrace.com/latest/observe/kubernetes-app)
+- [Davis Problems app (DT docs)](https://docs.dynatrace.com/latest/intelligence/introduction-problems-app)
+- [smartscapeNodes command (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/smartscape-commands)
+- [Effective pod resources (DT docs)](https://docs.dynatrace.com/latest/observe/kubernetes-app/reference/effective-pod-resources)
 
 ---
 

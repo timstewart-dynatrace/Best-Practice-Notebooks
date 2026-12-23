@@ -1,6 +1,6 @@
 # BIZEV-02: Instrumentation
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 2 of 7 | **Created:** March 2026 | **Last Updated:** 12/19/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 2 of 7 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -122,7 +122,7 @@ For high-volume scenarios, send multiple events in a single request using `appli
 >
 > **Timestamps:** *"If the timestamp is provided, it must be no more than 10 minutes in the future and no more than 24 hours in the past. Business events with a timestamp outside this range are dropped."*
 >
-> <sub>**Sources:** [Ingest business events via API (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/bo-events-capturing-external-sources)</sub>
+> <sub>**Sources:** [Ingest business events via API (DT docs)](https://docs.dynatrace.com/latest/observe/business-events/bo-events-capturing/bo-events-capturing-external-sources)</sub>
 
 ```dql
 // Verify API-ingested events are arriving
@@ -328,14 +328,14 @@ In this notebook, you learned:
 
 ### References
 
-- [Environment API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api)
-- [Get business events via OneAgent (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/bo-events-capturing-oneagent) — *"OneAgent Full-Stack Monitoring mode is mandatory for the hosts in which you want to capture business events."*
-- [Get business events from web and mobile RUM (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/web-and-mobile-rum) — *"Business events are available for all Dynatrace RUM technologies (web RUM, mobile RUM, and OpenKit)."*
+- [Environment API (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2)
+- [Get business events via OneAgent (DT docs)](https://docs.dynatrace.com/latest/observe/business-events/bo-events-capturing/bo-events-capturing-oneagent) — *"OneAgent Full-Stack Monitoring mode is mandatory for the hosts in which you want to capture business events."*
+- [Get business events from web and mobile RUM (DT docs)](https://docs.dynatrace.com/latest/observe/business-events/bo-events-capturing/bo-events-capturing-rum) — *"Business events are available for all Dynatrace RUM technologies (web RUM, mobile RUM, and OpenKit)."*
 - [RUM JavaScript API — dynatrace (DT docs)](https://docs.dynatrace.com/javascriptapi/doc/types/dynatrace.html) — *"Business events are only supported on Dynatrace SaaS deployments currently."*
 - [Business event capture (DT docs)](https://docs.dynatrace.com/latest/observe/business-events/bo-events-capturing/bo-events-capturing-workflows-overview) — *"Generate business events from automated workflow tasks."*
-- [Get business events from logs and spans (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/bo-events-capturing-logs-and-spans) — *"When spans are captured by OneAgent, span-level request attributes are available and can be mapped as data fields."*
-- [DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/dql-matcher-in-openpipeline)
-- [OpenPipeline Processing](https://docs.dynatrace.com/docs/platform/openpipeline)
+- [Get business events from logs and spans (DT docs)](https://docs.dynatrace.com/latest/observe/business-events/bo-events-capturing/bo-events-capturing-logs-and-spans) — *"When spans are captured by OneAgent, span-level request attributes are available and can be mapped as data fields."*
+- [DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/dql-matcher-in-openpipeline)
+- [OpenPipeline Processing](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow)
 
 ---
 

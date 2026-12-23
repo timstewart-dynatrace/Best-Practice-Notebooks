@@ -1,6 +1,6 @@
 # SYNTH-06: Synthetic Analytics & Alerting
 
-> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 6 of 6 | **Created:** December 2025 | **Last Updated:** 12/17/2026
+> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 6 of 6 | **Created:** December 2025 | **Last Updated:** 12/22/2026
 
 ## Dashboards, SLOs, and Alerting Strategies
 This notebook covers advanced analytics for synthetic monitoring, including building dashboards, configuring SLOs, and implementing effective alerting strategies using the latest Dynatrace platform.
@@ -24,7 +24,7 @@ This notebook covers advanced analytics for synthetic monitoring, including buil
 ## Prerequisites
 
 - ✅ Access to a Dynatrace environment with Synthetic Monitoring
-- ✅ Permissions to run the DQL cells: `storage:events:read` (`dt.synthetic.events`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements))
+- ✅ Permissions to run the DQL cells: `storage:events:read` (`dt.synthetic.events`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements))
 - ✅ Completed SYNTH-01 through SYNTH-05
 - ✅ Active synthetic monitors generating data
 
@@ -57,7 +57,7 @@ This notebook covers advanced analytics for synthetic monitoring, including buil
 
 > **Note on the entity rows.** SaaS 1.344 (**staged tenant rollout from 07/29/2026**) makes `dt.smartscape.*` the primary entity surface for the Synthetic app. The classic tables above still return rows, but DQL queries against classic synthetic entities are documented as deprecated — *"They remain supported for as long as Dynatrace Classic is supported, so you can adopt the new model at your own pace."* Keep them as a fallback, not a target. Two mapping notes: the network-monitor node is `NETWORK_AVAILABILITY_MONITOR` (**not** `MULTIPROTOCOL_MONITOR`), and the classic step types (`synthetic_test_step`, `http_check_step`) map to their own `*_STEP` nodes. See SYNTH-01 § 4 for the full mapping table and FAQ-16 for migration mechanics.
 
-> <sub>**Sources:** [Synthetic monitors in Smartscape (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-smartscape).</sub>
+> <sub>**Sources:** [Synthetic monitors in Smartscape (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-smartscape).</sub>
 
 <a id="availability-analysis"></a>
 ## 2. Availability Analysis
@@ -78,7 +78,7 @@ Example SLA Targets:
 >
 > **Maintenance windows don't pause monitors (as of 12/2026).** Executions during a window still run, so they count against availability and the error budget. Dynatrace marks them with `maintenance.is_under_maintenance = true`. The availability and SLO queries below drop them with `filter not(coalesce(maintenance.is_under_maintenance, false))` after the retry filter; the `coalesce` keeps every execution outside a window, where the field is not set. This filter has not yet been observed on a flagged synthetic execution on the validation tenant, where no maintenance window covers a monitor. On unflagged data it changes nothing (same count before and after, checked 12/15/2026). Test it against one of your own windows before relying on it.
 
-> <sub>**Sources:** [synthetic batch and browser model (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/synthetic/batch) — *"execution.type MUST be one of the following"* (the list includes `re-run` and `standard`; the tenant returned `RE_RUN` / `STANDARD` for browser until 12/03/2026 and `re-run` / `standard` since, and `standard` for HTTP; read 12/08/2026); [Upgrade maintenance windows (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-digital-experience-monitoring/upgrade-synthetic-monitoring/upgrade-maintenance-windows) — *"A maintenance window doesn't yet pause monitor execution."*, *"Executions during the window are marked with maintenance.is_under_maintenance = true."* and *"You can also filter on maintenance.is_under_maintenance in your DQL queries."*; [Maintenance window lifecycle (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications/maintenance-windows/maintenance-windows-lifecycle) — *"improve reporting and availability calculations"*. **Dictionary:** `maintenance.is_under_maintenance` (`stable`), read 12/15/2026.</sub>
+> <sub>**Sources:** [synthetic batch and browser model (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/synthetic/batch) — *"execution.type MUST be one of the following"* (the list includes `re-run` and `standard`; the tenant returned `RE_RUN` / `STANDARD` for browser until 12/03/2026 and `re-run` / `standard` since, and `standard` for HTTP; read 12/08/2026); [Upgrade maintenance windows (DT docs)](https://docs.dynatrace.com/latest/best-practices/upgrade-digital-experience-monitoring/upgrade-synthetic-monitoring/upgrade-maintenance-windows) — *"A maintenance window doesn't yet pause monitor execution."*, *"Executions during the window are marked with maintenance.is_under_maintenance = true."* and *"You can also filter on maintenance.is_under_maintenance in your DQL queries."*; [Maintenance window lifecycle (DT docs)](https://docs.dynatrace.com/latest/operate/maintenance-windows/maintenance-windows-lifecycle) — *"improve reporting and availability calculations"*. **Dictionary:** `maintenance.is_under_maintenance` (`stable`), read 12/15/2026.</sub>
 
 ```dql
 // Overall synthetic availability (last 7 days)
@@ -434,7 +434,7 @@ fetch dt.synthetic.events, from: now() - 7d
 
 Synthetic outage handling has no separate alert-delay or auto-resolve-after-N-successes setting. Both outage types use the consecutive-failure count. A global outage problem fires when the monitor is *"unavailable at all configured locations"*; a local outage problem uses the minimum-locations setting above (*"you can specify the minimum number of locations that must be affected so the problem is generated"*); performance problems close once *"no performance threshold is violated in the five most recent executions"*. Browser monitors can also retry once: the option *"configures the monitor to avoid false positives by making one more execution after the first one failed"*.
 
-> <sub>**Sources:** [Synthetic alerting overview (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-alerting-overview-on-grail) — *"You can specify how many consecutive executions must fail so the problem is generated"*.</sub>
+> <sub>**Sources:** [Synthetic alerting overview (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-alerting-overview-on-grail) — *"You can specify how many consecutive executions must fail so the problem is generated"*.</sub>
 
 ```dql
 // Monitors with recent failures (potential outages)
@@ -503,7 +503,7 @@ fetch dt.synthetic.events, from: now() - 30m
 | **Failures Table** | Recent failures | Table |
 | **SLO Status** | Error budget | Gauge |
 
-> <sub>**Sources:** [Categorical chart (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar-categorical) — *"compare their aggregated values rather than see them over time"*; [Bar chart (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar) — *"When you want to show the frequency of a single or a few (2-3) different categories over time."*</sub>
+> <sub>**Sources:** [Categorical chart (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar-categorical) — *"compare their aggregated values rather than see them over time"*; [Bar chart (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar) — *"When you want to show the frequency of a single or a few (2-3) different categories over time."*</sub>
 
 ### Dashboard Layout
 
@@ -621,11 +621,11 @@ You have completed the Synthetic Monitoring Best Practices series:
 
 ## References
 
-- [Synthetic on Grail (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic)
-- [Synthetic alerting overview (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-alerting-overview-on-grail)
-- [Synthetic for Workflows (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-for-workflows)
-- [Service-level objectives (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives)
-- [Dashboards and notebooks (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks)
+- [Synthetic on Grail (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic)
+- [Synthetic alerting overview (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-alerting-overview-on-grail)
+- [Synthetic for Workflows (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-for-workflows)
+- [Service-level objectives (DT docs)](https://docs.dynatrace.com/latest/operate/service-level-objectives-overview)
+- [Dashboards and notebooks (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/differences-dashboards-notebooks)
 
 ---
 

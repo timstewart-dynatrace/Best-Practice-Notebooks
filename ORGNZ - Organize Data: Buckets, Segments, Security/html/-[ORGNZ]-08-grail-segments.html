@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ORGNZ-08: Grail Segments</h1>
 <blockquote>
-<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/18/2026</p>
+<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Grail segments</strong> are logical groupings of data that enable real-time filtering across massive datasets without creating thousands of individual rules. Segments bring business context to observability data and are consistently available across the Dynatrace platform.</p>
@@ -252,7 +252,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </blockquote>
 <blockquote>
 <p><strong>Performance benefit</strong>: Applying a segment also reduces the <strong>scanned bytes</strong> of your queries, compared with the same query run without a filter. A segment works by injecting filter conditions at query time, so it costs what the same filter written into the query costs: no more, and no less. Which filter it injects decides the saving. A segment on <code>dt.system.bucket</code> skips the other buckets entirely; a segment on a field such as <code>k8s.namespace.name</code> still reads every record in every bucket the query can reach. On a validation tenant (10/23/2026, a 15-minute window that scanned 731.8 MB unfiltered), a bucket filter for <code>easytrade</code> scanned 317.1 MB over 1.28M records, and a namespace filter returning the same rows scanned 419.4 MB over all 3.51M records. The saving matters most on high-volume buckets, where unfiltered queries might hit the default 500 GB scan limit (<code>scanLimitGBytes</code>).</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-queries">Segments in DQL queries (DT docs)</a> — <em>&quot;segments will directly impact how much data is scanned and returned for a given query&quot;</em>; segments act <em>&quot;injecting user-defined, preconfigured filter conditions.&quot;</em> <strong>Derived:</strong> a segment scans what its injected filter scans, so the bucket-versus-field difference is the measured one above.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/segments/concepts/segments-concepts-queries">Segments in DQL queries (DT docs)</a> — <em>&quot;segments will directly impact how much data is scanned and returned for a given query&quot;</em>; segments act <em>&quot;injecting user-defined, preconfigured filter conditions.&quot;</em> <strong>Derived:</strong> a segment scans what its injected filter scans, so the bucket-versus-field difference is the measured one above.</sub></p>
 </blockquote>
 <p><a id="segment-use-cases"></a></p>
 <h2>Segment Use Cases</h2>
@@ -394,7 +394,7 @@ Benefit: Focused production monitoring without dev/test noise
 <p>An asterisk may also follow a variable name in a starts-with condition — for example <code>foo = $bar*</code> — which is what makes variable-driven segments practical.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits">Segment limits (DT docs)</a> — <em>&quot;15,000 values in the variable dropdown (5 MB byte cap also applies)&quot;</em>; <em>&quot;Only operators <code>=</code>, and <code>in()</code> are supported.&quot;</em>; classic entities: <em>&quot;starts-with, contains, and ends-with are not supported&quot;</em>, <em>&quot;The only exception is entity.name, which supports starts-with&quot;</em>, <em>&quot;Other properties only support equals&quot;</em>. <a href="https://docs.dynatrace.com/docs/discover-dynatrace/get-started/dynatrace-ui/ui-filter-field">Filter field (DT docs)</a> — <code>in</code> <em>&quot;matches one or more values in a list of values&quot;</em>; <em>&quot;Wildcards are not supported within the in () operator.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/segments/reference/segments-reference-limits">Segment limits (DT docs)</a> — <em>&quot;15,000 values in the variable dropdown (5 MB byte cap also applies)&quot;</em>; <em>&quot;Only operators <code>=</code>, and <code>in()</code> are supported.&quot;</em>; classic entities: <em>&quot;starts-with, contains, and ends-with are not supported&quot;</em>, <em>&quot;The only exception is entity.name, which supports starts-with&quot;</em>, <em>&quot;Other properties only support equals&quot;</em>. <a href="https://docs.dynatrace.com/latest/adopt/dynatrace-ui/ui-filter-field">Filter field (DT docs)</a> — <code>in</code> <em>&quot;matches one or more values in a list of values&quot;</em>; <em>&quot;Wildcards are not supported within the in () operator.&quot;</em></sub></p>
 </blockquote>
 <p><a id="segment-design-patterns"></a></p>
 <h2>Segment Design Patterns</h2>
@@ -517,7 +517,7 @@ Benefit: Focused production monitoring without dev/test noise
 </table>
 <p><code>Data (all types)</code> is the recommended include for Smartscape nodes as well as signals, so the one condition covers logs, spans and the hosts themselves — no separate host-entity include.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/segments/getting-started/segments-getting-started-filter-smartscape-nodes">Filter Smartscape nodes with segments (DT docs)</a> — <em>&quot;you can filter monitored entities using the recommended Data (all types) include block or the type-specific include block for entities.&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags">Primary Grail fields and tags (DT docs)</a> — <em>&quot;Dynatrace automatically enriches them on all signals (logs, metrics, spans, events, and problems) and on all relevant Smartscape nodes, without any manual configuration&quot;</em>; <em>&quot;Primary Grail tags are customer-defined&quot;</em>; standard tags <em>&quot;are available only on the respective Smartscape node.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/segments/getting-started/segments-getting-started-filter-smartscape-nodes">Filter Smartscape nodes with segments (DT docs)</a> — <em>&quot;you can filter monitored entities using the recommended Data (all types) include block or the type-specific include block for entities.&quot;</em>; <a href="https://docs.dynatrace.com/latest/administer/tags/primary-tags">Primary Grail fields and tags (DT docs)</a> — <em>&quot;Dynatrace automatically enriches them on all signals (logs, metrics, spans, events, and problems) and on all relevant Smartscape nodes, without any manual configuration&quot;</em>; <em>&quot;Primary Grail tags are customer-defined&quot;</em>; standard tags <em>&quot;are available only on the respective Smartscape node.&quot;</em></sub></p>
 </blockquote>
 <p><a id="entity-relationship-strategies"></a></p>
 <h2>Entity Relationship Strategies</h2>
@@ -532,7 +532,7 @@ Benefit: Focused production monitoring without dev/test noise
 </ul>
 <p>Replace it the next time you edit the segment.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-includes">Include data in segments (DT docs)</a> — as quoted, <a href="https://docs.dynatrace.com/docs/observe/application-observability/services/segment-services">Use segments to scope Services and Smartscape apps (DT docs)</a> — <em>&quot;Do not use legacy dt.entity.</em> attributes in include blocks in your segments.&quot;*</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/segments/concepts/segments-concepts-includes">Include data in segments (DT docs)</a> — as quoted, <a href="https://docs.dynatrace.com/latest/observe/services/use-cases/segment-services">Use segments to scope Services and Smartscape apps (DT docs)</a> — <em>&quot;Do not use legacy dt.entity.</em> attributes in include blocks in your segments.&quot;*</sub></p>
 </blockquote>
 <p><a id="testing-segments"></a></p>
 <h2>Testing Segments</h2>
@@ -581,7 +581,7 @@ fetch logs, from:-1h
 </table>
 <p>Reference the field as <code>$&lt;field&gt;</code> rather than a literal, as the tutorial advises, so one segment covers every namespace (or region, host group or team).</p>
 <p><strong>Do not use <code>dt.entity.service</code>.</strong> The tutorial says so directly: <em>&quot;Do not use dt.entity.service in your segments. Instead, use dt.smartscape.service.&quot;</em> Legacy <code>dt.entity.*</code> attributes <em>&quot;might incorrectly filter the service list&quot;</em>. The classic-entity relationships under <strong>Classic entities (by type)</strong> don't help either: use the variable to derive service IDs instead.</p>
-<p><strong>The docs disagree on entity-ID variables.</strong> The general <a href="https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-variables">Variables in segments (DT docs)</a> page says <em>&quot;Avoid replicating entity lookups through segment variables filtering on entity IDs.&quot;</em> The services tutorial is newer (published 10/07/2026) and specific to services, and it documents this variable build, so this notebook follows it for services. For other entity types, follow the general advice.</p>
+<p><strong>The docs disagree on entity-ID variables.</strong> The general <a href="https://docs.dynatrace.com/latest/administer/segments/concepts/segments-concepts-variables">Variables in segments (DT docs)</a> page says <em>&quot;Avoid replicating entity lookups through segment variables filtering on entity IDs.&quot;</em> The services tutorial is newer (published 10/07/2026) and specific to services, and it documents this variable build, so this notebook follows it for services. For other entity types, follow the general advice.</p>
 <pre><code class="language-dql">// Segment variable definition: services per Kubernetes namespace.
 // Adapted from the Dynatrace Services-and-Smartscape segment tutorial (its example uses aws.region).
 // The isNotNull(dt.smartscape.service) guard is an addition: without it the collected list
@@ -604,9 +604,9 @@ metrics
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/observe/application-observability/services/segment-services">Use segments to scope Services and Smartscape apps (DT docs)</a> — published 10/07/2026; all quotes above except the Variables quote</sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-variables">Variables in segments (DT docs)</a> — <em>&quot;Avoid replicating entity lookups through segment variables filtering on entity IDs.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/manage/segments/getting-started/segments-getting-started-filter-smartscape-nodes">Filter Smartscape nodes with segments (DT docs)</a> — the <code>Entities</code> include block, <em>More &gt; Entities</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/observe/services/use-cases/segment-services">Use segments to scope Services and Smartscape apps (DT docs)</a> — published 10/07/2026; all quotes above except the Variables quote</sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/administer/segments/concepts/segments-concepts-variables">Variables in segments (DT docs)</a> — <em>&quot;Avoid replicating entity lookups through segment variables filtering on entity IDs.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/administer/segments/getting-started/segments-getting-started-filter-smartscape-nodes">Filter Smartscape nodes with segments (DT docs)</a> — the <code>Entities</code> include block, <em>More &gt; Entities</em></sub></li>
 <li><sub><strong>Derived:</strong> the services tutorial is newer and more specific, so it is followed for services; the general advice applies to other entity types</sub></li>
 </ul>
 </blockquote>
@@ -693,7 +693,7 @@ fetch dt.system.buckets
 <p>This lets users pick a bucket from a dropdown in Dashboards or Notebooks without changing the underlying DQL query — useful for security reviews (pick the <code>audit_logs</code> bucket) or cost analysis (pick a specific team bucket).</p>
 <blockquote>
 <p><strong>Performance benefit:</strong> a bucket segment skips the other buckets, so it scans what <code>bucket:{...}</code> scans. That is less than an unscoped query, and Log query consumption is billed per GiB scanned. It is no cheaper than writing the same bucket filter into the query yourself.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/segments/use-cases/segments-use-cases-logs-by-bucket">Segment logs by bucket (DT docs)</a> — <em>&quot;Configure a segment to function as a convenient filter for logs by Grail buckets to optimize query performance and license consumption.&quot;</em> <a href="https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption">Log Management &amp; Analytics consumption (DT docs)</a> — <em>&quot;Query: GiB scanned during DQL query execution&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/segments/use-cases/segments-use-cases-logs-by-bucket">Segment logs by bucket (DT docs)</a> — <em>&quot;Configure a segment to function as a convenient filter for logs by Grail buckets to optimize query performance and license consumption.&quot;</em> <a href="https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption">Log Management &amp; Analytics consumption (DT docs)</a> — <em>&quot;Query: GiB scanned during DQL query execution&quot;</em></sub></p>
 </blockquote>
 <h2>Next Steps</h2>
 <p>Continue with the ORGNZ series:</p>
@@ -703,15 +703,15 @@ fetch dt.system.buckets
 </ul>
 <h2>References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/manage/segments">Grail Segments</a></li>
-<li><a href="https://docs.dynatrace.com/docs/discover-dynatrace/get-started/dynatrace-ui/ui-filter-field">Filter field (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/smartscape">Smartscape topology and entities (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/segments/getting-started/segments-getting-started-filter-smartscape-nodes">Filter Smartscape nodes with segments (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-includes">Include data in segments (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/observe/application-observability/services/segment-services">Use segments to scope Services and Smartscape apps (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/segments/use-cases/segments-use-cases-logs-by-bucket">Segment logs by bucket (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits">Segment Limits</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/segments/getting-started/segments-getting-started-analyze-monitoring-data">Configure custom filter segments — get started (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/segments">Grail Segments</a></li>
+<li><a href="https://docs.dynatrace.com/latest/adopt/dynatrace-ui/ui-filter-field">Filter field (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/smartscape">Smartscape topology and entities (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/segments/getting-started/segments-getting-started-filter-smartscape-nodes">Filter Smartscape nodes with segments (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/segments/concepts/segments-concepts-includes">Include data in segments (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/observe/services/use-cases/segment-services">Use segments to scope Services and Smartscape apps (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/segments/use-cases/segments-use-cases-logs-by-bucket">Segment logs by bucket (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/segments/reference/segments-reference-limits">Segment Limits</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/segments/getting-started/segments-getting-started-analyze-monitoring-data">Configure custom filter segments — get started (DT docs)</a></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from Dynatrace documentation and enterprise best practices. It is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

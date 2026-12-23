@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DBMON-02: SQL Database Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
+<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook focuses on monitoring relational SQL databases with Dynatrace. You will learn how to analyze query performance for PostgreSQL, MySQL, Microsoft SQL Server, and Oracle databases. We cover slow query detection, operation-level breakdowns, connection monitoring, and response time analysis using distributed trace spans.</p>
@@ -380,7 +380,7 @@ fetch spans, from:-1h
 <p>Connection pool exhaustion is a common source of application errors. While Dynatrace does not directly expose connection pool counters through spans, you can infer connection pressure by analyzing database call volume per service and error patterns (call counts are not concurrency — pool counters come from runtime metrics, see DBMON-05 § 5).</p>
 <p>Services also record this call volume as a metric, kept for the full metric retention period rather than your span retention: the docs say to <em>&quot;Use the dt.service.database.query.count metric to analyze the query volume of your services&quot;</em>. <strong>DBMON-06</strong> § 2 charts it and explains what it counts.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/application-observability/services/services-database-monitoring">Database query monitoring in Services (DT docs)</a> — <em>&quot;Use the dt.service.database.query.count metric to analyze the query volume of your services&quot;</em> and <em>&quot;They are stored in Grail and queryable with DQL over the full retention period.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/services/services-database-monitoring">Database query monitoring in Services (DT docs)</a> — <em>&quot;Use the dt.service.database.query.count metric to analyze the query volume of your services&quot;</em> and <em>&quot;They are stored in Grail and queryable with DQL over the full retention period.&quot;</em></sub></p>
 </blockquote>
 <pre><code class="language-dql">// dt.service.name: dt.entity.service is deprecated in the semantic dictionary (dt.service.name is stable).
 // Database calls per service — identify which services make the most DB calls
@@ -471,7 +471,7 @@ fetch spans, from:-6h
 </table>
 <p>Deployment notes that matter:</p>
 <ul>
-<li><strong>Always On clusters need two monitoring configurations</strong> — the Always On feature set pointed at <strong>primary replicas only</strong>, everything else at all instances. Mixing primaries and secondaries in one Always On config duplicates metrics (<a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases/extensions/microsoft-sql-server-2">Microsoft SQL Server extension (DT docs)</a>: <em>&quot;Don't enable the &quot;Always On&quot; feature set on both the primary and the secondary replica in the same cluster.&quot;</em>).</li>
+<li><strong>Always On clusters need two monitoring configurations</strong> — the Always On feature set pointed at <strong>primary replicas only</strong>, everything else at all instances. Mixing primaries and secondaries in one Always On config duplicates metrics (<a href="https://docs.dynatrace.com/latest/observe/databases/extensions/microsoft-sql-server-2">Microsoft SQL Server extension (DT docs)</a>: <em>&quot;Don't enable the &quot;Always On&quot; feature set on both the primary and the secondary replica in the same cluster.&quot;</em>).</li>
 <li><strong>Job outcomes arrive as log streams, not metrics</strong> — alert with a DQL log alert or an OpenPipeline log-to-metric rule; the failure text is queryable in Grail.</li>
 <li>Logs from official database extensions land in the dedicated <code>default_database_monitoring</code> Grail bucket (see DBMON-01 §6).</li>
 <li><strong>Check the extension version's requirements before you create or upgrade a monitoring configuration.</strong> The extension page lists them per version under <em>Breaking changes</em>, for example <em>&quot;v3.1.2 : Requires Dynatrace version 1.338+ and EEC version 1.337+.&quot;</em> The same entry warns: <em>&quot;Most monitoring configurations need to be recreated, and existing feature set selections should be reviewed so the same insights remain enabled.&quot;</em></li>
@@ -480,7 +480,7 @@ fetch spans, from:-6h
 <p>For the full decision framework — mapping a homegrown script/Telegraf monitor estate onto the extension, the honest gaps, and the migration sequence — see <strong>FAQ-14: Should I Replace My Custom SQL Server Monitoring Scripts with the Dynatrace Extension?</strong></p>
 <p>Blocked processes from the engine's point of view — the signal caller-side spans can only infer from slow response times:</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases/extensions/microsoft-sql-server-2">Microsoft SQL Server extension (DT docs)</a> — feature sets, the <code>sql-server.*</code> metric keys, the jobs-as-log-streams model, the Always On two-configuration rule and the per-version requirements under <em>Breaking changes</em> (re-read 11/27/2026), <a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases/extensions/microsoft-sql-server-local">Microsoft SQL Server local extension (DT docs)</a> — the OneAgent-host variant, <a href="https://docs.dynatrace.com/docs/ingest-from/extensions">Extensions (DT docs)</a> — the framework these run on. Read at source 08/27/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/databases/extensions/microsoft-sql-server-2">Microsoft SQL Server extension (DT docs)</a> — feature sets, the <code>sql-server.*</code> metric keys, the jobs-as-log-streams model, the Always On two-configuration rule and the per-version requirements under <em>Breaking changes</em> (re-read 11/27/2026), <a href="https://docs.dynatrace.com/latest/observe/databases/extensions/microsoft-sql-server-local">Microsoft SQL Server local extension (DT docs)</a> — the OneAgent-host variant, <a href="https://docs.dynatrace.com/latest/ingest/extensions">Extensions (DT docs)</a> — the framework these run on. Read at source 08/27/2026.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// SQL Server engine blocking — from the ActiveGate extension (Default feature set)
 //

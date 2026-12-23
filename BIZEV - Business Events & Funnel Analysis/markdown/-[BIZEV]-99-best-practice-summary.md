@@ -1,6 +1,6 @@
 # BIZEV-99: Best Practice Summary
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/19/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -46,7 +46,7 @@ This notebook consolidates every actionable best practice from the BIZEV series 
 | 7 | Use consistent field types across all events | Keep each field's type the same on every event (a number is never sent as a string). The ingest API stores JSON numbers as double, so declare numeric fields as double, not integer, when you process them | Recommended | Schema |
 | 8 | Never confuse `bizevents` with `events` | `bizevents` = business transactions; `events` = infrastructure/operational signals | Critical | Data Source |
 
-> <sub>**Sources:** [bo-events-capturing-external-sources (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/bo-events-capturing-external-sources) — *"Converts JSON numbers into double."* (row 7)</sub>
+> <sub>**Sources:** [bo-events-capturing-external-sources (DT docs)](https://docs.dynatrace.com/latest/observe/business-events/bo-events-capturing/bo-events-capturing-external-sources) — *"Converts JSON numbers into double."* (row 7)</sub>
 
 <a id="ingestion-and-instrumentation"></a>
 
@@ -168,7 +168,7 @@ This notebook consolidates every actionable best practice from the BIZEV series 
 | 77 | Use `countDistinctExact` only when you need an exact count | `countDistinct` is an alias for `countDistinctApprox`; both are stochastic estimates. `countDistinctExact` is exact but fails the query above 1M distinct values | Recommended | Performance |
 | 78 | Target specific Grail buckets when possible | `fetch bizevents, bucket:{"my_bizevents_*"}` to reduce scan volume | Optional | Performance |
 
-> <sub>**Sources:** [aggregation-functions (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/functions/aggregation-functions) — row 77: `countDistinct` *"is an alias for the countDistinctApprox function"*; `countDistinctExact` *"counts up to 1M distinct values and if exceeded the query will fail"*.</sub>
+> <sub>**Sources:** [aggregation-functions (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/functions/aggregation-functions) — row 77: `countDistinct` *"is an alias for the countDistinctApprox function"*; `countDistinctExact` *"counts up to 1M distinct values and if exceeded the query will fail"*.</sub>
 
 <a id="sla-and-slo-tracking"></a>
 

@@ -1,6 +1,6 @@
 # WEBRUM-08: Dashboards and Alerting
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 8 of 10 | **Created:** March 2026 | **Last Updated:** 12/21/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 8 of 10 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -118,11 +118,11 @@ The threshold T is configurable per application. Common defaults:
 
 > **Experience score on the latest Dynatrace (SaaS 1.348, rollout from 10/12/2026, staged).** SaaS 1.348 adds an Apdex-based score on Grail. Each scored `user.events` record gets an `experience.level` (satisfied, tolerating or frustrated) and an `experience.weight`. These combine into `experience.score`, from 0 to 1, per frontend and per session. By default the classification uses user-action duration, and you can change it in OpenPipeline. On the validation tenant (24 h, 11/11/2026) none of 3,271 synthetic sessions carried a score. The Semantic Dictionary documents `experience.score` (`experimental`) on user sessions and `experience.level` / `experience.weight` (`stable`) on user actions; the validation tenant's own dictionary did not list them yet (12/13/2026). Until the score reaches your tenant, the DQL Apdex below is the working path. WEBRUM-09 maps the classic `userExperienceScore` to it.
 >
-> <sub>**Sources:** [What's new in SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"Experience Score is a new 0-1 score that reflects how good the users' experience with your frontend and session was."*, *"By default, this classification applies to user actions based on their duration, but it can be changed, extended, or replaced through OpenPipeline."*; re-read 11/11/2026. [User sessions — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-sessions) — *"Weighted average Experience Score for the user session"*; [User actions — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events/user-actions) — *"The user experience level of an event."*; both re-read 12/13/2026. **Dictionary:** no `experience.*` row on the validation tenant, read 12/13/2026 (control: `characteristics.has_user_action` returned `stable`).</sub>
+> <sub>**Sources:** [What's new in SaaS 1.348 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-348) — *"Experience Score is a new 0-1 score that reflects how good the users' experience with your frontend and session was."*, *"By default, this classification applies to user actions based on their duration, but it can be changed, extended, or replaced through OpenPipeline."*; re-read 11/11/2026. [User sessions — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-sessions) — *"Weighted average Experience Score for the user session"*; [User actions — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events-user-actions) — *"The user experience level of an event."*; both re-read 12/13/2026. **Dictionary:** no `experience.*` row on the validation tenant, read 12/13/2026 (control: `characteristics.has_user_action` returned `stable`).</sub>
 
 **Classify page loads on navigation events.** The Apdex, SLA and page-load alert queries below read `performance.load_event_end` on events with `characteristics.has_w3c_navigation_timings == true` — the field and filter Dynatrace's own page-load query uses. A page summary's `duration` is how long the page was open, not how long it took to load: a page summary covers the page instance until *"the next document request starts or when the tab is closed"*. Apdex built on it scores reading time. On the synthetic-only validation tenant (24 h, 10/05/2026) the same T = 3 s Apdex read 0.99 on load time and 0.32 on page-summary duration. The Apdex queries below classify by load time only, so a page load that failed is scored by its load time rather than counted as Frustrated as the table above describes.
 
-> <sub>**Sources:** [Monitor web performance with DQL (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/analyze-and-alert/rum-dql-web-performance) — *"Load event end measures the time from navigation start to the completion of the browser's load event."*; [Navigation-related events — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events/navigation-related) — *"A page instance begins with each hard navigation and ends when the next document request starts or when the tab is closed."*</sub>
+> <sub>**Sources:** [Monitor web performance with DQL (DT docs)](https://docs.dynatrace.com/latest/observe/digital-experience/analyze-and-alert/rum-dql-web-performance) — *"Load event end measures the time from navigation start to the completion of the browser's load event."*; [Navigation-related events — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events-navigation-related) — *"A page instance begins with each hard navigation and ends when the next document request starts or when the tab is closed."*</sub>
 
 ```dql
 // Page-load time corrected 10/05/2026: performance.load_event_end on navigation events
@@ -195,7 +195,7 @@ Operations teams need real-time visibility into errors, performance anomalies, a
 
 > **Synthetic and bot traffic.** The two error queries below count every user event, including synthetic monitors and bots (`dt.rum.user_type` = `synthetic` / `robot`). To limit them to real users, add `| filter dt.rum.user_type == "real_user"` after the `fetch`. The performance SLA query already keeps real users only.
 >
-> <sub>**Sources:** [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events) — *"The user event was produced by a bot user."*, *"The user event was produced by a synthetic test."*</sub>
+> <sub>**Sources:** [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events) — *"The user event was produced by a bot user."*, *"The user event was produced by a synthetic test."*</sub>
 
 ```dql
 // Error / navigation vocabulary corrected 08/12/2026 (New RUM):
@@ -267,7 +267,7 @@ Effective RUM alerting requires the right balance — too sensitive triggers ale
 
 > **Where detectors are created (SaaS 1.344).** *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings. Because Anomaly Detection is deprecated, we highly recommend that you use Settings to access your existing configurations and create new ones."* SaaS 1.344 began a staged tenant rollout on 07/29/2026 — check your tenant's version before following either path. On earlier versions the **Anomaly Detection** app is where custom alerts are created, and the modern path above is built there.
 
-> <sub>**Sources:** [Anomaly Detection (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app) — *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings."*</sub>
+> <sub>**Sources:** [Anomaly Detection (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app) — *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings."*</sub>
 
 **Legacy path — metric events:** the classic surface below still works and is what most existing RUM alerting uses, but `builtin:anomaly-detection.metric-events` is on Dynatrace's list of Settings schemas removed in Latest Dynatrace (the *Check your upgrade readiness* dashboard also flagged it **Blocked at upgrade** on a tenant observed 07/31/2026), and the `builtin:apps.web.*` metric keys it alerts on are Metrics Classic keys that **DQL cannot query** (**FAQ-11** § 3.1). Both facts point the same way: do not author new RUM alerting here.
 
@@ -282,7 +282,7 @@ Configure the legacy path via:
 | **Violating samples** | for example 5 of the 15 |
 | **Threshold type** | Static (metric key events, as in the example above, support only static thresholds); auto-adaptive or seasonal baselines need a metric selector event |
 
-> <sub>**Sources:** [Metric key events (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection-classic/metric-events/metric-key-events) — *"Sliding window : The number of one-minute samples that form the sliding evaluation window."* and *"For metric key queries, only static thresholds are available."*, [Metric events (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection-classic/metric-events) — *"Auto-adaptive thresholds and seasonal baselining are available only for metric selector events."*, [Settings 2.0 schemas removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas) — lists `builtin:anomaly-detection.metric-events`; *"None of the schemas on this page are visible in Latest Dynatrace."*</sub>
+> <sub>**Sources:** [Metric key events (DT docs)](https://docs.dynatrace.com/classic/intelligence/metric-events/metric-key-events) — *"Sliding window : The number of one-minute samples that form the sliding evaluation window."* and *"For metric key queries, only static thresholds are available."*, [Metric events (DT docs)](https://docs.dynatrace.com/classic/intelligence/metric-events) — *"Auto-adaptive thresholds and seasonal baselining are available only for metric selector events."*, [Settings 2.0 schemas removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/removed-schemas) — lists `builtin:anomaly-detection.metric-events`; *"None of the schemas on this page are visible in Latest Dynatrace."*</sub>
 
 <a id="error-alerts"></a>
 
@@ -425,9 +425,9 @@ In this notebook, we covered:
 ### References
 
 - [Apdex Standard](https://www.apdex.org/)
-- [Dynatrace RUM Dashboards](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/web-applications/analyze-and-use)
-- [Metric Events for Alerting](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection-classic/metric-events)
-- [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events) — *"Used for internal optimization when storing the data and not intended for query usage."*
+- [Dynatrace RUM Dashboards](https://docs.dynatrace.com/classic/observe/rum/analyze)
+- [Metric Events for Alerting](https://docs.dynatrace.com/classic/intelligence/metric-events)
+- [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events) — *"Used for internal optimization when storing the data and not intended for query usage."*
 
 ---
 

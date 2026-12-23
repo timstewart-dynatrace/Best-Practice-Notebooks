@@ -1,6 +1,6 @@
 # AIOPS-02: Anomaly Detection
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 2 of 8 | **Created:** May 2026 | **Last Updated:** 12/19/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 2 of 8 | **Created:** May 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -50,7 +50,7 @@ For environments where SVG doesn't render
 | **MCP** | Dynatrace MCP server (for AIOPS-04 / AIOPS-06 integration); four of the five analyzers also run from the Davis AI panel in Notebooks and Dashboards (§7) |
 | **Optional** | Monaco / Terraform for config-as-code (see AUTOM-03 / AUTOM-04) |
 
-> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — *"storage:metrics:read Grants permission to read timeseries from the metrics-table"* and *"storage:logs:read Grants permission to read records from the logs-table"*</sub>
+> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — *"storage:metrics:read Grants permission to read timeseries from the metrics-table"* and *"storage:logs:read Grants permission to read records from the logs-table"*</sub>
 
 <a id="mechanisms"></a>
 ## 1. The Five Detection Mechanisms
@@ -84,7 +84,7 @@ Davis builds baselines per-dimension automatically — per region, per browser, 
 
 **How much history before you can trust it.** Auto-adaptive detection calculates its threshold from a trailing **7-day** reference window; seasonal baseline uses a trailing **14-day** window. A service that was just deployed, or whose traffic pattern just changed, won't have a representative auto-adaptive baseline for about a week, and won't have enough history to distinguish weekday from weekend behavior for about two — a detector built on either mechanism before then is judging against an incomplete picture, not a wrong one.
 
-> <sub>**Sources:** [Auto-adaptive thresholds for anomaly detection (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/auto-adaptive-threshold), [Seasonal baseline (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/reference/ai-models/seasonal-baseline), [Adjust the sensitivity of anomaly detection for services (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/adjust-sensitivity-anomaly-detection/adjust-sensitivity-services), [Automated multidimensional baselining (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/automated-multidimensional-baselining) (§1.4) — *"Dynatrace AI will identify baselines for the combinations of each user action with each geolocation"*, *"each geolocation is combined with the browser type and each browser type in turn is combined with the operating system"*.</sub>
+> <sub>**Sources:** [Auto-adaptive thresholds for anomaly detection (DT docs)](https://docs.dynatrace.com/latest/intelligence/auto-adaptive-threshold), [Seasonal baseline (DT docs)](https://docs.dynatrace.com/latest/intelligence/ai-models/seasonal-baseline), [Adjust the sensitivity of anomaly detection for services (DT docs)](https://docs.dynatrace.com/latest/intelligence/adjust-sensitivity-anomaly-detection/adjust-sensitivity-services), [Automated multidimensional baselining (DT docs)](https://docs.dynatrace.com/latest/intelligence/automated-multidimensional-baselining) (§1.4) — *"Dynatrace AI will identify baselines for the combinations of each user action with each geolocation"*, *"each geolocation is combined with the browser type and each browser type in turn is combined with the operating system"*.</sub>
 
 <a id="picking"></a>
 ## 2. Picking the Right Detector
@@ -113,7 +113,7 @@ Three places to configure detection — pick one per environment, not one per de
 
 > **Custom alerts move to Settings (SaaS 1.344).** *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings. Because Anomaly Detection is deprecated, we highly recommend that you use Settings to access your existing configurations and create new ones."* SaaS 1.344 rolls out to tenants in stages — check your tenant's version before following either path. On earlier versions the **Anomaly Detection** app is where custom alerts are created, and the app-based build in § 4 and § 5 is the working path there.
 
-> <sub>**Sources:** [Anomaly Detection (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app) — *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings."*</sub>
+> <sub>**Sources:** [Anomaly Detection (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app) — *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings."*</sub>
 
 Production teams should converge on config-as-code. The app is the right place to *discover* what to alert on — but the moment a detector matters in production, it should live in source control. See **AUTOM-03** (Monaco) and **AUTOM-04** (Terraform) for the patterns.
 
@@ -213,7 +213,7 @@ Alongside the analyzer, the custom-alert editor offers **Set scope** (Simple or 
 
 When the detector fires it emits a Davis event whose shape *you* define: an event **name** and **description** (both support `{dims:...}` placeholders that interpolate the breaching dimensions), an event **type** (`CUSTOM_ALERT`, `ERROR_EVENT`, `PERFORMANCE_EVENT`, …), and **properties** — key/value pairs such as team, area, or service.
 
-**Keep personal data out of placeholders.** The documentation warns that placeholders such as `{dims}` *"inject dimension values directly from your DQL query result into the event title and description"*, and that *"Since events can be forwarded to third-party notification channels, such as email or Slack integrations, we highly recommend avoiding placeholders that reference PII-containing fields."* Its remedy is in the query: *"exclude sensitive fields from your DQL query before they are added to the event template. You can do so by adding fieldsRemove or fieldsKeep commands to your query."* ([Anomaly detection configuration (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-configuration))
+**Keep personal data out of placeholders.** The documentation warns that placeholders such as `{dims}` *"inject dimension values directly from your DQL query result into the event title and description"*, and that *"Since events can be forwarded to third-party notification channels, such as email or Slack integrations, we highly recommend avoiding placeholders that reference PII-containing fields."* Its remedy is in the query: *"exclude sensitive fields from your DQL query before they are added to the event template. You can do so by adding fieldsRemove or fieldsKeep commands to your query."* ([Anomaly detection configuration (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-configuration))
 
 Those properties are the metadata a downstream workflow filters on. **Enrich here or you cannot route later** — a detector that fires a bare event with no team/area property forces every workflow to re-derive ownership from the affected entity. Spend the effort in the template. Prefer primary Grail tags, which are copied onto the problem record, and ownership tags on the affected entity over free-form properties (ALERT-01 §4, FAQ-21).
 
@@ -249,13 +249,13 @@ Three checks, run before a detector leaves the notebook-as-scratchpad stage — 
 None of these three are analyzer tuning — they're structural, and a mistuned analyzer sitting on a structurally broken detector still fires wrong.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Anomaly detection configuration (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-configuration)</sub>
-> - <sub>[Configure a simple custom alert (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app/configure-a-simple-ad) — *"Go to Settings > Analyze and alert > Alerts > All alerts . Select Custom alerts ."*</sub>
-> - <sub>[Set up anomaly detectors via API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/set-up-anomaly-detectors-via-api) — *"a value outside of either upper or lower threshold. Available for auto-adaptive and seasonal baselining models"*</sub>
-> - <sub>[Avoid overalerting (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/avoid-overalerting) — *"Both event types have the lowest severity level–SEV-5."*; *"make sure to set the dt.smartscape_source.id field to an existing Smartscape entity ID, like a host or service entity ID rather than an arbitrary string"*</sub>
-> - <sub>[Ingest an event — POST /api/v2/events/ingest (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/events-v2/post-event) — *"If not set, the event is associated with the environment"* (scoped to events posted through this API)</sub>
-> - <sub>[What's new in Dynatrace SaaS 1.344 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-344)</sub>
-> - <sub>[Standardized event severity (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications/standardized-event-severity) — *"they don't raise problems on their own"* (Warning and Informational events)</sub>
+> - <sub>[Anomaly detection configuration (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-configuration)</sub>
+> - <sub>[Configure a simple custom alert (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app/configure-a-simple-ad) — *"Go to Settings > Analyze and alert > Alerts > All alerts . Select Custom alerts ."*</sub>
+> - <sub>[Set up anomaly detectors via API (DT docs)](https://docs.dynatrace.com/latest/intelligence/set-up-anomaly-detectors-via-api) — *"a value outside of either upper or lower threshold. Available for auto-adaptive and seasonal baselining models"*</sub>
+> - <sub>[Avoid overalerting (DT docs)](https://docs.dynatrace.com/latest/best-practices/intelligence/avoid-overalerting) — *"Both event types have the lowest severity level–SEV-5."*; *"make sure to set the dt.smartscape_source.id field to an existing Smartscape entity ID, like a host or service entity ID rather than an arbitrary string"*</sub>
+> - <sub>[Ingest an event — POST /api/v2/events/ingest (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/events/events-ingest-post) — *"If not set, the event is associated with the environment"* (scoped to events posted through this API)</sub>
+> - <sub>[What's new in Dynatrace SaaS 1.344 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-344)</sub>
+> - <sub>[Standardized event severity (DT docs)](https://docs.dynatrace.com/latest/operate/standardized-event-severity) — *"they don't raise problems on their own"* (Warning and Informational events)</sub>
 
 <a id="dql-alerts"></a>
 ## 5. Custom Alerts via DQL
@@ -286,7 +286,7 @@ timeseries {
 - Element-wise array operations on timeseries: `failures[] / total[]` returns an array. Keep the series as an array for a detector — `arrayAvg` + `filter` is an ad-hoc notebook check, not a detector query.
 - Use `default:0` on sparse counters so zero-failure intervals count as 0, not null. Without it, an average over the array covers only the minutes that had failures and overstates the rate.
 
-> <sub>**Sources:** [Anomaly Detection DQL writing guide (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app/anomaly-detection-dql-best-practice) — *"Don't use from: and to: when creating a DQL query for the custom alert. Otherwise, you'll get failures whenever the custom alert tries to execute your query"*.</sub>
+> <sub>**Sources:** [Anomaly Detection DQL writing guide (DT docs)](https://docs.dynatrace.com/latest/best-practices/intelligence/anomaly-detection-dql-best-practice) — *"Don't use from: and to: when creating a DQL query for the custom alert. Otherwise, you'll get failures whenever the custom alert tries to execute your query"*.</sub>
 
 <a id="schemas"></a>
 ## 6. Metric Events and Settings 2.0 Schemas
@@ -307,11 +307,11 @@ That reverses the older advice in this section. A metric event is still the ligh
 The Davis detector remains a first-class config-as-code target: provision it with Monaco or Terraform exactly as in **AUTOM-03 (Monaco) / AUTOM-04 (Terraform)**, with the schema name as the `--settings-schema` / resource selector. Check any schema's status in AUTOM-02's catalog before building a long-lived project around it.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Metric events (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection-classic/metric-events)</sub>
-> - <sub>[Anomaly detection configuration (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-configuration)</sub>
-> - <sub>[Upgrade metric alerting (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/metric-alerting) — *"Only metric selectors are available to transform."* and *"the check can't detect whether the data from the metric is available or the necessary tags are present"*</sub>
-> - <sub>[Settings 2.0 schemas removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas) — lists `builtin:anomaly-detection.metric-events`; *"None of the schemas on this page are visible in Latest Dynatrace."*</sub>
-> - <sub>[Configure a simple custom alert (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app/configure-a-simple-ad) — *"Management zones aren't supported in Anomaly Detection and will be lost after transforming metric events."*, *"The converted metric event is automatically disabled, and the newly created configuration is active instead."*</sub>
+> - <sub>[Metric events (DT docs)](https://docs.dynatrace.com/classic/intelligence/metric-events)</sub>
+> - <sub>[Anomaly detection configuration (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-configuration)</sub>
+> - <sub>[Upgrade metric alerting (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/metric-alerting) — *"Only metric selectors are available to transform."* and *"the check can't detect whether the data from the metric is available or the necessary tags are present"*</sub>
+> - <sub>[Settings 2.0 schemas removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/removed-schemas) — lists `builtin:anomaly-detection.metric-events`; *"None of the schemas on this page are visible in Latest Dynatrace."*</sub>
+> - <sub>[Configure a simple custom alert (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app/configure-a-simple-ad) — *"Management zones aren't supported in Anomaly Detection and will be lost after transforming metric events."*, *"The converted metric event is automatically disabled, and the newly created configuration is active instead."*</sub>
 > - <sub>**Derived:** a zone-scoped metric event widens to the whole environment on transform unless a segment is set — combines the two custom-alert quotes</sub>
 
 <a id="analyzers"></a>
@@ -331,7 +331,7 @@ The Dynatrace MCP server exposes Davis analyzers as callable tools. Useful when 
 
 **In the UI**, four of the five run from the **Davis AI** panel of a DQL or metrics section in Notebooks or Dashboards — static threshold, auto-adaptive threshold, seasonal baseline and forecast: *"On the Davis AI panel, set Analyzers to the analyzer you want to use, and then configure the analyzer."* The Notebooks page names no GUI surface for novelty detection, so use the MCP tool for it. A detector you want to keep is saved as a custom alert — in Settings from SaaS 1.344 (staged tenant rollout), in the Anomaly Detection app on earlier versions (§ 3). The MCP tools are the same analyzers accessed programmatically.
 
-> <sub>**Sources:** [Notebooks (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/notebooks) — *"On the Davis AI panel, set Analyzers to the analyzer you want to use, and then configure the analyzer."*</sub>
+> <sub>**Sources:** [Notebooks (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/notebooks) — *"On the Davis AI panel, set Analyzers to the analyzer you want to use, and then configure the analyzer."*</sub>
 
 <a id="volume"></a>
 ## 8. Anomaly Volume in Your Tenant
@@ -353,7 +353,7 @@ fetch dt.davis.problems, from:-7d
 | sort count desc
 ```
 
-**Reading the result:** A high `CUSTOM_ALERT` count means custom alerts are firing: from your anomaly detectors (`event.provider == "METRIC_EVENTS"`, `dt.settings.schema_id == "builtin:davis.anomaly-detectors"`), from events posted with type `CUSTOM_ALERT` through the Events API (`event.provider == "EVENTS_REST_API_INGEST"`; [post-event (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/events-v2/post-event)), or from Davis events extracted in OpenPipeline (`event.provider == "OPENPIPELINE_DATA_EXTRACTION"`). Split `dt.davis.events` by `event.provider` to tell them apart before you review a detector for noise. A high `RESOURCE_CONTENTION` or `ERROR` count means out-of-the-box auto-adaptive / seasonal detection is doing real work.
+**Reading the result:** A high `CUSTOM_ALERT` count means custom alerts are firing: from your anomaly detectors (`event.provider == "METRIC_EVENTS"`, `dt.settings.schema_id == "builtin:davis.anomaly-detectors"`), from events posted with type `CUSTOM_ALERT` through the Events API (`event.provider == "EVENTS_REST_API_INGEST"`; [post-event (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/events/events-ingest-post)), or from Davis events extracted in OpenPipeline (`event.provider == "OPENPIPELINE_DATA_EXTRACTION"`). Split `dt.davis.events` by `event.provider` to tell them apart before you review a detector for noise. A high `RESOURCE_CONTENTION` or `ERROR` count means out-of-the-box auto-adaptive / seasonal detection is doing real work.
 
 ### Finding your noisiest detectors
 
@@ -415,7 +415,7 @@ Measured 07/30/2026: run against a ported static threshold held in observation m
 
 That is the whole value of the shadow deploy. Promoted straight to `CUSTOM_ALERT`, the same rule would have paged someone several hundred times a day before anyone discovered the threshold was wrong; held at `CUSTOM_INFO`, it cost nothing to learn the same thing.
 
-> <sub>**Sources:** [Avoid overalerting (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/avoid-overalerting), [Anomaly detection configuration (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-configuration). **Dictionary:** `dt.settings.object_id` (`stable`), `dt.smartscape_source.id` (`stable`), read 12/11/2026. **Derived:** the promote/retune verdict applies the page's 0.1%-of-observed-time rule to the daily counts measured 07/30/2026.</sub>
+> <sub>**Sources:** [Avoid overalerting (DT docs)](https://docs.dynatrace.com/latest/best-practices/intelligence/avoid-overalerting), [Anomaly detection configuration (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-configuration). **Dictionary:** `dt.settings.object_id` (`stable`), `dt.smartscape_source.id` (`stable`), read 12/11/2026. **Derived:** the promote/retune verdict applies the page's 0.1%-of-observed-time rule to the daily counts measured 07/30/2026.</sub>
 
 <a id="cross"></a>
 ## 9. Cross-Series Pointers

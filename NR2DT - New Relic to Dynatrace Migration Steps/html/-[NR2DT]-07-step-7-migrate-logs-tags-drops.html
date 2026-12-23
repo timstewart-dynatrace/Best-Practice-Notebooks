@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NR2DT-07: Step 7 — Migrate Logs, Tags &amp; Drop Rules</h1>
 <blockquote>
-<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
+<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> complete Wave 5 — reconfigure log forwarders to ship to Dynatrace, apply OpenPipeline parsing/drop/enrichment rules, and confirm cost-optimization patterns are working.</p>
@@ -190,7 +190,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td>To run the § 3 and § 4 queries: <code>storage:logs:read</code> and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
+<td>To run the § 3 and § 4 queries: <code>storage:logs:read</code> and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -211,7 +211,7 @@ python3 migrate.py migrate --list-components
 <li>Tag rules (NR entity tags → OpenPipeline enrichment rules emitting attributes on ingested data)</li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing (DT docs)</a> — <em>&quot;Drops a record. The record isn't processed further and isn't stored.&quot;</em>, read 11/03/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Processing (DT docs)</a> — <em>&quot;Drops a record. The record isn't processed further and isn't stored.&quot;</em>, read 11/03/2026.</sub></p>
 </blockquote>
 <p><a id="forwarders"></a></p>
 <h2>2. Reconfigure Log Forwarders</h2>
@@ -248,7 +248,7 @@ python3 migrate.py migrate --list-components
 </table>
 <p>Syslog is not received by OpenPipeline directly: <em>&quot;Syslog ingestion is performed by an ActiveGate&quot;</em>, and <em>&quot;Multi-environment ActiveGates do not support syslog ingestion&quot;</em> — plan an Environment ActiveGate with syslog enabled for each receiving environment.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-syslog">Syslog ingestion with ActiveGate (DT docs)</a>, read 10/05/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-logs/lma-log-ingestion-syslog">Syslog ingestion with ActiveGate (DT docs)</a>, read 10/05/2026.</sub></p>
 </blockquote>
 <p><strong>Run dual-shipping</strong> (both NR and DT receive) for 1–2 weeks. NR is silenced after volume validation.</p>
 <p><a id="validate"></a></p>

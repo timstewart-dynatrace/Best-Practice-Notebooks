@@ -1,6 +1,6 @@
 # BIZEV-01: Business Events Fundamentals
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/19/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -14,7 +14,7 @@ OneAgent can stamp **primary Grail fields and primary tags** onto the telemetry 
 - **`dt.cost.costcenter` / `dt.cost.product`** and customer-defined `primary_tags.*` ride along too — funnel and conversion dashboards can segment by cost center or product line without per-event tagging in application code.
 - For business events sent through the HTTP API or the RUM/mobile APIs (not OneAgent-captured), add equivalent fields at ingest with a processor in the OpenPipeline Processing stage.
 
-> <sub>**Sources:** [Primary Grail fields and tags enrichment through OneAgent (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment) — *"OneAgent can enrich telemetry data at the source with custom metadata before sending metrics, spans, logs, events, and entities."*; [Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent)</sub>
+> <sub>**Sources:** [Primary Grail fields and tags enrichment through OneAgent (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-attribute-enrichment) — *"OneAgent can enrich telemetry data at the source with custom metadata before sending metrics, spans, logs, events, and entities."*; [Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent)</sub>
 
 ---
 
@@ -116,7 +116,7 @@ Every business event in Grail follows a standard schema with core and optional f
 
 Set `event.type` and `event.provider` on every event. If either is missing, the field holds `unknown`: *"If not set, automatically set to value unknown"*.
 
-> <sub>**Sources:** [Business analytics model (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/business-analytics), [Bizevent model (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/business-analytics/bizevent).</sub>
+> <sub>**Sources:** [Business analytics model (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/business-analytics), [Bizevent model (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/business-analytics/bizevent).</sub>
 
 ### Common Optional Fields
 
@@ -127,7 +127,7 @@ Set `event.type` and `event.provider` on every event. If either is missing, the 
 | `dt.source_entity` | entity ID | Entity that generated the event — `deprecated`; use `dt.smartscape_source.id` |
 
 > <sub>**Dictionary:** `dt.entity.service` (`deprecated`), `dt.smartscape.service` (`stable`), `dt.source_entity` (`deprecated`), `dt.smartscape_source.id` (`stable`), read 10/25/2026; `event.category` (`stable`, `bizevents` model), read 12/15/2026.</sub>
-> <sub>**Sources:** [Get business events via OneAgent (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/bo-events-capturing-oneagent) — *"Standard categorization based on the significance of an event according to the ITIL event management standard"* and *"Optional event.category provides additional classification to help add context, for example, add a stock exchange name such as NASDAQ."*</sub>
+> <sub>**Sources:** [Get business events via OneAgent (DT docs)](https://docs.dynatrace.com/latest/observe/business-events/bo-events-capturing/bo-events-capturing-oneagent) — *"Standard categorization based on the significance of an event according to the ITIL event management standard"* and *"Optional event.category provides additional classification to help add context, for example, add a stock exchange name such as NASDAQ."*</sub>
 
 ### Custom Payload Fields
 
@@ -292,12 +292,12 @@ In this notebook, you learned:
 
 ### References
 
-- [Dynatrace Business Analytics](https://docs.dynatrace.com/docs/observe/business-observability)
-- [Environment API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api)
+- [Dynatrace Business Analytics](https://docs.dynatrace.com/latest/observe)
+- [Environment API (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2)
 - [Business event capture (DT docs)](https://docs.dynatrace.com/latest/observe/business-events/bo-events-capturing/bo-events-capturing-rum) — *"RUM business events can be obtained by leveraging a dedicated method for the corresponding RUM technology."*
-- [Get business events via OneAgent (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/bo-events-capturing-oneagent) — *"To capture business events using OneAgent, you need to first enable the feature."*
+- [Get business events via OneAgent (DT docs)](https://docs.dynatrace.com/latest/observe/business-events/bo-events-capturing/bo-events-capturing-oneagent) — *"To capture business events using OneAgent, you need to first enable the feature."*
 - [RUM JavaScript API — dynatrace (DT docs)](https://docs.dynatrace.com/javascriptapi/doc/types/dynatrace.html)
-- [Ingest business events via API (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/bo-events-capturing-external-sources) — *"In addition to pure JSON, Dynatrace offers the CloudEvents and CloudEvents batch payload formats, specified in the Content-Type request header."*
+- [Ingest business events via API (DT docs)](https://docs.dynatrace.com/latest/observe/business-events/bo-events-capturing/bo-events-capturing-external-sources) — *"In addition to pure JSON, Dynatrace offers the CloudEvents and CloudEvents batch payload formats, specified in the Content-Type request header."*
 - [CloudEvents Specification](https://cloudevents.io/)
 
 ---

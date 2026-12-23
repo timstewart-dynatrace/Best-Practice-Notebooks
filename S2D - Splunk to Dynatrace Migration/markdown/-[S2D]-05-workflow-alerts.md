@@ -95,7 +95,7 @@ Before choosing workflows, consider these limitations:
 | **Event lifetime** | *"Problem-opening events can be refreshed and therefore kept open by sending the same payload again."* Timeout: *"If not set, 15 is used."* It is *"capped to a maximum of 360 minutes (6 hours)"* |
 | **No Dynatrace Intelligence correlation** | Won't be correlated with other problems |
 
-> <sub>**Sources:** [Ingest an event (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/events-v2/post-event).</sub>
+> <sub>**Sources:** [Ingest an event (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/events/events-ingest-post).</sub>
 
 <a id="basic-alerting-workflow-structure"></a>
 ## Basic Alerting Workflow Structure
@@ -248,7 +248,7 @@ Skip the rows that stay null rather than sending an unattributed event for them.
 
 To find detectors already failing this way in your tenant, AIOPS-02 §8 ranks them by firing count and shows which are unattributed; AIOPS-03 §1 covers the correlation rules themselves, and ALERT-99 §3 explains which Davis data object to count when you audit.
 
-> <sub>**Sources:** [Avoid overalerting (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/avoid-overalerting) — "The same Smartscape entity rule groups all events that share the same `dt.smartscape_source.id` field value.", [Ingest an event — POST /api/v2/events/ingest (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/events-v2/post-event) — `entitySelector` is optional, and "If not set, the event is associated with the environment (`dt.entity.environment`) entity." **Derived:** the skip-unresolvable-rows rule combines that documented environment fallback and same-entity grouping rule with the measured resolution gap in the table above.</sub>
+> <sub>**Sources:** [Avoid overalerting (DT docs)](https://docs.dynatrace.com/latest/best-practices/intelligence/avoid-overalerting) — "The same Smartscape entity rule groups all events that share the same `dt.smartscape_source.id` field value.", [Ingest an event — POST /api/v2/events/ingest (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/events/events-ingest-post) — `entitySelector` is optional, and "If not set, the event is associated with the environment (`dt.entity.environment`) entity." **Derived:** the skip-unresolvable-rows rule combines that documented environment fallback and same-entity grouping rule with the measured resolution gap in the table above.</sub>
 
 <a id="schedule-configuration"></a>
 ## Schedule Configuration
@@ -322,7 +322,7 @@ fetch logs, from:-24h
 
 > **Turn off the missing-data alert for this query.** Off-hours minutes have no matching records, so `makeTimeseries` leaves them null: on a test tenant (11/29/2026) the preview above returned 840 null points out of 1,441 over 24 hours. With the missing-data alert on, Dynatrace *"regularly checks whether the sliding window of the anomaly detection configuration contains any measurements"*, and the docs *"recommend disabling missing data alerts for sparse data streams, where measurements are not expected in regular intervals, as it will result in alert storms."*
 >
-> <sub>**Sources:** [Anomaly detection configuration (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-configuration) — *"If the alert is active, Dynatrace regularly checks whether the sliding window of the anomaly detection configuration contains any measurements."*</sub>
+> <sub>**Sources:** [Anomaly detection configuration (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-configuration) — *"If the alert is active, Dynatrace regularly checks whether the sliding window of the anomaly detection configuration contains any measurements."*</sub>
 
 ### Option B: Workflow to Enable/Disable Detector
 
@@ -341,12 +341,12 @@ This preserves the benefits of Dynatrace Intelligence while limiting alert times
 
 2. **Event lifetime is set by the timeout**: the event closes when its timeout expires unless the workflow resends the same payload
    - *"Problem-opening events can be refreshed and therefore kept open by sending the same payload again."*
-   - Timeout: *"If not set, 15 is used."* It is *"capped to a maximum of 360 minutes (6 hours)"* ([Ingest an event (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/events-v2/post-event))
+   - Timeout: *"If not set, 15 is used."* It is *"capped to a maximum of 360 minutes (6 hours)"* ([Ingest an event (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/events/events-ingest-post))
 
 3. **License considerations**
    - Every standard workflow is billed per hour it exists, regardless of how often it runs: *"Workflow hours are the number of hours that a workflow has existed in your environment, measured since the point of its creation."*
    - The DQL the workflow runs is billed separately as query consumption
-   - Each run also consumes Standard Function Calls: *"Each workflow execution triggers Standard Function Calls that execute tasks—each execution is an invocation."* ([Automation (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/automation/automation))
+   - Each run also consumes Standard Function Calls: *"Each workflow execution triggers Standard Function Calls that execute tasks—each execution is an invocation."* ([Automation (DT docs)](https://docs.dynatrace.com/latest/administer/license/automation/automation-consumption))
    - See [Workflow consumption documentation](https://docs.dynatrace.com/docs/shortlink/dps-automation-consumption)
 
 <a id="migration-checklist"></a>
@@ -371,8 +371,8 @@ This preserves the benefits of Dynatrace Intelligence while limiting alert times
 - [Dynatrace Workflows](https://docs.dynatrace.com/docs/shortlink/workflows)
 - [Workflow Schedules](https://docs.dynatrace.com/docs/shortlink/workflows-schedules)
 - [Workflow Consumption](https://docs.dynatrace.com/docs/shortlink/dps-automation-consumption)
-- [Run JavaScript action (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/run-javascript-workflow-action)
-- [Workflow actions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions)
+- [Run JavaScript action (DT docs)](https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action)
+- [Workflow actions (DT docs)](https://docs.dynatrace.com/latest/operate/connectors-overview)
 - [Event Ingest API](https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/#createevent)
 
 ---

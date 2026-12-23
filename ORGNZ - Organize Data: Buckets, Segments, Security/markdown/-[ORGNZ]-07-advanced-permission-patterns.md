@@ -1,6 +1,6 @@
 # ORGNZ-07: Advanced Permission Patterns
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 7 of 10 | **Created:** January 2026 | **Last Updated:** 12/21/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 7 of 10 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -78,7 +78,7 @@ For environments where SVG doesn't render
 
 A condition only restricts the tables listed for it. `storage:log.source` is the natural condition for audit-log access — it scopes `storage:logs:read` to named log sources without a dedicated bucket.
 
-> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — supported record-level fields and the tables each applies to, read 11/28/2026; [SaaS 1.350 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-350) — *"The storage:smartscape:read permission now supports storage:type as a condition field, letting administrators scope Smartscape node access by node type."*</sub>
+> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — supported record-level fields and the tables each applies to, read 11/28/2026; [SaaS 1.350 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-350) — *"The storage:smartscape:read permission now supports storage:type as a condition field, letting administrators scope Smartscape node access by node type."*</sub>
 
 <a id="record-level-policy-examples"></a>
 ## Record-Level Policy Examples
@@ -149,7 +149,7 @@ Field-level access in Grail uses **fieldsets**, not per-field permissions. A fie
 
 Grant this only to groups that need the fields; everyone else keeps `storage:spans:read` and does not see them. To mask PII *values* rather than hide whole fields, mask at capture or ingest (OneAgent or OpenPipeline masking) — see **FAQ-24** § 4 for OneAgent masking and **OPLOGS-08** for OpenPipeline masking.
 
-> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail).</sub>
+> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail).</sub>
 
 <a id="combined-permission-patterns"></a>
 ## Combined Permission Patterns
@@ -222,7 +222,7 @@ When teams need access by component type (database, networking, OS) across multi
 
 > MATCH() supports `*` wildcards at any position, but only on conditions whose operator list includes it. The IAM policy reference lists it for `storage:dt.security_context` on `storage:logs:read` and `storage:spans:read`, and also for `environment:management-zone`, but not for any condition of `storage:entities:read`. For Classic entity access (hosts, services), use `startsWith` per component type. The context format is `comp:<component>/bu:<business-unit>/app:<application>` — place the transversal dimension first so `startsWith` cuts correctly. See **IAM-05: Boundary Design** for the full two-domain pattern.
 >
-> <sub>**Sources:** [IAM policy statement syntax (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policystatement-syntax) — *"you can place * anywhere in a pattern"*; [IAM policy statements reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements). **Derived:** the operator lists come from the reference's per-permission conditions; re-read 11/29/2026.</sub>
+> <sub>**Sources:** [IAM policy statement syntax (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policystatement-syntax) — *"you can place * anywhere in a pattern"*; [IAM policy statements reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements). **Derived:** the operator lists come from the reference's per-permission conditions; re-read 11/29/2026.</sub>
 
 <a id="policy-boundaries"></a>
 ## Policy Boundaries
@@ -279,7 +279,7 @@ storage:azure.subscription = "eu-subscription-id"
 
 This boundary can then be applied alongside any policy (logs access, metrics access, etc.). Each line restricts only the permissions it applies to, so confirm the effective access on a test group.
 
-> <sub>**Sources:** [Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries) — all quotes in this section, read 10/14/2026; the two multi-boundary quotes re-read 12/21/2026.</sub>
+> <sub>**Sources:** [Policy boundaries (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries) — all quotes in this section, read 10/14/2026; the two multi-boundary quotes re-read 12/21/2026.</sub>
 
 > **Tip:** Use boundaries when you have the same set of conditions (e.g., "production only" or "EU region only") that need to apply to multiple policies. This avoids duplicating conditions across every policy definition.
 
@@ -345,9 +345,9 @@ Continue with the ORGNZ series:
 
 ## References
 
-- [Configure advanced permissions with security context](https://docs.dynatrace.com/docs/platform/grail/organize-data/advanced-permission-setup)
-- [Policy boundaries](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries)
-- [IAM policy reference](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)
+- [Configure advanced permissions with security context](https://docs.dynatrace.com/latest/operate/setup/advanced-permission-setup)
+- [Policy boundaries](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries)
+- [IAM policy reference](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)
 - [Enhance data management with Grail](https://www.dynatrace.com/news/blog/enhance-data-management-with-grail-ultimate-guide-to-custom-buckets-and-security-policies/)
 
 ---

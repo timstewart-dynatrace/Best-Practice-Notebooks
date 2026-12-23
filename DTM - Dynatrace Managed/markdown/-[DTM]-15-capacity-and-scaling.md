@@ -52,7 +52,7 @@ A Managed cluster can have every node up, every store healthy and every link ope
 - **Adaptive load reduction is the headline signal.** Occasional episodes are fine; *"consistent use for intervals of 15 minutes or longer"* costs data accuracy. It can email you; cluster traffic control and heap-memory pressure can't.
 - **With Log Monitoring, every hardware change needs a configuration change.** The hardware guide's Log Monitoring recommendations add: *"Update the Managed Cluster ingest limit via Cluster Management Console or REST API whenever hardware changes."*
 
-> <sub>**Sources:** [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements), [Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/single-cluster-high-availability), [Adaptive traffic management for Managed (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-oneagent/adaptive-traffic-management-managed), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference).</sub>
+> <sub>**Sources:** [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements), [Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/single-cluster-high-availability), [Adaptive traffic management for Managed (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-oneagent/adaptive-traffic-management-managed), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/cluster-event-notifications-reference).</sub>
 
 <a id="sizing-model"></a>
 ## 2. The Sizing Model
@@ -79,7 +79,7 @@ Storage per node size is in DTM-12 §3 (metrics) and DTM-13 §3 (Elasticsearch).
 
 **In the cloud,** the docs list an instance family per provider: AWS `r6i`, Azure `E…as v6`, Google Cloud `n4-highmem`. The guidance is *"Maintain a vCPU to random access memory ratio of 1:8 to optimize performance."*
 
-> <sub>**Sources:** [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements), [Manage your monitoring environments (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/manage-your-monitoring-environments), [Cloud requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-cloud-requirements), [Application and Infrastructure Monitoring (Host Units) (DT docs)](https://docs.dynatrace.com/managed/license/classic-licensing/application-and-infrastructure-monitoring). **Derived:** "roughly half" compares the standard and Premium HA rows for the Large and XLarge node sizes on the same page.</sub>
+> <sub>**Sources:** [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements), [Manage your monitoring environments (DT docs)](https://docs.dynatrace.com/managed/cluster/environments-and-licensing/manage-your-monitoring-environments), [Cloud requirements (DT docs)](https://docs.dynatrace.com/managed/cluster/cloud-deployment/managed-cloud-requirements), [Application and Infrastructure Monitoring (Host Units) (DT docs)](https://docs.dynatrace.com/managed/administer/license/classic-licensing/application-and-infrastructure-monitoring). **Derived:** "roughly half" compares the standard and Premium HA rows for the Large and XLarge node sizes on the same page.</sub>
 
 <a id="scaling"></a>
 ## 3. Three Ways to Scale
@@ -96,7 +96,7 @@ The hardware guide names three dimensions:
 
 Two storage rules make later growth possible: *"Store Dynatrace binaries and the data store on separate mount points so you can resize the data store independently."* and *"Don't store Dynatrace data on the root volume to avoid complexity when resizing later."*
 
-> <sub>**Sources:** [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements), [Managed 1.348 (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-348) — *"Previously, a Managed Cluster was limited to 30 nodes (15 nodes per data center with Premium High Availability)."* **Derived:** "scaling out spreads the replicas" combines the scale-out dimension with replication across nodes (DTM-12 §2, DTM-13 §2).</sub>
+> <sub>**Sources:** [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements), [Managed 1.348 (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-348) — *"Previously, a Managed Cluster was limited to 30 nodes (15 nodes per data center with Premium High Availability)."* **Derived:** "scaling out spreads the replicas" combines the scale-out dimension with replication across nodes (DTM-12 §2, DTM-13 §2).</sub>
 
 ### 3.1 Which lever? Start from what is constrained
 
@@ -128,9 +128,9 @@ For environments where SVG doesn't render
 **Whatever the lever,** re-check the one-third headroom at the new size (§4), and with Log Monitoring update the ingest limit after the hardware change (§6). If the question is whether to keep growing Managed at all, the **M2S** series (Managed to SaaS Migration) covers that path.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements) — *"For four or more nodes, the per-node storage requirement decreases."*</sub>
-> - <sub>[Adaptive traffic management for Managed (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-oneagent/adaptive-traffic-management-managed), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference)</sub>
-> - <sub>[Linux ActiveGate hardware and system requirements (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/installation/linux/linux-activegate-hardware-and-system-requirements)</sub>
+> - <sub>[Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements) — *"For four or more nodes, the per-node storage requirement decreases."*</sub>
+> - <sub>[Adaptive traffic management for Managed (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-oneagent/adaptive-traffic-management-managed), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/cluster-event-notifications-reference)</sub>
+> - <sub>[Linux ActiveGate hardware and system requirements (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/linux/linux-activegate-hardware-and-system-requirements)</sub>
 > - <sub>**Derived:** the tree maps each documented signal to the documented lever for the resource it measures. "ActiveGates first, when only they are hot" and "shape before buying" are this notebook's ordering, not a documented sequence.</sub>
 
 <a id="headroom"></a>
@@ -155,7 +155,7 @@ One-third headroom puts typical load at three-quarters of capacity (75%). That c
 
 The same arithmetic applies to planning for two lost nodes on five or more (DTM-10 §4). Five nodes at 75% leave three survivors at 125%, so typical load would have to stay at or below 60%.
 
-> <sub>**Sources:** [Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/single-cluster-high-availability). **Derived:** §4.1 applies the one-third rule to a failed node's traffic moving to the survivors; the even-spread assumption is this notebook's.</sub>
+> <sub>**Sources:** [Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/single-cluster-high-availability). **Derived:** §4.1 applies the one-third rule to a failed node's traffic moving to the survivors; the even-spread assumption is this notebook's.</sub>
 
 <a id="signals"></a>
 ## 5. Capacity Signals
@@ -213,10 +213,10 @@ Don't assume a *Configurable* event emails. The events page contradicts itself o
 - **Throughput.** The self-monitoring metrics `dsfm:server.service_calls.received`, `dsfm:server.spans.received`, `dsfm:server.rum.action_count` and `dsfm:cluster.oneagent.agent_modules` track what reaches the cluster. *"A steady number of monitored hosts and modules, service calls received, and user sessions/actions per minute together indicate a healthy Dynatrace environment. A significant drop in these metrics might indicate a problem"*.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Adaptive traffic management for Managed (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-oneagent/adaptive-traffic-management-managed)</sub>
-> - <sub>[Configure Cluster event notifications (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-event-notifications), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference)</sub>
-> - <sub>[Proactive self-monitoring for Dynatrace Managed (Dynatrace blog)](https://www.dynatrace.com/news/blog/proactive-self-monitoring-ensures-seamless-operations-for-dynatrace-managed-at-scale/), [Managed 1.348 release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-348)</sub>
-> - <sub>[Local self-monitoring (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/self-monitoring/local-self-monitoring), [Self-monitoring metrics (DT docs)](https://docs.dynatrace.com/managed/analyze-explore-automate/metrics-classic/self-monitoring-metrics)</sub>
+> - <sub>[Adaptive traffic management for Managed (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-oneagent/adaptive-traffic-management-managed)</sub>
+> - <sub>[Configure Cluster event notifications (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/configure-cluster-event-notifications), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/cluster-event-notifications-reference)</sub>
+> - <sub>[Proactive self-monitoring for Dynatrace Managed (Dynatrace blog)](https://www.dynatrace.com/news/blog/proactive-self-monitoring-ensures-seamless-operations-for-dynatrace-managed-at-scale/), [Managed 1.348 release notes (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-348)</sub>
+> - <sub>[Local self-monitoring (DT docs)](https://docs.dynatrace.com/managed/cluster/local-self-monitoring), [Self-monitoring metrics (DT docs)](https://docs.dynatrace.com/managed/observe/metrics-classic/self-monitoring-metrics)</sub>
 
 <a id="controls"></a>
 ## 6. Controls That Shape the Load
@@ -229,7 +229,7 @@ Capacity is also a matter of how much load you let in. Three sets of controls li
 
 **The ingest limit, after every hardware change (Log Monitoring).** Under its Log Monitoring requirements, the hardware guide adds: *"Update the Managed Cluster ingest limit via Cluster Management Console or REST API whenever hardware changes."* The hardware guide places it in the same section: *"Go to Environments, select your environment, and adjust the limit in Cluster overload prevention settings."* If the cluster scales out but its limits stay where they were, the new capacity sits unused.
 
-> <sub>**Sources:** [Manage your monitoring environments (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/manage-your-monitoring-environments), [Adaptive traffic management for Managed (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-oneagent/adaptive-traffic-management-managed), [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements), [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console). **Derived:** "new capacity sits unused" follows from the instruction to update the limit whenever hardware changes.</sub>
+> <sub>**Sources:** [Manage your monitoring environments (DT docs)](https://docs.dynatrace.com/managed/cluster/environments-and-licensing/manage-your-monitoring-environments), [Adaptive traffic management for Managed (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-oneagent/adaptive-traffic-management-managed), [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements), [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-management-console). **Derived:** "new capacity sits unused" follows from the instruction to update the limit whenever hardware changes.</sub>
 
 <a id="add-remove"></a>
 ## 7. Adding and Removing Nodes — the Capacity View
@@ -250,7 +250,7 @@ DTM-11 §5 covers the operations and DTM-12 §7 what they do to Cassandra. From 
 
 **Removing a node** puts its load on the survivors. Check the one-third headroom against the smaller cluster first, and remember *"Remove no more than one node at a time."* (DTM-11 §5).
 
-> <sub>**Sources:** [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements), [Add a cluster node (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/add-cluster-node), [Configure cluster capabilities (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-capabilities), [Set up load balancer (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/set-up-load-balancer), [Remove a cluster node (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/remove-a-cluster-node). **Derived:** "relief arrives node by node" follows from synchronization blocking the next addition; "check headroom against the smaller cluster" applies §4 to a removal.</sub>
+> <sub>**Sources:** [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements), [Add a cluster node (DT docs)](https://docs.dynatrace.com/managed/cluster/installation/add-cluster-node), [Configure cluster capabilities (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/configure-cluster-capabilities), [Set up load balancer (DT docs)](https://docs.dynatrace.com/managed/cluster/network-and-endpoints/set-up-load-balancer), [Remove a cluster node (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-nodes/remove-a-cluster-node). **Derived:** "relief arrives node by node" follows from synchronization blocking the next addition; "check headroom against the smaller cluster" applies §4 to a removal.</sub>
 
 <a id="doc-gaps"></a>
 ## 8. What the Documentation Does Not Say
@@ -265,7 +265,7 @@ DTM-11 §5 covers the operations and DTM-12 §7 what they do to Cassandra. From 
 
 **One conflict.** Whether every cluster has a local self-monitoring environment. The hosted self-monitoring page says *"All Managed Clusters have a local self-monitoring environment with internal metrics."*; the local self-monitoring page says *"The environment is available only for Dynatrace Managed customers using Davis data units (DDUs) licensing."* A Dynatrace blog (2022, updated 2024) sides with the hosted page: *"A dedicated self-monitoring Dynatrace environment called Local self-monitoring is now enabled by default on all Dynatrace Managed Clusters."* DTM-10 §6.3 records both. Check your own CMC before planning around the capacity dashboard.
 
-> <sub>**Sources:** [Hosted self-monitoring (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/self-monitoring/hosted-self-monitoring), [Local self-monitoring (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/self-monitoring/local-self-monitoring), [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements), [Proactive self-monitoring for Dynatrace Managed (Dynatrace blog)](https://www.dynatrace.com/news/blog/proactive-self-monitoring-ensures-seamless-operations-for-dynatrace-managed-at-scale/), [Adaptive traffic management for Managed (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-oneagent/adaptive-traffic-management-managed). **Observed 09/29/2026:** the three gaps were searched for across the Managed cluster, self-monitoring and adaptive-traffic-management pages; none is filled.</sub>
+> <sub>**Sources:** [Hosted self-monitoring (DT docs)](https://docs.dynatrace.com/managed/cluster/hosted-self-monitoring), [Local self-monitoring (DT docs)](https://docs.dynatrace.com/managed/cluster/local-self-monitoring), [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements), [Proactive self-monitoring for Dynatrace Managed (Dynatrace blog)](https://www.dynatrace.com/news/blog/proactive-self-monitoring-ensures-seamless-operations-for-dynatrace-managed-at-scale/), [Adaptive traffic management for Managed (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-oneagent/adaptive-traffic-management-managed). **Observed 09/29/2026:** the three gaps were searched for across the Managed cluster, self-monitoring and adaptive-traffic-management pages; none is filled.</sub>
 
 <a id="recommendation"></a>
 ## 9. Recommended Approach

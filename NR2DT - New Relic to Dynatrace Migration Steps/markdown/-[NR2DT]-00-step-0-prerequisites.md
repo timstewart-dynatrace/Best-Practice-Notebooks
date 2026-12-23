@@ -1,6 +1,6 @@
 # NR2DT-00: Tenant Prerequisites — Minimum Setup Before Migration
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Reference:** 00 — Tenant Prerequisites | **Created:** May 2026 | **Last Updated:** 12/16/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Reference:** 00 — Tenant Prerequisites | **Created:** May 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -31,7 +31,7 @@ If a row in the readiness checklist (§5) cannot be ticked, stop and resolve it 
 | **Format** | Readiness gate — items only; deeper *how* lives in the linked series |
 | **Output** | A signed-off readiness checklist; no migration artifacts produced here |
 | **Outcome** | NR2DT-01 can begin |
-| **Permissions** | To run the § 5 verification queries: `storage:metrics:read`, `storage:logs:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
+| **Permissions** | To run the § 5 verification queries: `storage:metrics:read`, `storage:logs:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="foundation"></a>
 ## 1. Tenant Foundation (Mandatory)
@@ -42,7 +42,7 @@ These five items shape the target Dynatrace tenant. They do not all have to be *
 
 **Recommended Approach:** decide bucket naming, retention, and pricing model before any logs flow. Use a single `<org>_` prefix so IAM policies can scope with one `storage:bucket-name startsWith "<org>_"` condition.
 
-**Consideration:** buckets are immutable once created — names cannot be changed and retention can only be adjusted within limits. There is also a per-environment default limit of 250 custom buckets from SaaS 1.346 (tenant rollout from 08/25/2026; 80 before it) — *"The default limit per environment is 250 custom buckets."* ([How to organize your data stored in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data)); design with that ceiling in mind. Buckets are a scenario-driven mechanism (compliance retention, hard cost partitioning, hostile multi-tenancy) — not the general data-access mechanism. For general access scoping, prefer `dt.security_context` (§1.3).
+**Consideration:** buckets are immutable once created — names cannot be changed and retention can only be adjusted within limits. There is also a per-environment default limit of 250 custom buckets from SaaS 1.346 (tenant rollout from 08/25/2026; 80 before it) — *"The default limit per environment is 250 custom buckets."* ([How to organize your data stored in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup)); design with that ceiling in mind. Buckets are a scenario-driven mechanism (compliance retention, hard cost partitioning, hostile multi-tenancy) — not the general data-access mechanism. For general access scoping, prefer `dt.security_context` (§1.3).
 
 **Trade-offs of Deferring:** logs land in the `default_logs` bucket; later re-routing breaks dashboards that filter on bucket and forces a re-validation pass.
 
@@ -56,7 +56,7 @@ These five items shape the target Dynatrace tenant. They do not all have to be *
 
 **Consideration:** retroactively re-grouping hosts breaks history-based thresholds, IAM scoping, and any automation keyed on host group. OneAgent 1.333+ can set primary Grail tags at the source — `--set-host-tag` at install time, or `oneagentctl --set-host-tag` on an existing installation — and the key carries the `primary_tags.` prefix (`primary_tags.team`, `primary_tags.cost_center`, `primary_tags.env`); a bare `team=…` key is not a primary Grail tag. Prefer this over OpenPipeline post-processing where possible.
 
-> <sub>**Sources:** [Host groups (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability-classic/hosts-classic/configuration/organize-your-environment-using-host-groups) — *"To assign a host to a host group when you install OneAgent, use the --set-host-group parameter"*, read 12/08/2026; [Primary Grail tags on OneAgent (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent) — *"Primary Grail field and tag enrichment requires OneAgent version 1.333+."*, read 11/03/2026.</sub>
+> <sub>**Sources:** [Host groups (DT docs)](https://docs.dynatrace.com/classic/observe/hosts-configuration/organize-your-environment-using-host-groups) — *"To assign a host to a host group when you install OneAgent, use the --set-host-group parameter"*, read 12/08/2026; [Primary Grail tags on OneAgent (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent) — *"Primary Grail field and tag enrichment requires OneAgent version 1.333+."*, read 11/03/2026.</sub>
 
 **Trade-offs of Deferring:** a single all-hosts default group breaks per-environment alerting, blocks IAM scoping, and forces a post-migration re-tagging sweep.
 
@@ -66,7 +66,7 @@ These five items shape the target Dynatrace tenant. They do not all have to be *
 
 ### 1.3 `dt.security_context` Tagging Strategy
 
-**Recommended Approach:** decide the `dt.security_context` value space before tagging anything. `dt.security_context` is the universal field that Gen3 IAM policies use to scope access across both configurations and data. Record-level read conditions on logs, spans, metrics, events and business events also accept host group ID, Kubernetes namespace and cluster name, and host name, but those describe where the data comes from; `dt.security_context` is a custom field (*"Custom field for security context"*, [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)), so you choose its values to match your access model.
+**Recommended Approach:** decide the `dt.security_context` value space before tagging anything. `dt.security_context` is the universal field that Gen3 IAM policies use to scope access across both configurations and data. Record-level read conditions on logs, spans, metrics, events and business events also accept host group ID, Kubernetes namespace and cluster name, and host name, but those describe where the data comes from; `dt.security_context` is a custom field (*"Custom field for security context"*, [IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)), so you choose its values to match your access model.
 
 **Consideration:** `dt.security_context` is the default mechanism for general data access scoping. Bucket-based scoping is reserved for the specific scenarios noted in §1.1.
 
@@ -152,7 +152,7 @@ export DYNATRACE_DETECTOR_ACTOR="<service-user-uuid>"
 
 **Where covered:** NR2DT-05 § Wave 3
 
-> <sub>**Sources:** [Platform tokens (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens) — *"Platform tokens replace Classic access tokens."* and *"Platform tokens are a user-friendly alternative to OAuth clients and are suited for processes and applications that integrate directly with the Dynatrace API."* (read 12/10/2026), [Anomaly Detection app (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app), [migrate.py @ 78cbfce (tool repo, GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migrate.py), [config/settings.py @ 78cbfce (tool repo, GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/config/settings.py), [.env.example @ 78cbfce (tool repo, GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/.env.example), read 10/05/2026.</sub>
+> <sub>**Sources:** [Platform tokens (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens) — *"Platform tokens replace Classic access tokens."* and *"Platform tokens are a user-friendly alternative to OAuth clients and are suited for processes and applications that integrate directly with the Dynatrace API."* (read 12/10/2026), [Anomaly Detection app (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app), [migrate.py @ 78cbfce (tool repo, GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migrate.py), [config/settings.py @ 78cbfce (tool repo, GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/config/settings.py), [.env.example @ 78cbfce (tool repo, GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/.env.example), read 10/05/2026.</sub>
 
 <a id="telemetry"></a>
 ## 3. Telemetry Infrastructure (Mandatory)
@@ -187,7 +187,7 @@ export DYNATRACE_DETECTOR_ACTOR="<service-user-uuid>"
 
 **Consideration:** SaaS 1.337 lets the OTel `service.name` attribute name SDv1 services; Smartscape shows the name in the form `service.name (detected name)`. This affects taxonomy decisions in NR2DT-03.
 
-> <sub>**Sources:** [What's new in Dynatrace SaaS 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-337) — *"You can now use the OTel service.name attribute to customize the name of SDv1 services."*, read 11/03/2026.</sub>
+> <sub>**Sources:** [What's new in Dynatrace SaaS 1.337 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-337) — *"You can now use the OTel service.name attribute to customize the name of SDv1 services."*, read 11/03/2026.</sub>
 
 **Where covered:**
 - OTEL series — OpenTelemetry integration

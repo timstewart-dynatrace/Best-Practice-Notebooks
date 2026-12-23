@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-01: Step 1 — Discover: Migration Scenarios and Inventory</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 1 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Discover | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 1 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Discover | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <p>The first step in any SaaS-to-SaaS migration is understanding <em>why</em> you are migrating between tenants, inventorying what you have, and confirming what migrates automatically versus what requires manual effort. This notebook guides you through discovery, scenario identification, and tool selection.</p>
 <blockquote>
@@ -164,7 +164,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><strong>Extensions review</strong> — if either tenant carries custom <strong>Extensions Framework 1.0</strong> extensions, rebuild them as <strong>Extensions 2.0</strong>. Extensions Framework 1.0 reached end of support on 2025-03-31 (its Python 3.8 variant on 2024-10-31); JMX and PMI extensions on Framework 1.0 have their own end-of-support date, <strong>July 1, 2027</strong>.</li>
 </ol>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment">Primary Grail fields and tags enrichment through OneAgent (DT docs)</a> — <em>&quot;OneAgent version 1.333&quot;</em>; <a href="https://docs.dynatrace.com/latest/news/end-of-support-news/extensions">Extensions end-of-support news (DT docs)</a> — <em>&quot;EF1 JMX and PMI extensions reach end of support on July 1, 2027.&quot;</em>; <a href="https://docs.dynatrace.com/latest/news/end-of-support-news/oneagent">OneAgent end-of-support announcements (DT docs)</a> — <em>&quot;Note that JMX and PMI Extensions Framework 1.0 are supported past March 2025 but are deprecated.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-attribute-enrichment">Primary Grail fields and tags enrichment through OneAgent (DT docs)</a> — <em>&quot;OneAgent version 1.333&quot;</em>; <a href="https://docs.dynatrace.com/latest/news/end-of-support-news/extensions">Extensions end-of-support news (DT docs)</a> — <em>&quot;EF1 JMX and PMI extensions reach end of support on July 1, 2027.&quot;</em>; <a href="https://docs.dynatrace.com/latest/news/end-of-support-news/oneagent">OneAgent end-of-support announcements (DT docs)</a> — <em>&quot;Note that JMX and PMI Extensions Framework 1.0 are supported past March 2025 but are deprecated.&quot;</em></sub></p>
 </blockquote>
 <hr />
 <h2>Table of Contents</h2>
@@ -210,7 +210,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td>To run the DQL cells: <code>storage:entities:read</code>, <code>storage:smartscape:read</code>, <code>storage:events:read</code>, <code>storage:system:read</code>, <code>storage:logs:read</code> and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
+<td>To run the DQL cells: <code>storage:entities:read</code>, <code>storage:smartscape:read</code>, <code>storage:events:read</code>, <code>storage:system:read</code>, <code>storage:logs:read</code> and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -278,7 +278,7 @@ For environments where SVG doesn't render
 <p>When an organization <strong>retires a cloud provider entirely</strong>, both happen at once. Dynatrace documents that <em>&quot;Data is stored in Amazon Web Services (AWS), Microsoft Azure, or Google Cloud data centers&quot;</em>, and lists its Azure regions as <em>&quot;Available on request. Talk to your Dynatrace sales contact.&quot;</em> — so an Azure-hosted target is a commercial conversation before it is a technical one. The consequence for planning is a <strong>dual-cloud window</strong>: the new Azure-hosted environment monitors workloads still running on AWS <em>and</em> workloads already moved to Azure, and only once the last AWS workload is gone are the AWS connections and the AWS-hosted source environment retired.</p>
 <p>The appendix LAB <strong>S2S-94 (Retiring AWS for Azure)</strong> is the ordered runbook for that case. Two FAQ entries frame it: <strong>FAQ-25</strong> (what carries over to a new tenant — configuration, identity, accumulated state) and <strong>FAQ-17</strong> (the cutover invariants — Go/No-Go gate, parallel-run window, rollback triggers, decommission).</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-security/data-security-controls">Data security controls (DT docs)</a> — <em>&quot;Data is stored in Amazon Web Services (AWS), Microsoft Azure, or Google Cloud data centers.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/data-security">Data security controls (DT docs)</a> — <em>&quot;Data is stored in Amazon Web Services (AWS), Microsoft Azure, or Google Cloud data centers.&quot;</em></sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Key Difference from M2S:</strong> In a Managed-to-SaaS migration, the SaaS Upgrade Assistant handles most of the heavy lifting. For SaaS-to-SaaS, no assistant is documented — you export with Monaco (or Terraform) and import with <code>monaco deploy</code>, or optionally through the SaaS Upgrade Assistant as a field practice (<strong>S2S-10</strong> §1).</p>
@@ -499,9 +499,9 @@ For environments where SVG doesn't render
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/monaco-api-support-and-access-handling">Monaco API support and access handling (DT docs)</a> — <em>&quot;Dynatrace Monaco supports the following authentication options: Platform tokens OAuth clients&quot;</em>, <em>&quot;Configuration via the Configuration API requires an API access token.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/operate/monaco/monaco-api-support-and-access-handling">Monaco API support and access handling (DT docs)</a> — <em>&quot;Dynatrace Monaco supports the following authentication options: Platform tokens OAuth clients&quot;</em>, <em>&quot;Configuration via the Configuration API requires an API access token.&quot;</em></sub></li>
 <li><sub><a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md">terraform-provider-dynatrace (Dynatrace GitHub)</a> — <em>&quot;Platform tokens can't be used for IAM (Account Management) or classic resources.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/yaml-configuration-saas-type-fields">Monaco YAML type fields (DT docs)</a> — <em>&quot;Since Dynatrace Monaco CLI version 2.6.0+, the automation type is supported.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/operate/monaco/configuration/yaml-configuration-saas-type-fields">Monaco YAML type fields (DT docs)</a> — <em>&quot;Since Dynatrace Monaco CLI version 2.6.0+, the automation type is supported.&quot;</em></sub></li>
 </ul>
 </blockquote>
 <p><a id="entity-inventory"></a></p>
@@ -750,7 +750,7 @@ fetch dt.system.events, from:-30d
 </tr>
 </tbody>
 </table>
-<p>¹ Classic only. <a href="https://docs.dynatrace.com/docs/platform/upgrade/preserve-metrics-and-service-visibility/upgrade-guide-service-naming">Service naming upgrade guide (DT docs)</a>: <em>&quot;In Latest Dynatrace with Smartscape on Grail, service naming rules (builtin:naming.services) no longer apply.&quot;</em> Inventory them to migrate a Classic target. On a Latest Dynatrace target, don't recreate them; plan a replacement instead, above all for SDv1 services, which without naming rules <em>&quot;fall back to their raw detected name&quot;</em>. The same guide lists the options: primary tags instead of renaming, an OpenPipeline rule that sets <code>dt.service.name</code>, or <code>service.name</code> set at the source.</p>
+<p>¹ Classic only. <a href="https://docs.dynatrace.com/latest/best-practices/preserve-metrics-and-service-visibility/upgrade-guide-service-naming">Service naming upgrade guide (DT docs)</a>: <em>&quot;In Latest Dynatrace with Smartscape on Grail, service naming rules (builtin:naming.services) no longer apply.&quot;</em> Inventory them to migrate a Classic target. On a Latest Dynatrace target, don't recreate them; plan a replacement instead, above all for SDv1 services, which without naming rules <em>&quot;fall back to their raw detected name&quot;</em>. The same guide lists the options: primary tags instead of renaming, an OpenPipeline rule that sets <code>dt.service.name</code>, or <code>service.name</code> set at the source.</p>
 <h3>Gen3 (Grail) Configuration</h3>
 <table>
 <thead>
@@ -939,7 +939,7 @@ fetch dt.system.events, from:-30d
 </tbody>
 </table>
 <blockquote>
-<p><strong>Note:</strong> The SaaS Upgrade Assistant is documented for a Managed source only — <em>&quot;SaaS Upgrade Assistant imports your Dynatrace Managed environment configuration&quot;</em> (<a href="https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant">SaaS Upgrade Assistant (DT docs)</a>). No SaaS-source path is documented, so this series deploys with Monaco and Terraform directly (<strong>S2S-10</strong>). Uploading a packaged Monaco export to the assistant on a SaaS target is a field practice — S2S-10 builds the package as an option; rehearse it before relying on it.</p>
+<p><strong>Note:</strong> The SaaS Upgrade Assistant is documented for a Managed source only — <em>&quot;SaaS Upgrade Assistant imports your Dynatrace Managed environment configuration&quot;</em> (<a href="https://docs.dynatrace.com/managed/best-practices/saas-upgrade-assistant/overview">SaaS Upgrade Assistant (DT docs)</a>). No SaaS-source path is documented, so this series deploys with Monaco and Terraform directly (<strong>S2S-10</strong>). Uploading a packaged Monaco export to the assistant on a SaaS target is a field practice — S2S-10 builds the package as an option; rehearse it before relying on it.</p>
 </blockquote>
 <h3>Where the Two Tools Differ</h3>
 <ul>
@@ -948,7 +948,7 @@ fetch dt.system.events, from:-30d
 </ul>
 <p>Choose based on your team's existing expertise. A common split, and the one this series follows, is Monaco for bulk environment configuration and Terraform for account IAM, because IAM is the part teams most want under state.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/account-configuration">Monaco account configuration (DT docs)</a> — <em>&quot;Using Monaco, you can define users, service users, groups, policies, and boundaries as dedicated types in YAML configuration files.&quot;</em>; <em>&quot;Account management requires OAuth credentials.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/monaco/configuration/account-configuration">Monaco account configuration (DT docs)</a> — <em>&quot;Using Monaco, you can define users, service users, groups, policies, and boundaries as dedicated types in YAML configuration files.&quot;</em>; <em>&quot;Account management requires OAuth credentials.&quot;</em></sub></p>
 </blockquote>
 <h3>Recommended Approach</h3>
 <p>Use <strong>Monaco for bulk configuration</strong> and <strong>Terraform (or <code>monaco account</code>) for IAM</strong>:</p>
@@ -1095,11 +1095,11 @@ terraform apply -target=dynatrace_iam_policy.example
 </blockquote>
 <h3>Additional Resources</h3>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco">Monaco Configuration as Code</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/monaco">Monaco Configuration as Code</a></li>
 <li><a href="https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest">Dynatrace Terraform Provider</a></li>
-<li><a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings">Settings API</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail">Grail Data Lakehouse</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language">DQL Reference</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/settings">Settings API</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/dynatrace-grail">Grail Data Lakehouse</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language">DQL Reference</a></li>
 </ul>
 <hr />
 <h2>Summary</h2>

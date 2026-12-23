@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OTEL-03: Collector Deployment Patterns</h1>
 <blockquote>
-<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 3 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/18/2026</p>
+<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 3 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Deploying the OpenTelemetry Collector</h2>
 <p>The OTel Collector can be deployed in various patterns depending on your infrastructure. This notebook covers deployment modes, Kubernetes configurations, and best practices for production.</p>
@@ -927,10 +927,10 @@ exporters:
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector-use-cases/prometheus/standard">Prometheus standard use case (DT docs)</a> — <em>&quot;The metric_start_time and cumulative_to_delta processors are stateful and must see every consecutive sample of a series in one place to compute deltas correctly.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/opentelemetry/collector-use-cases/standard">Prometheus standard use case (DT docs)</a> — <em>&quot;The metric_start_time and cumulative_to_delta processors are stateful and must see every consecutive sample of a series in one place to compute deltas correctly.&quot;</em></sub></li>
 <li><sub><a href="https://github.com/Dynatrace/dynatrace-otel-collector/tree/main/config_examples/prometheus-large-scale">prometheus-large-scale config examples (Dynatrace GitHub)</a> — tier-1 scraper / tier-2 gateway / allocator Helm values, adapted to the v0.151.0 pin (<code>cumulativetodelta</code>; the repo now spells it <code>cumulative_to_delta</code>)</sub></li>
 <li><sub><a href="https://github.com/open-telemetry/opentelemetry-operator">OpenTelemetry Operator (opentelemetry-operator GitHub)</a> — Target Allocator component</sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/about-metrics-ingest">About OTLP metrics ingest (DT docs)</a> — <em>&quot;The Dynatrace backend exclusively works with delta values and requires the respective aggregation temporality.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/about-metrics-ingest">About OTLP metrics ingest (DT docs)</a> — <em>&quot;The Dynatrace backend exclusively works with delta values and requires the respective aggregation temporality.&quot;</em></sub></li>
 </ul>
 </blockquote>
 <p><a id="docker-compose"></a></p>
@@ -1092,7 +1092,7 @@ spec:
 <h2>9. Security Considerations</h2>
 <blockquote>
 <p><strong>Workload Identity Federation — credential-free auth (SaaS 1.346 — staged rollout from 08/25/2026).</strong> Verbatim: <em>&quot;Workload Identity Federation (WIF) enables secure, credential-free authentication when exporting telemetry to external services and APIs. It removes the need for long-lived credentials in Dynatrace OpenTelemetry Collector deployments, following modern cloud-native security practices.&quot;</em> Where it applies, this removes the long-lived API token from the Collector's configuration and secret store entirely — the failure mode this section otherwise has to mitigate with rotation and secret management. Treat the token-based patterns shown here as the working path until WIF reaches your tenant and you have confirmed your export targets support it.</p>
-<p><sub>Source: <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-346">What's new in Dynatrace SaaS 1.346 (DT docs)</a></sub></p>
+<p><sub>Source: <a href="https://docs.dynatrace.com/latest/news/saas/sprint-346">What's new in Dynatrace SaaS 1.346 (DT docs)</a></sub></p>
 </blockquote>
 <h3>Token Management</h3>
 <p>Store Dynatrace API tokens in Kubernetes Secrets:</p>
@@ -1190,7 +1190,7 @@ spec:
 <li><a href="https://opentelemetry.io/docs/collector/deploy/">Collector Deployment</a></li>
 <li><a href="https://github.com/open-telemetry/opentelemetry-helm-charts">Helm Chart</a></li>
 <li><a href="https://hub.docker.com/r/otel/opentelemetry-collector-contrib">Docker Images</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector">Dynatrace OTel Collector (DT docs)</a> — <em>&quot;Dynatrace recommends using the Contrib distribution only for testing purposes.&quot;</em>, <em>&quot;Each minor version is supported for three months.&quot;</em></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/opentelemetry/collector">Dynatrace OTel Collector (DT docs)</a> — <em>&quot;Dynatrace recommends using the Contrib distribution only for testing purposes.&quot;</em>, <em>&quot;Each minor version is supported for three months.&quot;</em></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

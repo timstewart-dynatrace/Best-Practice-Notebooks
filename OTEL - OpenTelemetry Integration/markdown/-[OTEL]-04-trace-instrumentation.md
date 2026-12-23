@@ -1,6 +1,6 @@
 # OTEL-04: Trace Instrumentation
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 4 of 8 | **Created:** January 2026 | **Last Updated:** 12/15/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 4 of 8 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Instrumenting Applications for Distributed Tracing
 Traces provide visibility into request flows across services. This notebook covers automatic and manual instrumentation techniques for popular languages with OpenTelemetry.
@@ -27,7 +27,7 @@ Traces provide visibility into request flows across services. This notebook cove
 | **Knowledge** | OTEL-01 and OTEL-03 |
 | **Environment** | Collector deployed and accessible |
 | **Language** | Examples in Python, Java, Go, Node.js |
-| **Grail read permissions** | To run the DQL cells: `storage:spans:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
+| **Grail read permissions** | To run the DQL cells: `storage:spans:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="instrumentation-types"></a>
 ## 1. Instrumentation Types
@@ -269,7 +269,7 @@ with tracer.start_as_current_span("process_message", context=context):
     process(record)
 ```
 
-> <sub>**Sources:** [Conversation and session tracking (DT docs)](https://docs.dynatrace.com/docs/observe/dynatrace-for-ai-observability/sample-use-cases/conversation-and-session-tracking) — *"Independently of getSessionId(), Dynatrace always propagates dt.rum.session.id from the RUM JavaScript tracestate header to every backend span."*</sub>
+> <sub>**Sources:** [Conversation and session tracking (DT docs)](https://docs.dynatrace.com/latest/observe/sample-use-cases/conversation-and-session-tracking) — *"Independently of getSessionId(), Dynatrace always propagates dt.rum.session.id from the RUM JavaScript tracestate header to every backend span."*</sub>
 
 <a id="span-attributes-and-events"></a>
 ## 5. Span Attributes and Events
@@ -487,13 +487,13 @@ service:
 - Sampling is a **cost lever, not a default** — in community practice, teams start by keeping everything, measure ingest, and sample only if trace volume turns out to be the cost driver. OTel trace volume is billed as Traces – Ingest & Process under DPS; only traces from a Full-Stack monitored host, the OneAgent Trace API or containers opted in to Container Application Monitoring draw on an included volume (see OTEL-01 §6 and the FINOPS series).
 
 > <sub>**Sources:**</sub>
-> - <sub>[Sampling with the OTel Collector (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector-use-cases/sampling) — `tail_sampling` policies (`status_code`/`latency`/`probabilistic`, `decision_wait`), `span_metrics`-before-sampling to avoid metric bias, and the no-mixed-mode warning; its connector sets `aggregation_temporality: "AGGREGATION_TEMPORALITY_DELTA"`</sub>
+> - <sub>[Sampling with the OTel Collector (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/collector-use-cases/sampling) — `tail_sampling` policies (`status_code`/`latency`/`probabilistic`, `decision_wait`), `span_metrics`-before-sampling to avoid metric bias, and the no-mixed-mode warning; its connector sets `aggregation_temporality: "AGGREGATION_TEMPORALITY_DELTA"`</sub>
 > - <sub>[Trace API spec (opentelemetry.io)](https://opentelemetry.io/docs/specs/otel/trace/api/) — *"this will override the default `Span` status, which is `Unset`"*</sub>
 > - <sub>[spanmetrics connector README (OpenTelemetry Collector Contrib GitHub)](https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector-contrib/main/connector/spanmetricsconnector/README.md) — *"`aggregation_temporality` (default: `AGGREGATION_TEMPORALITY_CUMULATIVE`)"*</sub>
-> - <sub>[About OTLP metrics ingest (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/about-metrics-ingest) — *"Cumulative histograms aren't ingested (similarly to cumulative counters)."*</sub>
+> - <sub>[About OTLP metrics ingest (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/about-metrics-ingest) — *"Cumulative histograms aren't ingested (similarly to cumulative counters)."*</sub>
 > - <sub>[Tail Sampling Processor (OpenTelemetry Collector Contrib GitHub)](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/tailsamplingprocessor) — *"All spans for a given trace MUST be received by the same collector instance for effective sampling decisions."*</sub>
 > - <sub>[Load Balancing Exporter (OpenTelemetry Collector Contrib GitHub)](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter/loadbalancingexporter) — *"If no `routing_key` is configured, the default routing mechanism is `traceID` for traces"*</sub>
-> - <sub>[OpenTelemetry licensing (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/opentelemetry-licensing) — *"OpenTelemetry trace data is charged by ingested volume as Traces – Ingest & Process."*</sub>
+> - <sub>[OpenTelemetry licensing (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/opentelemetry-licensing) — *"OpenTelemetry trace data is charged by ingested volume as Traces – Ingest & Process."*</sub>
 
 <a id="best-practices"></a>
 ## 8. Best Practices

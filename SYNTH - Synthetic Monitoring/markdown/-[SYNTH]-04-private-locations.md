@@ -1,6 +1,6 @@
 # SYNTH-04: Private Synthetic Locations
 
-> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 4 of 6 | **Created:** December 2025 | **Last Updated:** 12/17/2026
+> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 4 of 6 | **Created:** December 2025 | **Last Updated:** 12/22/2026
 
 ## Monitoring Internal Applications from Your Infrastructure
 This notebook covers deploying and managing private synthetic locations (ActiveGates) for monitoring internal applications, APIs, and services not accessible from the public internet.
@@ -23,7 +23,7 @@ This notebook covers deploying and managing private synthetic locations (ActiveG
 ## Prerequisites
 
 - ✅ Access to a Dynatrace environment with Synthetic Monitoring
-- ✅ Permissions to run the DQL cells: `storage:smartscape:read` (location list), `storage:metrics:read` (`timeseries`), `storage:events:read` (`dt.synthetic.events`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements))
+- ✅ Permissions to run the DQL cells: `storage:smartscape:read` (location list), `storage:metrics:read` (`timeseries`), `storage:events:read` (`dt.synthetic.events`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements))
 - ✅ Completed SYNTH-01 through SYNTH-03
 - ✅ Infrastructure access to deploy ActiveGate (for setup)
 
@@ -115,20 +115,20 @@ For browser monitors, additional requirements:
 | **1.343** (published 07/15/2026, rollout from 07/28/2026) | Chromium 150 | Chrome for Testing 150 | Chrome for Testing 150 |
 | **1.345** (rollout from 08/25/2026) | Chromium 151 | Chrome for Testing 151 | Chrome for Testing 151 |
 | **1.347** (published 10/01/2026, rollout from 09/30/2026) | Chromium 152 | Chrome for Testing 152 | Chrome for Testing 152 |
-| **1.349** ([notes](https://docs.dynatrace.com/docs/whats-new/activegate/sprint-349) published 11/05/2026, rollout from 11/09/2026) | Chromium 153 (RHEL 9.8, Rocky Linux 9.8) | Chrome for Testing 153 (also RHEL 10.2, Rocky Linux 10.2) | Chrome for Testing 153 |
+| **1.349** ([notes](https://docs.dynatrace.com/latest/news/activegate/sprint-349) published 11/05/2026, rollout from 11/09/2026) | Chromium 153 (RHEL 9.8, Rocky Linux 9.8) | Chrome for Testing 153 (also RHEL 10.2, Rocky Linux 10.2) | Chrome for Testing 153 |
 | **1.351** ([notes](https://docs.dynatrace.com/latest/news/activegate/sprint-351), rollout from 12/01/2026) | Chrome for Testing 156 (replaces Chromium on RHEL 9 and Rocky Linux 9) | Chrome for Testing 156 | Chrome for Testing 156 |
 
 Fleets move to each row as their ActiveGates update — check the ActiveGate version (query below) before assuming a browser version.
 
 > **ActiveGate 1.347+ for browser monitors in Group 3 environments — SaaS 1.349 (staged tenant rollout from 10/27/2026):** *"For environments belonging to Group 3 (Enhanced), Dynatrace requires ActiveGate version 1.347+ for scheduling and executing Browser monitors."* *"Environments in Groups 1 and 2 (Standard and New environment baseline, respectively) are not affected."* Verify the release has reached your tenant, then check every ActiveGate that runs browser monitors with the query below.
 
-> **Synthetic engines 1.349+ for browser monitors on Latest Dynatrace:** the [upgrade page for private locations (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-digital-experience-monitoring/upgrade-synthetic-monitoring/upgrade-private-locations) adds an engine requirement: *"Synthetic engines running on private locations must be at version 1.349 to support browser monitors on Latest Dynatrace."* *"Engines below this version cannot execute monitors with the latest RUM JavaScript enabled."* *"Use the readiness dashboard to see the engine version for every private location."*
+> **Synthetic engines 1.349+ for browser monitors on Latest Dynatrace:** the [upgrade page for private locations (DT docs)](https://docs.dynatrace.com/latest/best-practices/upgrade-digital-experience-monitoring/upgrade-synthetic-monitoring/upgrade-private-locations) adds an engine requirement: *"Synthetic engines running on private locations must be at version 1.349 to support browser monitors on Latest Dynatrace."* *"Engines below this version cannot execute monitors with the latest RUM JavaScript enabled."* *"Use the readiness dashboard to see the engine version for every private location."*
 
 **How the browser is updated.** The browser moves with ActiveGate and Synthetic engine updates, not on a schedule of its own: *"The browser autoupdate takes place during manual as well as automatic ActiveGate and Synthetic engine updates."* On **Linux** this is controlled per private location by the **Enable Chrome(-ium) auto-update** switch, which is on by default (*"the browser autoupdate is turned on by default for locations with Linux-based ActiveGates"*). Turn it off only to hold a specific browser version or for offline environments — and then update the browser manually on every ActiveGate in the location. On **Windows** there is no switch: *"on Windows-based ActiveGates, the browser is always updated during Synthetic engine updates."* So the lever for holding a browser version is that per-location switch, **not** ActiveGate auto-update. Two support rules bound how far a location can drift: Dynatrace *"supports browser versions that are no more than two versions behind the latest Dynatrace-supported version for a specific ActiveGate release"*, and *"We strongly recommend updating all ActiveGates per location to the same version."*
 
 Because the browser can change whenever an ActiveGate or engine update lands, re-check browser monitors after an update before treating new failures as application regressions.
 
-> <sub>**Sources:** [ActiveGate 1.343 (DT docs)](https://docs.dynatrace.com/docs/whats-new/activegate/sprint-343) — *"Chrome for Testing 150 is bundled with the Windows ActiveGate installer."*; [ActiveGate 1.345 (DT docs)](https://docs.dynatrace.com/docs/whats-new/activegate/sprint-345) — *"Chrome for Testing 151 is bundled with the Windows ActiveGate installer."*; [ActiveGate 1.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/activegate/sprint-347) — *"Chromium 152 is the latest supported version for Synthetic-enabled ActiveGate"* and *"Chrome for Testing 152 is bundled with the Windows ActiveGate installer."*; [ActiveGate 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/activegate/sprint-349) — *"Chromium 153 is the latest supported version for Synthetic-enabled ActiveGate"* and *"Chrome for Testing 153 is bundled with the Windows ActiveGate installer."*; [ActiveGate 1.351 (DT docs)](https://docs.dynatrace.com/latest/news/activegate/sprint-351) — *"Chrome for Testing 156 is the latest supported version for Synthetic-enabled ActiveGate installed on"*, *"Chrome for Testing 156 is bundled with the Windows ActiveGate installer."*, *"Synthetic-enabled ActiveGate on Red Hat Linux 9 and Rocky Linux 9 now uses Chrome for Testing instead of Chromium."* and *"Xvfb and its related dependencies are no longer required on any supported Linux distribution for Synthetic-enabled ActiveGate."*; [SaaS 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349) — *"Dynatrace requires ActiveGate version 1.347+ for scheduling and executing Browser monitors."*; [Requirements for private Synthetic locations (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/private-locations/requirements-for-private-synthetic) — *"Synthetic-enabled ActiveGate requires write access to the /tmp directory during runtime."* and *"Its dependencies (this includes xvfb for releases 1.349 and earlier) use /tmp for storing temporary files and runtime data."*; [Manage private Synthetic locations (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/synthetic-monitoring-classic/private-synthetic-locations/manage-private-synthetic-locations) — the auto-update, Windows, two-versions-behind and same-version quotes above.</sub>
+> <sub>**Sources:** [ActiveGate 1.343 (DT docs)](https://docs.dynatrace.com/latest/news/activegate/sprint-343) — *"Chrome for Testing 150 is bundled with the Windows ActiveGate installer."*; [ActiveGate 1.345 (DT docs)](https://docs.dynatrace.com/latest/news/activegate/sprint-345) — *"Chrome for Testing 151 is bundled with the Windows ActiveGate installer."*; [ActiveGate 1.347 (DT docs)](https://docs.dynatrace.com/latest/news/activegate/sprint-347) — *"Chromium 152 is the latest supported version for Synthetic-enabled ActiveGate"* and *"Chrome for Testing 152 is bundled with the Windows ActiveGate installer."*; [ActiveGate 1.349 (DT docs)](https://docs.dynatrace.com/latest/news/activegate/sprint-349) — *"Chromium 153 is the latest supported version for Synthetic-enabled ActiveGate"* and *"Chrome for Testing 153 is bundled with the Windows ActiveGate installer."*; [ActiveGate 1.351 (DT docs)](https://docs.dynatrace.com/latest/news/activegate/sprint-351) — *"Chrome for Testing 156 is the latest supported version for Synthetic-enabled ActiveGate installed on"*, *"Chrome for Testing 156 is bundled with the Windows ActiveGate installer."*, *"Synthetic-enabled ActiveGate on Red Hat Linux 9 and Rocky Linux 9 now uses Chrome for Testing instead of Chromium."* and *"Xvfb and its related dependencies are no longer required on any supported Linux distribution for Synthetic-enabled ActiveGate."*; [SaaS 1.349 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-349) — *"Dynatrace requires ActiveGate version 1.347+ for scheduling and executing Browser monitors."*; [Requirements for private Synthetic locations (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/requirements-for-private-synthetic) — *"Synthetic-enabled ActiveGate requires write access to the /tmp directory during runtime."* and *"Its dependencies (this includes xvfb for releases 1.349 and earlier) use /tmp for storing temporary files and runtime data."*; [Manage private Synthetic locations (DT docs)](https://docs.dynatrace.com/classic/observe/synthetic/private-locations/manage-private-synthetic-locations) — the auto-update, Windows, two-versions-behind and same-version quotes above.</sub>
 
 Two things follow from the browser being tied to the ActiveGate. First, an ActiveGate that has not been updated — or a Linux location with browser auto-update turned off — is still executing clickpaths in the older browser however current the tenant is — so when the *same* clickpath behaves differently at two private locations, compare **ActiveGate versions before** suspecting the application:
 
@@ -142,7 +142,7 @@ Second, the **1.331 floor stated below is a minimum, not a target.** It is the v
 
 > **Security context and ActiveGate 1.331 (SaaS 1.343, July 2026 — staged tenant rollout from mid-July).** SaaS 1.343 migrates the management zones of each synthetic **monitor** to security-context values: *"Dynatrace performs a one-time migration of the management zone each synthetic monitor belongs to, mapping them to security context values with the same name on that monitor."* It runs once — *"Updating or creating management zones and monitors won't be synchronized."* On private locations, ActiveGate **1.331+** is what makes those results scopable: *"Earlier versions do not enrich the metrics and events produced by Synthetic monitor executions with the monitor's security context value. Without this enrichment, IAM policies scoped to security contexts cannot grant access to execution data."* An older ActiveGate keeps executing monitors; users whose access is scoped by security context just cannot see its results. Upgrade any synthetic AG below 1.331 before you move users to security-context-scoped policies, and review monitor access once the migration reaches your tenant — the security-context model replaces MZ-based scoping (the MZ2POL series covers the broader management-zone migration). SaaS 1.343 also adds IAM-based access control for Synthetic Monitoring and API support for assigning security context to synthetic monitors.
 >
-> <sub>**Sources:** [SaaS 1.343 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-343), [Access control for Synthetic (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-access-control).</sub>
+> <sub>**Sources:** [SaaS 1.343 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-343), [Access control for Synthetic (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-access-control).</sub>
 
 <a id="deployment-options"></a>
 ## 4. Deployment Options
@@ -165,7 +165,7 @@ Containerized private locations are deployed from **templates the Synthetic app 
 
 > **⚠️ Latest Dynatrace — metric adapter (Sprint 1.339):** the variable belongs on the **Synthetic metric adapter** deployment, not on the location pod: *"Modify the adapter deployment. Set the environment variable METRIC_3RD_GEN_ENABLED to "true"."* The same migration requires you to *"Set the environment variable BASE_URL to match the Latest Dynatrace URL."* and to *"Modify synthetic location deployments—change the target metric in the Horizontal Pod Autoscaler definition."* Re-download the templates from **Synthetic → Private locations**, or patch existing manifests per those steps, and schedule the change through change management.
 
-> <sub>**Sources:** [Install a Synthetic-enabled ActiveGate (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/active-gate-for-private-locations-install), [Containerized private Synthetic locations on Kubernetes (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/private-locations/containerized-locations-synth-app).</sub>
+> <sub>**Sources:** [Install a Synthetic-enabled ActiveGate (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/active-gate-for-private-locations-install), [Containerized private Synthetic locations on Kubernetes (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/containerized-locations-synth-app).</sub>
 
 ```dql
 // List all synthetic locations, public and private
@@ -248,7 +248,7 @@ POST /api/v2/synthetic/locations
 
 > **Platform alternative (early adopter).** `POST /platform/synthetic/v1/locations` creates a private location with a platform or OAuth token holding `synthetic:locations:write` — Dynatrace recommends migrating to it, and documents all of its endpoints as Early Adopter — they *"can change in non-compatible ways"*. The Environment API v2 endpoint above keeps working.
 >
-> <sub>**Sources:** [POST locations — platform API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-synthetic-v1/locations-post) — *"You use the locations endpoint to create a new private synthetic location."*; [Access control — Synthetic (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-access-control) — *"Dynatrace recommends migrating to the Synthetic platform permissions and the Synthetic Platform API"*; *"All Synthetic Platform API endpoints are currently in Early Adopter maturity."*; *"can change in non-compatible ways"*</sub>
+> <sub>**Sources:** [POST locations — platform API (DT docs)](https://docs.dynatrace.com/latest/reference/platform-synthetic-v1/location-post) — *"You use the locations endpoint to create a new private synthetic location."*; [Access control — Synthetic (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-access-control) — *"Dynatrace recommends migrating to the Synthetic platform permissions and the Synthetic Platform API"*; *"All Synthetic Platform API endpoints are currently in Early Adopter maturity."*; *"can change in non-compatible ways"*</sub>
 
 **API 1.344** (published 07/15/2026, **staged rollout from 07/29/2026**) adds three properties to the `PrivateSyntheticLocation` request schema of `POST /synthetic/locations` — `minActiveGateCount`, `maxActiveGateCount`, and `nodeSize`. All three are **containerized-location** properties: the POST reference describes each as a *"Containerized location property"* that is *"required for a Kubernetes location"*. They are the API counterparts of the fields the UI asks for when you create a Kubernetes or OpenShift location — the minimum and maximum number of ActiveGates the horizontal pod autoscaler works between, and the ActiveGate node size. They do not size a standard Linux/Windows location, whose ActiveGate size is set by the host it is installed on (see § 3).
 
@@ -265,15 +265,15 @@ Because the rollout is staged, confirm the tenant you are automating accepts the
 > **Authentication boundary:** the Environment API v2 endpoint above, and the Terraform provider path (AUTOM-04 § Authentication Boundary), use an **API token**. For new automation on Latest Dynatrace, *"Dynatrace recommends migrating to the Synthetic platform permissions and the Synthetic Platform API to manage Synthetic in Latest Dynatrace"*, which takes a bearer platform token. Check that the Synthetic Platform API covers the location operations you need before switching.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Dynatrace API release notes 1.344 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-344) — `POST /synthetic/locations`: changed `PrivateSyntheticLocation` schema, added `maxActiveGateCount`, `minActiveGateCount`, `nodeSize`</sub>
-> - <sub>[Dynatrace API release notes 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-348) — `POST /synthetic/locations`: changed `PrivateSyntheticLocation` schema, *"Removed required property nodes"*</sub>
-> - <sub>[Synthetic locations API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/synthetic/synthetic-locations)</sub>
-> - <sub>[Dynatrace API release notes 1.350 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-350) — `POST` and `PUT /synthetic/locations`: *"Breaking change Added required property nodes"*</sub>
-> - <sub>[POST a location, Synthetic API v2 (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/synthetic-v2/synthetic-locations-v2/post-a-location) — *"Containerized location property. The minimum number of ActiveGates deployed for the location (required for a Kubernetes location)."*; *"A list of synthetic nodes belonging to the location."*</sub>
-> - <sub>[Containerized private Synthetic locations on Kubernetes (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/private-locations/containerized-locations-synth-app) — *"We recommend the S ActiveGate size and a minimum of two ActiveGates per location."*</sub>
-> - <sub>[Private locations in Synthetic (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/private-locations) — *"We recommend using at least two ActiveGates for a location. You can't use one ActiveGate for multiple locations."*</sub>
-> - <sub>[Access control (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-access-control) — *"Dynatrace recommends migrating to the Synthetic platform permissions and the Synthetic Platform API to manage Synthetic in Latest Dynatrace."*</sub>
-> - <sub>[Manage private Synthetic locations (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/synthetic-monitoring-classic/private-synthetic-locations/manage-private-synthetic-locations) — *"We strongly recommend updating all ActiveGates per location to the same version."*</sub>
+> - <sub>[Dynatrace API release notes 1.344 (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-344) — `POST /synthetic/locations`: changed `PrivateSyntheticLocation` schema, added `maxActiveGateCount`, `minActiveGateCount`, `nodeSize`</sub>
+> - <sub>[Dynatrace API release notes 1.348 (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-348) — `POST /synthetic/locations`: changed `PrivateSyntheticLocation` schema, *"Removed required property nodes"*</sub>
+> - <sub>[Synthetic locations API (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v1/synthetic)</sub>
+> - <sub>[Dynatrace API release notes 1.350 (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-350) — `POST` and `PUT /synthetic/locations`: *"Breaking change Added required property nodes"*</sub>
+> - <sub>[POST a location, Synthetic API v2 (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/synthetic/synthetic-locations-post) — *"Containerized location property. The minimum number of ActiveGates deployed for the location (required for a Kubernetes location)."*; *"A list of synthetic nodes belonging to the location."*</sub>
+> - <sub>[Containerized private Synthetic locations on Kubernetes (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/containerized-locations-synth-app) — *"We recommend the S ActiveGate size and a minimum of two ActiveGates per location."*</sub>
+> - <sub>[Private locations in Synthetic (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/private-locations) — *"We recommend using at least two ActiveGates for a location. You can't use one ActiveGate for multiple locations."*</sub>
+> - <sub>[Access control (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-access-control) — *"Dynatrace recommends migrating to the Synthetic platform permissions and the Synthetic Platform API to manage Synthetic in Latest Dynatrace."*</sub>
+> - <sub>[Manage private Synthetic locations (DT docs)](https://docs.dynatrace.com/classic/observe/synthetic/private-locations/manage-private-synthetic-locations) — *"We strongly recommend updating all ActiveGates per location to the same version."*</sub>
 
 ```dql
 // Monitor executions by location
@@ -296,7 +296,7 @@ fetch dt.synthetic.events, from: now() - 24h
 ## 6. Monitoring Private Location Health
 ### ActiveGate Health Indicators
 
-The CPU and memory limits come from the ActiveGate hardware requirements: *"It is recommended that the machine on which ActiveGate is running should not exceed 50% CPU and 80% memory."* ([ActiveGate hardware and system requirements (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/installation/linux/linux-activegate-hardware-and-system-requirements)). Dynatrace gives no disk percentage, only minimum free disk space, so the disk row is a starting point from community practice.
+The CPU and memory limits come from the ActiveGate hardware requirements: *"It is recommended that the machine on which ActiveGate is running should not exceed 50% CPU and 80% memory."* ([ActiveGate hardware and system requirements (DT docs)](https://docs.dynatrace.com/latest/ingest/dynatrace-activegate/installation/linux-activegate-hardware-and-system-requirements)). Dynatrace gives no disk percentage, only minimum free disk space, so the disk row is a starting point from community practice.
 
 | Metric | Description | Alert Threshold |
 |--------|-------------|----------------|
@@ -368,7 +368,7 @@ Linux default directories:
 /var/tmp/dynatrace/synthetic     Private Synthetic temporary files (including screenshots)
 ```
 
-> <sub>**Sources:** [ActiveGate directories (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/configuration/where-can-i-find-activegate-files) — *"Private synthetic logs /var/log/dynatrace/synthetic"*.</sub>
+> <sub>**Sources:** [ActiveGate directories (DT docs)](https://docs.dynatrace.com/latest/ingest/dynatrace-activegate/configuration/where-can-i-find-activegate-files) — *"Private synthetic logs /var/log/dynatrace/synthetic"*.</sub>
 
 ### Network Verification
 
@@ -425,12 +425,12 @@ Continue to **SYNTH-05: Network Monitoring** to learn about synthetic network av
 
 ## References
 
-- [Private synthetic locations (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/synthetic-monitoring-classic/private-synthetic-locations)
-- [Synthetic architecture and communication (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/architecture-communication-latest)
-- [ActiveGate (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate)
-- [Containerized private Synthetic locations on Kubernetes (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/private-locations/containerized-locations-synth-app)
-- [Requirements for private Synthetic locations (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/private-locations/requirements-for-private-synthetic)
-- [Access control for Synthetic (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-access-control)
+- [Private synthetic locations (DT docs)](https://docs.dynatrace.com/classic/observe/synthetic/private-locations)
+- [Synthetic architecture and communication (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/architecture-communication-latest)
+- [ActiveGate (DT docs)](https://docs.dynatrace.com/latest/ingest/dynatrace-activegate)
+- [Containerized private Synthetic locations on Kubernetes (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/containerized-locations-synth-app)
+- [Requirements for private Synthetic locations (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/requirements-for-private-synthetic)
+- [Access control for Synthetic (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-access-control)
 
 ---
 

@@ -1,6 +1,6 @@
 # M2S-09: Step 9 — Optimize: Validate, Optimize, and Decommission
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 9 of 9 | **Phase:** Run | **Step:** Optimize | **Created:** March 2026 | **Last Updated:** 12/19/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 9 of 9 | **Phase:** Run | **Step:** Optimize | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 The migration is functionally complete. Agents are reporting, configurations are applied, integrations are reconnected, SaaS-exclusive features are adopted, and users are trained. This final step closes the loop: validate that every success criterion is met, optimize the SaaS environment for long-term performance, obtain stakeholder sign-off, and decommission the Managed cluster.
 
@@ -345,7 +345,7 @@ Grail provides flexible data retention through bucket configuration. Optimize re
 | **Business events** | 90-365 days | Business intelligence and trend analysis |
 | **Davis problems and events** | 14 months (the retention Dynatrace documents for them) | Long enough for a year-over-year reliability comparison |
 
-> <sub>**Sources:** [Data retention periods (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/data-retention-periods) — *"Davis problems and events 14 months"*.</sub>
+> <sub>**Sources:** [Data retention periods (DT docs)](https://docs.dynatrace.com/latest/administer/data-privacy/data-retention-periods) — *"Davis problems and events 14 months"*.</sub>
 
 ### Bucket Targeting for Query Performance
 
@@ -519,7 +519,7 @@ The migration is complete, but the journey continues. Here are the key activitie
 
 ### Additional Resources
 
-- [SaaS Upgrade Assistant Documentation](https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant)
+- [SaaS Upgrade Assistant Documentation](https://docs.dynatrace.com/managed/best-practices/saas-upgrade-assistant/overview)
 - [Upgrading from Dynatrace Managed to SaaS](https://www.dynatrace.com/platform/saas-upgrade/)
 - [Dynatrace Documentation](https://docs.dynatrace.com/docs)
 - [Dynatrace Community](https://community.dynatrace.com/)

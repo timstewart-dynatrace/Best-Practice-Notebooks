@@ -1,6 +1,6 @@
 # FAQ-15: How Does DPL Work?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 15 — How Does DPL Work? | **Created:** July 2026 | **Last Updated:** 12/14/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 15 — How Does DPL Work? | **Created:** July 2026 | **Last Updated:** 12/22/2026
 
 > **Applies to: Dynatrace SaaS** with Grail.
 
@@ -63,7 +63,7 @@ Five rules explain nearly every DPL problem:
 
 The single most important habit: **build patterns in DPL Architect against real sample records**, never in your head. See § 11.
 
-> <sub>**Sources:** [Dynatrace Pattern Language (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language), [DPL Grammar (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/log-processing-grammar). **Derived:** the five-rule framing is an authoring synthesis — the docs describe the grammar, not this diagnostic ordering.</sub>
+> <sub>**Sources:** [Dynatrace Pattern Language (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language), [DPL Grammar (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-grammar). **Derived:** the five-rule framing is an authoring synthesis — the docs describe the grammar, not this diagnostic ordering.</sub>
 
 ---
 
@@ -125,12 +125,12 @@ data record(t = "svc=checkout dur=42")
 ```
 
 > <sub>**Sources:**</sub>
-> - <sub>[DPL Grammar (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/log-processing-grammar)</sub>
-> - <sub>[DPL Modifiers (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/log-processing-modifiers)</sub>
-> - <sub>[Literal expressions (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/log-processing-literal-expression)</sub>
-> - <sub>[Macros (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/log-processing-macros)</sub>
-> - <sub>[Lines and strings (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/log-processing-lines-strings) — *"EOL, LF Matches the single line feed character"*</sub>
-> - <sub>[Positional matchers (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/log-processing-positional-matchers) — *"Positional matchers always refer to the absolute start or end of the input string, regardless of newlines."*</sub>
+> - <sub>[DPL Grammar (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-grammar)</sub>
+> - <sub>[DPL Modifiers (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-modifiers)</sub>
+> - <sub>[Literal expressions (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-literal-expression)</sub>
+> - <sub>[Macros (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-macros)</sub>
+> - <sub>[Lines and strings (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-lines-strings) — *"EOL, LF Matches the single line feed character"*</sub>
+> - <sub>[Positional matchers (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-positional-matchers) — *"Positional matchers always refer to the absolute start or end of the input string, regardless of newlines."*</sub>
 
 ---
 
@@ -293,16 +293,16 @@ DPL cannot express that failure mode: every quantifier is bounded and look-behin
 *In community practice the Grok mappings in § 3.4 are the accepted correspondences; no Dynatrace documentation covers Grok, so verify each against DPL Architect before relying on it.*
 
 > <sub>**Sources:**</sub>
-> - <sub>[Lines and strings (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/log-processing-lines-strings) — "The syntax is compatible with Regular Expression Character Class"; negation via `^` or `!`</sub>
-> - <sub>[Dynatrace Pattern Language (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language) — character groups described as "Regular Expression compatible"</sub>
-> - <sub>[Regular expressions in Dynatrace (DT docs)](https://docs.dynatrace.com/docs/manage/tags-and-metadata-classic/reference/regular-expressions-in-dynatrace) — the catastrophic-backtracking warning, the `(.*)+b` example, and the no-backreferences / no-repeated-groups restrictions</sub>
-> - <sub>[Sensitive data masking (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-via-oa/lma-sensitive-data-masking) — *"Search expression: A regular expression to match the string that you want to mask. Use the regular expression format."* The linked words "regular expression" point to [RE2 syntax (Google GitHub)](https://github.com/google/re2/wiki/syntax)</sub>
-> - <sub>[Mask sensitive data with the OTel Collector (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector-use-cases/redact) — *"One of the following Collector distributions with the transform and/or redaction processors:"*</sub>
+> - <sub>[Lines and strings (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-lines-strings) — "The syntax is compatible with Regular Expression Character Class"; negation via `^` or `!`</sub>
+> - <sub>[Dynatrace Pattern Language (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language) — character groups described as "Regular Expression compatible"</sub>
+> - <sub>[Regular expressions in Dynatrace (DT docs)](https://docs.dynatrace.com/classic/administer/tags-and-metadata-classic/regular-expressions-in-dynatrace) — the catastrophic-backtracking warning, the `(.*)+b` example, and the no-backreferences / no-repeated-groups restrictions</sub>
+> - <sub>[Sensitive data masking (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/lma-log-ingestion-via-oa/lma-sensitive-data-masking) — *"Search expression: A regular expression to match the string that you want to mask. Use the regular expression format."* The linked words "regular expression" point to [RE2 syntax (Google GitHub)](https://github.com/google/re2/wiki/syntax)</sub>
+> - <sub>[Mask sensitive data with the OTel Collector (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/collector-use-cases/redact) — *"One of the following Collector distributions with the transform and/or redaction processors:"*</sub>
 > - <sub>[OTTL functions (OpenTelemetry GitHub)](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/v0.163.0/pkg/ottl/ottlfuncs/README.md) — *"`regex_pattern` is a regex string indicating a segment to replace."*</sub>
 > - <sub>**Code read (10/29/2026):** [`processor/maskprocessor/processor.go`](https://github.com/dynatrace/dynatrace-bindplane-otel-contrib/blob/v1.2.0/processor/maskprocessor/processor.go) at tag `v1.2.0` imports Go's `regexp` package and compiles each rule with `regexp.Compile`; the processor is listed in the [full Dynatrace Bindplane OTel Collector manifest](https://github.com/Dynatrace/dynatrace-bindplane-otel-collector/blob/v1.2.0/manifests/dynatrace-bindplane-otel-collector/manifest.yaml) and in neither the slim build nor the Dynatrace OTel Collector manifest</sub>
-> - <sub>[Management zone rules (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management-classic/permission-management/management-zones/management-zone-rules) — regex permitted only in the `contains regex` / `does not contain regex` operators</sub>
-> - <sub>[DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/dql-matcher-in-openpipeline) — matching conditions accept neither regex nor DPL</sub>
-> - <sub>[String functions (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/functions/string-functions) — `like` SQL wildcards; `matchesValue` / `matchesPhrase` wildcard scope</sub>
+> - <sub>[Management zone rules (DT docs)](https://docs.dynatrace.com/classic/administer/management-zones/management-zone-rules) — regex permitted only in the `contains regex` / `does not contain regex` operators</sub>
+> - <sub>[DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/dql-matcher-in-openpipeline) — matching conditions accept neither regex nor DPL</sub>
+> - <sub>[String functions (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/functions/string-functions) — `like` SQL wildcards; `matchesValue` / `matchesPhrase` wildcard scope</sub>
 > - <sub>**Derived:** § 3.5's two-languages contrast and § 3.7's bounded-quantifier observation are both inferences — no page draws either, and Dynatrace publishes no DPL design rationale</sub>
 
 ---
@@ -443,14 +443,14 @@ data record(x = "x")
 > ⚠️ **There is no `EMAIL` matcher.** It is a natural guess and it is not real — `parse t, "EMAIL:mail"` fails with `Named pattern element 'EMAIL' is not valid`. *(live-verified)* Email extraction and masking must be hand-rolled from character classes and literals. Other plausible-sounding names that **do not exist**: `URI`, `URL`, `HEXNUM` (use `HEXINT`/`HEXLONG`), `IPPREFIX`, `HTTPMETHOD`, `DATETIME` (use `TIMESTAMP`/`TIME`), `LINE`, `CHAR`, `BYTE`, `BOM`.
 
 > <sub>**Sources:**</sub>
-> - <sub>[DPL Grammar (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/log-processing-grammar)</sub>
-> - <sub>[Numeric matchers (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/log-processing-numeric)</sub>
-> - <sub>[Lines and strings (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/log-processing-lines-strings) — *"By default, POSIX character classes match between 1 and 4096 characters."*; *"By default, [...] matches exactly one character from the group"*</sub>
-> - <sub>[Time and date (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/log-processing-time-date)</sub>
-> - <sub>[Network matchers (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/log-processing-network) — *"Some invalid or non-standard inputs are therefore truncated to a shorter valid address instead of returning null"* (page updated Aug 06, 2026)</sub>
-> - <sub>[Key-value pairs (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/log-processing-key-value-pairs)</sub>
-> - <sub>[Positional matchers (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/log-processing-positional-matchers)</sub>
-> - <sub>[XML matchers (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/dpl-xml) — absent from the grammar table; reachable only by direct link</sub>
+> - <sub>[DPL Grammar (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-grammar)</sub>
+> - <sub>[Numeric matchers (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-numeric)</sub>
+> - <sub>[Lines and strings (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-lines-strings) — *"By default, POSIX character classes match between 1 and 4096 characters."*; *"By default, [...] matches exactly one character from the group"*</sub>
+> - <sub>[Time and date (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-time-date)</sub>
+> - <sub>[Network matchers (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-network) — *"Some invalid or non-standard inputs are therefore truncated to a shorter valid address instead of returning null"* (page updated Aug 06, 2026)</sub>
+> - <sub>[Key-value pairs (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-key-value-pairs)</sub>
+> - <sub>[Positional matchers (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-positional-matchers)</sub>
+> - <sub>[XML matchers (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/dpl-xml) — absent from the grammar table; reachable only by direct link</sub>
 > - <sub>[UUID numbers (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-uuid-numbers)</sub>
 > - <sub>**Tenant observation (07/20/2026; spot-checked 09/28/2026):** each name on the "does not exist" list was rejected with `Named pattern element '<name>' is not valid` when parsed against a live tenant (09/28 re-check: `URI`, `HEXNUM`, `DATETIME` rejected; `LD` as control parsed); no documentation page states the list</sub>
 
@@ -530,7 +530,7 @@ No error, no warning. When every record comes back `null`, suspect a literal tha
 
 The documented default quantifier is `{1,4096}`. On long lines — stack traces, embedded payloads, verbose access logs — a pattern that works on your samples can fail on production records simply because the text ran past the cap. Widen it explicitly: `DATA{1,20000}:body`.
 
-> <sub>**Sources:** [Lines and strings (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/log-processing-lines-strings) — documents the `{1,4096}` defaults, the line-vs-pattern scope distinction, and the rule that `LD`/`DATA` "must always be followed by a non-optional matcher expression". **Tenant observation (07/20/2026):** the minimal-vs-greedy behavior and the silent-wrong-value failure mode were reproduced by executing the patterns in this section against a live tenant; the documentation states the constraint but does not describe what happens when it is violated.</sub>
+> <sub>**Sources:** [Lines and strings (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-lines-strings) — documents the `{1,4096}` defaults, the line-vs-pattern scope distinction, and the rule that `LD`/`DATA` "must always be followed by a non-optional matcher expression". **Tenant observation (07/20/2026):** the minimal-vs-greedy behavior and the silent-wrong-value failure mode were reproduced by executing the patterns in this section against a live tenant; the documentation states the constraint but does not describe what happens when it is violated.</sub>
 
 ---
 
@@ -616,7 +616,7 @@ data record(t = "ERROR svc=api code=500 code=502")
 
 Negative lookahead is the tidy way to say "parse this line only if it *isn't* a heartbeat" without a separate filter.
 
-> <sub>**Sources:** [DPL Modifiers (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/log-processing-modifiers) — quantifier forms, *"+ specifies repetition with at least 1 times and max 4096 times"*, optional placement, and the 64-byte look-behind window; [Lines and strings (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/log-processing-lines-strings) — LD/DATA *"Default: 4096 . Maximum: 16000000"*; [Alternatives group (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/log-processing-alternatives-group) — the lazy left-to-right strategy and `null` for losing alternatives.</sub>
+> <sub>**Sources:** [DPL Modifiers (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-modifiers) — quantifier forms, *"+ specifies repetition with at least 1 times and max 4096 times"*, optional placement, and the 64-byte look-behind window; [Lines and strings (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-lines-strings) — LD/DATA *"Default: 4096 . Maximum: 16000000"*; [Alternatives group (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-alternatives-group) — the lazy left-to-right strategy and `null` for losing alternatives.</sub>
 
 ---
 
@@ -700,7 +700,7 @@ data record(t = "ERROR svc=api code=500")
 
 All five are available inside the OpenPipeline DQL processor as well as at query time.
 
-> <sub>**Sources:** [Extraction and parsing commands (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/extraction-and-parsing-commands) — `parse` signature, the four parameters, and the field-override warning; [String functions (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/functions/string-functions) — `parse`, `parseAll`, `matchesPattern`, `replacePattern`, `splitByPattern`; [OpenPipeline DQL functions (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/openpipeline-dql-functions) — availability inside the DQL processor; [DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/dql-matcher-in-openpipeline) — the matcher's *Functions* list is `matchesPhrase`, `matchesValue`, `isNotNull`, `isNull` and `duration` (read 10/02/2026); [DPL Modifiers (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/log-processing-modifiers) — *"negative look ahead - returns true if bytes forward from the current position do not match"*.</sub>
+> <sub>**Sources:** [Extraction and parsing commands (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/extraction-and-parsing-commands) — `parse` signature, the four parameters, and the field-override warning; [String functions (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/functions/string-functions) — `parse`, `parseAll`, `matchesPattern`, `replacePattern`, `splitByPattern`; [OpenPipeline DQL functions (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/openpipeline-dql-functions) — availability inside the DQL processor; [DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/dql-matcher-in-openpipeline) — the matcher's *Functions* list is `matchesPhrase`, `matchesValue`, `isNotNull`, `isNull` and `duration` (read 10/02/2026); [DPL Modifiers (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-modifiers) — *"negative look ahead - returns true if bytes forward from the current position do not match"*.</sub>
 
 ---
 
@@ -738,7 +738,7 @@ data record(host = "prd-use1-web-014")
 // env = "prd", region = "use1", role = "web", instance = 14
 ```
 
-> <sub>**Sources:** [Extraction and parsing commands (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/extraction-and-parsing-commands) — defines `expression` as "a field or string expression to parse", with no record-type restriction stated. The Dynatrace documentation does **not** explicitly state that `parse` works on spans, events, or business events; the claim here rests on live-tenant execution against `fetch spans` (07/20/2026; re-run on `span.name` 10/02/2026) plus the string-expression signature. **Derived:** the applicability table is an authoring synthesis of that finding.</sub>
+> <sub>**Sources:** [Extraction and parsing commands (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/extraction-and-parsing-commands) — defines `expression` as "a field or string expression to parse", with no record-type restriction stated. The Dynatrace documentation does **not** explicitly state that `parse` works on spans, events, or business events; the claim here rests on live-tenant execution against `fetch spans` (07/20/2026; re-run on `span.name` 10/02/2026) plus the string-expression signature. **Derived:** the applicability table is an authoring synthesis of that finding.</sub>
 
 ---
 
@@ -777,7 +777,7 @@ Two asymmetries matter more than the table suggests:
 
 The Dynatrace documentation states **no** DPL-specific performance or DPS-consumption cost for pattern complexity. In community practice, teams treat pattern count and pipeline depth as the thing to keep an eye on rather than individual pattern complexity — verify against your own pipeline metrics before optimizing on assumption.
 
-> <sub>**Sources:** [OpenPipeline limits (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits) — the four limits in the table; [What's new in SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"use the Dynatrace Pattern Language (DPL) to parse file contents and shape the data at read time"* (item titled *"Query external cloud data with DQL (Preview)"*, rollout start 10/12/2026; re-read 11/11/2026); [Preview program (DT docs)](https://docs.dynatrace.com/docs/whats-new/preview-releases) — lists *"Query and import archived data with DQL"* with *Request access*; [Query and import archived data with DQL preview (DT docs)](https://docs.dynatrace.com/latest/news/preview-releases/query-archived-data-with-dql) — *"The preview covers Amazon S3 only, with text-based data formats."* **Derived:** the ingest-vs-query decision rule extends FAQ-09's read-frequency heuristic to parsing; the forward-only asymmetry follows from OpenPipeline processing records at ingest, which the docs describe but do not frame as a parsing-design constraint.</sub>
+> <sub>**Sources:** [OpenPipeline limits (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/limits) — the four limits in the table; [What's new in SaaS 1.348 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-348) — *"use the Dynatrace Pattern Language (DPL) to parse file contents and shape the data at read time"* (item titled *"Query external cloud data with DQL (Preview)"*, rollout start 10/12/2026; re-read 11/11/2026); [Preview program (DT docs)](https://docs.dynatrace.com/latest/news/preview-releases) — lists *"Query and import archived data with DQL"* with *Request access*; [Query and import archived data with DQL preview (DT docs)](https://docs.dynatrace.com/latest/news/preview-releases/query-archived-data-with-dql) — *"The preview covers Amazon S3 only, with text-based data formats."* **Derived:** the ingest-vs-query decision rule extends FAQ-09's read-frequency heuristic to parsing; the forward-only asymmetry follows from OpenPipeline processing records at ingest, which the docs describe but do not frame as a parsing-design constraint.</sub>
 
 ---
 
@@ -831,7 +831,7 @@ fetch logs, from: -1h
 
 The trailing `DATA` matters: `matchesPattern` must match the whole string, so without it this count is 0 (§ 7). Compare against the unfiltered count. Anything short of the coverage you expected means the format varies — go find the variants before deploying to a pipeline.
 
-> <sub>**Sources:** [DPL Architect (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/dpl-architect) — coverage feedback as the intended validation loop. **Derived:** the four-step ladder and the symptom table are authoring syntheses of the live-verified behaviors in § 5 and § 4; the documentation does not provide a troubleshooting guide.</sub>
+> <sub>**Sources:** [DPL Architect (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/dpl-architect) — coverage feedback as the intended validation loop. **Derived:** the four-step ladder and the symptom table are authoring syntheses of the live-verified behaviors in § 5 and § 4; the documentation does not provide a troubleshooting guide.</sub>
 
 ---
 
@@ -856,7 +856,7 @@ DPL Architect is the pattern-development environment, and using it is the differ
 
 Two features worth knowing: patterns can be developed across **multiple tabs** for comparing approaches, and there are **preset patterns for 14+ technologies** — Apache, IIS, HAProxy, CoreDNS, Kubernetes, AWS, Google Cloud, and Microsoft formats among them. Check the presets before writing a pattern for any well-known format; the odds are good it already exists.
 
-> <sub>**Sources:** [DPL Architect (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/dpl-architect) — purpose statement, entry points, workflow, multi-tab support, and technology presets.</sub>
+> <sub>**Sources:** [DPL Architect (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/dpl-architect) — purpose statement, entry points, workflow, multi-tab support, and technology presets.</sub>
 
 ---
 

@@ -1,6 +1,6 @@
 # AIOPS-03: Davis AI — Problems and Root Cause Analysis
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 3 of 8 | **Created:** May 2026 | **Last Updated:** 12/19/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 3 of 8 | **Created:** May 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -95,10 +95,10 @@ The table names the **grouping field**, not just a label, because that is what y
 That last one is worth knowing before you conclude a detector has broken. A detector that "stopped alerting" may simply have had its condition classified as a frequent issue — check the event stream (`dt.davis.events`) rather than the problem feed to tell the two apart. Frequent issue detection *"is being phased out on the latest Dynatrace platform"*; Dynatrace is instead improving the individual alert sources so frequent false positives are not generated. Use it to explain a quiet detector, not as a control to design around.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Avoid overalerting (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/avoid-overalerting) — all ten grouping fields, introduced as examples rather than an exhaustive list; *"make sure to set the dt.smartscape_source.id field to an existing Smartscape entity ID, like a host or service entity ID rather than an arbitrary string"*</sub>
-> - <sub>[Dynatrace Intelligence (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence)</sub>
-> - <sub>[Ingest an event — POST /api/v2/events/ingest (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/events-v2/post-event) — *"If not set, the event is associated with the environment"* (scoped to events posted through this API)</sub>
-> - <sub>[Transition from frequent issue detection (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/frequent-issue-detection) — *"Frequent issue detection is being phased out on the latest Dynatrace platform."*</sub>
+> - <sub>[Avoid overalerting (DT docs)](https://docs.dynatrace.com/latest/best-practices/intelligence/avoid-overalerting) — all ten grouping fields, introduced as examples rather than an exhaustive list; *"make sure to set the dt.smartscape_source.id field to an existing Smartscape entity ID, like a host or service entity ID rather than an arbitrary string"*</sub>
+> - <sub>[Dynatrace Intelligence (DT docs)](https://docs.dynatrace.com/latest/intelligence)</sub>
+> - <sub>[Ingest an event — POST /api/v2/events/ingest (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/events/events-ingest-post) — *"If not set, the event is associated with the environment"* (scoped to events posted through this API)</sub>
+> - <sub>[Transition from frequent issue detection (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/frequent-issue-detection) — *"Frequent issue detection is being phased out on the latest Dynatrace platform."*</sub>
 > - <sub>**Derived:** the "check `dt.davis.events` rather than the problem feed" diagnostic follows from frequent-issue suppression acting at the event-to-problem step, combined with the two-data-object split in §3.</sub>
 
 <a id="lifecycle"></a>
@@ -128,7 +128,7 @@ That last one is worth knowing before you conclude a detector has broken. A dete
 
 > **Deprecated root-cause and affected-entity fields.** The alert-notification upgrade guide: *"root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity, and affected_entity_ids in favor of smartscape.affected_entities. Build new payloads against the Smartscape fields."* The classic fields still exist and still work, but the two families do not cover the same problems. On the validation tenant over 7 days (11/11/2026), `smartscape.affected_entities` was set on 2,657 of 4,671 problems; the other 2,014 were environment-level alerts whose classic entity is `ENVIRONMENT-0000000000000001` (1,953) and process group instances (61). In the other direction, the classic field named only `ENVIRONMENT-0000000000000001` on 1,479 problems whose Smartscape field named the AWS EC2 instance. The root-cause fields were close over those 7 days (485 classic, 483 Smartscape), but over 30 days the classic field named a root cause on 163 non-duplicate problems where the Smartscape field was empty. The queries below therefore read the Smartscape field first and fall back to the classic one with `coalesce(...)`. Do not match one against the other: the ID spaces differ (one Kubernetes root cause read `CLOUD_APPLICATION-…` in the classic field and `K8S_DEPLOYMENT-…` in the Smartscape field).
 >
-> <sub>**Sources:** [Upgrade from Classic problem notification to simple workflows (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification). **Dictionary:** `root_cause.smartscape_entity` (`stable`), `smartscape.affected_entities` (`stable`), `root_cause_entity_id` (`deprecated`), `root_cause_entity_name` (`deprecated`), `affected_entity_ids` (`deprecated`), read 11/11/2026; `event.severity` (`stable`), read 12/01/2026.</sub>
+> <sub>**Sources:** [Upgrade from Classic problem notification to simple workflows (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification). **Dictionary:** `root_cause.smartscape_entity` (`stable`), `smartscape.affected_entities` (`stable`), `root_cause_entity_id` (`deprecated`), `root_cause_entity_name` (`deprecated`), `affected_entity_ids` (`deprecated`), read 11/11/2026; `event.severity` (`stable`), read 12/01/2026.</sub>
 
 Custom string-typed fields can be propagated onto problems via Settings — useful for team / alerting-profile / service-tier attribution. Numeric custom fields are not supported.
 
@@ -141,7 +141,7 @@ Custom string-typed fields can be propagated onto problems via Settings — usef
 >
 > The upside is that a propagated field is now unambiguous — one value, the newest — rather than a list whose length depended on how long the problem stayed open.
 
-> <sub>**Sources:** [What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346) — the propagated-problem-field change quoted above. [Standardized event severity (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications/standardized-event-severity) — *"If an event source doesn't set severity, the field is empty."* [Problems app (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app) — *"You can only define problem fields for source fields with values of type string. Fields that contain values of other types aren't supported."*</sub>
+> <sub>**Sources:** [What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-346) — the propagated-problem-field change quoted above. [Standardized event severity (DT docs)](https://docs.dynatrace.com/latest/operate/standardized-event-severity) — *"If an event source doesn't set severity, the field is empty."* [Problems app (DT docs)](https://docs.dynatrace.com/latest/intelligence/introduction-problems-app) — *"You can only define problem fields for source fields with values of type string. Fields that contain values of other types aren't supported."*</sub>
 
 <a id="data-objects"></a>
 ## 3. The Two Data Objects: `dt.davis.problems` vs. `dt.davis.events`
@@ -216,7 +216,7 @@ Start with the severity rollup, then break down by category.
 
 > **Breaking change — SaaS 1.348 (rollout start 10/12/2026, staged tenant rollout):** *"Davis events and problems no longer default event.severity to 3."* Once it reaches your tenant, a problem with no severity set carries a null rather than 3 — the rollup below labels those *Not set* instead of letting them fall through to *Informational*, and a workflow filtering on `event.severity == 3` stops matching them. Until then, every unset severity still defaults to 3.
 
-> <sub>**Sources:** [What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348), [Standardized event severity (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications/standardized-event-severity) — *"Dynatrace aligns with the ITIL framework standard for IT management systems when classifying event and alert severity."* **Dictionary:** `event.severity` (`stable`), read 12/01/2026.</sub>
+> <sub>**Sources:** [What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-348), [Standardized event severity (DT docs)](https://docs.dynatrace.com/latest/operate/standardized-event-severity) — *"Dynatrace aligns with the ITIL framework standard for IT management systems when classifying event and alert severity."* **Dictionary:** `event.severity` (`stable`), read 12/01/2026.</sub>
 
 ```dql
 // Last 7 days — problem count by severity (1=Critical … 5=Informational)
@@ -302,7 +302,7 @@ None of these three call for action. They're worth distinguishing from a fourth 
 
 Setting this expectation with stakeholders matters as much as the mechanism itself — a target of 100% RCA coverage treats every empty field as a miss, when a meaningful share of them are Causal AI doing exactly what it's designed to do.
 
-> <sub>**Sources:** [Avoid overalerting (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/avoid-overalerting) — *"alerts from different entities are merged when the entities are causally connected in the Smartscape topology"*, [Dynatrace Intelligence (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence) — *"deterministic, causation-based analysis"*. **Derived:** an empty root cause is expected when no second signal sits on a causally connected entity.</sub>
+> <sub>**Sources:** [Avoid overalerting (DT docs)](https://docs.dynatrace.com/latest/best-practices/intelligence/avoid-overalerting) — *"alerts from different entities are merged when the entities are causally connected in the Smartscape topology"*, [Dynatrace Intelligence (DT docs)](https://docs.dynatrace.com/latest/intelligence) — *"deterministic, causation-based analysis"*. **Derived:** an empty root cause is expected when no second signal sits on a causally connected entity.</sub>
 
 **Track this as a trend, not a snapshot.** The bucketing query below characterizes a point in time; the same root-cause fields trended daily show whether the expected-empty population is holding steady or whether something upstream — topology, tagging, correlation — is regressing.
 

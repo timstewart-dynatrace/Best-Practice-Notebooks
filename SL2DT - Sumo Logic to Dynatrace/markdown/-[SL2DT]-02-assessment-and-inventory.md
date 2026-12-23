@@ -1,6 +1,6 @@
 # SL2DT-02: Assessment & Inventory
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 2 of 11 | **Created:** April 2026 | **Last Updated:** 12/16/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 2 of 11 | **Created:** April 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -327,7 +327,7 @@ For each collector, document:
 
 > **Metrics run on a parallel track.** The rows marked *metric path* are covered by **SL2DT-10: Migrating Telegraf-Collected Metrics** — inventory them here, but choose their ingest path and map their metric keys there. Metric keys change shape at the boundary on every available path, so that mapping cannot be deferred to cutover.
 
-> <sub>**Sources:** [Syslog ingestion (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-syslog) — *"ActiveGate uses an embedded Dynatrace OpenTelemetry Collector instance"*.</sub>
+> <sub>**Sources:** [Syslog ingestion (DT docs)](https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-logs/lma-log-ingestion-syslog) — *"ActiveGate uses an embedded Dynatrace OpenTelemetry Collector instance"*.</sub>
 
 ![Sumo Collector → Dynatrace Ingest Mapping](images/02-collector-mapping_930x500.png)
 
@@ -476,9 +476,9 @@ If any check fails, do not proceed to SL2DT-03. Fix the gap first.
 - [Sumo Logic users and roles (Sumo Logic docs)](https://www.sumologic.com:443/help/docs/manage/users-roles/)
 
 ### Dynatrace — target-side capabilities for sizing assessment
-- [OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline)
-- [Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail)
-- [Identity and access management (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management)
+- [OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow)
+- [Grail (DT docs)](https://docs.dynatrace.com/latest/operate/dynatrace-grail)
+- [Identity and access management (DT docs)](https://docs.dynatrace.com/latest/administer/iam-overview)
 
 ---
 

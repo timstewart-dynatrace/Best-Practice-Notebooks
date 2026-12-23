@@ -1,6 +1,6 @@
 # MZ2POL-03: Assessment and Migration Planning
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 4 of 17 | **Created:** December 2025 | **Last Updated:** 12/16/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 4 of 17 | **Created:** December 2025 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -115,7 +115,7 @@ Security context drives record-level access control. It is **one field**, read b
 
 Write both together so they cannot drift apart — **MZ2POL-10 §4** (*One Value, Every Job*). Structured values such as `prod/payments` are covered in **MZ2POL-04 §4**.
 
-> <sub>**Sources:** [OneAgent 1.349 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349) — *"You can now assign multiple dt.security_context values to a single host or process."*, [Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent) — *"OneAgent sends the values as an array."*, [OneAgent 1.351 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-351) — *"OneAgent code modules now send all values on spans as one array"*, *"Fixed support for multi-value dt.security_context in logs ingest via OneAgent"*</sub>
+> <sub>**Sources:** [OneAgent 1.349 release notes (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-349) — *"You can now assign multiple dt.security_context values to a single host or process."*, [Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent) — *"OneAgent sends the values as an array."*, [OneAgent 1.351 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-351) — *"OneAgent code modules now send all values on spans as one array"*, *"Fixed support for multi-value dt.security_context in logs ingest via OneAgent"*</sub>
 
 ### Design Your Bucket Strategy
 
@@ -131,7 +131,7 @@ A zone that restricted access does **not** become a bucket by default. Buckets a
 | **Naming convention** | `{purpose}_{datatype}_{retention}` | Name the reason the bucket exists, plus type and retention |
 | **Number of buckets** | One per distinct retention / cost / compliance need | Fewer is simpler — access does not need one per team |
 
-> <sub>**Sources:** [Partition data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data) — buckets are *"best used for organizing data by retention time, cost allocation, or query optimization."*</sub>
+> <sub>**Sources:** [Partition data (DT docs)](https://docs.dynatrace.com/latest/operate/setup/partition-data) — buckets are *"best used for organizing data by retention time, cost allocation, or query optimization."*</sub>
 
 **Bucket Limitations to Consider:**
 
@@ -141,13 +141,13 @@ A zone that restricted access does **not** become a bucket by default. Buckets a
 | Maximum custom buckets per environment: 250 by default from SaaS 1.346 (tenant rollout from 08/25/2026); 80 before it | Plan for scale within your tenant's limit. *Organize data*, *Partition data* and the 1.346 release note state 250; the upgrade guide's *Data partitioning* and *Logs bucket strategy* pages (published 08/24/2026) still state 80 (read 10/25/2026) — check which default your tenant has before planning to either number |
 | 1–3 TB/day target per log bucket | *"Design your bucket strategy so that each bucket receives between 1 TB and 3 TB of log data per day."* About 4–12 hours of logs per default 500 GB scan |
 | Split other tables above 2 TB/day | *"We recommend splitting up buckets that receive more than 2 TB of daily ingest."* |
-| No documented hard cap per bucket | Dynatrace sizing guidance on where to split differs between pages ([Partition data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data), [Logs bucket strategy (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/logs-bucket-strategy)) |
+| No documented hard cap per bucket | Dynatrace sizing guidance on where to split differs between pages ([Partition data (DT docs)](https://docs.dynatrace.com/latest/operate/setup/partition-data), [Logs bucket strategy (DT docs)](https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-05-partition-data/logs-bucket-strategy)) |
 | Names immutable | Choose naming convention carefully upfront |
 | No data migration | Cannot consolidate or split buckets later |
 
-> <sub>**Sources:** [Organize data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data) — *"The default limit per environment is 250 custom buckets."*; [SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346) — *"Dynatrace now supports up to 250 custom Grail buckets by default"*; [Partition data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data) — *"For each Dynatrace environment, you can configure up to 250 custom buckets by default."*; [Logs bucket strategy best practices (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/logs-bucket-strategy) — *"The 80-bucket limit per environment can be increased based on ingest volume"*; [Data partitioning — upgrade best practices (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/data-partitioning) — *"The default bucket limit per environment is 80 buckets"*; [SaaS 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349) — *"Metrics now supports custom buckets."*, *"Rollout start: October 27, 2026"*.</sub>
+> <sub>**Sources:** [Organize data (DT docs)](https://docs.dynatrace.com/latest/operate/setup) — *"The default limit per environment is 250 custom buckets."*; [SaaS 1.346 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-346) — *"Dynatrace now supports up to 250 custom Grail buckets by default"*; [Partition data (DT docs)](https://docs.dynatrace.com/latest/operate/setup/partition-data) — *"For each Dynatrace environment, you can configure up to 250 custom buckets by default."*; [Logs bucket strategy best practices (DT docs)](https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-05-partition-data/logs-bucket-strategy) — *"The 80-bucket limit per environment can be increased based on ingest volume"*; [Data partitioning — upgrade best practices (DT docs)](https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-05-partition-data/data-partitioning) — *"The default bucket limit per environment is 80 buckets"*; [SaaS 1.349 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-349) — *"Metrics now supports custom buckets."*, *"Rollout start: October 27, 2026"*.</sub>
 
-**Default query setting (affects bucket sizing):** `fetch` reads at most 500 GB of uncompressed data unless the query sets `scanLimitGBytes` — *"The default value is 500GB unless specified otherwise."* ([Data source commands (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/data-source-commands))
+**Default query setting (affects bucket sizing):** `fetch` reads at most 500 GB of uncompressed data unless the query sets `scanLimitGBytes` — *"The default value is 500GB unless specified otherwise."* ([Data source commands (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/data-source-commands))
 
 ### Mapping MZs to Buckets
 
@@ -167,7 +167,7 @@ For each MZ, determine if bucket partitioning is needed — usually it is not:
 
 IAM record conditions test the **record**, so measure coverage on logs, spans and events — not on entities. Entity coverage misleads: the classic *Grail Security Context* mapping can copy zone names onto entities, while records *"do not inherit the management zones of that entity."* On the validation tenant (10/13/2026) every service and host carried a zone-derived security context, while 41% of logs and 75% of events in the last hour carried none. Re-run 12/08/2026: all 57 services and 7 of 8 hosts carried a security context matching a zone name, while 22.0% of logs and 64.5% of events in the last hour carried none.
 
-> <sub>**Sources:** [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-security-context) — *"Logs, spans, metrics, and events powered by Grail that are sent from an entity do not inherit the management zones of that entity."*</sub>
+> <sub>**Sources:** [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context) — *"Logs, spans, metrics, and events powered by Grail that are sent from an entity do not inherit the management zones of that entity."*</sub>
 
 First, where the uncovered records come from — grouped by the producer fields an enrichment rule can key on (MZ2POL-10). Then the per-table share.
 
@@ -353,9 +353,9 @@ Then continue to **MZ2POL-04: Policies and Boundaries** to:
 
 <a id="additional-resources"></a>
 ## Additional Resources
-- [Management Zones Documentation](https://docs.dynatrace.com/docs/manage/identity-access-management-classic/permission-management/management-zones)
-- [Upgrade from RBAC to IAM Policies](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/migrate-roles)
-- [Grant Access to Entities with Security Context](https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-security-context)
+- [Management Zones Documentation](https://docs.dynatrace.com/classic/administer/management-zones)
+- [Upgrade from RBAC to IAM Policies](https://docs.dynatrace.com/latest/administer/access-management/advanced/migrate-roles)
+- [Grant Access to Entities with Security Context](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context)
 
 ---
 

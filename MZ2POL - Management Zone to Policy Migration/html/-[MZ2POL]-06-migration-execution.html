@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-06: Migration Execution</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 7 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 7 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook provides a step-by-step guide for executing your migration from Management Zones to Policies, Boundaries, and Segments. It covers the parallel running period, cutover procedures, and rollback strategies.</p>
@@ -266,7 +266,7 @@ For environments where SVG doesn't render
 <h3>Why Security Context?</h3>
 <p>Security context is the one record field that every Grail table accepts in an IAM condition (MZ2POL-12 §1). Before creating boundaries, the <strong>data</strong> — logs, spans, metrics, events — must carry it, not only the entities. Entity coverage alone is misleading: the classic <em>Grail Security Context</em> mapping can copy zone names onto entities, while the records from those entities <em>&quot;do not inherit the management zones of that entity.&quot;</em></p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-security-context">Grant access to entities with security context (DT docs)</a> — <em>&quot;Logs, spans, metrics, and events powered by Grail that are sent from an entity do not inherit the management zones of that entity.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context">Grant access to entities with security context (DT docs)</a> — <em>&quot;Logs, spans, metrics, and events powered by Grail that are sent from an entity do not inherit the management zones of that entity.&quot;</em></sub></p>
 </blockquote>
 <h3>Query Current Security Context Coverage</h3>
 <pre><code class="language-dql">// Security-context coverage on the DATA, per table.
@@ -322,7 +322,7 @@ fetch logs, from:-1h
 host tag team:frontend + env:production → dt.security_context = prod/team-frontend
 </code></pre>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/upgrade/foundations/tags-difference-classic">Differences between classic auto-tagging and primary Grail tags (DT docs)</a> — <em>&quot;Auto-tagging rules have no effect on Smartscape on Grail and are not used in any Latest Dynatrace app.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/best-practices/foundations/tags-difference-classic">Differences between classic auto-tagging and primary Grail tags (DT docs)</a> — <em>&quot;Auto-tagging rules have no effect on Smartscape on Grail and are not used in any Latest Dynatrace app.&quot;</em></sub></p>
 </blockquote>
 <h3>Checklist</h3>
 <ul>
@@ -735,9 +735,9 @@ fetch logs, from:-1h
 <p><a id="additional-resources"></a></p>
 <h2>Additional Resources</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/migrate-roles">Upgrade from RBAC to IAM Policies</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management-classic/permission-management/management-zones">Management Zones Documentation</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-platform">Grant Access to Dynatrace</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/access-management/advanced/migrate-roles">Upgrade from RBAC to IAM Policies</a></li>
+<li><a href="https://docs.dynatrace.com/classic/administer/management-zones">Management Zones Documentation</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/iam-use-cases/access-platform">Grant Access to Dynatrace</a></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

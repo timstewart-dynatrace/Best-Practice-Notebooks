@@ -1,6 +1,6 @@
 # NR2DT-03: Step 3 — Design
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 3 of 10 | **Created:** April 2026 | **Last Updated:** 12/19/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 3 of 10 | **Created:** April 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -57,7 +57,7 @@ Use the recommended pattern from **ORGNZ-02 — Understanding Grail Buckets** (w
 
 *Retain with Included Queries* is a Log Management & Analytics option — *"You can split a log bucket's retention period into two parts"* — and covers only the first 10–35 days (*"Retain with Included Queries is available only for the first 10–35 days of retention."*). The Traces and Events capabilities bill retention and queries as separate rate-card items (*"These are measured using the Traces - Ingest & Process, Traces - Retain, and Traces - Query rate card items, respectively."*), with no included-queries option, so keep span, event and business-event buckets usage-based.
 
-> <sub>**Sources:** [Log Management & Analytics (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/log-analytics), [Retain with Included Queries (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/log-analytics/dps-log-retain-included), [DPS capabilities (DT docs)](https://docs.dynatrace.com/docs/license/capabilities), [Traces (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/telemetry/dps-traces), [Events (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/telemetry/dps-events) — *"These are measured using the Events - Ingest & Process, Events - Retain, and Events - Query rate card items, respectively."* Read 11/28/2026.</sub>
+> <sub>**Sources:** [Log Management & Analytics (DT docs)](https://docs.dynatrace.com/latest/administer/license/log-analytics), [Retain with Included Queries (DT docs)](https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption), [DPS capabilities (DT docs)](https://docs.dynatrace.com/latest/administer/license/concepts), [Traces (DT docs)](https://docs.dynatrace.com/latest/administer/license/telemetry/traces), [Events (DT docs)](https://docs.dynatrace.com/latest/administer/license/telemetry/events) — *"These are measured using the Events - Ingest & Process, Events - Retain, and Events - Query rate card items, respectively."* Read 11/28/2026.</sub>
 
 Use `<org>_` as the prefix — it lets IAM policies scope with one `storage:bucket-name startsWith "<org>_"` condition.
 
@@ -110,7 +110,7 @@ ALLOW storage:buckets:read, storage:logs:read, storage:spans:read, storage:event
 
 For policy design in depth (parameterized policies, boundaries), see **IAM-04** and **ORGNZ**.
 
-> <sub>**Sources:** [IAM policy statement syntax (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policystatement-syntax), [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements), read 10/05/2026.</sub>
+> <sub>**Sources:** [IAM policy statement syntax (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policystatement-syntax), [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements), read 10/05/2026.</sub>
 
 <a id="openpipeline"></a>
 ## 5. OpenPipeline Layout
@@ -140,7 +140,7 @@ value: prod
 - Drop DEBUG logs in production
 - Reduce sidecar proxy logs at the source or forwarder (OpenPipeline has no log sampling processor)
 
-> <sub>**Sources:** [DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/dql-matcher-in-openpipeline) — `matchesValue`: *"Searches the records for a specific value in a given attribute."*; *"One of the patterns in the array matches attribute value."* [DQL functions in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/openpipeline-dql-functions), which lists `in`: *"These functions apply exclusively to the DQL processor."*</sub>
+> <sub>**Sources:** [DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/dql-matcher-in-openpipeline) — `matchesValue`: *"Searches the records for a specific value in a given attribute."*; *"One of the patterns in the array matches attribute value."* [DQL functions in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/openpipeline-dql-functions), which lists `in`: *"These functions apply exclusively to the DQL processor."*</sub>
 
 <a id="gate"></a>
 ## 6. Step Exit Criteria

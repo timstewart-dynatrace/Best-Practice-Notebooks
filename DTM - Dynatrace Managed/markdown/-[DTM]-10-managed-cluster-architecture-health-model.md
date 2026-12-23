@@ -1,6 +1,6 @@
 # DTM-10: Managed Cluster Architecture and Health Model
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 10 — Managed Cluster Architecture and Health Model | **Created:** September 2026 | **Last Updated:** 12/07/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 10 — Managed Cluster Architecture and Health Model | **Created:** September 2026 | **Last Updated:** 12/22/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -53,7 +53,7 @@ This notebook is the map for the cluster-health notebooks, DTM-11 to DTM-16. It 
 - **Check health bottom-up**: node and process → storage → capacity → connectivity → lifecycle. This ordering is this series' model (§5), not a Dynatrace construct — a lower-layer fault can surface as symptoms in the layers above it.
 - **The cheapest alarm system is already built in — but it only covers part of the picture.** Cluster event notifications email on node-down, low disk, lost Mission Control connection and a cluster that should be scaled out. Whether some *Configurable* events, Adaptive Load Reduction among them, email by default is something the docs contradict themselves on, so set it explicitly (§6.2). Many other events, **backup problems included**, never email you: they appear only in the CMC **Events** list and in Mission Control. Route the emails to a monitored mailbox, and read the Events list on a schedule.
 
-> <sub>**Sources:** [Managed components (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/managed-components), [Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/single-cluster-high-availability), [Configure Cluster event notifications (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-event-notifications).</sub>
+> <sub>**Sources:** [Managed components (DT docs)](https://docs.dynatrace.com/managed/cluster/managed-components), [Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/single-cluster-high-availability), [Configure Cluster event notifications (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/configure-cluster-event-notifications).</sub>
 
 <a id="node-components"></a>
 ## 2. What Runs on a Cluster Node
@@ -89,7 +89,7 @@ Every node also carries a **self-monitoring OneAgent**: *"Dynatrace Managed depl
 
 The node-level health check is a single command — the `check` action of the node control script *"Checks the status of iptables rules and the processes for Nodekeeper, Cassandra, Elasticsearch, ActiveGate, Watcher, and NGINX."* DTM-11 covers it in detail.
 
-> <sub>**Sources:** [Managed components (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/managed-components), [Start/stop/restart a node (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/start-stop-restart-node), [Hosted self-monitoring (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/self-monitoring/hosted-self-monitoring).</sub>
+> <sub>**Sources:** [Managed components (DT docs)](https://docs.dynatrace.com/managed/cluster/managed-components), [Start/stop/restart a node (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-nodes/start-stop-restart-node), [Hosted self-monitoring (DT docs)](https://docs.dynatrace.com/managed/cluster/hosted-self-monitoring).</sub>
 
 <a id="data-stores"></a>
 ## 3. Where Each Kind of Data Lives
@@ -115,7 +115,7 @@ The metrics backup is narrower than "daily snapshot" suggests: *"Dynatrace exclu
 
 The size ceiling that matters most: *"Keep the Long-term Metrics Store data below 2 TB per node."* and *"Dynatrace Managed raises a warning cluster event when the data on a node exceeds 2 TB, and a severe cluster event when it exceeds 4 TB."* Both thresholds have their own cluster event (§7).
 
-> <sub>**Sources:** [Change storage location (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/change-storage-location), [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements), [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster), [Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/single-cluster-high-availability), [Adaptive data retention (DT docs)](https://docs.dynatrace.com/managed/manage/data-privacy-and-security/data-privacy/adaptive-data-retention), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference), [Configure Cluster event notifications (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-event-notifications).</sub>
+> <sub>**Sources:** [Change storage location (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-nodes/change-storage-location), [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements), [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster), [Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/single-cluster-high-availability), [Adaptive data retention (DT docs)](https://docs.dynatrace.com/managed/administer/data-privacy/adaptive-data-retention), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/cluster-event-notifications-reference), [Configure Cluster event notifications (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/configure-cluster-event-notifications).</sub>
 
 <a id="redundancy"></a>
 ## 4. The Redundancy Model — What a Node Failure Costs
@@ -139,11 +139,11 @@ The transaction-storage row is the one teams miss: *"Dynatrace Managed does not 
 **Two data centers.** Premium High Availability (PHA) extends this across sites: *"Deploy at least six nodes, with three nodes per DC."* Also: *"PHA is available only for online Managed Clusters."* DTM-16 covers PHA and failover.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/single-cluster-high-availability)</sub>
-> - <sub>[Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements)</sub>
-> - <sub>[Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster)</sub>
+> - <sub>[Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/single-cluster-high-availability)</sub>
+> - <sub>[Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements)</sub>
+> - <sub>[Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster)</sub>
 > - <sub>[Premium High Availability and turnkey disaster recovery (Dynatrace blog)](https://www.dynatrace.com/news/blog/premium-high-availability-and-turnkey-disaster-recovery-for-dynatrace-managed-early-adopter/)</sub>
-> - <sub>[Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/multi-data-centers)</sub>
+> - <sub>[Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/multi-data-centers)</sub>
 > - <sub>**Derived:** "a dead node's trace history is unrecoverable" combines the no-replication and no-backup statements</sub>
 
 <a id="health-layers"></a>
@@ -174,7 +174,7 @@ For environments where SVG doesn't render
 
 Two further signals are cross-cutting, not layer-specific. **Clock drift** (*"Server time of server %d is out of sync. … Please enable NTP on all cluster nodes."*) corrupts ordering across every store. **Adaptive data retention** silently shortens how far back you can look when disk runs short (§7).
 
-> <sub>**Sources:** [Configure Cluster event notifications (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-event-notifications), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference), [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console), [Local self-monitoring (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/self-monitoring/local-self-monitoring).</sub>
+> <sub>**Sources:** [Configure Cluster event notifications (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/configure-cluster-event-notifications), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/cluster-event-notifications-reference), [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-management-console), [Local self-monitoring (DT docs)](https://docs.dynatrace.com/managed/cluster/local-self-monitoring).</sub>
 
 <a id="health-surfaces"></a>
 ## 6. Where Health Is Surfaced
@@ -230,14 +230,14 @@ In community practice, the external check is a poll of the first call that alert
 *"All communication between a Managed Cluster and Mission Control is encrypted and initiated only by the Managed Cluster."* The health check runs *"Once every 2 minutes"* and carries, per node, *"node ID, node IP address, node state, server state"* and, among other fields, *"CPU statistics, memory statistics, storage statistics"*. This is what lets Dynatrace support act proactively, and why a cluster that can't reach Mission Control is harder to support (DTM-14).
 
 > <sub>**Sources:**</sub>
-> - <sub>[Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console)</sub>
-> - <sub>[Configure SMTP server connection (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-smtp-server-connection) — *"SMTP server with Mission Control fallback (default setting)"*; *"Select this to have MC send all email."*</sub>
-> - <sub>[Configure Cluster event notifications (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-event-notifications)</sub>
-> - <sub>[Event notification reference (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference)</sub>
+> - <sub>[Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-management-console)</sub>
+> - <sub>[Configure SMTP server connection (DT docs)](https://docs.dynatrace.com/managed/cluster/network-and-endpoints/configure-smtp-server-connection) — *"SMTP server with Mission Control fallback (default setting)"*; *"Select this to have MC send all email."*</sub>
+> - <sub>[Configure Cluster event notifications (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/configure-cluster-event-notifications)</sub>
+> - <sub>[Event notification reference (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/cluster-event-notifications-reference)</sub>
 > - <sub>[Proactive self-monitoring for Dynatrace Managed (Dynatrace blog)](https://www.dynatrace.com/news/blog/proactive-self-monitoring-ensures-seamless-operations-for-dynatrace-managed-at-scale/)</sub>
-> - <sub>[Self-monitoring (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/self-monitoring), [Local](https://docs.dynatrace.com/managed/managed-cluster/self-monitoring/local-self-monitoring), [Hosted](https://docs.dynatrace.com/managed/managed-cluster/self-monitoring/hosted-self-monitoring), [Private](https://docs.dynatrace.com/managed/managed-cluster/self-monitoring/private-self-monitoring) (DT docs)</sub>
-> - <sub>[Get cluster information about known cluster nodes (DT docs)](https://docs.dynatrace.com/managed/dynatrace-api/cluster-api/cluster-api-v1/cluster-v1/get-cluster-info-known-servers), [Get cluster nodes configuration (DT docs)](https://docs.dynatrace.com/managed/dynatrace-api/cluster-api/cluster-api-v1/cluster-v1/get-cluster-nodes-configuration), [Cluster API authentication (DT docs)](https://docs.dynatrace.com/managed/dynatrace-api/cluster-api/cluster-api-authentication)</sub>
-> - <sub>[Mission Control data exchange (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/mission-control-data-exchange)</sub>
+> - <sub>[Self-monitoring (DT docs)](https://docs.dynatrace.com/managed/cluster/local-self-monitoring), [Local](https://docs.dynatrace.com/managed/cluster/local-self-monitoring), [Hosted](https://docs.dynatrace.com/managed/cluster/hosted-self-monitoring), [Private](https://docs.dynatrace.com/managed/cluster/private-self-monitoring) (DT docs)</sub>
+> - <sub>[Get cluster information about known cluster nodes (DT docs)](https://docs.dynatrace.com/managed/reference/api-cluster-v1/cluster-get), [Get cluster nodes configuration (DT docs)](https://docs.dynatrace.com/managed/reference/api-cluster-v1/cluster-configuration-get), [Cluster API authentication (DT docs)](https://docs.dynatrace.com/managed/reference/api-cluster-v1/cluster-api-authentication)</sub>
+> - <sub>[Mission Control data exchange (DT docs)](https://docs.dynatrace.com/managed/cluster/data-privacy/mission-control-data-exchange)</sub>
 
 <a id="day-one-events"></a>
 ## 7. Cluster Events to Route on Day One
@@ -264,12 +264,12 @@ Two behaviors behind these events are worth knowing before they fire:
 - **Adaptive load reduction** drops work: *"New incoming distributed traces are skipped in a random fashion"*. Brief episodes are tolerable, but the docs warn that *"consistent use for intervals of 15 minutes or longer can impact the accuracy of your monitoring data and metrics"*.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Configure Cluster event notifications (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-event-notifications)</sub>
-> - <sub>[Event notification reference (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference)</sub>
-> - <sub>[Change storage location (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/change-storage-location)</sub>
-> - <sub>[Adaptive data retention (DT docs)](https://docs.dynatrace.com/managed/manage/data-privacy-and-security/data-privacy/adaptive-data-retention)</sub>
-> - <sub>[Adaptive traffic management for Managed (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-oneagent/adaptive-traffic-management-managed)</sub>
-> - <sub>[Mission Control proactive support (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/mission-control-proactive-support) — *"If a connection outage to Mission Control lasts longer than 14 days (seven days for free trial accounts), the Managed Cluster disallows the ability to exceed the license limit (overages)."* (classic licensing); under DPS *"the Managed Cluster collects usage data and sends it to Mission Control as soon as the connection is restored"*</sub>
+> - <sub>[Configure Cluster event notifications (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/configure-cluster-event-notifications)</sub>
+> - <sub>[Event notification reference (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/cluster-event-notifications-reference)</sub>
+> - <sub>[Change storage location (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-nodes/change-storage-location)</sub>
+> - <sub>[Adaptive data retention (DT docs)](https://docs.dynatrace.com/managed/administer/data-privacy/adaptive-data-retention)</sub>
+> - <sub>[Adaptive traffic management for Managed (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-oneagent/adaptive-traffic-management-managed)</sub>
+> - <sub>[Mission Control proactive support (DT docs)](https://docs.dynatrace.com/managed/cluster/data-privacy/mission-control-proactive-support) — *"If a connection outage to Mission Control lasts longer than 14 days (seven days for free trial accounts), the Managed Cluster disallows the ability to exceed the license limit (overages)."* (classic licensing); under DPS *"the Managed Cluster collects usage data and sends it to Mission Control as soon as the connection is restored"*</sub>
 
 <a id="doc-gaps"></a>
 ## 8. What the Documentation Does Not Say
@@ -285,7 +285,7 @@ A health model is only as good as its thresholds. These were searched for in the
 
 One inconsistency to watch: the multi-data-center page says in one section that the cluster *"maintains two copies of this data"* and in another that *"PHA stores three copies of all configuration data, metrics, and user sessions in each DC."* Confirm your replication posture with Dynatrace support before relying on a copy count across sites.
 
-> <sub>**Sources:** [Get cluster information about known cluster nodes (DT docs)](https://docs.dynatrace.com/managed/dynatrace-api/cluster-api/cluster-api-v1/cluster-v1/get-cluster-info-known-servers), [Cluster API v2 (DT docs)](https://docs.dynatrace.com/managed/dynatrace-api/cluster-api/cluster-api-v2), [Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/multi-data-centers), [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster), [Recover from a backup (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/recover-from-backup), [Estimating cluster backup size (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/estimating-cluster-backup-size), [Data retention periods (DT docs)](https://docs.dynatrace.com/managed/manage/data-privacy-and-security/data-privacy/data-retention-periods). **Observed 09/28/2026:** none of the four gaps is filled anywhere in the 140 pages under `/managed/managed-cluster/` and `/managed/dynatrace-api/cluster-api/` (crawled and searched for node-state names, `operationState` values, disk-percentage figures and store names; first checked 09/25/2026); the Cluster API v2 index lists no cluster-node status call. The Davis-events row was also searched across all 2,681 `/managed/` pages on 09/28/2026: the only storage statements found concern Log Monitoring events.</sub>
+> <sub>**Sources:** [Get cluster information about known cluster nodes (DT docs)](https://docs.dynatrace.com/managed/reference/api-cluster-v1/cluster-get), [Cluster API v2 (DT docs)](https://docs.dynatrace.com/managed/reference/api-cluster-v2), [Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/multi-data-centers), [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster), [Recover from a backup (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/recover-from-backup), [Estimating cluster backup size (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/estimating-cluster-backup-size), [Data retention periods (DT docs)](https://docs.dynatrace.com/managed/administer/data-privacy/data-retention-periods). **Observed 09/28/2026:** none of the four gaps is filled anywhere in the 140 pages under `/managed/managed-cluster/` and `/managed/dynatrace-api/cluster-api/` (crawled and searched for node-state names, `operationState` values, disk-percentage figures and store names; first checked 09/25/2026); the Cluster API v2 index lists no cluster-node status call. The Davis-events row was also searched across all 2,681 `/managed/` pages on 09/28/2026: the only storage statements found concern Log Monitoring events.</sub>
 
 <a id="recommendation"></a>
 ## 9. Recommended Approach

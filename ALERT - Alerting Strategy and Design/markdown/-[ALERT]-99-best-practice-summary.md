@@ -1,6 +1,6 @@
 # ALERT-99: Best-Practice Summary and Setup Checklist
 
-> **Series:** ALERT — Alerting Strategy and Design | **Notebook:** 99 | **Created:** June 2026 | **Last Updated:** 12/21/2026
+> **Series:** ALERT — Alerting Strategy and Design | **Notebook:** 99 | **Created:** June 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -23,7 +23,7 @@ The series on one page: the principles, a complete end-to-end setup checklist, a
 |-------------|---------|
 | **Prior reading** | ALERT-01 through ALERT-04 |
 | **Companion series** | AIOPS, SLO, WFLOW, OPIPE |
-| **Permissions** | To run the DQL cells: `storage:events:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
+| **Permissions** | To run the DQL cells: `storage:events:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="principles"></a>
 ## 1. Principles
@@ -54,7 +54,7 @@ The series on one page: the principles, a complete end-to-end setup checklist, a
 - [ ] Detector event templates carry team / area / service properties
 - [ ] Primary Grail tags (`primary_tags.*`) set for the routing dimensions — they carry onto the problem, as a deduplicated union across its entities
 - [ ] Entity tags and Smartscape ownership populated for OOTB problems (a workflow reads ownership with the `get_owners` action, which is a second task and so a standard workflow)
-- [ ] `event.severity` used to drive priority, and each event source confirmed to actually *set* it: from SaaS 1.348 (rollout start 10/12/2026, staged tenant rollout) Davis events and problems no longer default it to 3, so severity filters and priority mappings need a plan for a missing value, or a default set by a Davis event processor (shown as **Alerts processor** from [SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351), staged rollout from 11/11/2026) in OpenPipeline, which propagates to problems from SaaS 1.350 (rollout start 11/04/2026, staged tenant rollout) (ALERT-04 §5)
+- [ ] `event.severity` used to drive priority, and each event source confirmed to actually *set* it: from SaaS 1.348 (rollout start 10/12/2026, staged tenant rollout) Davis events and problems no longer default it to 3, so severity filters and priority mappings need a plan for a missing value, or a default set by a Davis event processor (shown as **Alerts processor** from [SaaS 1.351 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-351), staged rollout from 11/11/2026) in OpenPipeline, which propagates to problems from SaaS 1.350 (rollout start 11/04/2026, staged tenant rollout) (ALERT-04 §5)
 - [ ] Custom detector event templates set `dt.smartscape_source.id` to an existing entity ID, as the docs recommend — custom alerts raised without one have been seen attached to the environment entity alone (ALERT-02 §3)
 
 **Routing**
@@ -178,7 +178,7 @@ fetch dt.davis.events, from:-30d
 
 **Correlation coverage.** The share of non-informational Davis events attached to something more specific than the environment entity. The docs ask for `dt.smartscape_source.id` to be an existing entity ID so that the correlation engine can resolve the entity; they do not describe what happens to an event without one. The data shows what to watch: an event attached only to the environment has nothing but the environment to be grouped on, and a problem built from them points no responder at the thing that broke (ALERT-02 §3). Measure the attachment itself, not whether `dt.smartscape_source.id` is present. On the same tenant over 7 days to 12/15/2026, 65% of events without that field were still attached to a real entity, and one cloud integration's events carried a source yet were attached to the environment alone. Over 30 days to 12/15/2026 the daily share below ranged from 33% to 78%.
 
-`affected_entity_ids` is deprecated in favor of `smartscape.affected_entities` ([upgrade guide: alert notification (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification)). The query below still uses it because it is populated on every Davis event. Events from some cloud integrations carry an entity only in the Smartscape field, so this KPI can read low for them:
+`affected_entity_ids` is deprecated in favor of `smartscape.affected_entities` ([upgrade guide: alert notification (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification)). The query below still uses it because it is populated on every Davis event. Events from some cloud integrations carry an entity only in the Smartscape field, so this KPI can read low for them:
 
 ```dql
 // Correlation coverage — share of non-informational Davis events attached to something
@@ -212,7 +212,7 @@ fetch dt.davis.events, from:-30d
 
 **Reading the two together.** When correlation coverage falls, the breakdown above says where to look. A `CUSTOM_*` event type with no source points at that detector's event template (the Enrichment block of Section 2's checklist). If `detectors` is 0 and `event.provider` is an ingest path (for example `EVENTS_REST_API_INGEST` or `OPENPIPELINE_DATA_EXTRACTION`), the event carries no `dt.settings.object_id`, so there is no detector template to fix: fix the payload or pipeline that sends it. A built-in provider whose events land on the environment points at that integration, not at a template you own. A falling denoising ratio *despite* stable correlation coverage points the other way, at scoping or tuning rather than attribution.
 
-> <sub>**Sources:** [Avoid overalerting (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/avoid-overalerting) — *"make sure to set the dt.smartscape_source.id field to an existing Smartscape entity ID, like a host or service entity ID rather than an arbitrary string"*; *"The same Smartscape entity rule groups all events that share the same dt.smartscape_source.id field value."* Over-count figures and the first denoising comparison are tenant measurements run 10/06/2026; coverage and breakdown figures were re-run 12/15/2026. **Derived:** the audit signals table extends the documented review targets with the correlation-coverage and problem-age checks implied by the entity-ID and long-running-alert guidance; the denoising-ratio and correlation-coverage trend queries apply the two-data-object model (AIOPS-03 §3) to already-documented fields as standing metrics; the `detectors` = 0 reading follows from the breakdown's `countDistinctExact(dt.settings.object_id)` column (re-run 12/15/2026).</sub>
+> <sub>**Sources:** [Avoid overalerting (DT docs)](https://docs.dynatrace.com/latest/best-practices/intelligence/avoid-overalerting) — *"make sure to set the dt.smartscape_source.id field to an existing Smartscape entity ID, like a host or service entity ID rather than an arbitrary string"*; *"The same Smartscape entity rule groups all events that share the same dt.smartscape_source.id field value."* Over-count figures and the first denoising comparison are tenant measurements run 10/06/2026; coverage and breakdown figures were re-run 12/15/2026. **Derived:** the audit signals table extends the documented review targets with the correlation-coverage and problem-age checks implied by the entity-ID and long-running-alert guidance; the denoising-ratio and correlation-coverage trend queries apply the two-data-object model (AIOPS-03 §3) to already-documented fields as standing metrics; the `detectors` = 0 reading follows from the breakdown's `countDistinctExact(dt.settings.object_id)` column (re-run 12/15/2026).</sub>
 
 <a id="map"></a>
 ## 4. Cross-Series Map
@@ -229,7 +229,7 @@ fetch dt.davis.events, from:-30d
 | ServiceNow incident integration | ALERT-04 |
 | Cost / DPS framing | FINOPS, FAQ-09 |
 
-> <sub>**Sources:** [Alerting and notifications (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications), [Workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows). **Derived:** the checklist and funnel synthesise the ALERT, AIOPS, SLO, and WFLOW series into one operational sequence.</sub>
+> <sub>**Sources:** [Alerting and notifications (DT docs)](https://docs.dynatrace.com/latest/operate/alerting-and-notifications-overview), [Workflows (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-overview). **Derived:** the checklist and funnel synthesise the ALERT, AIOPS, SLO, and WFLOW series into one operational sequence.</sub>
 
 ---
 

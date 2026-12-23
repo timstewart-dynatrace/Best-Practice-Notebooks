@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-06: Processing, Parsing &amp; Transformation</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 6 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/18/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 6 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <hr />
 <h2>Table of Contents</h2>
@@ -212,7 +212,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail (DT docs)</a> — <em>&quot;Besides granting access to buckets, you also need to configure table permissions.&quot;</em>; table row <em>&quot;logs storage:logs:read fetch&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail">Permissions in Grail (DT docs)</a> — <em>&quot;Besides granting access to buckets, you also need to configure table permissions.&quot;</em>; table row <em>&quot;logs storage:logs:read fetch&quot;</em>.</sub></p>
 </blockquote>
 <hr />
 <h2>Processing Stage Overview</h2>
@@ -223,7 +223,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p>💡 <strong>Best Practice:</strong> Order processors logically — mask first, drop second, then parse, then enrich with computed fields based on parsed values.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines">Pipelines in OpenPipeline (DT docs)</a> — <em>&quot;The sequence of stages is fixed for all pipelines and cannot be modified.&quot;</em>; <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-351">What's new in SaaS 1.351 (DT docs)</a> — <em>&quot;The Davis stage is now called Alerts stage&quot;</em>; <em>&quot;The Davis events processor is now called Alerts processor&quot;</em>; <em>&quot;The change affects names in the UI only&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines">Pipelines in OpenPipeline (DT docs)</a> — <em>&quot;The sequence of stages is fixed for all pipelines and cannot be modified.&quot;</em>; <a href="https://docs.dynatrace.com/latest/news/saas/sprint-351">What's new in SaaS 1.351 (DT docs)</a> — <em>&quot;The Davis stage is now called Alerts stage&quot;</em>; <em>&quot;The Davis events processor is now called Alerts processor&quot;</em>; <em>&quot;The change affects names in the UI only&quot;</em>.</sub></p>
 </blockquote>
 <hr />
 <p><a id="dql-processor-commands"></a></p>
@@ -277,7 +277,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/openpipeline-dql-commands">DQL commands in OpenPipeline (DT docs)</a> — <em>&quot;jsonExtract Parses a JSON string and extracts the root-level keys of the JSON object to root-level record fields.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/reference/openpipeline-dql-commands">DQL commands in OpenPipeline (DT docs)</a> — <em>&quot;jsonExtract Parses a JSON string and extracts the root-level keys of the JSON object to root-level record fields.&quot;</em></sub></p>
 </blockquote>
 <h3>fieldsAdd Examples</h3>
 <h4>Static Values</h4>
@@ -883,7 +883,7 @@ This matches only timestamps with exactly three fraction digits: on <code>2024-1
 </table>
 <p>There is no generic &quot;JSON&quot; bundle — for JSON logs use <code>jsonExtract</code> or <code>parse … &quot;JSON:x&quot;</code> in a DQL processor. The fields a bundle adds are defined by the bundle; check its output on a sample record before you rely on a field name.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-processing/lma-tech-bundles-processors">Technology bundle processors for logs (DT docs)</a> — <em>&quot;The following table lists the technology bundles available in OpenPipeline.&quot;</em> (library read 10/02/2026).</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/logs/lma-tech-bundles-processors">Technology bundle processors for logs (DT docs)</a> — <em>&quot;The following table lists the technology bundles available in OpenPipeline.&quot;</em> (library read 10/02/2026).</sub></p>
 </blockquote>
 <h3>When to Use Technology Parsers</h3>
 <table>
@@ -993,7 +993,7 @@ parse content, &quot;'[' TIMESTAMP('yyyy-MM-dd HH:mm:ss'):parsed_timestamp ']'&q
 </code></pre>
 <p>Parse into a <strong>new</strong> field (<code>parsed_timestamp</code>, <code>log_time</code>). Overwriting <code>timestamp</code> risks the record failing log schema validation — a stored log must have a <code>timestamp</code> <em>&quot;Within the ingestion range&quot;</em>, and one that is not is dropped. Set <code>timestamp</code> deliberately and only from a parsed <code>TIMESTAMP</code> value.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits">OpenPipeline limits (DT docs)</a> — <em>Schema validation for logs</em>: <em>&quot;A processed log record is persisted only if all the following field conditions are satisfied. If the schema is not valid, the log is dropped.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/reference/limits">OpenPipeline limits (DT docs)</a> — <em>Schema validation for logs</em>: <em>&quot;A processed log record is persisted only if all the following field conditions are satisfied. If the schema is not valid, the log is dropped.&quot;</em></sub></p>
 </blockquote>
 <h3>Pattern 2: Fix Missing Log Level</h3>
 <p>When logs don't have a standard loglevel field:</p>
@@ -1006,7 +1006,7 @@ fieldsAdd loglevel = if(contains(content, &quot;[ERROR]&quot;) OR contains(conte
 </code></pre>
 <blockquote>
 <p><strong>SaaS 1.348 (rollout start 10/12/2026, staged tenant rollout): more severity keys.</strong> Log ingest APIs that parse structured logs <em>&quot;now recognize <code>log.level</code>, <code>log_level</code>, <code>lvl</code>, and <code>levelname</code> as severity attribute keys in addition to the previously supported keys.&quot;</em> <em>&quot;Log records carrying any of these attributes are now interpreted as log severity and mapped to the loglevel field.&quot;</em> <em>&quot;Plain text ingest is not affected&quot;</em>, so the pattern above still applies to levels inside unparsed text. Check that the release has reached your tenant; until it has, the pattern above remains the working path for those keys too.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">SaaS 1.348 release notes (DT docs)</a> — <em>&quot;Rollout start: October 12, 2026&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-348">SaaS 1.348 release notes (DT docs)</a> — <em>&quot;Rollout start: October 12, 2026&quot;</em>.</sub></p>
 </blockquote>
 <blockquote>
 <p><strong>SaaS 1.352 (rollout start 12/01/2026, staged tenant rollout): two more severity keys.</strong> <em>&quot;All log ingest APIs that parse structured logs (generic JSON, OTLP logs, AWS Firehose) now recognize <code>@l</code> (Serilog CLEF) and <code>SeverityText</code> (OpenTelemetry log data model) as severity keys.&quot;</em> Check that the release has reached your tenant; until it has, the pattern above remains the working path for those keys.</p>
@@ -1162,11 +1162,11 @@ fetch logs, from: now() - 1h
 <hr />
 <h2>References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">OpenPipeline Processing</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">OpenPipeline Processing</a></li>
 <li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/use-cases/processing-examples">Processing Examples</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language">Dynatrace Pattern Language</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/dpl-architect">DPL Architect Tool</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/openpipeline-dql-functions">DQL Functions in OpenPipeline</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language">Dynatrace Pattern Language</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/dpl-architect">DPL Architect Tool</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/reference/openpipeline-dql-functions">DQL Functions in OpenPipeline</a></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

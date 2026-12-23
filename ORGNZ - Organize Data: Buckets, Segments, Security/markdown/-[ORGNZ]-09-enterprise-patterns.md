@@ -1,6 +1,6 @@
 # ORGNZ-09: Enterprise Data Organization Patterns
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 9 of 10 | **Created:** January 2026 | **Last Updated:** 12/15/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 9 of 10 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -111,7 +111,7 @@ Set `lob:finance` / `lob:retail` at the source first — a `dt.security_context=
 
 > **Corrected 09/24/2026.** Earlier versions of this notebook showed `type: route` and `type: security-context` YAML processors keyed on `host.group`. Neither processor type exists in that form, and `host.group` is not a Grail field — use `dt.host_group.id`.
 
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing), [DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/dql-matcher-in-openpipeline).</sub>
+> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors), [DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/dql-matcher-in-openpipeline).</sub>
 
 **Step 4: Create IAM policies**
 ```text
@@ -122,7 +122,7 @@ ALLOW storage:logs:read, storage:events:read WHERE storage:dt.security_context M
 
 > **Use `MATCH`, not `=`, for events.** `dt.security_context` on events is an array — on the validation tenant every event carrying a security context held an array (522,703 events over 7 days, checked 11/07/2026) — and *"Using `=`, `STARTSWITH` or `IN` when the field holds an array will always return `false`."* With `=`, the events half of this statement grants nothing and nothing errors. `MATCH` matches a single string or any element of an array, so one statement covers logs and events.
 
-> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"If you expect your record filters might contain an array, use the MATCH operator in your IAM statements."*</sub>
+> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"If you expect your record filters might contain an array, use the MATCH operator in your IAM statements."*</sub>
 
 Each pattern below shows only the record condition; combine it with the table permissions as in Pattern 1's policy above.
 
@@ -176,7 +176,7 @@ One application deployed to several namespaces, as one segment. Build it in the 
 
 Segment conditions take only `=` and `in()` — *"Only operators `=`, and `in()` are supported."* — with `*` wildcards inside the value, so write `=` and double quotes, not DQL's `==`. One `Data (all types)` include replaces separate `logs` and `spans` includes. Check coverage first: `k8s.workload.name` is a `stable` semantic-dictionary field, but on the validation tenant on 10/14/2026 it was on 41% of logs in an hour, and records without it fall outside the segment (adapt the coverage audit in ORGNZ-10 §9).
 
-> <sub>**Sources:** [Segment limits (DT docs)](https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits) — as quoted, [Supported data types in segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-data-types) — *"We recommend constructing segments with a single Data (all types) include block when possible."* **Dictionary:** `k8s.workload.name` (`stable`), read 10/14/2026.</sub>
+> <sub>**Sources:** [Segment limits (DT docs)](https://docs.dynatrace.com/latest/administer/segments/reference/segments-reference-limits) — as quoted, [Supported data types in segments (DT docs)](https://docs.dynatrace.com/latest/administer/segments/reference/segments-reference-data-types) — *"We recommend constructing segments with a single Data (all types) include block when possible."* **Dictionary:** `k8s.workload.name` (`stable`), read 10/14/2026.</sub>
 
 <a id="decision-framework"></a>
 ## Decision Framework
@@ -275,11 +275,11 @@ The ORGNZ series covered:
 
 ## References
 
-- [Organize data](https://docs.dynatrace.com/docs/platform/grail/organize-data)
-- [Permissions in Grail](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail)
-- [Advanced permission setup](https://docs.dynatrace.com/docs/platform/grail/organize-data/advanced-permission-setup)
+- [Organize data](https://docs.dynatrace.com/latest/operate/setup)
+- [Permissions in Grail](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail)
+- [Advanced permission setup](https://docs.dynatrace.com/latest/operate/setup/advanced-permission-setup)
 - [Enhance data management with Grail](https://www.dynatrace.com/news/blog/enhance-data-management-with-grail-ultimate-guide-to-custom-buckets-and-security-policies/)
-- [Set up Cost Allocation (DT docs)](https://docs.dynatrace.com/docs/manage-your-costs/allocate/plan-and-set-up)
+- [Set up Cost Allocation (DT docs)](https://docs.dynatrace.com/latest/administer/manage-your-costs/allocate/plan-and-set-up)
 
 ---
 

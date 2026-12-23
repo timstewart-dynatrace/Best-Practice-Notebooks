@@ -1,6 +1,6 @@
 # ONBRD-06: Organizing Your Environment
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 6 of 10 | **Created:** December 2025 | **Last Updated:** 12/16/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 6 of 10 | **Created:** December 2025 | **Last Updated:** 12/22/2026
 
 ## Tags, Segments, and Naming Conventions
 As your Dynatrace environment grows, organization becomes critical. This notebook covers how to structure your environment with tags, segments, and naming conventions for maintainability and access control.
@@ -65,7 +65,7 @@ DT_TAGS="primary_tags.team=platform primary_tags.environment=production"
 | Cost allocation | Not supported | `dt.cost.costcenter`, `dt.cost.product` fields |
 | Security context | Not supported | `dt.security_context` for data governance |
 
-> **See:** [Primary Grail fields and tags enrichment through OneAgent](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment), [Classic auto-tagging vs primary Grail tags (DT docs)](https://docs.dynatrace.com/latest/best-practices/foundations/tags-difference-classic)
+> **See:** [Primary Grail fields and tags enrichment through OneAgent](https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-attribute-enrichment), [Classic auto-tagging vs primary Grail tags (DT docs)](https://docs.dynatrace.com/latest/best-practices/foundations/tags-difference-classic)
 
 > **Version Support Policy:** OneAgent and ActiveGate versions are supported for **9 months (Standard)** or **12 months (Enterprise)**. See [Support Policy](https://www.dynatrace.com/company/trust-center/support-policy/). For third-party technologies, *"Dynatrace typically supports technologies and their versions six months longer than the vendor"* (see [OneAgent end-of-support announcements (DT docs)](https://docs.dynatrace.com/latest/news/end-of-support-news/oneagent)).
 
@@ -160,9 +160,9 @@ Change properties with `oneagentctl`, or centrally with Remote configuration man
 
 A change made with `oneagentctl` applies after a service restart: *"When you use the set parameters, you need to restart OneAgent service to apply changes. You can use the `--restart-service` parameter with the command that triggers the restart automatically."* ([OneAgent configuration via command-line interface (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-configuration-via-command-line-interface))
 
-For automation, the docs point to the command line: *"To automate the addition of metadata to your hosts, use command-line parameters."* ([Define tags and metadata for hosts (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability-classic/hosts-classic/configuration/define-tags-and-metadata-for-hosts))
+For automation, the docs point to the command line: *"To automate the addition of metadata to your hosts, use command-line parameters."* ([Define tags and metadata for hosts (DT docs)](https://docs.dynatrace.com/classic/observe/hosts-configuration/define-tags-and-metadata-for-hosts))
 
-> **Where host properties land:** a host property is metadata on the HOST node — on Smartscape it appears in the `host.custom.metadata` record — not a field on logs, spans, or metrics. To filter signals by a value, set it as a primary tag instead (`--set-host-tag="primary_tags.<key>=<value>"`, see Prerequisites above) or promote the property with a Host/Process property [ingest enrichment rule (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-central-enrichment).
+> **Where host properties land:** a host property is metadata on the HOST node — on Smartscape it appears in the `host.custom.metadata` record — not a field on logs, spans, or metrics. To filter signals by a value, set it as a primary tag instead (`--set-host-tag="primary_tags.<key>=<value>"`, see Prerequisites above) or promote the property with a Host/Process property [ingest enrichment rule (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-central-enrichment).
 
 ### Recommended Property Categories
 
@@ -192,17 +192,17 @@ Cloud tags reach your telemetry through **ingest enrichment rules**. The rule ty
 | Logs, spans and metrics from OneAgent on the instance | Host/Process property rule at the host-group scope, with source `aws.tags.<key>` | OneAgent reads instance tags from instance metadata. *"Access to instance tags in instance metadata is off by default in AWS, so enable it on the instance first."* |
 
 **AWS Tag Example:**
-An EC2 instance is tagged `team=checkout`. An AWS tag rule for `team` adds `aws.tags.team` to the instance's cloud metrics and logs. A Host/Process property rule with source `aws.tags.team` and target Primary tag `team` writes `primary_tags.team` on everything OneAgent sends from that instance. Either rule can instead write the value to a primary field such as Security context or Cost center. Worked end to end in [Apply primary Grail tags across an example AWS estate (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-example-end-to-end-aws).
+An EC2 instance is tagged `team=checkout`. An AWS tag rule for `team` adds `aws.tags.team` to the instance's cloud metrics and logs. A Host/Process property rule with source `aws.tags.team` and target Primary tag `team` writes `primary_tags.team` on everything OneAgent sends from that instance. Either rule can instead write the value to a primary field such as Security context or Cost center. Worked end to end in [Apply primary Grail tags across an example AWS estate (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-example-end-to-end-aws).
 
-> **Rolling out:** the [Configure ingest enrichment rules (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-central-enrichment) page says *"Host/process property rules require OneAgent version 1.343+ and are rolling out."* Verify the rule type is available in your environment before relying on it. Until it is, set the value at source with `--set-host-tag="primary_tags.<key>=<value>"` (see Prerequisites).
+> **Rolling out:** the [Configure ingest enrichment rules (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-central-enrichment) page says *"Host/process property rules require OneAgent version 1.343+ and are rolling out."* Verify the rule type is available in your environment before relying on it. Until it is, set the value at source with `--set-host-tag="primary_tags.<key>=<value>"` (see Prerequisites).
 
-> **OneAgent 1.349 (rollout from 11/09/2026) — breaking change for the Host/Process property route.** The [OneAgent 1.349 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349) say: *"In the Host/process property rules dropdown, the aws.tags and azure.tags based rules will temporarily no longer work as sources or in conditions for injected processes. Full cloud tags support, which brings that functionality back, is planned for a future release."* OneAgent updates roll out over weeks, so check the version your hosts run before relying on this route for data from injected processes; on OneAgent versions before 1.349 the route described above remains the working path. On OneAgent 1.349 and later, the [OneAgent 1.351 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-351) give the action plan: *"Use a custom value or a different supported source in Host/process property rules."*
+> **OneAgent 1.349 (rollout from 11/09/2026) — breaking change for the Host/Process property route.** The [OneAgent 1.349 release notes (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-349) say: *"In the Host/process property rules dropdown, the aws.tags and azure.tags based rules will temporarily no longer work as sources or in conditions for injected processes. Full cloud tags support, which brings that functionality back, is planned for a future release."* OneAgent updates roll out over weeks, so check the version your hosts run before relying on this route for data from injected processes; on OneAgent versions before 1.349 the route described above remains the working path. On OneAgent 1.349 and later, the [OneAgent 1.351 release notes (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-351) give the action plan: *"Use a custom value or a different supported source in Host/process property rules."*
 
 ### Kubernetes Labels
 
 Namespace and workload names are set on Kubernetes telemetry. Labels reach signals only through ingest enrichment rules (Dynatrace Operator 1.10+ with `metadataEnrichment` enabled in the DynaKube). Namespace-label rules need Operator 1.10+ and ActiveGate 1.343+; workload and pod rule types need Operator 1.11+ and ActiveGate 1.347+ and are rolling out.
 
-The rules also need *"The new enrichment schema turned on for the scope you want to configure"*. Until then, *"rules you create here have no effect until you opt in"*, and the settings page *"doesn't warn you"*. To opt in, go to **Settings → Kubernetes Telemetry Enrichment** for the cluster or environment scope and turn on **Use new unified enrichment settings** ([Configure ingest enrichment rules (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-central-enrichment)).
+The rules also need *"The new enrichment schema turned on for the scope you want to configure"*. Until then, *"rules you create here have no effect until you opt in"*, and the settings page *"doesn't warn you"*. To opt in, go to **Settings → Kubernetes Telemetry Enrichment** for the cluster or environment scope and turn on **Use new unified enrichment settings** ([Configure ingest enrichment rules (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-central-enrichment)).
 
 | K8s Metadata | DQL Field |
 |--------------|-----------|
@@ -312,7 +312,7 @@ For host properties, use consistent naming:
 | **Short keys** | `env` not `environment` | Query simplicity |
 | **Consistent values** | Always `prod` not sometimes `production` | Filtering works |
 
-> **SaaS 1.352 (staged rollout from 12/01/2026): primary-tag keys in enrichment rules.** If you promote a property to a primary tag with an ingest enrichment rule, the target key can't keep a hyphen: *"The syntax for primary_tags.* in the Ingest Enrichment Configuration also changes: underscores ( _ ) are now the only allowed special character."* *"The new restrictions apply only when you create or edit rules."* Use, for example, `primary_tags.cost_center` as the target. ([What's new in Dynatrace SaaS 1.352 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-352).) Verify the release has reached your tenant.
+> **SaaS 1.352 (staged rollout from 12/01/2026): primary-tag keys in enrichment rules.** If you promote a property to a primary tag with an ingest enrichment rule, the target key can't keep a hyphen: *"The syntax for primary_tags.* in the Ingest Enrichment Configuration also changes: underscores ( _ ) are now the only allowed special character."* *"The new restrictions apply only when you create or edit rules."* Use, for example, `primary_tags.cost_center` as the target. ([What's new in Dynatrace SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352).) Verify the release has reached your tenant.
 
 <a id="querying-by-tags-and-properties"></a>
 ## 6. Querying by Tags and Properties
@@ -482,18 +482,18 @@ In this notebook, you learned:
 
 ## References
 
-- [Host Properties](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/installation-and-operation/linux/installation/customize-oneagent-installation-on-linux)
-- [Segments](https://docs.dynatrace.com/docs/manage/segments)
-- [Cloud platform monitoring (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/cloud-platform-monitoring)
-- [Kubernetes Labels](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s)
-- [DQL Reference](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language)
-- [OneAgent Attribute Enrichment](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment)
-- [Configure ingest enrichment rules (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-central-enrichment) — *"Primary tag is not available as a target for cloud rules."*
-- [Define tags and metadata for hosts (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability-classic/hosts-classic/configuration/define-tags-and-metadata-for-hosts) — *"To automate the addition of metadata to your hosts, use command-line parameters."*
-- [OneAgent configuration via command-line interface (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-configuration-via-command-line-interface)
-- [Include data in segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-includes) — *"Querying for data not explicitly referenced by any include of the selected segment, will lead to empty results."*
-- [Segments for Kubernetes clusters (DT docs)](https://docs.dynatrace.com/docs/manage/segments/use-cases/segments-use-cases-kubernetes-clusters)
-- [Dynatrace API 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-337)
+- [Host Properties](https://docs.dynatrace.com/latest/ingest/servers/linux/customize-oneagent-installation-on-linux)
+- [Segments](https://docs.dynatrace.com/latest/administer/segments)
+- [Cloud platform monitoring (DT docs)](https://docs.dynatrace.com/latest/observe/cloud-platform-monitoring/clouds-app)
+- [Kubernetes Labels](https://docs.dynatrace.com/latest/ingest/setup-on-k8s)
+- [DQL Reference](https://docs.dynatrace.com/latest/reference/dynatrace-query-language)
+- [OneAgent Attribute Enrichment](https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-attribute-enrichment)
+- [Configure ingest enrichment rules (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-central-enrichment) — *"Primary tag is not available as a target for cloud rules."*
+- [Define tags and metadata for hosts (DT docs)](https://docs.dynatrace.com/classic/observe/hosts-configuration/define-tags-and-metadata-for-hosts) — *"To automate the addition of metadata to your hosts, use command-line parameters."*
+- [OneAgent configuration via command-line interface (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-configuration-via-command-line-interface)
+- [Include data in segments (DT docs)](https://docs.dynatrace.com/latest/administer/segments/concepts/segments-concepts-includes) — *"Querying for data not explicitly referenced by any include of the selected segment, will lead to empty results."*
+- [Segments for Kubernetes clusters (DT docs)](https://docs.dynatrace.com/latest/administer/segments/use-cases/segments-use-cases-kubernetes-clusters)
+- [Dynatrace API 1.337 (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-337)
 
 ---
 

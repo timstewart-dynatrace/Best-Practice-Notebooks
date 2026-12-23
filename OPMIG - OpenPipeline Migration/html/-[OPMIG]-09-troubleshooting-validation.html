@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-09: Troubleshooting &amp; Validation</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 9 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/18/2026
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 9 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/22/2026
 <strong>Level:</strong> Intermediate<br />
 <strong>Prerequisites:</strong> OPMIG-01 through OPMIG-08<br />
 <strong>Estimated Time:</strong> 45 minutes</p>
@@ -252,7 +252,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <blockquote>
 <p><strong>Coverage vs. volume — the log-module self-monitoring events.</strong> For the <em>All log sources are flowing</em> check above, verify coverage at the source level — a source OneAgent detects but does not ingest won't appear as volume at all, so a volume query alone can't distinguish it from a source that was never discovered. The log module emits a <code>log_source.status</code> event per discovered source into <code>dt.system.events</code>, carrying <code>log.source.file_status</code> and <code>log.source.ingest_status</code> — so it reveals sources OneAgent <strong>detected but is not ingesting</strong>, which a <code>fetch logs</code> count cannot show (no stored records means nothing to count). It scans events, not raw logs, and needs <code>storage:system:read</code> (with <code>storage:buckets:read</code> on the <code>dt_system_events</code> bucket) rather than logs-table read.</p>
 <p>This event stream is <strong>generally available and on by default</strong> for Grail environments (OneAgent 1.339+, SaaS 1.340+) and <strong>opt-in</strong> only for Log Monitoring Classic (the OneAgent log module must be enabled to send self-monitoring events; its content folds into the built-in <em>Log ingest Overview</em> dashboard for Dynatrace <strong>1.339+</strong> — verify it is flowing in your tenant before relying on it). See <strong>FAQ-08</strong> (Recommended Approach) for the full file-status × ingest-status coverage matrix and the <code>fetch logs</code> fallback for tenants where it is not flowing.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-via-oa/lma-log-agent-sfm">Monitor log source health with SFM events (DT docs)</a> — <em>&quot;The functionality is generally available and turned on by default in OneAgent version 1.339+ and SaaS version 1.340+.&quot;</em>; <a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-339">OneAgent 1.339 release notes (DT docs)</a> — <em>&quot;Enabled by default for Grail; available as opt-in for Log Monitoring Classic (LMv2).&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/oneagent/lma-log-ingestion-via-oa/lma-log-agent-sfm">Monitor log source health with SFM events (DT docs)</a> — <em>&quot;The functionality is generally available and turned on by default in OneAgent version 1.339+ and SaaS version 1.340+.&quot;</em>; <a href="https://docs.dynatrace.com/latest/news/oneagent/sprint-339">OneAgent 1.339 release notes (DT docs)</a> — <em>&quot;Enabled by default for Grail; available as opt-in for Log Monitoring Classic (LMv2).&quot;</em></sub></p>
 </blockquote>
 <pre><code class="language-dql">// Log-source coverage from the OneAgent log-module self-monitoring events.
 // Unlike `fetch logs` (which sees only sources that produced records), this
@@ -301,7 +301,7 @@ timeseries records = sum(dt.sfm.openpipeline.routing.records, default: 0), from:
 </blockquote>
 <p>Data that arrives rarely, such as a monthly batch job or an audit source that only logs on failure, may simply not have arrived in your window. Before you turn off a classic processing rule, account for every source the rule handled, not just the ones that showed up this week.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/upgrade/upgrade-your-data-pipeline/migration-classic-pipeline">Upgrade from classic pipeline to OpenPipeline (DT docs)</a> — the <code>in(dt.openpipeline.pipelines, &quot;logs:default&quot;)</code> filter, the <em>OpenPipeline usage overview</em> dashboard check, and the quotes above. <strong>Dictionary:</strong> <code>dt.openpipeline.pipelines</code> (<code>experimental</code>), read 09/29/2026. The metric's <code>pipeline_id</code> / <code>configuration</code> dimensions were read from the <code>metrics</code> command, and both queries were executed against a Dynatrace tenant on 09/29/2026 with the counts shown. <strong>Derived:</strong> reading <code>pipeline_id == &quot;default&quot;</code> as the classic pipeline rests on the two methods agreeing on that tenant, not on a docs statement about the metric.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/best-practices/upgrade-your-data-pipeline/migration-classic-pipeline">Upgrade from classic pipeline to OpenPipeline (DT docs)</a> — the <code>in(dt.openpipeline.pipelines, &quot;logs:default&quot;)</code> filter, the <em>OpenPipeline usage overview</em> dashboard check, and the quotes above. <strong>Dictionary:</strong> <code>dt.openpipeline.pipelines</code> (<code>experimental</code>), read 09/29/2026. The metric's <code>pipeline_id</code> / <code>configuration</code> dimensions were read from the <code>metrics</code> command, and both queries were executed against a Dynatrace tenant on 09/29/2026 with the counts shown. <strong>Derived:</strong> reading <code>pipeline_id == &quot;default&quot;</code> as the classic pipeline rests on the two methods agreeing on that tenant, not on a docs statement about the metric.</sub></p>
 </blockquote>
 <hr />
 <p><a id="troubleshooting-decision-trees"></a></p>
@@ -568,7 +568,7 @@ fetch logs, from: now() - 1h
    can read the affected bucket until the exposed records are deleted.
 </code></pre>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/record-deletion-in-grail">Record deletion in Grail via API (DT docs)</a> — <em>&quot;The record deletion API is primarily designed to help users remove selected records containing sensitive data.&quot;</em>; <em>&quot;Record deletion is final and can't be undone.&quot;</em>; <em>&quot;To delete your records, you need to use the /delete:execute endpoint and a DQL query which can contain the following commands and functions.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/record-deletion-in-grail">Record deletion in Grail via API (DT docs)</a> — <em>&quot;The record deletion API is primarily designed to help users remove selected records containing sensitive data.&quot;</em>; <em>&quot;Record deletion is final and can't be undone.&quot;</em>; <em>&quot;To delete your records, you need to use the /delete:execute endpoint and a DQL query which can contain the following commands and functions.&quot;</em></sub></p>
 </blockquote>
 <ol start="5">
 <li><strong>Fix Masking and Re-Enable</strong></li>
@@ -725,7 +725,7 @@ fetch logs, from: now() - 1h
 <hr />
 <h3>Emergency Rollback Checklist</h3>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/objects/get-objects">Settings API - GET objects (DT docs)</a> — <em>&quot;To execute this request, you need an access token with settings.read scope.&quot;</em>; <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/objects/put-object">Settings API - PUT an object (DT docs)</a> — <em>&quot;If true, the request runs only validation of the submitted settings object, without saving it.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits">OpenPipeline limits (DT docs)</a> — <em>&quot;We recommend to migrate your legacy configurations to the Settings API.&quot;</em>; <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/routing">Routing in OpenPipeline (DT docs)</a> — <em>&quot;If no route matches the record, the record is routed via the Default route.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-get">Settings API - GET objects (DT docs)</a> — <em>&quot;To execute this request, you need an access token with settings.read scope.&quot;</em>; <a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-object-id-put">Settings API - PUT an object (DT docs)</a> — <em>&quot;If true, the request runs only validation of the submitted settings object, without saving it.&quot;</em>; <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/reference/limits">OpenPipeline limits (DT docs)</a> — <em>&quot;We recommend to migrate your legacy configurations to the Settings API.&quot;</em>; <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/routing">Routing in OpenPipeline (DT docs)</a> — <em>&quot;If no route matches the record, the record is routed via the Default route.&quot;</em></sub></p>
 </blockquote>
 <p>The schema IDs (<code>builtin:openpipeline.logs.pipelines</code>, <code>builtin:openpipeline.logs.routing</code>, <code>builtin:openpipeline.logs.ingest-sources</code>) and the per-processor and per-route <code>enabled</code> flags used above were read from a validation tenant's settings objects on 09/28/2026 — confirm them in your own tenant with the GET before you edit anything.</p>
 <p><strong>Before ANY pipeline changes:</strong></p>
@@ -1070,7 +1070,7 @@ If dimension has &gt; 1,000 unique values: BUCKET IT or REMOVE IT
 </ul>
 <p><strong>Diagnosis:</strong> a dropped record is never stored, so <code>fetch logs</code> cannot show it. OpenPipeline self-monitoring counts it instead.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/self-monitoring-metrics">self-monitoring-metrics (DT docs)</a> — <em>&quot;Records that were not stored—dropped, not persisted, or invalid.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/reference/self-monitoring-metrics">self-monitoring-metrics (DT docs)</a> — <em>&quot;Records that were not stored—dropped, not persisted, or invalid.&quot;</em></sub></p>
 </blockquote>
 <pre><code class="language-dql">// Check if logs are being dropped: OpenPipeline self-monitoring counts records it did not store
 // (dropped records never reach fetch logs), by pipeline and reason
@@ -1482,9 +1482,9 @@ fetch logs, from: now() - 24h
 <h2>References</h2>
 <ul>
 <li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline">openpipeline (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing-stage">processing-stage (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language">dynatrace-query-language (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits">openpipeline-limits (DT docs)</a> — Concrete numeric limits</li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/processing-stage">processing-stage (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language">dynatrace-query-language (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/reference/limits">openpipeline-limits (DT docs)</a> — Concrete numeric limits</li>
 <li><a href="https://community.dynatrace.com/">Dynatrace Community</a></li>
 </ul>
 <hr />

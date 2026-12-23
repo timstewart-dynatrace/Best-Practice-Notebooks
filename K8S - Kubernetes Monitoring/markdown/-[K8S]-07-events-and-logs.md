@@ -1,6 +1,6 @@
 # K8S-07: Kubernetes Events and Log Ingestion
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 7 of 14 | **Created:** January 2026 | **Last Updated:** 12/15/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 7 of 14 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Capturing and Analyzing Kubernetes Events and Logs
 Kubernetes events and container logs provide crucial insights for debugging and operational awareness. This notebook covers event monitoring, log ingestion configuration, and analysis patterns in Dynatrace.
@@ -106,7 +106,7 @@ Which events are ingested is a **Kubernetes monitoring setting** on the cluster'
 | **Warning focus** | Filter events on, field selector `type=Warning`, Include important events on |
 | **Cost control** | As above, plus field selectors limited to the namespaces you need |
 
-> <sub>**Sources:** [Monitor Kubernetes/OpenShift events (DT docs)](https://docs.dynatrace.com/classic/observe/kubernetes-monitoring/monitor-events-kubernetes) — the setting descriptions quoted above; [Kubernetes monitoring settings schema (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-cloud-kubernetes-monitoring).</sub>
+> <sub>**Sources:** [Monitor Kubernetes/OpenShift events (DT docs)](https://docs.dynatrace.com/classic/observe/kubernetes-monitoring/monitor-events-kubernetes) — the setting descriptions quoted above; [Kubernetes monitoring settings schema (DT docs)](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-cloud-kubernetes-monitoring).</sub>
 
 ```dql
 // Recent Kubernetes events
@@ -203,7 +203,7 @@ spec:
         tag: <tag>
 ```
 
-> <sub>**Sources:** [Kubernetes log monitoring (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/k8s-log-monitoring) — *"It only captures logs that are written to the container's **stdout**/**stderr** streams."*</sub>
+> <sub>**Sources:** [Kubernetes log monitoring (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s/deployment/k8s-log-monitoring) — *"It only captures logs that are written to the container's **stdout**/**stderr** streams."*</sub>
 
 ```dql
 // Container logs by namespace
@@ -477,7 +477,7 @@ fetch logs, from: now() - 1h
 
 Build the alert as a **custom alert on a DQL query** — a `makeTimeseries` count of matching log records or Kubernetes events — with a static threshold or an adaptive baseline. Where you create it depends on your tenant version: *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings. Because Anomaly Detection is deprecated, we highly recommend that you use Settings to access your existing configurations and create new ones."* SaaS 1.344 rolls out to tenants in stages; on earlier versions the **Anomaly Detection** app is where custom alerts are created. ALERT-02 covers choosing the detector, and ALERT-03 routing the problem it raises.
 
-> <sub>**Sources:** [Anomaly Detection (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app) — *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings."*</sub>
+> <sub>**Sources:** [Anomaly Detection (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app) — *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings."*</sub>
 
 ## Next Steps
 
@@ -506,12 +506,12 @@ In this notebook, you learned:
 
 ## References
 
-- [Kubernetes log monitoring (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/k8s-log-monitoring)
-- [Set up Dynatrace on Kubernetes (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s)
-- [Logs (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs)
-- [Log processing with OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-processing/lma-openpipeline)
-- [OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline)
-- [Kubernetes app — events view (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/kubernetes-app)
+- [Kubernetes log monitoring (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s/deployment/k8s-log-monitoring)
+- [Set up Dynatrace on Kubernetes (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s)
+- [Logs (DT docs)](https://docs.dynatrace.com/latest/observe/logs)
+- [Log processing with OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/logs/lma-log-processing/lma-openpipeline)
+- [OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow)
+- [Kubernetes app — events view (DT docs)](https://docs.dynatrace.com/latest/observe/kubernetes-app)
 - [Dynatrace Operator releases (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/releases)
 
 ---

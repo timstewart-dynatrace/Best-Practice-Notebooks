@@ -233,7 +233,7 @@ DT_TAGS=&quot;primary_tags.team=platform primary_tags.environment=production&quo
 </tbody>
 </table>
 <blockquote>
-<p><strong>See:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment">Primary Grail fields and tags enrichment through OneAgent</a>, <a href="https://docs.dynatrace.com/latest/best-practices/foundations/tags-difference-classic">Classic auto-tagging vs primary Grail tags (DT docs)</a></p>
+<p><strong>See:</strong> <a href="https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-attribute-enrichment">Primary Grail fields and tags enrichment through OneAgent</a>, <a href="https://docs.dynatrace.com/latest/best-practices/foundations/tags-difference-classic">Classic auto-tagging vs primary Grail tags (DT docs)</a></p>
 </blockquote>
 <h2>Prerequisites</h2>
 <table>
@@ -341,7 +341,7 @@ DT_TAGS=&quot;primary_tags.team=platform primary_tags.environment=production&quo
 </tbody>
 </table>
 <h3>Primary Grail Fields and Tags</h3>
-<p>In addition to settings-based enrichment, Dynatrace automatically propagates certain <strong>Primary Grail Fields</strong> across all signal types. These fields are indexed, are enriched without manual configuration, and are the foundation for cross-signal data organization. But per <a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags">Primary Grail fields and tags (DT docs)</a>, <em>&quot;Not every primary Grail field exists in every situation. For example, dt.host_group.id is only present when you configure a host group for a host.&quot;</em> The <a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-k8s">Kubernetes tag setup (DT docs)</a> page makes the no-configuration claim for the two Kubernetes fields: <em>&quot;Dynatrace automatically populates k8s.cluster.name and k8s.namespace.name on all telemetry from Kubernetes workloads, with no configuration required.&quot;</em></p>
+<p>In addition to settings-based enrichment, Dynatrace automatically propagates certain <strong>Primary Grail Fields</strong> across all signal types. These fields are indexed, are enriched without manual configuration, and are the foundation for cross-signal data organization. But per <a href="https://docs.dynatrace.com/latest/administer/tags/primary-tags">Primary Grail fields and tags (DT docs)</a>, <em>&quot;Not every primary Grail field exists in every situation. For example, dt.host_group.id is only present when you configure a host group for a host.&quot;</em> The <a href="https://docs.dynatrace.com/latest/administer/tags/tags-domain-k8s">Kubernetes tag setup (DT docs)</a> page makes the no-configuration claim for the two Kubernetes fields: <em>&quot;Dynatrace automatically populates k8s.cluster.name and k8s.namespace.name on all telemetry from Kubernetes workloads, with no configuration required.&quot;</em></p>
 <table>
 <thead>
 <tr>
@@ -375,7 +375,7 @@ DT_TAGS=&quot;primary_tags.team=platform primary_tags.environment=production&quo
 </table>
 <p><strong>Primary Grail Tags</strong> (prefix <code>primary_tags.</code>) extend this concept for custom dimensions like <code>primary_tags.app</code> or <code>primary_tags.team</code>. Use them when Primary Grail Fields don't align with your organizational structure (e.g., shared infrastructure hosting multiple applications).</p>
 <h4>Setting Primary Tags Directly from Kubernetes</h4>
-<p>The <a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-k8s">Kubernetes tag setup (DT docs)</a> page documents dedicated <code>metadata.dynatrace.com</code> annotations for primary tags and primary fields:</p>
+<p>The <a href="https://docs.dynatrace.com/latest/administer/tags/tags-domain-k8s">Kubernetes tag setup (DT docs)</a> page documents dedicated <code>metadata.dynatrace.com</code> annotations for primary tags and primary fields:</p>
 <pre><code class="language-yaml">metadata:
   annotations:
     metadata.dynatrace.com/primary_tags.team: payments
@@ -412,7 +412,7 @@ DT_TAGS=&quot;primary_tags.team=platform primary_tags.environment=production&quo
 </table>
 <p>Operator 1.11.0 (released 10/01/2026) and ActiveGate 1.347 (rollout from 09/30/2026) both announce workload and pod labels and annotations as enrichment sources, and the docs page gates the workload level on <strong>ActiveGate 1.347</strong> — verify your ActiveGate version before relying on workload-level values. Until then, namespace- and pod-level annotations are the working path. Agent and ActiveGate versions lag the tenant version, so check the fleet, not the tenant.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-k8s">Kubernetes tag setup (DT docs)</a> — <em>&quot;When the same key is set at multiple levels, the pod-level value wins over the workload-level value, and the workload-level value wins over the namespace-level value.&quot;</em>, <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-0">Operator 1.11.0 release notes (DT docs)</a> — <em>&quot;the ingest enrichment configuration now supports workload and pod annotations and labels as sources for primary tags and Kubernetes tags.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/tags/tags-domain-k8s">Kubernetes tag setup (DT docs)</a> — <em>&quot;When the same key is set at multiple levels, the pod-level value wins over the workload-level value, and the workload-level value wins over the namespace-level value.&quot;</em>, <a href="https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-11-0">Operator 1.11.0 release notes (DT docs)</a> — <em>&quot;the ingest enrichment configuration now supports workload and pod annotations and labels as sources for primary tags and Kubernetes tags.&quot;</em></sub></p>
 </blockquote>
 <p><strong>Cost allocation fields</strong> like <code>dt.cost.costcenter</code> and <code>dt.cost.product</code> also propagate to service metrics, enabling chargeback reporting across teams.</p>
 <blockquote>
@@ -440,14 +440,14 @@ For environments where SVG doesn't render
 </ul>
 <p>The docs' coverage table marks the same signals for central rules and dedicated annotations, so the choice is about where the value is maintained, not which signals it reaches. OneAgent-based enrichment <em>&quot;requires the Cloud Native Full Stack or Application Monitoring deployment mode. Classic Full Stack is not supported.&quot;</em></p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-k8s">Kubernetes tag setup (DT docs)</a> — <em>&quot;OneAgent-based enrichment requires the Cloud Native Full Stack or Application Monitoring deployment mode. Classic Full Stack is not supported.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/tags/tags-domain-k8s">Kubernetes tag setup (DT docs)</a> — <em>&quot;OneAgent-based enrichment requires the Cloud Native Full Stack or Application Monitoring deployment mode. Classic Full Stack is not supported.&quot;</em></sub></p>
 </blockquote>
 <blockquote>
 <p><strong>New (ActiveGate 1.345 — rollout from 08/25/2026): Kubernetes ingest enrichment supports custom rules.</strong> The release note states plainly that <em>&quot;ActiveGate now supports ingest enrichment for custom rules.&quot;</em> This adds a third lever alongside the DynaKube-level and settings-based methods compared above: enrichment applied at the ActiveGate on ingest, driven by your own rules rather than only the built-in Kubernetes metadata set. Where you already maintain enrichment in two places, check whether a custom ingest rule consolidates it — and mind precedence, since another enrichment source setting the same key still wins or loses by the precedence order above. One documented limit from the same release note: <em>&quot;Ingest enrichment rules with conditions are ignored by the ActiveGate.&quot;</em> — a conditional rule silently does nothing on this path, so keep conditional logic in the settings-based method.</p>
 <p>The same release adds <strong><code>container.runtime.name</code> to the Smartscape <code>CONTAINER</code> node</strong> — useful for fleets running more than one runtime (containerd, CRI-O, gVisor), because it makes &quot;which runtime is this workload on&quot; a queryable dimension rather than a node-labelling exercise. That matters in practice: gVisor is exactly the runtime behind the <code>dynatrace-webhook</code> <code>CrashLoopBackOff</code> fixed in Operator 1.10.2, and this field is how you find those nodes before an upgrade.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/activegate/sprint-345">ActiveGate 1.345 release notes (DT docs)</a> — custom-rule ingest enrichment and the <code>container.runtime.name</code> field on the Smartscape <code>CONTAINER</code> node, read 08/28/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/activegate/sprint-345">ActiveGate 1.345 release notes (DT docs)</a> — custom-rule ingest enrichment and the <code>container.runtime.name</code> field on the Smartscape <code>CONTAINER</code> node, read 08/28/2026.</sub></p>
 </blockquote>
 <p><a id="dynakube-configuration"></a></p>
 <h2>3. DynaKube Configuration</h2>
@@ -479,9 +479,9 @@ spec:
   metadataEnrichment:
     enabled: false
 </code></pre>
-<p>This affects only namespaces without OneAgent injection. <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters">DynaKube parameters (DT docs)</a>: <em>&quot;When OneAgent injection is configured for a namespace, metadata enrichment is implicitly enabled for that namespace, even if the enabled parameter in .spec.metadataEnrichment is set to false.&quot;</em></p>
+<p>This affects only namespaces without OneAgent injection. <a href="https://docs.dynatrace.com/latest/ingest/k8s-reference/dynakube-parameters">DynaKube parameters (DT docs)</a>: <em>&quot;When OneAgent injection is configured for a namespace, metadata enrichment is implicitly enabled for that namespace, even if the enabled parameter in .spec.metadataEnrichment is set to false.&quot;</em></p>
 <h3>Defining Resource Attributes in the DynaKube (Operator 1.10.0+)</h3>
-<p>Dynatrace Operator <strong>1.10.0</strong> (released July 15, 2026) adds a cluster-scoped enrichment surface: static resource attributes defined directly in the DynaKube spec. The <a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-k8s">Kubernetes tag setup (DT docs)</a> page positions this mechanism in the primary-tag specificity chain below pod/namespace annotations and above central configuration rules. Three spec fields participate:</p>
+<p>Dynatrace Operator <strong>1.10.0</strong> (released July 15, 2026) adds a cluster-scoped enrichment surface: static resource attributes defined directly in the DynaKube spec. The <a href="https://docs.dynatrace.com/latest/administer/tags/tags-domain-k8s">Kubernetes tag setup (DT docs)</a> page positions this mechanism in the primary-tag specificity chain below pod/namespace annotations and above central configuration rules. Three spec fields participate:</p>
 <table>
 <thead>
 <tr>
@@ -580,7 +580,7 @@ fetch logs, from:-1h
 <p><strong>Adopting on your own schedule.</strong> Operator upgrades roll out per estate, not per tenant. Until 1.10.2 reaches a given cluster, the previous last-rule-wins behaviour is what that cluster exhibits — and everything else in this notebook describes it correctly. Plan the rule audit as part of the upgrade, not after it.</p>
 </blockquote>
 <blockquote>
-<p><strong>See:</strong> <a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-k8s">Kubernetes tag setup (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/metadata-automation/k8s-enrichment-migration">Migrate to central configuration (DT docs)</a> — <em>&quot;you can opt into central configuration at the cluster or tenant level&quot;</em>, <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/objects/get-objects">Settings API: list objects (DT docs)</a> — <em>&quot;To load all objects belonging to the given schema IDs, leave the scopes parameter empty.&quot;</em>, <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/metadata-automation/metadata-enrichment">Metadata enrichment (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-0">Operator 1.10.0 release notes (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-2">Operator 1.10.2 release notes (DT docs)</a></p>
+<p><strong>See:</strong> <a href="https://docs.dynatrace.com/latest/administer/tags/tags-domain-k8s">Kubernetes tag setup (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/k8s-guides/metadata-automation/k8s-enrichment-migration">Migrate to central configuration (DT docs)</a> — <em>&quot;you can opt into central configuration at the cluster or tenant level&quot;</em>, <a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-get">Settings API: list objects (DT docs)</a> — <em>&quot;To load all objects belonging to the given schema IDs, leave the scopes parameter empty.&quot;</em>, <a href="https://docs.dynatrace.com/latest/ingest/k8s-guides/metadata-automation/metadata-enrichment">Metadata enrichment (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-10-0">Operator 1.10.0 release notes (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-10-2">Operator 1.10.2 release notes (DT docs)</a></p>
 </blockquote>
 <p><a id="configuring-settings-based-enrichment"></a></p>
 <h2>4. Configuring Settings-Based Enrichment</h2>
@@ -661,7 +661,7 @@ metadata:
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-kubernetes-generic-metadata-enrichment">Kubernetes telemetry enrichment schema (DT docs)</a> — <em>&quot;New rules may take up to 45 minutes to take effect. Pod restarts are required after the 45 mins to ensure the changes take effect.&quot;</em>, <a href="https://docs.dynatrace.com/latest/ingest/k8s-guides/metadata-automation/k8s-metadata-telemetry-enrichment.md">Kubernetes metadata telemetry enrichment changelog (DT docs)</a> — <em>&quot;Removed the Classic-only Enrich telemetry with label/annotation directly option.&quot;</em>, <a href="https://docs.dynatrace.com/latest/administer/tags/tags-domain-k8s">Kubernetes tagging and enrichment (DT docs)</a> — <em>&quot;the corresponding value is written to telemetry as a Kubernetes tag or primary Grail tag, for example, <code>k8s.namespace.label.&lt;key&gt;</code>&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-kubernetes-generic-metadata-enrichment">Kubernetes telemetry enrichment schema (DT docs)</a> — <em>&quot;New rules may take up to 45 minutes to take effect. Pod restarts are required after the 45 mins to ensure the changes take effect.&quot;</em>, <a href="https://docs.dynatrace.com/latest/ingest/k8s-guides/metadata-automation/k8s-metadata-telemetry-enrichment.md">Kubernetes metadata telemetry enrichment changelog (DT docs)</a> — <em>&quot;Removed the Classic-only Enrich telemetry with label/annotation directly option.&quot;</em>, <a href="https://docs.dynatrace.com/latest/administer/tags/tags-domain-k8s">Kubernetes tagging and enrichment (DT docs)</a> — <em>&quot;the corresponding value is written to telemetry as a Kubernetes tag or primary Grail tag, for example, <code>k8s.namespace.label.&lt;key&gt;</code>&quot;</em></sub></p>
 </blockquote>
 <p><a id="namespace-selectors"></a></p>
 <h2>5. Namespace Selectors</h2>
@@ -746,7 +746,7 @@ for path in enrichment_paths:
 print(metadata)
 </code></pre>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/metadata-automation/metadata-enrichment">Metadata enrichment (DT docs)</a> — <em>&quot;Dynatrace Operator writes metadata to the enrichment directory at /var/lib/dynatrace/enrichment and to the metadata.dynatrace.com pod annotation.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/k8s-guides/metadata-automation/metadata-enrichment">Metadata enrichment (DT docs)</a> — <em>&quot;Dynatrace Operator writes metadata to the enrichment directory at /var/lib/dynatrace/enrichment and to the metadata.dynatrace.com pod annotation.&quot;</em></sub></p>
 </blockquote>
 <p><a id="querying-enriched-data"></a></p>
 <h2>7. Querying Enriched Data</h2>
@@ -814,7 +814,7 @@ kubectl label namespace shared cost-center=platform
 <h3>Security Context Assignment</h3>
 <p>The simplest route is an enrichment rule with target <code>dt.security_context</code> (§ 4), which sets the field before ingest. To derive it in the pipeline instead, use the <strong>Permission</strong> stage: add a <strong>Set security context</strong> processor with a matching condition such as <code>k8s.namespace.label.team == &quot;checkout-team&quot;</code> and the value <code>team:checkout</code>.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a> — Bucket assignment stage: <em>&quot;Assign records to the best fit bucket.&quot;</em> Permission stage: <em>&quot;Apply security context to the records that match the query.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Processing in OpenPipeline (DT docs)</a> — Bucket assignment stage: <em>&quot;Assign records to the best fit bucket.&quot;</em> Permission stage: <em>&quot;Apply security context to the records that match the query.&quot;</em></sub></p>
 </blockquote>
 <h3>Grail Permissions</h3>
 <p>Create IAM policies based on Kubernetes attributes:</p>
@@ -836,7 +836,7 @@ ALLOW storage:logs:read WHERE storage:k8s.namespace.name = &quot;checkout&quot;;
 <li><strong>Automation that writes this schema</strong> (the <code>curl</code> examples below, Monaco, Terraform) must move to the new schema id. The new rules use a different shape as well: the guide maps a current <code>Label</code> rule to a <code>K8S_NAMESPACE_LABEL</code> rule with a <code>target</code>.</li>
 </ul>
 <p>The ready-made <em>Check your upgrade readiness</em> dashboard lists clusters whose enrichment rules have not been migrated yet.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/metadata-automation/k8s-enrichment-migration">Migrate to central configuration for Kubernetes telemetry enrichment (DT docs)</a> — all quotes in this callout.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/k8s-guides/metadata-automation/k8s-enrichment-migration">Migrate to central configuration for Kubernetes telemetry enrichment (DT docs)</a> — all quotes in this callout.</sub></p>
 </blockquote>
 <h3>Workload and pod rules in central configuration</h3>
 <p>The central schema <code>builtin:ingest.enrichment.config</code> takes more than namespace rules. Its rule types include <code>K8S_NAMESPACE_LABEL</code>, <code>K8S_NAMESPACE_ANNOTATION</code>, <code>K8S_WORKLOAD_LABEL</code>, <code>K8S_WORKLOAD_ANNOTATION</code>, <code>K8S_POD_LABEL</code> and <code>K8S_POD_ANNOTATION</code>. Dynatrace's AWS end-to-end example uses them the way you would expect: namespace labels for values the whole namespace shares (<code>app</code>, <code>stage</code>) and a workload label for the value that differs per workload (<code>team</code>), all at the cluster scope.</p>
@@ -844,11 +844,11 @@ ALLOW storage:logs:read WHERE storage:k8s.namespace.name = &quot;checkout&quot;;
 <li><strong>Version floors.</strong> Workload and pod rule types need Dynatrace Operator 1.11+ and ActiveGate 1.347+. ActiveGate 1.347 is a staged rollout, so check it has reached your clusters.</li>
 <li><strong>Restart after a label change.</strong> <em>&quot;Values resolved from Kubernetes metadata are applied when a pod starts, so restart the pods after changing a label.&quot;</em></li>
 <li><strong>The pages now agree.</strong> The Kubernetes tag page says <em>&quot;Each central configuration rule selects a source, for example, a namespace label, a workload annotation, a pod label, or a static literal value, and a target, such as a primary field or a primary tag.&quot;</em> and <em>&quot;Workload and pod rule types require Dynatrace Operator version 1.11+ ActiveGate version 1.347+&quot;</em>. Keep the <code>metadata.dynatrace.com</code> annotations for values you want to set in the manifest rather than read from an existing label.</li>
-<li><strong>Rule and key limits (SaaS 1.352).</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-352">SaaS 1.352 (DT docs)</a>, rollout start 12/01/2026, adds limits to <code>builtin:ingest.enrichment.config</code>: <em>&quot;Kubernetes, Host/Process property, and custom rules are limited to 50 rules each.&quot;</em> and <em>&quot;The number of unique primary_tags.</em> target keys per scope is limited to 20.&quot;* The <code>primary_tags.*</code> syntax also changes: <em>&quot;underscores ( _ ) are now the only allowed special character.&quot;</em> <em>&quot;The new restrictions apply only when you create or edit rules.&quot;</em> SaaS 1.352 is a staged rollout, so verify it has reached your tenant before relying on these limits.</li>
+<li><strong>Rule and key limits (SaaS 1.352).</strong> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-352">SaaS 1.352 (DT docs)</a>, rollout start 12/01/2026, adds limits to <code>builtin:ingest.enrichment.config</code>: <em>&quot;Kubernetes, Host/Process property, and custom rules are limited to 50 rules each.&quot;</em> and <em>&quot;The number of unique primary_tags.</em> target keys per scope is limited to 20.&quot;* The <code>primary_tags.*</code> syntax also changes: <em>&quot;underscores ( _ ) are now the only allowed special character.&quot;</em> <em>&quot;The new restrictions apply only when you create or edit rules.&quot;</em> SaaS 1.352 is a staged rollout, so verify it has reached your tenant before relying on these limits.</li>
 </ul>
 <p>FAQ-26 § 5.2 compares all Kubernetes enrichment options; CLOUD-03 shows the EKS split between cluster rules and AWS-account rules.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-ingest-enrichment-config">Ingest enrichment configuration schema (DT docs)</a> — rule types <code>K8S_WORKLOAD_LABEL</code>, <code>K8S_WORKLOAD_ANNOTATION</code>, <code>K8S_POD_LABEL</code>, <code>K8S_POD_ANNOTATION</code>; <a href="https://docs.dynatrace.com/docs/manage/tags/tags-example-end-to-end-aws">Apply primary Grail tags across an example AWS estate (DT docs)</a> — <em>&quot;Values resolved from Kubernetes metadata are applied when a pod starts, so restart the pods after changing a label.&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-k8s">Enrich Kubernetes telemetry with primary Grail fields and tags (DT docs)</a> — <em>&quot;Each central configuration rule selects a source, for example, a namespace label, a workload annotation, a pod label, or a static literal value, and a target, such as a primary field or a primary tag.&quot;</em>, <em>&quot;Workload and pod rule types require Dynatrace Operator version 1.11+ ActiveGate version 1.347+&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-ingest-enrichment-config">Ingest enrichment configuration schema (DT docs)</a> — rule types <code>K8S_WORKLOAD_LABEL</code>, <code>K8S_WORKLOAD_ANNOTATION</code>, <code>K8S_POD_LABEL</code>, <code>K8S_POD_ANNOTATION</code>; <a href="https://docs.dynatrace.com/latest/administer/tags/tags-example-end-to-end-aws">Apply primary Grail tags across an example AWS estate (DT docs)</a> — <em>&quot;Values resolved from Kubernetes metadata are applied when a pod starts, so restart the pods after changing a label.&quot;</em>; <a href="https://docs.dynatrace.com/latest/administer/tags/tags-domain-k8s">Enrich Kubernetes telemetry with primary Grail fields and tags (DT docs)</a> — <em>&quot;Each central configuration rule selects a source, for example, a namespace label, a workload annotation, a pod label, or a static literal value, and a target, such as a primary field or a primary tag.&quot;</em>, <em>&quot;Workload and pod rule types require Dynatrace Operator version 1.11+ ActiveGate version 1.347+&quot;</em>.</sub></p>
 </blockquote>
 <h3>List Current Rules</h3>
 <pre><code class="language-bash">curl -X GET &quot;https://ENVIRONMENT_ID.live.dynatrace.com/api/v2/settings/objects?schemaIds=builtin:kubernetes.generic.metadata.enrichment&amp;scopes=environment&quot; \
@@ -936,13 +936,13 @@ kubectl exec -it &lt;pod-name&gt; -- cat /var/lib/dynatrace/enrichment/dt_metada
 <hr />
 <h2>References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/metadata-automation/k8s-metadata-telemetry-enrichment">Metadata enrichment for K8s telemetry (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/metadata-automation/metadata-enrichment">Configure enrichment directory (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-kubernetes-generic-metadata-enrichment">Settings API — K8s Telemetry Enrichment schema (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/k8-security-context">K8s security context Grail permissions (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s">Set up Dynatrace on Kubernetes (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-k8s">Kubernetes tag setup (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters">DynaKube parameters (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/k8s-guides/metadata-automation/k8s-metadata-telemetry-enrichment">Metadata enrichment for K8s telemetry (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/k8s-guides/metadata-automation/metadata-enrichment">Configure enrichment directory (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-kubernetes-generic-metadata-enrichment">Settings API — K8s Telemetry Enrichment schema (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/setup-on-k8s/deployment/k8-security-context">K8s security context Grail permissions (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/setup-on-k8s">Set up Dynatrace on Kubernetes (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/tags/tags-domain-k8s">Kubernetes tag setup (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/k8s-reference/dynakube-parameters">DynaKube parameters (DT docs)</a></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

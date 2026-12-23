@@ -1,6 +1,6 @@
 # FAQ-29: How Do I Add Nodes to a Dynatrace Managed Cluster Safely?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 29 — Adding Nodes to a Managed Cluster | **Created:** December 2026 | **Last Updated:** 12/14/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 29 — Adding Nodes to a Managed Cluster | **Created:** December 2026 | **Last Updated:** 12/22/2026
 
 > **Applies to: Dynatrace Managed only.** None of this entry applies to Dynatrace SaaS.
 
@@ -51,7 +51,7 @@ This entry is the expansion runbook. It collects the documented constraints in t
 - **Expansion changes your restore target.** A restore should use *"the same number of nodes as the backed-up Managed Cluster whenever possible"*. After growing to six nodes, plan restores for six.
 - **More nodes don't give you rack or site resilience by themselves.** Rack awareness needs three racks of three or more nodes. Premium High Availability needs at least six nodes, three per data center, at most 100 ms round trip between them, and it can't be undone.
 
-> <sub>**Sources:** [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements), [Add a cluster node (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/add-cluster-node), [Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/single-cluster-high-availability), [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster), [Rack awareness (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/rack-awareness), [Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/multi-data-centers). **Derived:** "plan restores for six" applies the restore node-count rule to the expanded cluster.</sub>
+> <sub>**Sources:** [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements), [Add a cluster node (DT docs)](https://docs.dynatrace.com/managed/cluster/installation/add-cluster-node), [Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/single-cluster-high-availability), [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster), [Rack awareness (DT docs)](https://docs.dynatrace.com/managed/cluster/rack-awareness/overview), [Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/multi-data-centers). **Derived:** "plan restores for six" applies the restore node-count rule to the expanded cluster.</sub>
 
 <a id="right-lever"></a>
 ## 2. Before You Start: Is Adding Nodes the Right Lever?
@@ -67,7 +67,7 @@ The hardware guide names three ways to grow:
 
 With Log Monitoring, the docs prefer scaling out: *"Add more Cluster nodes rather than increasing hardware per node for a more resilient configuration."* **DTM-15** §3 to §5 covers the signals that tell you which resource is constrained.
 
-> <sub>**Sources:** [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements), [Cluster event notifications reference (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference). **Derived:** the "constrained resource" column maps each documented lever to the capacity signals in **DTM-15** §5.</sub>
+> <sub>**Sources:** [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements), [Cluster event notifications reference (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/cluster-event-notifications-reference). **Derived:** the "constrained resource" column maps each documented lever to the capacity signals in **DTM-15** §5.</sub>
 
 <a id="eligibility"></a>
 ## 3. Eligibility: What Every New Node Must Match
@@ -85,7 +85,7 @@ The same page adds two more: *"CPU and RAM must be exclusively available for Dyn
 
 With Premium High Availability, also check which data center the node joins (§9).
 
-> <sub>**Sources:** [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements), [Add a cluster node (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/add-cluster-node).</sub>
+> <sub>**Sources:** [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements), [Add a cluster node (DT docs)](https://docs.dynatrace.com/managed/cluster/installation/add-cluster-node).</sub>
 
 <a id="disk"></a>
 ## 4. Disk: The Minimum for Each New Node
@@ -96,7 +96,7 @@ Read it as: the data already on the existing nodes, added up, divided by the nod
 
 Because every node must use the same partition sizes, in practice the new node gets the same volumes as the others. The formula tells you whether the existing volumes are still large enough.
 
-> <sub>**Sources:** [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements) — *"For four or more nodes, the per-node storage requirement decreases."* **Derived:** the general reading ("sum ÷ new node count") extends the page's two-to-three-node worked examples. The page states the direction for four or more nodes but not the formula. The general form agrees with the add-node page's `Owns (effective)` formula, *(3/number_of_nodes)\*100%*, covered in **DTM-12** §5.</sub>
+> <sub>**Sources:** [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements) — *"For four or more nodes, the per-node storage requirement decreases."* **Derived:** the general reading ("sum ÷ new node count") extends the page's two-to-three-node worked examples. The page states the direction for four or more nodes but not the formula. The general form agrees with the add-node page's `Owns (effective)` formula, *(3/number_of_nodes)\*100%*, covered in **DTM-12** §5.</sub>
 
 <a id="headroom"></a>
 ## 5. Headroom: What the Bigger Cluster Survives
@@ -120,7 +120,7 @@ Not everything is replicated the same way, and expansion doesn't change that:
 | 5 | 80% | 60% |
 | 6 | about 83% | about 67% |
 
-> <sub>**Sources:** [Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/single-cluster-high-availability). **Derived:** the survivor arithmetic and both table columns follow **DTM-15** §4.1. The even-spread assumption is that notebook's, not the docs'.</sub>
+> <sub>**Sources:** [Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/single-cluster-high-availability). **Derived:** the survivor arithmetic and both table columns follow **DTM-15** §4.1. The even-spread assumption is that notebook's, not the docs'.</sub>
 
 <a id="sequence"></a>
 ## 6. The Sequence: One Node at a Time
@@ -138,7 +138,7 @@ Not everything is replicated the same way, and expansion doesn't change that:
 
 Plan the windows accordingly. Three new nodes means three synchronization waits, so relief in a capacity emergency arrives node by node.
 
-> <sub>**Sources:** [Add a cluster node (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/add-cluster-node). **Derived:** "take a fresh backup first" is this entry's recommendation, not a documented step of the add-node procedure.</sub>
+> <sub>**Sources:** [Add a cluster node (DT docs)](https://docs.dynatrace.com/managed/cluster/installation/add-cluster-node). **Derived:** "take a fresh backup first" is this entry's recommendation, not a documented step of the add-node procedure.</sub>
 
 <a id="after"></a>
 ## 7. After the Last Node
@@ -158,7 +158,7 @@ sudo /opt/dynatrace-managed/utils/cassandra-nodetool.sh cleanup
 - **Backups.** Confirm the next scheduled backup completes with the new node count (§8).
 - **Headroom.** Re-check typical load against the new size (§5).
 
-> <sub>**Sources:** [Add a cluster node (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/add-cluster-node), [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements), [Set up load balancer (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/set-up-load-balancer).</sub>
+> <sub>**Sources:** [Add a cluster node (DT docs)](https://docs.dynatrace.com/managed/cluster/installation/add-cluster-node), [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements), [Set up load balancer (DT docs)](https://docs.dynatrace.com/managed/cluster/network-and-endpoints/set-up-load-balancer).</sub>
 
 <a id="restore"></a>
 ## 8. What Expansion Changes for Restores
@@ -172,7 +172,7 @@ So after expanding from three to six nodes:
 
 A backup never contains transaction storage: *"Transaction storage data is not backed up, so after a restore you might see gaps in deep monitoring data"*. Log Monitoring events are included only if you chose to back them up (*"Include backup of Log Monitoring events."*). **DTM-16** §2 to §4 covers the rest of the restore preconditions, including the exact installer version and matching user IDs.
 
-> <sub>**Sources:** [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster). **Derived:** both bullets apply the node-count rule to backups taken before and after the expansion. The page doesn't say whether a backup can be restored to *more* nodes than it was taken at, so plan for the node count it was taken at.</sub>
+> <sub>**Sources:** [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster). **Derived:** both bullets apply the node-count rule to backups taken before and after the expansion. The page doesn't say whether a backup can be restored to *more* nodes than it was taken at, so plan for the node count it was taken at.</sub>
 
 <a id="rack-pha"></a>
 ## 9. Rack Awareness and Premium High Availability
@@ -192,7 +192,7 @@ What this means for a three-to-six expansion:
 - **Growing one data center of a PHA cluster means growing both.** The hardware guide says to *"Size both data centers symmetrically, with the same number of nodes and the same hardware, including disk storage, in each."*
 - **Already rack-aware?** The add-node page itself doesn't describe how a new node is placed in a rack. The rack-aware conversion page does, for a cluster being converted: *"Use the Add a Managed Cluster node procedure and append the --rack-name and --rack-dc parameters to the installation command."* It doesn't say the same command applies unchanged to a cluster that is already rack-aware, so confirm the placement with Dynatrace support before you add one.
 
-> <sub>**Sources:** [Rack awareness (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/rack-awareness), [Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/multi-data-centers), [Convert to rack-aware using replication (DT docs)](https://docs.dynatrace.com/managed/cluster/rack-awareness/rack-aware-replication). **Derived:** the "nine nodes or more" figure multiplies three racks by three nodes per rack. [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements) for symmetric sizing.</sub>
+> <sub>**Sources:** [Rack awareness (DT docs)](https://docs.dynatrace.com/managed/cluster/rack-awareness/overview), [Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/multi-data-centers), [Convert to rack-aware using replication (DT docs)](https://docs.dynatrace.com/managed/cluster/rack-awareness/rack-aware-replication). **Derived:** the "nine nodes or more" figure multiplies three racks by three nodes per rack. [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements) for symmetric sizing.</sub>
 
 <a id="activegates"></a>
 ## 10. Scaling the Environment ActiveGates Alongside
@@ -205,7 +205,7 @@ A cluster expansion often comes with more Environment ActiveGates. The Managed r
 - **Network zones decide routing.** Add the new ActiveGates to the zones whose OneAgents they serve. An ActiveGate added with no zone can pick up unzoned OneAgents (**DTM-04** §5).
 - **Updates.** The modes are *Automatic (earliest convenience)*, *Automatic (during update window)* and *No automatic updates*. With updates off, *"ActiveGate does not update on its own."* The CMC flags an ActiveGate *"behind by more than five versions."* When updates are manual, bring the new ActiveGates to the same version as the rest of the pool.
 
-> <sub>**Sources:** [Linux ActiveGate hardware and system requirements (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/installation/linux/linux-activegate-hardware-and-system-requirements), [ActiveGate purposes and functionality (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/capabilities), [Configure ActiveGate (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/configuration/configure-activegate), [Supported connectivity schemes for ActiveGates (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/supported-connectivity-schemes-for-activegates), [Update ActiveGate (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/operation/update-activegate). **Derived:** "bring the new ActiveGates to the same version" is this entry's recommendation. The update page sets no version-alignment rule.</sub>
+> <sub>**Sources:** [Linux ActiveGate hardware and system requirements (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/linux/linux-activegate-hardware-and-system-requirements), [ActiveGate purposes and functionality (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/capabilities), [Configure ActiveGate (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/configuration/configure-activegate), [Supported connectivity schemes for ActiveGates (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/supported-connectivity-schemes-for-activegates), [Update ActiveGate (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/operation/update-activegate). **Derived:** "bring the new ActiveGates to the same version" is this entry's recommendation. The update page sets no version-alignment rule.</sub>
 
 <a id="worked-example"></a>
 ## 11. Worked Example: Three Nodes to Six

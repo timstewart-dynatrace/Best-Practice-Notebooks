@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FINOPS-02: Forecasting and Anomaly Detection on DPS Consumption</h1>
 <blockquote>
-<p><strong>Series:</strong> FINOPS — Cost Management &amp; FinOps | <strong>Reference:</strong> 02 — Forecasting and Anomaly Detection on DPS Consumption | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
+<p><strong>Series:</strong> FINOPS — Cost Management &amp; FinOps | <strong>Reference:</strong> 02 — Forecasting and Anomaly Detection on DPS Consumption | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Knowing <em>current</em> consumption (covered in FINOPS-01) is operational. Knowing <em>projected</em> consumption — and being alerted when the trajectory breaks — is what turns FinOps from a monthly report into a daily control loop. This entry walks through both the native Dynatrace surfaces (Account Management Cost Monitors and Budget Alerts) and the in-tenant DIY surfaces (Davis Predictive AI on <code>dt.billing.*</code> series, plus Workflow-driven burn-rate alerts).</p>
@@ -202,7 +202,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">iam-policystatements (DT docs)</a> — <code>storage:system:read</code>: <em>&quot;Grants permission to read records from all system tables&quot;</em>; <code>storage:buckets:read</code>: <em>&quot;Required additionally to a table permission.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">iam-policystatements (DT docs)</a> — <code>storage:system:read</code>: <em>&quot;Grants permission to read records from all system tables&quot;</em>; <code>storage:buckets:read</code>: <em>&quot;Required additionally to a table permission.&quot;</em></sub></p>
 </blockquote>
 <p><a id="short-answer"></a></p>
 <h2>1. Short Answer</h2>
@@ -248,10 +248,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/manage-your-costs/predict/project-run-rate">Forecast costs with run-rate projections (DT docs)</a> — <em>&quot;Account Management already gives you a built-in forecast, but it only goes as far as environment and capability level.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/manage-your-costs/control/budgets">Budget alerts (DT docs)</a> — <em>&quot;Dynatrace notifies you as actual or forecasted consumption approaches each threshold (defaults: 75%, 90%, 100%).&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/manage-your-costs/control/cost-monitors">Cost monitors (DT docs)</a> — <em>&quot;Cost monitors inspect costs for each capability in each environment daily and notify you when a capability exhibits an unexpected increase&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language">DQL reference (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/administer/manage-your-costs/predict/project-run-rate">Forecast costs with run-rate projections (DT docs)</a> — <em>&quot;Account Management already gives you a built-in forecast, but it only goes as far as environment and capability level.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/administer/manage-your-costs/control/budgets">Budget alerts (DT docs)</a> — <em>&quot;Dynatrace notifies you as actual or forecasted consumption approaches each threshold (defaults: 75%, 90%, 100%).&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/administer/manage-your-costs/control/cost-monitors">Cost monitors (DT docs)</a> — <em>&quot;Cost monitors inspect costs for each capability in each environment daily and notify you when a capability exhibits an unexpected increase&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language">DQL reference (DT docs)</a></sub></li>
 </ul>
 </blockquote>
 <p><a id="three-layers"></a></p>
@@ -329,8 +329,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/manage-your-costs/control/cost-monitors">Cost monitors (DT docs)</a> — <em>&quot;Cost monitors are enabled automatically for all DPS accounts and will notify license administrators by default without configuration&quot;</em>; <em>&quot;Cost monitor algorithms use linear forecasting techniques to predict future usage from the past month of consumption data.&quot;</em>; <em>&quot;If you're still in the deployment phase of Dynatrace, you can ignore this kind of notification, as increased weekly usage is expected.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/manage-your-costs/control">Control (DT docs)</a> — <em>&quot;Cost monitors detect unexpected changes as they happen and route alerts to the team that owns the consumption.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/administer/manage-your-costs/control/cost-monitors">Cost monitors (DT docs)</a> — <em>&quot;Cost monitors are enabled automatically for all DPS accounts and will notify license administrators by default without configuration&quot;</em>; <em>&quot;Cost monitor algorithms use linear forecasting techniques to predict future usage from the past month of consumption data.&quot;</em>; <em>&quot;If you're still in the deployment phase of Dynatrace, you can ignore this kind of notification, as increased weekly usage is expected.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/administer/manage-your-costs/control">Control (DT docs)</a> — <em>&quot;Cost monitors detect unexpected changes as they happen and route alerts to the team that owns the consumption.&quot;</em></sub></li>
 </ul>
 </blockquote>
 <p><a id="budget-alerts"></a></p>
@@ -356,7 +356,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h3>When Budget Alerts are insufficient</h3>
 <p>Budget Alerts are coarse — account-, environment-, or capability-level, evaluated daily. They don't decompose to per-team / per-bucket attribution at all. Pair them with Cost Monitors (capability-level anomalies) and DIY DQL queries (team-level attribution).</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage-your-costs/control/budgets">Budget alerts (DT docs)</a> — <em>&quot;A Dynatrace Platform Subscription automatically enables three initial budget thresholds that notify license administrators when total account level consumption reaches 75%, 90%, and 100% of the annual commitment.&quot;</em>; <em>&quot;You can get notifications in the Notification Center and via email.&quot;</em>; <em>&quot;To access Budgets, go to Account Management &gt; Subscription &gt; Cost management and select the Budgets tab.&quot;</em> <a href="https://docs.dynatrace.com/docs/manage-your-costs/predict/project-run-rate">Forecast costs with run-rate projections (DT docs)</a> — <em>&quot;There is no intra-day alerting.&quot;</em> <a href="https://docs.dynatrace.com/docs/manage-your-costs/control/cost-monitors">Cost monitors (DT docs)</a> — <em>&quot;To configure cost monitor notifications, go to Account Management &gt; Subscription &gt; Cost management &gt; Cost monitors.&quot;</em> <a href="https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/dynatrace-platform-subscription-api">Dynatrace Platform Subscription API (DT docs)</a> — <em>&quot;Gets a forecast of the subscription usage by the end of the annual commitment period&quot;</em> <a href="https://docs.dynatrace.com/latest/reference/account-management-api/cost-management">Cost Management API (DT docs)</a> — <em>&quot;Use the Cost Management API to manage budgets of your Dynatrace Platform Subscription (DPS) at scale.&quot;</em>; <em>&quot;The API covers the same budgets you manage on the Budgets tab of Account Management&quot;</em> (read 12/19/2026). <strong>Derived:</strong> &quot;no cost-monitor configuration endpoint&quot; is read from both pages' full endpoint lists.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/manage-your-costs/control/budgets">Budget alerts (DT docs)</a> — <em>&quot;A Dynatrace Platform Subscription automatically enables three initial budget thresholds that notify license administrators when total account level consumption reaches 75%, 90%, and 100% of the annual commitment.&quot;</em>; <em>&quot;You can get notifications in the Notification Center and via email.&quot;</em>; <em>&quot;To access Budgets, go to Account Management &gt; Subscription &gt; Cost management and select the Budgets tab.&quot;</em> <a href="https://docs.dynatrace.com/latest/administer/manage-your-costs/predict/project-run-rate">Forecast costs with run-rate projections (DT docs)</a> — <em>&quot;There is no intra-day alerting.&quot;</em> <a href="https://docs.dynatrace.com/latest/administer/manage-your-costs/control/cost-monitors">Cost monitors (DT docs)</a> — <em>&quot;To configure cost monitor notifications, go to Account Management &gt; Subscription &gt; Cost management &gt; Cost monitors.&quot;</em> <a href="https://docs.dynatrace.com/latest/reference/account-management-api/dynatrace-platform-subscription">Dynatrace Platform Subscription API (DT docs)</a> — <em>&quot;Gets a forecast of the subscription usage by the end of the annual commitment period&quot;</em> <a href="https://docs.dynatrace.com/latest/reference/account-management-api/cost-management">Cost Management API (DT docs)</a> — <em>&quot;Use the Cost Management API to manage budgets of your Dynatrace Platform Subscription (DPS) at scale.&quot;</em>; <em>&quot;The API covers the same budgets you manage on the Budgets tab of Account Management&quot;</em> (read 12/19/2026). <strong>Derived:</strong> &quot;no cost-monitor configuration endpoint&quot; is read from both pages' full endpoint lists.</sub></p>
 </blockquote>
 <p><a id="dql-trends"></a></p>
 <h2>5. DIY — DQL Trend Queries with <code>makeTimeseries</code></h2>
@@ -387,7 +387,7 @@ fetch dt.system.events, from:-14d
 </code></pre>
 <p>Buckets with high positive <code>delta_pct</code> are growing fast and merit a closer look. A bucket that is new this week has <code>last_week_gib = 0</code> and a null <code>delta_pct</code>: read it from <code>this_week_gib</code>. A bucket that stopped reads <code>-100</code>. The pattern generalizes to month-over-month (<code>from:-60d</code> split at <code>now() - 30d</code>), day-over-day (<code>from:-2d</code> split at <code>now() - 1d</code>), or any other comparison window.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language">DQL <code>makeTimeseries</code> (DT docs)</a>. The week-over-week query re-executed 11/20/2026 as a single fetch split by timestamp (no notifications); over a 90-day window split at 45 days it returned a bucket new in the second half that the earlier two-range <code>lookup</code> form dropped. Both queries are syntactically valid; execution-dependent on having ≥14 days of tenant history. The daily trend query re-executed 10/05/2026 with <code>interval:24h</code> (no notifications; <code>1d</code> raised a deprecated-calendar-duration notice).</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language">DQL <code>makeTimeseries</code> (DT docs)</a>. The week-over-week query re-executed 11/20/2026 as a single fetch split by timestamp (no notifications); over a 90-day window split at 45 days it returned a bucket new in the second half that the earlier two-range <code>lookup</code> form dropped. Both queries are syntactically valid; execution-dependent on having ≥14 days of tenant history. The daily trend query re-executed 10/05/2026 with <code>interval:24h</code> (no notifications; <code>1d</code> raised a deprecated-calendar-duration notice).</sub></p>
 </blockquote>
 <p><a id="davis-forecast"></a></p>
 <h2>6. DIY — Davis Predictive AI on <code>dt.billing.*</code></h2>
@@ -418,10 +418,10 @@ timeseries hourlyUsage = sum(dt.billing.full_stack_monitoring.usage, rate:1h),
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/reference/ai-models/forecast-analysis">Predictive AI analysis (DT docs)</a> — <em>&quot;The forecast analysis predicts future values of any time series of numeric values.&quot;</em>; minimum 14 data points, horizon 1–600, default coverage probability 0.9, weekly seasonality needs 14+ days of input</sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/reference/ai-models/seasonal-baseline">Seasonal baseline (DT docs)</a> — tolerance range 0.1–10, default 4</sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/manage-your-costs/predict/built-in-forecast">Use the built-in forecast (DT docs)</a> — the 15-day minimum and the under-30-days caution for the built-in forecast</sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows">Workflows (DT docs)</a>. Analyzer names read from the validation tenant's analyzer list (<code>dtctl get analyzers</code>), 09/28/2026.</sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/intelligence/ai-models/forecast-analysis">Predictive AI analysis (DT docs)</a> — <em>&quot;The forecast analysis predicts future values of any time series of numeric values.&quot;</em>; minimum 14 data points, horizon 1–600, default coverage probability 0.9, weekly seasonality needs 14+ days of input</sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/intelligence/ai-models/seasonal-baseline">Seasonal baseline (DT docs)</a> — tolerance range 0.1–10, default 4</sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/administer/manage-your-costs/predict/built-in-forecast">Use the built-in forecast (DT docs)</a> — the 15-day minimum and the under-30-days caution for the built-in forecast</sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/operate/workflows-overview">Workflows (DT docs)</a>. Analyzer names read from the validation tenant's analyzer list (<code>dtctl get analyzers</code>), 09/28/2026.</sub></li>
 <li><sub><strong>Derived:</strong> applying the analyzer to <code>dt.billing.*</code> follows from its any-numeric-series scope; the 2–4 week settling window combines the 14-day seasonality requirement with the built-in forecast's 15/30-day guidance.</sub></li>
 </ul>
 </blockquote>
@@ -447,7 +447,7 @@ timeseries hourlyUsage = sum(dt.billing.full_stack_monitoring.usage, rate:1h),
 <h3>When workflow alerts overlap with native</h3>
 <p>Native Cost Monitors and Budget Alerts cover the <em>strategic</em> layer. Workflow alerts cover the <em>tactical</em> layer — finer cuts, faster cadence, your-team's-own-action-handoff. The two should not duplicate; if a Cost Monitor already catches &quot;Logs ingest is way up,&quot; don't build a workflow that re-detects the same condition. Build the workflow at the cut native is silent on (per-bucket, per-team, per-cost-center).</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows">Workflows (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/reference/ai-models/forecast-analysis">Predictive AI analysis (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage-your-costs/predict/project-run-rate">Forecast costs with run-rate projections (DT docs)</a> — week-over-week growth and days-until-budget-alert DQL.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/workflows-overview">Workflows (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/intelligence/ai-models/forecast-analysis">Predictive AI analysis (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/administer/manage-your-costs/predict/project-run-rate">Forecast costs with run-rate projections (DT docs)</a> — week-over-week growth and days-until-budget-alert DQL.</sub></p>
 </blockquote>
 <p><a id="wx-projection"></a></p>
 <h2>8. Worked Example — End-of-Month Projection</h2>
@@ -476,7 +476,7 @@ fetch dt.system.events, from:@M
 <p><strong>Step 4 — Decision:</strong></p>
 <p>In community practice, the decision rule is simple. If both projections agree the budget will be exceeded: act now. The Cut / Tune / Filter framework in FINOPS-03 covers what to do. If they disagree: investigate the forecast confidence bands — wide bands suggest the recent history is too noisy to forecast reliably (re-baseline after 1-2 more weeks; until then, manage tactically week-over-week).</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/reference/ai-models/forecast-analysis">Predictive AI analysis (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage-your-costs/predict/project-run-rate">Forecast costs with run-rate projections (DT docs)</a> — the flat run-rate is <em>&quot;your flat run-rate baseline, with no growth assumed&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/intelligence/ai-models/forecast-analysis">Predictive AI analysis (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/administer/manage-your-costs/predict/project-run-rate">Forecast costs with run-rate projections (DT docs)</a> — the flat run-rate is <em>&quot;your flat run-rate baseline, with no growth assumed&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="wx-anomaly"></a></p>
 <h2>9. Worked Example — Capability-Level Anomaly Alert</h2>
@@ -515,7 +515,7 @@ timeseries {
 <p><strong>Step 5 — Pair with bucket-level attribution:</strong></p>
 <p>Capability-level anomaly tells you something is up; FINOPS-01 §10 (per-cost-center attribution) tells you <em>which</em> bucket or team is driving it. Dynatrace's own cost-spike guide ends at the same attribution step: Dynatrace Assist analyzes the consumption behind the cost event and <em>&quot;tells you what caused the spike, for example, the specific host, application, query, dashboard, or workflow responsible&quot;</em> (a preview for selected customers) — followed by the conversation with the owning team.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage-your-costs/control/investigate-a-spike">Trace a cost spike to its root cause (DT docs)</a> — <em>&quot;Dynatrace Assist analyzes the consumption behind the cost event and tells you what caused the spike, for example, the specific host, application, query, dashboard, or workflow responsible.&quot;</em>; <em>&quot;Starting a root cause analysis from cost event notifications is available as a preview for selected customers.&quot;</em> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/reference/ai-models/seasonal-baseline">Seasonal baseline (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows">Workflows (DT docs)</a>. The Step 1 input query re-executed 10/05/2026 with grouped aggregations and <code>24h</code> (29 daily points, no notifications); aligned to midnight 11/20/2026 (<code>from:-28d@d, to:@d</code>: 28 complete days, no notifications).</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/manage-your-costs/control/investigate-a-spike">Trace a cost spike to its root cause (DT docs)</a> — <em>&quot;Dynatrace Assist analyzes the consumption behind the cost event and tells you what caused the spike, for example, the specific host, application, query, dashboard, or workflow responsible.&quot;</em>; <em>&quot;Starting a root cause analysis from cost event notifications is available as a preview for selected customers.&quot;</em> <a href="https://docs.dynatrace.com/latest/intelligence/ai-models/seasonal-baseline">Seasonal baseline (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/operate/workflows-overview">Workflows (DT docs)</a>. The Step 1 input query re-executed 10/05/2026 with grouped aggregations and <code>24h</code> (29 daily points, no notifications); aligned to midnight 11/20/2026 (<code>from:-28d@d, to:@d</code>: 28 complete days, no notifications).</sub></p>
 </blockquote>
 <p><a id="native-vs-diy"></a></p>
 <h2>10. When to Use Native vs DIY</h2>
@@ -580,7 +580,7 @@ timeseries {
 </ol>
 <p>The native column moves with the product — verify current Cost Monitor and Budget capability before building a DIY pattern that may already be covered.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage-your-costs/predict/project-run-rate">Forecast costs with run-rate projections (DT docs)</a> — <em>&quot;Account Management already gives you a built-in forecast, but it only goes as far as environment and capability level.&quot;</em>; its Account-Management-vs-DQL table marks capability-level forecast, cost-center or team breakdown, and days-until-threshold as DQL-only. <a href="https://docs.dynatrace.com/docs/manage-your-costs/control/cost-monitors">Cost monitors (DT docs)</a> — <em>&quot;Route different alert categories to different teams&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/manage-your-costs/predict/project-run-rate">Forecast costs with run-rate projections (DT docs)</a> — <em>&quot;Account Management already gives you a built-in forecast, but it only goes as far as environment and capability level.&quot;</em>; its Account-Management-vs-DQL table marks capability-level forecast, cost-center or team breakdown, and days-until-threshold as DQL-only. <a href="https://docs.dynatrace.com/latest/administer/manage-your-costs/control/cost-monitors">Cost monitors (DT docs)</a> — <em>&quot;Route different alert categories to different teams&quot;</em></sub></p>
 </blockquote>
 <p><a id="recommendation"></a></p>
 <h2>11. Recommended Approach</h2>
@@ -603,7 +603,7 @@ timeseries {
 <li>Read the <strong>WFLOW</strong> topic series for Workflow construction patterns — scheduled triggers, DQL tasks, notification actions.</li>
 <li>Read the <strong>ORGNZ</strong> topic series for bucket and cost-center labeling — the upstream lever for meaningful per-team forecasts.</li>
 <li>Review the default Budgets and Cost Monitor recipients in Account Management today — both are already on, and a few minutes adding the right recipients covers most of the strategic layer.</li>
-<li>Open the ready-made <strong>Usage Overview</strong> dashboard (<a href="https://docs.dynatrace.com/docs/manage-your-costs/view/usage-dashboards">Ready-made usage dashboards (DT docs)</a>) and use the trends visible there as the starting input for your first Davis-forecast notebook.</li>
+<li>Open the ready-made <strong>Usage Overview</strong> dashboard (<a href="https://docs.dynatrace.com/latest/administer/manage-your-costs/view/usage-dashboards">Ready-made usage dashboards (DT docs)</a>) and use the trends visible there as the starting input for your first Davis-forecast notebook.</li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official <a href="https://docs.dynatrace.com/docs">Dynatrace documentation</a>.</em></sub></p>

@@ -1,6 +1,6 @@
 # OTEL-99: Best Practice Summary
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/08/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Introduction
 
@@ -213,10 +213,10 @@ This notebook contains **95 best practices** extracted from the OTEL series, org
 
 ## References
 
-- [Dynatrace OpenTelemetry Integration](https://docs.dynatrace.com/docs/ingest-from/opentelemetry)
-- [Dynatrace Collector Distribution](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector) — *"Dynatrace recommends using the Contrib distribution only for testing purposes."*, *"Each minor version is supported for three months."*
-- [OTLP API Endpoints](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api)
-- [Configure OTLP Metrics](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/configure-otlp-metrics)
+- [Dynatrace OpenTelemetry Integration](https://docs.dynatrace.com/latest/ingest/opentelemetry)
+- [Dynatrace Collector Distribution](https://docs.dynatrace.com/latest/ingest/opentelemetry/collector) — *"Dynatrace recommends using the Contrib distribution only for testing purposes."*, *"Each minor version is supported for three months."*
+- [OTLP API Endpoints](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api)
+- [Configure OTLP Metrics](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/configure-otlp-metrics)
 - [OpenTelemetry Official Docs](https://opentelemetry.io/docs/)
 - [OTel Collector Configuration](https://opentelemetry.io/docs/collector/configuration/)
 - [Semantic Conventions](https://opentelemetry.io/docs/specs/semconv/)

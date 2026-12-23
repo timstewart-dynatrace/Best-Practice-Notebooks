@@ -1,6 +1,6 @@
 # DBMON-04: Cache and Messaging Monitoring
 
-> **Series:** DBMON — Database Monitoring | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 12/19/2026
+> **Series:** DBMON — Database Monitoring | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -222,7 +222,7 @@ The span queries above need messaging spans. The latest Dynatrace also records m
 
 The query below gives per-topic throughput and failures. Alert on failures as a percentage of `process.count`. The upgrade guide also suggests an alert on the gap between `receive.count` and `process.count` as a processing-lag signal. That signal needs both counts on the consuming service: on the validation tenant (2 h, 11/11/2026) the Kafka topic `orders` reported 38 published and 38 processed messages but **no** received messages. A receive-minus-process lag check there would read negative rather than flag a backlog, so check that `receive.count` is populated for your consumers before you build the lag alert.
 
-> <sub>**Sources:** [Upgrade queue monitoring to service message processing (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/preserve-metrics-and-service-visibility/upgrade-queue-monitoring) — *"In Latest Dynatrace, message processing is measured directly on your services through the dt.service.messaging.* metrics."*, *"During the upgrade, both classic and latest monitoring approaches run side by side."*, *"An alert on failed messages becomes an alert on dt.service.messaging.process.failure_count, usually expressed as a percentage of dt.service.messaging.process.count."*; re-read 11/24/2026. Query executed 11/11/2026.</sub>
+> <sub>**Sources:** [Upgrade queue monitoring to service message processing (DT docs)](https://docs.dynatrace.com/latest/best-practices/preserve-metrics-and-service-visibility/upgrade-queue-monitoring) — *"In Latest Dynatrace, message processing is measured directly on your services through the dt.service.messaging.* metrics."*, *"During the upgrade, both classic and latest monitoring approaches run side by side."*, *"An alert on failed messages becomes an alert on dt.service.messaging.process.failure_count, usually expressed as a percentage of dt.service.messaging.process.count."*; re-read 11/24/2026. Query executed 11/11/2026.</sub>
 
 ```dql
 // Per-topic message throughput and failures from the service messaging metrics

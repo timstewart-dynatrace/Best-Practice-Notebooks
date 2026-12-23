@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-94 LAB: Retiring AWS for Azure — Moving the Environment and the Workloads</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Reference:</strong> 94 — AWS-to-Azure Cloud Retirement LAB | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Reference:</strong> 94 — AWS-to-Azure Cloud Retirement LAB | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>An appendix LAB for an organization that is <strong>completely retiring AWS in favor of Azure</strong>. Two moves happen at once, and they are easy to conflate:</p>
@@ -208,7 +208,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td>To run the DQL cells: <code>storage:smartscape:read</code>, <code>storage:logs:read</code>, <code>storage:metrics:read</code> and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
+<td>To run the DQL cells: <code>storage:smartscape:read</code>, <code>storage:logs:read</code>, <code>storage:metrics:read</code> and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -332,9 +332,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-security/data-security-controls">Data security controls (DT docs)</a> — <em>&quot;Environments hosted on Azure use dedicated Azure storage accounts.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/administer/data-security">Data security controls (DT docs)</a> — <em>&quot;Environments hosted on Azure use dedicated Azure storage accounts.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/shortlink/azure-native-integration">Azure Native Dynatrace Service (DT docs)</a> — <em>&quot;When you purchase Dynatrace SaaS through the Azure Marketplace, your Dynatrace license consumption becomes a part of your regular Azure bill.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-352">SaaS 1.352 (DT docs)</a> — <em>&quot;When you create a new Dynatrace environment through the Azure Native Dynatrace Service in the Azure portal, it now uses the latest Dynatrace Azure Cloud Platform Monitoring.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/news/saas/sprint-352">SaaS 1.352 (DT docs)</a> — <em>&quot;When you create a new Dynatrace environment through the Azure Native Dynatrace Service in the Azure portal, it now uses the latest Dynatrace Azure Cloud Platform Monitoring.&quot;</em></sub></li>
 </ul>
 </blockquote>
 <p><a id="phase-1-identity-and-config"></a></p>
@@ -389,7 +389,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </table>
 <blockquote>
 <p><strong>Unverified — egress addresses.</strong> If your firewalls, webhook receivers or ITSM tools admit Dynatrace by source IP, the Azure-hosted cluster's egress addresses will differ from the AWS-hosted source's. No primary source for them was found for this LAB; request them from Dynatrace before cutover rather than reusing the old list.</p>
-<p><sub><strong>Sources:</strong> <a href="https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-fed-group-claims">Group claims (Microsoft Learn)</a> — <em>&quot;The number of groups emitted in a token is limited to 150 for SAML assertions and 200 for JWT, including nested groups.&quot;</em>, <a href="https://docs.dynatrace.com/docs/manage/account-management/settings/ip-allowlist">IP allowlist (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-fed-group-claims">Group claims (Microsoft Learn)</a> — <em>&quot;The number of groups emitted in a token is limited to 150 for SAML assertions and 200 for JWT, including nested groups.&quot;</em>, <a href="https://docs.dynatrace.com/latest/administer/account-management-settings/ip-allowlist">IP allowlist (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="phase-2-connect-both-clouds"></a></p>
 <h2>4. Phase 2 — Connect Both Clouds to the Target</h2>
@@ -449,9 +449,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/create-your-first-connection/introduction-create-an-azure-connection">Create your first Azure connection (DT docs)</a> — <em>&quot;Use a dedicated service principal exclusively for Dynatrace. Do not share it across Dynatrace environments or use it for other non-Dynatrace workloads.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-352">SaaS 1.352 (DT docs)</a> — <em>&quot;The connection itself stays managed by the Azure portal.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-onboarding">AWS Cloud Platform Monitoring (DT docs)</a> — <em>&quot;All AWS connection creation methods are powered by CloudFormation as Infrastructure-as-Code (IaC) engine.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/microsoft-azure-services/create-your-first-connection">Create your first Azure connection (DT docs)</a> — <em>&quot;Use a dedicated service principal exclusively for Dynatrace. Do not share it across Dynatrace environments or use it for other non-Dynatrace workloads.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/news/saas/sprint-352">SaaS 1.352 (DT docs)</a> — <em>&quot;The connection itself stays managed by the Azure portal.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/amazon-web-services">AWS Cloud Platform Monitoring (DT docs)</a> — <em>&quot;All AWS connection creation methods are powered by CloudFormation as Infrastructure-as-Code (IaC) engine.&quot;</em></sub></li>
 <li><sub><strong>Derived:</strong> the Azure Native note contrasts SaaS 1.352 with steps 2.1 and 2.3, which follow the Azure connection page.</sub></li>
 </ul>
 </blockquote>
@@ -543,10 +543,10 @@ smartscapeNodes &quot;HOST&quot;, from:-2h
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-onboarding">AWS Cloud Platform Monitoring (DT docs)</a> — <em>&quot;Subscribe CloudWatch log groups to auto-generated Firehose streams for immediate ingestion and analysis.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/amazon-web-services">AWS Cloud Platform Monitoring (DT docs)</a> — <em>&quot;Subscribe CloudWatch log groups to auto-generated Firehose streams for immediate ingestion and analysis.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/shortlink/azure-onboarding">Azure Cloud Platform Monitoring (DT docs)</a> — <em>&quot;Subscribe Azure resources to Event Grid system topics and forward resource lifecycle events such as blob creation and deletion, resource group changes, and service health alerts to Dynatrace.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services-classic/azure-integrations/set-up-log-forwarder-azure">Set up the Azure log forwarder (DT docs, Dynatrace Classic)</a> — <em>&quot;Logs older than 24 hours are rejected (considered too old by the Dynatrace log ingest endpoint).&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-limits">Log limits (DT docs)</a> — <em>&quot;For environments created on or after the release of Dynatrace version 1.348, the default log age limit is 72 hours.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/classic/ingest/microsoft-azure-services/azure-integrations/set-up-log-forwarder-azure">Set up the Azure log forwarder (DT docs, Dynatrace Classic)</a> — <em>&quot;Logs older than 24 hours are rejected (considered too old by the Dynatrace log ingest endpoint).&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/logs/lma-limits">Log limits (DT docs)</a> — <em>&quot;For environments created on or after the release of Dynatrace version 1.348, the default log age limit is 72 hours.&quot;</em></sub></li>
 </ul>
 </blockquote>
 <p><a id="phase-5-validate"></a></p>
@@ -663,7 +663,7 @@ smartscapeNodes &quot;HOST&quot;, from:-7d
 <tbody>
 <tr>
 <td><strong>Azure Cloud Platform Monitoring / Clouds app on an Azure-Native-created environment</strong></td>
-<td>The Azure Native Dynatrace Service page (labelled Dynatrace Classic) does not mention either; read 09/28/2026. <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-352">SaaS 1.352 (DT docs)</a> (staged rollout from 12/01/2026): <em>&quot;When you create a new Dynatrace environment through the Azure Native Dynatrace Service in the Azure portal, it now uses the latest Dynatrace Azure Cloud Platform Monitoring.&quot;</em> It also says <em>&quot;The Clouds app shows an inventory of your Azure resources across every subscription you connect.&quot;</em> and <em>&quot;The connection itself stays managed by the Azure portal.&quot;</em></td>
+<td>The Azure Native Dynatrace Service page (labelled Dynatrace Classic) does not mention either; read 09/28/2026. <a href="https://docs.dynatrace.com/latest/news/saas/sprint-352">SaaS 1.352 (DT docs)</a> (staged rollout from 12/01/2026): <em>&quot;When you create a new Dynatrace environment through the Azure Native Dynatrace Service in the Azure portal, it now uses the latest Dynatrace Azure Cloud Platform Monitoring.&quot;</em> It also says <em>&quot;The Clouds app shows an inventory of your Azure resources across every subscription you connect.&quot;</em> and <em>&quot;The connection itself stays managed by the Azure portal.&quot;</em></td>
 <td>Verify SaaS 1.352 has reached your tenant; until then, confirm with Dynatrace before choosing the Azure Native path</td>
 </tr>
 <tr>

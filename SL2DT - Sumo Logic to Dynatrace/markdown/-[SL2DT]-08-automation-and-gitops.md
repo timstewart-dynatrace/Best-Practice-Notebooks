@@ -1,6 +1,6 @@
 # SL2DT-08: Automation & GitOps
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 8 of 11 | **Created:** April 2026 | **Last Updated:** 12/16/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 8 of 11 | **Created:** April 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -224,7 +224,7 @@ configs:
 
 The template references `{{ .name }}` and `{{ .prod_bucket }}`. Values that differ per environment are set with overrides — see **AUTOM-03** for the full configuration format.
 
-> <sub>**Sources:** [Monaco commands (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/reference/commands-saas), [Manage resources with Monaco (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/monaco-manage-resources).</sub>
+> <sub>**Sources:** [Monaco commands (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/monaco-reference/commands-saas), [Manage resources with Monaco (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/configuration/monaco-manage-resources).</sub>
 
 ### Migration Use Case — Bulk Dashboard Import
 
@@ -347,12 +347,12 @@ The workflow-level `env:` above hands each job what it needs. Terraform reads a 
 > - <sub>[Input variables (HashiCorp)](https://developer.hashicorp.com/terraform/language/values/variables) — *"You can set environment variables using the TF_VAR_ prefix to a variable name"*</sub>
 > - <sub>[S3 backend (HashiCorp)](https://developer.hashicorp.com/terraform/language/backend/s3) — *"This can also be sourced from the AWS_ACCESS_KEY_ID environment variable"*</sub>
 > - <sub>[manifest_loader.go, Monaco v2.31.0 (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.31.0/pkg/manifest/loader/manifest_loader.go) — *"environment variable %q could not be found"*</sub>
-> - <sub>[Monaco commands (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/reference/commands-saas) — *"If neither --group nor --environment is present, all environments are used."*</sub>
+> - <sub>[Monaco commands (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/monaco-reference/commands-saas) — *"If neither --group nor --environment is present, all environments are used."*</sub>
 > - <sub>[Contexts reference (GitHub Docs)](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts)</sub>
 
 **Workload identity federation (SaaS 1.348 (rollout start 10/12/2026, staged tenant rollout)).** A CI job or other workload that already has its own identity — a GitHub Actions job, an Azure VM with a managed identity, a Kubernetes pod with a projected service account token — can call the Dynatrace API with a short-lived token from its own identity provider, which Dynatrace maps to a service user through a trust policy. That removes the stored Dynatrace secret altogether. The feature page carries a *Preview* label and says *"Workload identity federation is a preview feature."* The preview page adds that *"All preview slots are currently taken, and the preview isn't accepting new participants."* Check that 1.348 has reached your tenant and that your account is already enrolled in the preview; until then, the CI secret stores above remain the working path.
 
-> <sub>**Sources:** [What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"so no Dynatrace client secret or platform token is ever stored alongside your workload, baked into an image, or saved in a CI secret."*; [Workload identity federation (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/workload-identity-federation) — *"Workload identity federation is a preview feature."*; [Workload identity federation preview (DT docs)](https://docs.dynatrace.com/latest/news/preview-releases/workload-identity-federation) — *"All preview slots are currently taken, and the preview isn't accepting new participants."*</sub>
+> <sub>**Sources:** [What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-348) — *"so no Dynatrace client secret or platform token is ever stored alongside your workload, baked into an image, or saved in a CI secret."*; [Workload identity federation (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/workload-identity-federation) — *"Workload identity federation is a preview feature."*; [Workload identity federation preview (DT docs)](https://docs.dynatrace.com/latest/news/preview-releases/workload-identity-federation) — *"All preview slots are currently taken, and the preview isn't accepting new participants."*</sub>
 
 <a id="import-pipeline"></a>
 ## 6. Automating the Sumo Extract → DT Import Flow
@@ -516,7 +516,7 @@ Critical pattern — every HTTP call must pick the right header:
 
 `dt0s01.` is not an OAuth token: it is the account SCIM token — *"This is an API token. It's used as an authorization method: a valid token allows the user to make changes within the Dynatrace account through SCIM."* The OAuth prefix is `dt0s02`: *"OAuth2 Clients created by users through Account Management to be used with Dynatrace Apps and Account Management API."*
 
-> <sub>**Sources:** [Dynatrace API authentication (DT docs)](https://docs.dynatrace.com/classic/reference/api-basics/api-authentication), [Dashboard document structure (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/document-api/document-structure-dashboards) — *"Schema version. Use 21 for new dashboards."*, *"A markdown tile displays static text content formatted with Markdown."*, *"A data tile runs a DQL query and displays the results as a visualization."*, *"Supported values are `data`, `code`, `markdown`, and `slo`."*, [Create a document (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-document-v1/documents-post) — *"The document's `name` and `type` must be provided."*</sub>
+> <sub>**Sources:** [Dynatrace API authentication (DT docs)](https://docs.dynatrace.com/classic/reference/api-basics/api-authentication), [Dashboard document structure (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/document-api/document-structure-dashboards) — *"Schema version. Use 21 for new dashboards."*, *"A markdown tile displays static text content formatted with Markdown."*, *"A data tile runs a DQL query and displays the results as a visualization."*, *"Supported values are `data`, `code`, `markdown`, and `slo`."*, [Create a document (DT docs)](https://docs.dynatrace.com/latest/reference/platform-document-v1/document-post) — *"The document's `name` and `type` must be provided."*</sub>
 
 Wrong scheme → `401 Unsupported authorization scheme`, even with every scope.
 
@@ -531,7 +531,7 @@ Two limits to be explicit about:
 
 So keep the ladder: local preflight on every document → open a **sample** in the Dashboards app on a non-production tenant → then bulk-apply. The sample is what closes the gap, and on a bulk run it is the only thing that catches a systematic translator defect before it multiplies across the whole wave.
 
-> **SaaS 1.346: a dashboard that fails validation will no longer load.** Staged tenant rollout from 08/25/2026 ([What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346)) — verify whether it has reached your tenant. Before 1.346 a failing dashboard still loaded and surfaced validation warnings; after, it does not load at all, and Dynatrace names **API- and AI-authored** dashboards as the most affected population — which is exactly what this pipeline emits. This raises the stakes on a bulk loop specifically: a translator defect that used to ship N dashboards with a warning banner now ships N dashboards that do not open. Treat the warning state as a grace period, not a supported state. Full gate: **DASH-07 §5**.
+> **SaaS 1.346: a dashboard that fails validation will no longer load.** Staged tenant rollout from 08/25/2026 ([What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-346)) — verify whether it has reached your tenant. Before 1.346 a failing dashboard still loaded and surfaced validation warnings; after, it does not load at all, and Dynatrace names **API- and AI-authored** dashboards as the most affected population — which is exactly what this pipeline emits. This raises the stakes on a bulk loop specifically: a translator defect that used to ship N dashboards with a warning banner now ships N dashboards that do not open. Treat the warning state as a grace period, not a supported state. Full gate: **DASH-07 §5**.
 
 Keep the dry-run default. `--apply` should be an explicit, deliberate act on a wave that has already passed preflight and had a sample opened.
 
@@ -564,7 +564,7 @@ OneAgent installation via Ansible playbook:
 
 Use the Dynatrace AWS Clouds app (native integration) rather than custom lambdas. Per the AWS ingest overview, the new AWS Cloud Platform Monitoring is *"fully managed by Dynatrace SaaS—no need to deploy ActiveGate compute resources for metric polling within your AWS environment."*
 
-> <sub>**Sources:** [Amazon Web Services (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services) — *"The new AWS Cloud Platform Monitoring is fully managed by Dynatrace SaaS—no need to deploy ActiveGate compute resources for metric polling within your AWS environment."*</sub>
+> <sub>**Sources:** [Amazon Web Services (DT docs)](https://docs.dynatrace.com/latest/ingest/amazon-web-services) — *"The new AWS Cloud Platform Monitoring is fully managed by Dynatrace SaaS—no need to deploy ActiveGate compute resources for metric polling within your AWS environment."*</sub>
 
 Terraform for AWS role creation. Per the AWS connection guide, the monitoring role trusts the Dynatrace account `314146291599`, and its external ID is the `objectId` of the AWS connection you created in Dynatrace:
 
@@ -583,7 +583,7 @@ resource "aws_iam_role" "dynatrace_monitoring" {
 }
 ```
 
-> <sub>**Sources:** [Create an AWS connection via API (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/create-your-first-connection/via-api) — *"In the Account ID (the originating account, which is the Dynatrace account), set the ID to: 314146291599."*</sub>
+> <sub>**Sources:** [Create an AWS connection via API (DT docs)](https://docs.dynatrace.com/latest/ingest/amazon-web-services/create-your-first-connection/via-api) — *"In the Account ID (the originating account, which is the Dynatrace account), set the ID to: 314146291599."*</sub>
 
 ### Azure / GCP
 
@@ -691,9 +691,9 @@ jobs:
 ## 10. References
 
 ### Dynatrace automation and configuration-as-code
-- [Configuration as code (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code)
-- [Terraform configuration (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/terraform)
-- [Monaco configuration (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco)
+- [Configuration as code (DT docs)](https://docs.dynatrace.com/latest/operate/configuration-as-code-overview)
+- [Terraform configuration (DT docs)](https://docs.dynatrace.com/latest/operate/terraform-overview)
+- [Monaco configuration (DT docs)](https://docs.dynatrace.com/latest/operate/monaco)
 - [Dynatrace Terraform provider (Terraform Registry)](https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs)
 - [Monaco (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code)
 - [API authentication (DT docs)](https://docs.dynatrace.com/docs/shortlink/api-authentication)

@@ -1,6 +1,6 @@
 # SYNTH-02: Browser Monitors
 
-> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 2 of 6 | **Created:** December 2025 | **Last Updated:** 12/16/2026
+> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 2 of 6 | **Created:** December 2025 | **Last Updated:** 12/22/2026
 
 ## Creating and Optimizing Browser-Based Synthetic Tests
 This notebook covers browser monitors in Dynatrace, including single-URL monitors, browser clickpaths, and performance analysis using the latest Dynatrace platform capabilities.
@@ -23,11 +23,11 @@ This notebook covers browser monitors in Dynatrace, including single-URL monitor
 ## Prerequisites
 
 - ✅ Access to a Dynatrace environment with Synthetic Monitoring
-- ✅ Permissions to run the DQL cells: `storage:smartscape:read` (monitor list), `storage:metrics:read` (`timeseries`), `storage:events:read` (`dt.synthetic.events`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements))
+- ✅ Permissions to run the DQL cells: `storage:smartscape:read` (monitor list), `storage:metrics:read` (`timeseries`), `storage:events:read` (`dt.synthetic.events`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements))
 - ✅ Completed SYNTH-01 Fundamentals
 - ✅ Web application URL to monitor
 
-> **How browser data is queried:** Browser monitors are analyzed primarily through the **`dt.synthetic.browser.*` metrics** (`timeseries`) — availability, total duration, and per-step duration. Execution-level browser records appear as `browser_monitor_execution` / `browser_monitor_step_execution` events in `fetch dt.synthetic.events` under both experiences: with the *new browser monitor experience* activated, *"metrics and events generated with both new and classic RUM JavaScript are ingested into Dynatrace"* ([Activate new browser monitor experience (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/new-browser-monitoring-experience)). **Dynatrace environments created after January 26, 2026 do not have a classic/new toggle at all** — they run the new experience by default. Confirm which event types your tenant populates with a discovery query (`fetch dt.synthetic.events, from:-24h | filter startsWith(event.type, "browser") | limit 5`).
+> **How browser data is queried:** Browser monitors are analyzed primarily through the **`dt.synthetic.browser.*` metrics** (`timeseries`) — availability, total duration, and per-step duration. Execution-level browser records appear as `browser_monitor_execution` / `browser_monitor_step_execution` events in `fetch dt.synthetic.events` under both experiences: with the *new browser monitor experience* activated, *"metrics and events generated with both new and classic RUM JavaScript are ingested into Dynatrace"* ([Activate new browser monitor experience (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/new-browser-monitoring-experience)). **Dynatrace environments created after January 26, 2026 do not have a classic/new toggle at all** — they run the new experience by default. Confirm which event types your tenant populates with a discovery query (`fetch dt.synthetic.events, from:-24h | filter startsWith(event.type, "browser") | limit 5`).
 
 <a id="browser-monitor-types"></a>
 ## 1. Browser Monitor Types
@@ -89,7 +89,7 @@ Multi-step user journey simulation:
    - Content validation (text, regex)
    - Element presence checks
 
-> <sub>**Sources:** [Create and configure a browser monitor (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-configure-browser-monitors) — *"Existing devices with preset characteristics. You can modify only the orientation—make it either landscape or portrait."*</sub>
+> <sub>**Sources:** [Create and configure a browser monitor (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/create-configure-browser-monitors) — *"Existing devices with preset characteristics. You can modify only the orientation—make it either landscape or portrait."*</sub>
 
 ```dql
 // List browser/clickpath monitors
@@ -170,7 +170,7 @@ Define steps programmatically using the script editor.
 
 Locators are **CSS** or **DOM**. The recorder may capture several per element, and *"Locators are evaluated sequentially; if the first locator isn't found, the second is evaluated, and so on until there's a match."* Prefer stable attributes (`[data-testid='login']`, an `id`) over position in the page.
 
-> <sub>**Sources:** [Types of clickpath steps (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-configure-browser-monitors/browser-clickpath-steps) — *"Locators are evaluated sequentially; if the first locator isn't found, the second is evaluated, and so on until there's a match."*</sub>
+> <sub>**Sources:** [Types of clickpath steps (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/browser-clickpath-steps) — *"Locators are evaluated sequentially; if the first locator isn't found, the second is evaluated, and so on until there's a match."*</sub>
 
 ### Pages with Cross-Origin Frames
 
@@ -180,7 +180,7 @@ With **SaaS 1.348** (staged tenant rollout from 10/12/2026), browser monitors ge
 
 If frame monitoring gives unexpected results, or raises CPU on a private Synthetic location, set `monitorCrossOriginFrames` to `false` for that monitor only.
 
-> <sub>**Sources:** [SaaS 1.348 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"For all existing monitors that have frames monitoring enabled, the new setting is enabled by default as well."*; *"These pages can report a successful test result even when the iframe content fails to load or loads slowly."*; *"set monitorCrossOriginFrames to false in the monitor configuration to disable it for that monitor."*</sub>
+> <sub>**Sources:** [SaaS 1.348 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-348) — *"For all existing monitors that have frames monitoring enabled, the new setting is enabled by default as well."*; *"These pages can report a successful test result even when the iframe content fails to load or loads slowly."*; *"set monitorCrossOriginFrames to false in the monitor configuration to disable it for that monitor."*</sub>
 
 ```dql
 // Clickpath step performance — per-step duration (metrics path)
@@ -303,7 +303,7 @@ Two execution-model facts drive most login-monitor surprises:
 
 In community practice, the single most common cause of a healthy login monitor going red overnight is credential rotation — the vault entry still holds the previous password. It is worth putting the synthetic test account on the same rotation calendar as the credential vault entry, so the two move together rather than one discovering the other has changed. Verify against your own rotation policy.
 
-> <sub>**Sources:** [Supported authentication methods in Synthetic Monitoring (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/synthetic-monitoring-classic/general-information/synthetic-authentication) — *"The HTTP authentication and certificate authentication methods are supported for both single-URL browser monitors and browser clickpaths"*, [Credential vault (DT docs)](https://docs.dynatrace.com/docs/manage/credential-vault), [Browser clickpath events (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/synthetic-monitoring-classic/browser-monitors/browser-clickpath-events), [Types of clickpath steps (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-configure-browser-monitors/browser-clickpath-steps), [Record a browser clickpath (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/synthetic-monitoring-classic/browser-monitors/record-a-browser-clickpath). Credential-portion behavior, Keystroke data-type labels, step-type limits, and validation targets confirmed at source 08/03/2026; validation targets and pass/fail evaluation re-read 09/28/2026 — *"If pass criteria are not met (or fail criteria are met), the monitor/event fails and the execution is aborted."* **Derived:** § 4.4 pass/fail criterion pairing combines the documented validation targets with that pass/fail evaluation.</sub>
+> <sub>**Sources:** [Supported authentication methods in Synthetic Monitoring (DT docs)](https://docs.dynatrace.com/classic/observe/synthetic/general-information/synthetic-authentication) — *"The HTTP authentication and certificate authentication methods are supported for both single-URL browser monitors and browser clickpaths"*, [Credential vault (DT docs)](https://docs.dynatrace.com/latest/administer/credential-vault), [Browser clickpath events (DT docs)](https://docs.dynatrace.com/classic/observe/synthetic/browser-monitors/browser-clickpath-events), [Types of clickpath steps (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/browser-clickpath-steps), [Record a browser clickpath (DT docs)](https://docs.dynatrace.com/classic/observe/synthetic/browser-monitors/record-a-browser-clickpath). Credential-portion behavior, Keystroke data-type labels, step-type limits, and validation targets confirmed at source 08/03/2026; validation targets and pass/fail evaluation re-read 09/28/2026 — *"If pass criteria are not met (or fail criteria are met), the monitor/event fails and the execution is aborted."* **Derived:** § 4.4 pass/fail criterion pairing combines the documented validation targets with that pass/fail evaluation.</sub>
 
 ```dql
 // Login clickpath — is every step running everywhere, and which step costs the most?
@@ -397,7 +397,7 @@ Browser monitors capture full-page render timing. In Grail this is exposed as **
 
 > **SaaS 1.352 (staged tenant rollout from 12/01/2026):** *"For browser monitors that use the new JS agent, Dynatrace now writes Core Web Vitals metrics to Grail"*: `dt.frontend.web.page.largest_contentful_paint`, `dt.frontend.web.page.interaction_to_next_paint`, `dt.frontend.web.page.cumulative_layout_shift`, `dt.frontend.web.page.first_input_delay` and `dt.frontend.web.navigation.time_to_first_byte`. *"These metrics carry the synthetic dimensions: monitor, location, step, monitored entities, security context, and primary tags."* Verify that the release has reached your tenant before relying on it; until it does, the note above remains the working path.
 
-> <sub>**Sources:** [Browser monitor metrics in Synthetic on Grail (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-metrics/browser-monitor-metrics), [Activate new browser monitor experience (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/new-browser-monitoring-experience), [SaaS 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349), [SaaS 1.352 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-352), [Web Vitals (web.dev)](https://web.dev/articles/vitals) — *"The current set focuses on three aspects of the user experience"* (LCP, INP, CLS; FCP is listed among the *"supplemental metrics for the three Core Web Vitals"*), [Interaction to Next Paint (web.dev)](https://web.dev/articles/inp) — *"Good INP values are 200 milliseconds or less. Poor values are greater than 500 milliseconds."*. Metric table and dual-ingestion/no-extra-cost claim confirmed at source; table re-verified and split by level 08/03/2026, adding the `user_actions.*` family (monitor- and step-level) and correcting two `user_events.*` descriptions that read a step-level **span** as a sum. All 15 keys confirmed present on a live tenant the same day (`metrics | filter startsWith(metric.key, "dt.synthetic.browser")`). Re-read 09/28/2026: step-level `user_events.duration` is *"measured from the start of the first user event of the step to the end of the last user event of the step"*, step-level `user_events.total_duration` is *"measured as a sum of durations of all user events in the step"*, and the new-experience page lists *"Duration (recommended as the best representation of user experience)"*. **Derived:** the § 5 span-vs-sum callout combines those step-level definitions with the monitor-level definitions (each a sum of the corresponding step-level values).</sub>
+> <sub>**Sources:** [Browser monitor metrics in Synthetic on Grail (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/metrics/browser-monitor-metrics), [Activate new browser monitor experience (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/new-browser-monitoring-experience), [SaaS 1.349 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-349), [SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352), [Web Vitals (web.dev)](https://web.dev/articles/vitals) — *"The current set focuses on three aspects of the user experience"* (LCP, INP, CLS; FCP is listed among the *"supplemental metrics for the three Core Web Vitals"*), [Interaction to Next Paint (web.dev)](https://web.dev/articles/inp) — *"Good INP values are 200 milliseconds or less. Poor values are greater than 500 milliseconds."*. Metric table and dual-ingestion/no-extra-cost claim confirmed at source; table re-verified and split by level 08/03/2026, adding the `user_actions.*` family (monitor- and step-level) and correcting two `user_events.*` descriptions that read a step-level **span** as a sum. All 15 keys confirmed present on a live tenant the same day (`metrics | filter startsWith(metric.key, "dt.synthetic.browser")`). Re-read 09/28/2026: step-level `user_events.duration` is *"measured from the start of the first user event of the step to the end of the last user event of the step"*, step-level `user_events.total_duration` is *"measured as a sum of durations of all user events in the step"*, and the new-experience page lists *"Duration (recommended as the best representation of user experience)"*. **Derived:** the § 5 span-vs-sum callout combines those step-level definitions with the monitor-level definitions (each a sum of the corresponding step-level values).</sub>
 
 ```dql
 // Browser duration — average and worst-case per monitor (metrics path)
@@ -526,14 +526,14 @@ Continue to **SYNTH-03: HTTP Monitors** to learn about lightweight API monitorin
 
 ## References
 
-- [Browser monitors (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/synthetic-monitoring-classic/browser-monitors)
-- [Supported authentication methods in Synthetic Monitoring (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/synthetic-monitoring-classic/general-information/synthetic-authentication)
-- [Credential vault (DT docs)](https://docs.dynatrace.com/docs/manage/credential-vault)
-- [Browser clickpath events (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/synthetic-monitoring-classic/browser-monitors/browser-clickpath-events)
-- [Types of clickpath steps (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-configure-browser-monitors/browser-clickpath-steps)
-- [Activate new browser monitor experience (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/new-browser-monitoring-experience)
-- [Browser monitor metrics in Synthetic on Grail (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-metrics/browser-monitor-metrics)
-- [Synthetic app (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app)
+- [Browser monitors (DT docs)](https://docs.dynatrace.com/classic/observe/synthetic/browser-monitors)
+- [Supported authentication methods in Synthetic Monitoring (DT docs)](https://docs.dynatrace.com/classic/observe/synthetic/general-information/synthetic-authentication)
+- [Credential vault (DT docs)](https://docs.dynatrace.com/latest/administer/credential-vault)
+- [Browser clickpath events (DT docs)](https://docs.dynatrace.com/classic/observe/synthetic/browser-monitors/browser-clickpath-events)
+- [Types of clickpath steps (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/browser-clickpath-steps)
+- [Activate new browser monitor experience (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/new-browser-monitoring-experience)
+- [Browser monitor metrics in Synthetic on Grail (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/metrics/browser-monitor-metrics)
+- [Synthetic app (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app)
 
 ---
 

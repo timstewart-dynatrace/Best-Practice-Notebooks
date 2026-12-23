@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DBMON-04: Cache and Messaging Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 4 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
+<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 4 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers monitoring caches and message brokers with Dynatrace. Caches (Redis, Memcached) and message brokers (Kafka, RabbitMQ) are critical infrastructure components that behave differently from traditional databases. You will learn how to analyze Redis operation performance, Kafka consumer throughput, message broker queue health, and Elasticsearch query patterns using span data.</p>
@@ -445,7 +445,7 @@ fetch spans, from:-1h
 </table>
 <p>The query below gives per-topic throughput and failures. Alert on failures as a percentage of <code>process.count</code>. The upgrade guide also suggests an alert on the gap between <code>receive.count</code> and <code>process.count</code> as a processing-lag signal. That signal needs both counts on the consuming service: on the validation tenant (2 h, 11/11/2026) the Kafka topic <code>orders</code> reported 38 published and 38 processed messages but <strong>no</strong> received messages. A receive-minus-process lag check there would read negative rather than flag a backlog, so check that <code>receive.count</code> is populated for your consumers before you build the lag alert.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/upgrade/preserve-metrics-and-service-visibility/upgrade-queue-monitoring">Upgrade queue monitoring to service message processing (DT docs)</a> — <em>&quot;In Latest Dynatrace, message processing is measured directly on your services through the dt.service.messaging.</em> metrics.&quot;*, <em>&quot;During the upgrade, both classic and latest monitoring approaches run side by side.&quot;</em>, <em>&quot;An alert on failed messages becomes an alert on dt.service.messaging.process.failure_count, usually expressed as a percentage of dt.service.messaging.process.count.&quot;</em>; re-read 11/24/2026. Query executed 11/11/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/best-practices/preserve-metrics-and-service-visibility/upgrade-queue-monitoring">Upgrade queue monitoring to service message processing (DT docs)</a> — <em>&quot;In Latest Dynatrace, message processing is measured directly on your services through the dt.service.messaging.</em> metrics.&quot;*, <em>&quot;During the upgrade, both classic and latest monitoring approaches run side by side.&quot;</em>, <em>&quot;An alert on failed messages becomes an alert on dt.service.messaging.process.failure_count, usually expressed as a percentage of dt.service.messaging.process.count.&quot;</em>; re-read 11/24/2026. Query executed 11/11/2026.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Per-topic message throughput and failures from the service messaging metrics
 timeseries {

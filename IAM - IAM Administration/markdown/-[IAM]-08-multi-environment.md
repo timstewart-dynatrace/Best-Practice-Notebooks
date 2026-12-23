@@ -1,6 +1,6 @@
 # IAM-08: Multi-Environment IAM
 
-> **Series:** IAM — IAM Administration | **Notebook:** 8 of 12 | **Created:** January 2026 | **Last Updated:** 12/21/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 8 of 12 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Scaling IAM Across Multiple Environments
 Enterprise organizations typically have multiple Dynatrace environments (development, staging, production). This notebook covers strategies for managing IAM consistently across environments while maintaining security boundaries.
@@ -27,7 +27,7 @@ Enterprise organizations typically have multiple Dynatrace environments (develop
 | **Dynatrace Environments** | Multiple environments under one account |
 | **Permissions** | Account-level IAM admin |
 | **Knowledge** | IAM-01 through 07 completed |
-| **Grail read permissions** | To run the DQL cells: `storage:system:read` (`dt.system.events`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
+| **Grail read permissions** | To run the DQL cells: `storage:system:read` (`dt.system.events`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="multi-environment-architecture"></a>
 ## 1. Multi-Environment Architecture
@@ -101,7 +101,7 @@ Where a policy is **bound** decides how far it reaches, independent of what the 
 
 So a read-only policy bound at account level grants read in production too. For per-environment access (the matrix below), bind each group's policies at the environment level. Dynatrace suggests defining one policy at the account level and binding it to environment levels rather than creating identical environment-level policies — the policy text is shared, the reach is set per binding.
 
-> <sub>**Sources:** [Manage IAM policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-mgt) — *"You can apply a built-in policy by assigning it to a group for the whole account or to any environment"*; *"defining one policy on the account level and binding it to environment levels"*.</sub>
+> <sub>**Sources:** [Manage IAM policies (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-mgt) — *"You can apply a built-in policy by assigning it to a group for the whole account or to any environment"*; *"defining one policy on the account level and binding it to environment levels"*.</sub>
 
 ### Permission Assignment Matrix
 
@@ -358,7 +358,7 @@ Special considerations for MSPs and multi-tenant deployments.
 | Audit | Separate audit logs per customer |
 | Compliance | Document isolation in SOC2 |
 
-> Account Management can't be scoped to one environment: *"…visibility is granted across clusters and environments."* ([Account Management permissions (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/account-management-permissions)) A customer admin scoped to their environment therefore gets environment-level policies only; user and group administration stays with the MSP, or needs a separate account (Multi-Tenant Architecture, above).
+> Account Management can't be scoped to one environment: *"…visibility is granted across clusters and environments."* ([Account Management permissions (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/account-management-permissions)) A customer admin scoped to their environment therefore gets environment-level policies only; user and group administration stays with the MSP, or needs a separate account (Multi-Tenant Architecture, above).
 
 <a id="monitoring-multi-environment-iam"></a>
 ## Monitoring Multi-Environment IAM
@@ -473,11 +473,11 @@ In this notebook, you learned:
 
 ## References
 
-- [Account Management (DT docs)](https://docs.dynatrace.com/docs/manage/account-management)
+- [Account Management (DT docs)](https://docs.dynatrace.com/latest/administer/introduction-account-management)
 - [Dynatrace Terraform Provider](https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs)
-- [Manage IAM policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-mgt)
-- [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `storage:buckets:read`: *"Required additionally to a table permission."*
-- [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"Configuring multi-factor authentication (MFA) is not supported by Dynatrace."*; for emergency access, *"we recommend that you invite a non-federated user to the environment with the View and manage users and groups permission and use that as your Break Glass account"*; *"enter a non-federated email address (an email address with a different domain from the one for which you are setting up SAML)"*
+- [Manage IAM policies (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-mgt)
+- [IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `storage:buckets:read`: *"Required additionally to a table permission."*
+- [SAML (DT docs)](https://docs.dynatrace.com/latest/administer/saml) — *"Configuring multi-factor authentication (MFA) is not supported by Dynatrace."*; for emergency access, *"we recommend that you invite a non-federated user to the environment with the View and manage users and groups permission and use that as your Break Glass account"*; *"enter a non-federated email address (an email address with a different domain from the one for which you are setting up SAML)"*
 
 ---
 

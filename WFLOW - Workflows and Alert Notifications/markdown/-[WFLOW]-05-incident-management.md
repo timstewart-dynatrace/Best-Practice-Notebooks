@@ -1,6 +1,6 @@
 # WFLOW-05: PagerDuty & ServiceNow Integration
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 5 of 10 | **Created:** January 2026 | **Last Updated:** 12/19/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 5 of 10 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Incident Management Automation
 Integrate Dynatrace workflows with enterprise incident management platforms. This notebook covers PagerDuty and ServiceNow integration patterns, bi-directional sync, and incident lifecycle management.
@@ -29,7 +29,7 @@ Integrate Dynatrace workflows with enterprise incident management platforms. Thi
 | **PagerDuty** | Admin access to create services and integrations |
 | **ServiceNow** | Admin access or integration user credentials |
 
-> <sub>**Sources:** [Set up PagerDuty Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/pagerduty/pagerduty-workflows-setup) — *"ALLOW settings:objects:read, settings:objects:write, settings:schemas:read WHERE settings:schemaId"*; [Set up ServiceNow Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/service-now/set-up-servicenow-connector) — *"Permissions needed for ServiceNow workflow actions: app-settings:objects:read"*; [Problem and event triggers (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger).</sub>
+> <sub>**Sources:** [Set up PagerDuty Connector (DT docs)](https://docs.dynatrace.com/latest/operate/pagerduty/pagerduty-workflows-setup) — *"ALLOW settings:objects:read, settings:objects:write, settings:schemas:read WHERE settings:schemaId"*; [Set up ServiceNow Connector (DT docs)](https://docs.dynatrace.com/latest/operate/service-now/set-up-servicenow-connector) — *"Permissions needed for ServiceNow workflow actions: app-settings:objects:read"*; [Problem and event triggers (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger).</sub>
 
 <a id="integration-overview"></a>
 ## 1. Integration Overview
@@ -93,7 +93,7 @@ Reach for the native action first; drop to a raw HTTP action only when you need 
 
 > **Two connection types.** The steps above create an **Events** connection (a routing key), which is what **Send event** uses: *"The Send event action uses the PagerDuty Events API v2 and requires a separate Events connection configured with a routing key."* **Create an incident** and the list actions use a different connection that holds a PagerDuty REST API key. Neither connection can stand in for the other.
 >
-> <sub>**Sources:** [Set up PagerDuty Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/pagerduty/pagerduty-workflows-setup) — *"Use the PagerDuty Connector with a PagerDuty API key to automate incident creation and retrieve on-call information via the PagerDuty REST API."*</sub>
+> <sub>**Sources:** [Set up PagerDuty Connector (DT docs)](https://docs.dynatrace.com/latest/operate/pagerduty/pagerduty-workflows-setup) — *"Use the PagerDuty Connector with a PagerDuty API key to automate incident creation and retrieve on-call information via the PagerDuty REST API."*</sub>
 
 ### Multiple Services Pattern
 
@@ -140,7 +140,7 @@ input:
 
 > **Deprecated problem fields.** *"root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity , and affected_entity_ids in favor of smartscape.affected_entities ."* The classic fields still work and are better populated today: over 7 days on the validation tenant (10/06/2026), `affected_entity_ids` was set on 4,244 of 4,244 problems and `smartscape.affected_entities` on 3,332; `root_cause_entity_id` on 850 and `root_cause.smartscape_entity` on 150. Re-run 12/06/2026: 8,102 of 8,102 and 2,940; 643 and 631. The mapping above therefore reads the Smartscape field first and falls back to the classic one. Dynatrace's own PagerDuty template reads only the Smartscape fields and leaves Group empty.
 >
-> <sub>**Sources:** [Upgrade guide — alert notification (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification), [Send problem as event to PagerDuty template (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/pagerduty/pagerduty-workflows-problem-notification-template) — *"Group : The template leaves this field empty."*</sub>
+> <sub>**Sources:** [Upgrade guide — alert notification (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification), [Send problem as event to PagerDuty template (DT docs)](https://docs.dynatrace.com/latest/operate/pagerduty/pagerduty-workflows-problem-notification-template) — *"Group : The template leaves this field empty."*</sub>
 
 ### Resolve the Alert
 
@@ -178,7 +178,7 @@ Dynatrace's own *Send problem as event to PagerDuty* template does the same in a
 
 When you need a PagerDuty *incident* opened directly, with a service ID, priority or assignee, use **Create an incident** (`dynatrace.pagerduty:create-incident`) with the REST API connection. Its inputs differ from Send event (From, Title, Service ID, Priority ID, Urgency, Incident key), and it has no resolve counterpart in the connector.
 
-> <sub>**Sources:** [PagerDuty Connector actions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/pagerduty/pagerduty-workflows-actions) — *"Trigger, acknowledge, or resolve an alert in PagerDuty using the Events API v2"*, *"Creates an incident in your PagerDuty environment for a service."*; [Send problem as event to PagerDuty template (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/pagerduty/pagerduty-workflows-problem-notification-template).</sub>
+> <sub>**Sources:** [PagerDuty Connector actions (DT docs)](https://docs.dynatrace.com/latest/operate/pagerduty/pagerduty-workflows-actions) — *"Trigger, acknowledge, or resolve an alert in PagerDuty using the Events API v2"*, *"Creates an incident in your PagerDuty environment for a service."*; [Send problem as event to PagerDuty template (DT docs)](https://docs.dynatrace.com/latest/operate/pagerduty/pagerduty-workflows-problem-notification-template).</sub>
 
 <a id="servicenow-setup"></a>
 ## 4. ServiceNow Setup
@@ -211,7 +211,7 @@ The ServiceNow connection supports two authentication methods — these are the 
 
 > There is no API-key option for this connector. Store the chosen credential in the connection, never inline in a workflow task.
 
-> <sub>**Sources:** [Set up ServiceNow Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/service-now/set-up-servicenow-connector) — *"Go to Settings > Connections > ServiceNow. Select the Tables API tab."*, *"Read resolution codes (table sys_choice , element close_code )"*, *"Either use basic authentication or OAuth client credentials."*</sub>
+> <sub>**Sources:** [Set up ServiceNow Connector (DT docs)](https://docs.dynatrace.com/latest/operate/service-now/set-up-servicenow-connector) — *"Go to Settings > Connections > ServiceNow. Select the Tables API tab."*, *"Read resolution codes (table sys_choice , element close_code )"*, *"Either use basic authentication or OAuth client credentials."*</sub>
 
 <a id="servicenow-workflow-tasks"></a>
 ## 5. ServiceNow Workflow Tasks
@@ -233,7 +233,7 @@ The native ServiceNow connector exposes these operations, selected **by name** i
 
 > **SaaS 1.350 (rollout start 11/04/2026, staged tenant rollout): Send ITOM Event.** *"ServiceNow Connector now includes the Send ITOM Event workflow action. Use it to send Dynatrace problems to ServiceNow IT Operations Management (ITOM) as events. A ready-made workflow template, Send problem as ITOM event to ServiceNow, helps you get started."* The action *"Send an event to ServiceNow Event Management using the ITOM inbound web service. Requires an ITOM events connection."* Verify the action has reached your tenant; until it does, the incident operations above and the ALERT-04 ladder remain the working path.
 >
-> <sub>**Sources:** [ServiceNow Connector actions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/service-now/automation-workflows-service-now-actions), [What's new in Dynatrace SaaS 1.350 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-350) — *"The template creates a ServiceNow alert when a problem opens and closes that alert when the problem closes."*</sub>
+> <sub>**Sources:** [ServiceNow Connector actions (DT docs)](https://docs.dynatrace.com/latest/operate/service-now/automation-workflows-service-now-actions), [What's new in Dynatrace SaaS 1.350 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-350) — *"The template creates a ServiceNow alert when a problem opens and closes that alert when the problem closes."*</sub>
 
 > **Required fields for Create Incident:** `Category`, `Subcategory`, `Impact`, `Urgency`, and `Assignment Group` are **required** — a create call missing any of them fails. `Correlation ID` is optional but strongly recommended: set it to the Dynatrace problem ID so a **Search incidents** task can find the incident again. Create Incident does not check for an existing incident (it is a plain `POST /api/now/v2/table/incident`), so the deduplication is yours: search first, and create only when nothing is found.
 
@@ -294,7 +294,7 @@ input:
   correlationId: "DT-{{ event()['display_id'] }}"
 ```
 
-> <sub>**Sources:** [ServiceNow Connector actions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/service-now/automation-workflows-service-now-actions) — *"Creates an incident in your ServiceNow instance."*; [wftpl_sample_servicenow_incident_man.yaml (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/Messaging%20and%20Incident%20Management/wftpl_sample_servicenow_incident_man.yaml) — *"action: dynatrace.servicenow:snow-create-incident"*; [wftpl_core_journey_auto-remediation.yaml (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/red%20hat%20ansible%20automation%20platform/wftpl_core_journey_auto-remediation.yaml) — *"action: dynatrace.servicenow:snow-comment-on-incident"*.</sub>
+> <sub>**Sources:** [ServiceNow Connector actions (DT docs)](https://docs.dynatrace.com/latest/operate/service-now/automation-workflows-service-now-actions) — *"Creates an incident in your ServiceNow instance."*; [wftpl_sample_servicenow_incident_man.yaml (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/Messaging%20and%20Incident%20Management/wftpl_sample_servicenow_incident_man.yaml) — *"action: dynatrace.servicenow:snow-create-incident"*; [wftpl_core_journey_auto-remediation.yaml (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/red%20hat%20ansible%20automation%20platform/wftpl_core_journey_auto-remediation.yaml) — *"action: dynatrace.servicenow:snow-comment-on-incident"*.</sub>
 
 **Severity → Impact / Urgency.** Dynatrace's unified `event.severity` is an integer **1–5** (1 Critical, 2 Major, 3 Minor, 4 Warning, 5 Informational; see WFLOW-04 §3 and AIOPS-03), and it is what the Davis problem and `fetch events` carry. ServiceNow `Impact`/`Urgency` run **1 (High) … 3 (Low)**, so the Dynatrace scale compresses:
 
@@ -303,7 +303,7 @@ input:
 | 1 (Critical) | 1 (High) |
 | 2 (Major) | 1 (High) |
 | 3 (Minor) | 2 (Medium) |
-| 4 (Warning) — on a problem when a Davis event processor (shown as **Alerts processor** in OpenPipeline from [SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351), staged rollout from 11/11/2026) sets it (SaaS 1.350) | 3 (Low) |
+| 4 (Warning) — on a problem when a Davis event processor (shown as **Alerts processor** in OpenPipeline from [SaaS 1.351 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-351), staged rollout from 11/11/2026) sets it (SaaS 1.350) | 3 (Low) |
 | 5 (Informational) | skip — usually no incident |
 
 > **What `event()` actually carries.** The problem record has `event.severity` on the 1–5 scale, not `"CRITICAL"`-style labels. Grail stores it as a number; in the `event()` payload it may arrive as a string, which is why the mappings above convert it with `| int`. It is `stable` in the semantic dictionary (read 11/11/2026), and from SaaS 1.348 it is no longer defaulted (WFLOW-04 §3), so `int(5)` sends an unset severity to the lowest tier. The same applies to the PagerDuty severity mapping in §3.
@@ -353,7 +353,7 @@ input:
   resolutionCode: "<a close code from the editor's list>"   # Resolution Code
 ```
 
-> <sub>**Sources:** [ServiceNow Connector actions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/service-now/automation-workflows-service-now-actions); [wftpl_core_journey_auto-remediation.yaml (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/red%20hat%20ansible%20automation%20platform/wftpl_core_journey_auto-remediation.yaml) — reads the incident number from `result("search_incident")[0].number`.</sub>
+> <sub>**Sources:** [ServiceNow Connector actions (DT docs)](https://docs.dynatrace.com/latest/operate/service-now/automation-workflows-service-now-actions); [wftpl_core_journey_auto-remediation.yaml (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/red%20hat%20ansible%20automation%20platform/wftpl_core_journey_auto-remediation.yaml) — reads the incident number from `result("search_incident")[0].number`.</sub>
 
 <a id="bi-directional-sync"></a>
 ## 6. Bi-Directional Sync
@@ -406,7 +406,7 @@ export default async function () {
 }
 ```
 
-> <sub>**Sources:** [Run JavaScript action (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/run-javascript-workflow-action) — *"The workflow actor has the credential-vault:entries:read permission. If the actor isn't a service user, credential-vault:entries:read is also turned on under Secondary permissions in the Workflows authorization settings"* and *"The AppEngine scope is selected for the credential. Allow access without app context is turned on for the credential. The workflow actor has access to the credential."*</sub>
+> <sub>**Sources:** [Run JavaScript action (DT docs)](https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action) — *"The workflow actor has the credential-vault:entries:read permission. If the actor isn't a service user, credential-vault:entries:read is also turned on under Secondary permissions in the Workflows authorization settings"* and *"The AppEngine scope is selected for the credential. Allow access without app context is turned on for the credential. The workflow actor has access to the credential."*</sub>
 
 ### Write the Incident Number onto the Problem (link-back)
 
@@ -441,7 +441,7 @@ link_back:
 
 Dynatrace's own ServiceNow sample passes `event()["event.id"]` as the `problemId` of the problems API in a Problem-triggered workflow; the comment call takes the same ID.
 
-> **Deprecation — Dynatrace API 1.349 (staged tenant rollout from 10/27/2026).** The [API 1.349 changelog (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-349) marks the Environment API v2 `/problems` endpoints deprecated, including *"POST /problems/{problemId}/comments Deprecated"*, and names no successor. The [client-classic-environment-v2 SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/) reference for `problemsClient.createComment` says *"This endpoint is deprecated. Use Annotation events instead."* Verify it has reached your tenant; until then the current guidance remains the working path.
+> **Deprecation — Dynatrace API 1.349 (staged tenant rollout from 10/27/2026).** The [API 1.349 changelog (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-349) marks the Environment API v2 `/problems` endpoints deprecated, including *"POST /problems/{problemId}/comments Deprecated"*, and names no successor. The [client-classic-environment-v2 SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/) reference for `problemsClient.createComment` says *"This endpoint is deprecated. Use Annotation events instead."* Verify it has reached your tenant; until then the current guidance remains the working path.
 
 > <sub>**Sources:** [wftpl_sample_servicenow_incident_man.yaml (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/Messaging%20and%20Incident%20Management/wftpl_sample_servicenow_incident_man.yaml) — *"{problemId: davisEvent['event.id'], fields: 'impactAnalysis'}"*.</sub>
 
@@ -511,7 +511,7 @@ tasks:
 
 `triggerOn` is the current key in the `@dynatrace-sdk/client-automation` typings, where `onProblemClose` is marked deprecated; older exports, including Dynatrace's ServiceNow sample, still carry `onProblemClose`.
 
-> <sub>**Sources:** [Problem and event triggers (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger); [wftpl_sample_servicenow_incident_man.yaml (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/Messaging%20and%20Incident%20Management/wftpl_sample_servicenow_incident_man.yaml) — the exported `triggerConfiguration` shape.</sub>
+> <sub>**Sources:** [Problem and event triggers (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger); [wftpl_sample_servicenow_incident_man.yaml (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/Messaging%20and%20Incident%20Management/wftpl_sample_servicenow_incident_man.yaml) — the exported `triggerConfiguration` shape.</sub>
 
 ### Deduplication Strategy
 
@@ -542,7 +542,7 @@ Decide explicitly what happens on each failure mode rather than letting the work
 
 **Retry on error** has a fixed count and a fixed delay, with no backoff, and it retries every failure regardless of status code: *"Number of retries , by default, is set to two. Delay between retries (seconds) , by default, is set to 30."* *"If none of the action retries are successful, the task will end in an error state."* Branch on that error state for the dead-letter path.
 
-> <sub>**Sources:** [Build workflows — Task options (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build).</sub>
+> <sub>**Sources:** [Build workflows — Task options (DT docs)](https://docs.dynatrace.com/latest/operate/build).</sub>
 
 ### Dead-Letter Queue
 
@@ -683,15 +683,15 @@ In this notebook, you learned:
 
 ## References
 
-- [ServiceNow action (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/service-now)
-- [Set up PagerDuty Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/pagerduty/pagerduty-workflows-setup)
-- [Build workflows — task conditions and options (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build)
-- [Problem and event triggers (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger)
-- [PagerDuty action (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/pagerduty)
-- [Send Dynatrace notifications to ServiceNow (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications-classic/problem-notifications/servicenow-classic)
-- [Notification actions umbrella (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions)
-- [HTTP request action (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/http-request-workflow-action)
-- [Davis Problems app (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app)
+- [ServiceNow action (DT docs)](https://docs.dynatrace.com/latest/operate/service-now)
+- [Set up PagerDuty Connector (DT docs)](https://docs.dynatrace.com/latest/operate/pagerduty/pagerduty-workflows-setup)
+- [Build workflows — task conditions and options (DT docs)](https://docs.dynatrace.com/latest/operate/build)
+- [Problem and event triggers (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger)
+- [PagerDuty action (DT docs)](https://docs.dynatrace.com/latest/operate/pagerduty)
+- [Send Dynatrace notifications to ServiceNow (DT docs)](https://docs.dynatrace.com/classic/operate/problem-notifications/servicenow-classic)
+- [Notification actions umbrella (DT docs)](https://docs.dynatrace.com/latest/operate/connectors-overview)
+- [HTTP request action (DT docs)](https://docs.dynatrace.com/latest/operate/default-workflow-actions/http-request-workflow-action)
+- [Davis Problems app (DT docs)](https://docs.dynatrace.com/latest/intelligence/introduction-problems-app)
 - [PagerDuty Events API v2 (PagerDuty Developer)](https://docs.pagerduty.com/developer/events-api-v2-overview)
 - [ServiceNow REST API reference (ServiceNow Developer)](https://developer.servicenow.com/dev.do#!/reference/api)
 

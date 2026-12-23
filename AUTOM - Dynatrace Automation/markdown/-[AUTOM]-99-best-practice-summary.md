@@ -1,6 +1,6 @@
 # AUTOM-99: Best Practice Summary
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/19/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 This notebook consolidates every actionable best practice from the AUTOM series (notebooks 01-09) into a single reference of recommended starting settings. Each practice gives a concrete setting to start from; adjust it to your environment.
 
@@ -47,7 +47,7 @@ Use this as a checklist when designing, implementing, or auditing Dynatrace conf
 | Prefer Platform Tokens over classic Access Tokens | Platform Tokens scope to the user's existing permissions and simplify token management. | Recommended |
 | Authenticate pipelines as a service user | Issue a platform token for a service user (AUTOM-96), or create an OAuth client whose subject user is that service user — never a person's own credentials. Account IAM resources need an OAuth client: platform tokens can't be used for IAM (Account Management). | Recommended |
 
-> <sub>**Sources:** [OAuth clients (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/oauth-clients) — *"This needs to be an active user, and either a service user or any user with the View and manage users and groups permission."*; [Platform tokens (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens) — *"They can be assigned to the user creating them or to a service user that the creating user has access to."*; [Settings API POST objects (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/objects/post-object) — *"you need an access token with settings.write scope"*, and for a platform token or OAuth client the required scope is `settings:objects:write`; [Upgrade from classic access tokens (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-from-access-tokens-classic) — *"Latest environment Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available."*; [Provider configuration (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md) — *"Platform tokens can't be used for IAM (Account Management) or classic resources."*</sub>
+> <sub>**Sources:** [OAuth clients (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/oauth-clients) — *"This needs to be an active user, and either a service user or any user with the View and manage users and groups permission."*; [Platform tokens (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens) — *"They can be assigned to the user creating them or to a service user that the creating user has access to."*; [Settings API POST objects (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-post) — *"you need an access token with settings.write scope"*, and for a platform token or OAuth client the required scope is `settings:objects:write`; [Upgrade from classic access tokens (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-from-access-tokens-classic) — *"Latest environment Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available."*; [Provider configuration (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md) — *"Platform tokens can't be used for IAM (Account Management) or classic resources."*</sub>
 
 ---
 
@@ -64,7 +64,7 @@ Use this as a checklist when designing, implementing, or auditing Dynatrace conf
 | Track object IDs for lifecycle management | Store returned `objectId` values for subsequent update and delete operations. | Recommended |
 | Review existing objects as examples | Before writing new config, `GET /api/v2/settings/objects?schemaIds=<schema>` to see the structure of existing objects in your tenant. | Optional |
 
-> <sub>**Sources:** [Access limit (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/basics/access-limit) — *"You reach the limit when both thread pool and its queue are full or the request times out in the queue (timeout is 10 seconds)."*; [Settings API key concepts (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/key-concepts) — *"if an object with the given externalId already exists on the target scope, the request replaces it rather than creating a duplicate"*</sub>
+> <sub>**Sources:** [Access limit (DT docs)](https://docs.dynatrace.com/latest/reference/api-basics/access-limit) — *"You reach the limit when both thread pool and its queue are full or the request times out in the queue (timeout is 10 seconds)."*; [Settings API key concepts (DT docs)](https://docs.dynatrace.com/classic/reference/api-environment-v2/settings/key-concepts) — *"if an object with the given externalId already exists on the target scope, the request replaces it rather than creating a duplicate"*</sub>
 
 ---
 
@@ -162,7 +162,7 @@ Use this as a checklist when designing, implementing, or auditing Dynatrace conf
 | Encrypt K8s secrets in Git | Use Sealed Secrets, SOPS, or External Secrets Operator. Never commit plaintext Dynatrace tokens to Git. | Critical |
 | Use a PR template for config changes | Include sections: Description, Type of Change, Environments Affected, Validation Checklist, Rollback Plan. | Optional |
 
-> <sub>**Sources:** [Version detection strategies (DT docs)](https://docs.dynatrace.com/docs/deliver/release-monitoring/version-detection-strategies-latest) — *"This is the event type the Release Monitoring dashboard consumes."*; [SDLC events (DT docs)](https://docs.dynatrace.com/docs/deliver/pipeline-observability-sdlc-events/sdlc-events) — endpoint `/platform/ingest/v1/events.sdlc`.</sub>
+> <sub>**Sources:** [Version detection strategies (DT docs)](https://docs.dynatrace.com/latest/operate/version-detection-strategies-latest) — *"This is the event type the Release Monitoring dashboard consumes."*; [SDLC events (DT docs)](https://docs.dynatrace.com/latest/operate/pipeline-observability-ingest-sdlc-events) — endpoint `/platform/ingest/v1/events.sdlc`.</sub>
 
 ---
 
@@ -184,7 +184,7 @@ Use this as a checklist when designing, implementing, or auditing Dynatrace conf
 | Document v1 API limitations for auditors | First check whether IAM's `synthetic:monitors:write` with a `synthetic:dt.security_context` condition covers your pipeline's API path. Frame what remains of the classic-token scoping gap as an accepted constraint of the Terraform path, with compensating controls (brokered access, Sentinel/OPA guardrails, Vault). See AUTOM-07 §13. | Optional |
 | Use module allowlists in Sentinel | Restrict Terraform plans to only approved modules, preventing teams from using unapproved resource patterns. | Optional |
 
-> <sub>**Sources:** [IAM policy statements reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `synthetic:dt.security_context`: *"Restricts the permission to synthetic monitors assigned to the matching security context."*</sub>
+> <sub>**Sources:** [IAM policy statements reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `synthetic:dt.security_context`: *"Restricts the permission to synthetic monitors assigned to the matching security context."*</sub>
 
 ---
 
@@ -203,7 +203,7 @@ Use this as a checklist when designing, implementing, or auditing Dynatrace conf
 | Document non-portable configurations | Keep a checklist of configs that need manual re-creation: credentials, historic data, private locations, cloud integrations. | Recommended |
 | Use Terraform export for brownfield imports | Export existing configs to HCL, then manage via Terraform going forward. | Optional |
 
-> <sub>**Sources:** [SaaS Upgrade Assistant (DT docs)](https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant) — *"Choose which configurations you want to migrate and run partial deployment."*; [Manage resources — auth section (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/monaco-manage-resources) — *"Access tokens and platform tokens are not interchangeable."*</sub>
+> <sub>**Sources:** [SaaS Upgrade Assistant (DT docs)](https://docs.dynatrace.com/managed/best-practices/saas-upgrade-assistant/overview) — *"Choose which configurations you want to migrate and run partial deployment."*; [Manage resources — auth section (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/configuration/monaco-manage-resources) — *"Access tokens and platform tokens are not interchangeable."*</sub>
 
 ---
 

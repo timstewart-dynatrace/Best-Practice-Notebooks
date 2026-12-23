@@ -1,6 +1,6 @@
 # NRLC-06: SLO & Workload Migration
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 6 of 9 | **Created:** April 2026 | **Last Updated:** 12/16/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 6 of 9 | **Created:** April 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -113,7 +113,7 @@ Structurally similar; the math layer is what migrates.
 
 > **Not the classic SLO.** `builtin:monitoring.slo` (Terraform `dynatrace_slo_v2`, API token scopes `slo.read`, `slo.write`, `settings.read`, `settings.write`) is **SLO Classic**. Use it only to manage classic SLOs that already exist; author migrated SLOs in the modern app, which authenticates with platform permissions (`slo:slos:read` / `slo:slos:write`). SLO-05 covers both paths and the classic surface's upgrade status. Dynatrace's upgrade guidance for existing classic SLOs is to *"keep both SLOs running for one evaluation period and compare the values before you remove the Classic SLO."*
 
-> <sub>**Sources:** [Create SLO (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives/create-slo) — *"Your query must include an sli field that returns an array of double type values"*, [Upgrade from Service-Level Objectives Classic (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/service-level-objective-upgrade-classic), [dynatrace_platform_slo resource (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_slo.md) — *"an OAuth client including the following permissions: View SLOs (`slo:slos:read`) and Create and edit SLOs (`slo:slos:write`)"*, [dynatrace_slo_v2 resource (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/slo_v2.md) — "schemaId: `builtin:monitoring.slo`"; *"This resource requires the API token scopes Read SLO (`slo.read`), Write SLO (`slo.write`), Read settings (`settings.read`) and Write settings (`settings.write`)"*.</sub>
+> <sub>**Sources:** [Create SLO (DT docs)](https://docs.dynatrace.com/latest/operate/create-slo) — *"Your query must include an sli field that returns an array of double type values"*, [Upgrade from Service-Level Objectives Classic (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/service-level-objective-upgrade-classic), [dynatrace_platform_slo resource (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_slo.md) — *"an OAuth client including the following permissions: View SLOs (`slo:slos:read`) and Create and edit SLOs (`slo:slos:write`)"*, [dynatrace_slo_v2 resource (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/slo_v2.md) — "schemaId: `builtin:monitoring.slo`"; *"This resource requires the API token scopes Read SLO (`slo.read`), Write SLO (`slo.write`), Read settings (`settings.read`) and Write settings (`settings.write`)"*.</sub>
 
 <a id="expressions"></a>
 ## 2. Metric Expression Migration
@@ -200,7 +200,7 @@ The `WorkloadTransformer` emits a segment and an IAM policy skeleton; OpenPipeli
 
 The `migrate` import does not create either object. It reports segments as skipped (*"Grail segments live under a Gen3 Platform API not wired into this tool"*) and IAM policies as skipped (*"Gen3 IAM policies live under the Account Management API, not Settings 2.0; Gen3 IAM not supported by this tool"*), so create the segment and the IAM policy yourself. `export-terraform` writes them as `dynatrace_segment` and `dynatrace_iam_policy` resources.
 
-> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements), [migrate.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/migrate.py), [exporters/terraform.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/exporters/terraform.py).</sub>
+> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements), [migrate.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/migrate.py), [exporters/terraform.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/exporters/terraform.py).</sub>
 
 <a id="selectors"></a>
 ## 5. Entity Selector Translation
@@ -217,7 +217,7 @@ DT entity selectors are the language for entity rules. Common patterns:
 
 **Recommendation:** prefer **entity selectors over GUIDs** in any migrated artifact (dashboards, alerts, SLOs). Selectors are portable across tenants; GUIDs are not.
 
-> <sub>**Sources:** [entity-selector (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/entity-v2/entity-selector) — *"Changes the value operator of the entity name criterion to equals."* and *"To fetch the list of available relationships issue the GET entity type call and check the fromRelationships and toRelationships fields"*. **Dictionary:** model `dt.entity.cloud_application_namespace` exists and `dt.entity.kubernetes_namespace` does not (`fetch dt.semantic_dictionary.models`, control `dt.entity.service` returned), read 12/15/2026.</sub>
+> <sub>**Sources:** [entity-selector (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/monitored-entities/entity-selector) — *"Changes the value operator of the entity name criterion to equals."* and *"To fetch the list of available relationships issue the GET entity type call and check the fromRelationships and toRelationships fields"*. **Dictionary:** model `dt.entity.cloud_application_namespace` exists and `dt.entity.kubernetes_namespace` does not (`fetch dt.semantic_dictionary.models`, control `dt.entity.service` returned), read 12/15/2026.</sub>
 
 <a id="validation"></a>
 ## 6. Validation — 7-Day SLI Delta

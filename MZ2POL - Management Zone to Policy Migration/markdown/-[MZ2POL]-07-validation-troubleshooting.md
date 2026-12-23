@@ -1,6 +1,6 @@
 # MZ2POL-07: Validation and Troubleshooting
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 8 of 17 | **Created:** December 2025 | **Last Updated:** 12/08/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 8 of 17 | **Created:** December 2025 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -76,7 +76,7 @@ Measure security context on the **data** — logs, spans, events — the same wa
 
 `dt.security_context` is an **array** on classic entities, Smartscape nodes, events and problem records alike, and a string on logs and spans on the validation tenant. Count events with `arraySize()`, not `isNull()`; check the type per table with MZ2POL-12 §10 Check 1.
 
-> <sub>**Sources:** [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-security-context) — *"Logs, spans, metrics, and events powered by Grail that are sent from an entity do not inherit the management zones of that entity."* Counts executed against the validation tenant, 10/13/2026.</sub>
+> <sub>**Sources:** [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context) — *"Logs, spans, metrics, and events powered by Grail that are sent from an entity do not inherit the management zones of that entity."* Counts executed against the validation tenant, 10/13/2026.</sub>
 
 ```dql
 // Validate: security-context coverage on the DATA, per table (same pattern as MZ2POL-06 §3).
@@ -170,7 +170,7 @@ For each test scenario:
 
 **Validation Steps**:
 1. Open any app with no segment selected
-2. Verify data visible across all services, including records **without** a security context (only a grant that is unscoped, or scoped on another field those records carry, such as `dt.host_group.id`, `k8s.namespace.name` or the bucket, can see those; see the record-level conditions in the [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements))
+2. Verify data visible across all services, including records **without** a security context (only a grant that is unscoped, or scoped on another field those records carry, such as `dt.host_group.id`, `k8s.namespace.name` or the bucket, can see those; see the record-level conditions in the [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements))
 3. Verify edit capabilities work
 4. Verify settings access
 
@@ -314,7 +314,7 @@ For environments where SVG doesn't render
 
 Sharing is not a cause: *"Regardless of configured visibility, any segment can be accessed with storage:filter-segments:read permission."*
 
-> <sub>**Sources:** [segments-concepts-includes (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-includes) — *"Includes reference a certain data type and are defined by a filter condition for data of that type"*; [Visibility of segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-visibility).</sub>
+> <sub>**Sources:** [segments-concepts-includes (DT docs)](https://docs.dynatrace.com/latest/administer/segments/concepts/segments-concepts-includes) — *"Includes reference a certain data type and are defined by a filter condition for data of that type"*; [Visibility of segments (DT docs)](https://docs.dynatrace.com/latest/administer/segments/concepts/segments-concepts-visibility).</sub>
 
 ### Issue 4: Classic Apps Work, New Apps Don't
 
@@ -547,11 +547,11 @@ Congratulations on completing the MZ2POL migration series. You have:
 
 <a id="additional-resources"></a>
 ## Additional Resources
-- [Access Management Concepts](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/access-concepts)
+- [Access Management Concepts](https://docs.dynatrace.com/latest/administer/access-management)
 - [Dynatrace Community - Boundaries + Policies Best Practices](https://community.dynatrace.com/t/boundaries-policies-best-practices-advice/53107)
-- [Segments Documentation](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-queries)
-- [IAM Policy Reference](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)
-- [Policy Templating](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policy-templating)
+- [Segments Documentation](https://docs.dynatrace.com/latest/administer/segments/concepts/segments-concepts-queries)
+- [IAM Policy Reference](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)
+- [Policy Templating](https://docs.dynatrace.com/latest/administer/access-management/advanced/iam-policy-templating)
 
 ---
 

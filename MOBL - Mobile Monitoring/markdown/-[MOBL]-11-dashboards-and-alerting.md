@@ -1,6 +1,6 @@
 # MOBL-11: Dashboards & Alerting
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 11 of 12 | **Created:** February 2026 | **Last Updated:** 12/16/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 11 of 12 | **Created:** February 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -71,7 +71,7 @@ For environments where SVG doesn't render
 - **Use variables** -- Add a dashboard variable for `frontend.name` so stakeholders can filter to their specific app
 - **Timeframe** -- Set the dashboard's default timeframe to the last 24 hours (**Settings** > **Custom timeframe**); viewers switch to 1h, 6h or 7d with the dashboard's own timeframe control, so no variable is needed. A tile whose DQL names a timeframe (`from:`) keeps that timeframe whatever the dashboard is set to, so remove `from:` when you paste a query from this notebook into a tile
 
-> <sub>**Sources:** [Dashboards (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new) — *"You can set a dashboard-specific default timeframe that is applied each subsequent time you open the dashboard."*; *"You can also specify a custom timeframe in a data tile's DQL query."*; *"Tile-specific timeframes take precedence over any global timeframe settings."* **Derived:** a `from:` in a tile query overrides the dashboard timeframe.</sub>
+> <sub>**Sources:** [Dashboards (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new) — *"You can set a dashboard-specific default timeframe that is applied each subsequent time you open the dashboard."*; *"You can also specify a custom timeframe in a data tile's DQL query."*; *"Tile-specific timeframes take precedence over any global timeframe settings."* **Derived:** a `from:` in a tile query overrides the dashboard timeframe.</sub>
 
 <a id="crash-rate-monitoring"></a>
 
@@ -105,7 +105,7 @@ This query produces two timeseries arrays: `total_sessions` (all mobile sessions
 
 > **OneAgent for Mobile 8.351 (rollout from 11/18/2026).** *"For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions"*. These crash-free rates are computed over sessions, so they shift as users move to app builds on 8.351. Compare app versions before and after the agent upgrade, then re-baseline these bands. MOBL-01 lists the new rules.
 >
-> <sub>**Sources:** [What's new in OneAgent for Mobile 8.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-351) — *"For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions"* **Derived:** values computed over sessions shift when the session start and end rules change.</sub>
+> <sub>**Sources:** [What's new in OneAgent for Mobile 8.351 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-351) — *"For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions"* **Derived:** values computed over sessions shift when the session start and end rules change.</sub>
 
 <a id="app-performance-metrics"></a>
 
@@ -176,7 +176,7 @@ This query counts mobile sessions per hour (one `user.sessions` record per sessi
 
 > **OneAgent for Mobile 8.351 (rollout from 11/18/2026).** *"For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions"* This tile counts sessions, so expect it, and the **Session Drop** baseline in § 5, to shift as users move to app builds on 8.351. Compare app versions before and after the agent upgrade rather than reading the change as an outage or a change in user behaviour. MOBL-01 lists the new rules.
 >
-> <sub>**Sources:** [What's new in OneAgent for Mobile 8.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-351) — *"For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions"* **Derived:** the shift in session counts follows from the new start and end rules.</sub>
+> <sub>**Sources:** [What's new in OneAgent for Mobile 8.351 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-351) — *"For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions"* **Derived:** the shift in session counts follows from the new start and end rules.</sub>
 
 <a id="metric-alerts"></a>
 
@@ -198,7 +198,7 @@ Dashboards are for humans looking at screens. Alerts are for ensuring problems a
 
 > **Slow App Launch after OneAgent for Mobile 8.347.** That version *"caps inflated cold app-start durations"*, so launch times from builds on 8.347 or later can drop against earlier builds. Re-check the 5-second threshold against your own baseline after those builds ship (MOBL-10 §5).
 
-> <sub>**Sources:** [What's new in OneAgent for Mobile 8.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-347) — *"caps inflated cold app-start durations so you see realistic warm-start timings"*. **Derived:** the threshold re-check follows from the capped durations.</sub>
+> <sub>**Sources:** [What's new in OneAgent for Mobile 8.347 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-347) — *"caps inflated cold app-start durations so you see realistic warm-start timings"*. **Derived:** the threshold re-check follows from the capped durations.</sub>
 
 ### Creating a Crash-Rate Detector (Davis anomaly detector)
 
@@ -213,17 +213,17 @@ fetch user.events, from:-2h
 
 Set the static threshold in crashes per minute (the query's unit, at the 1-minute interval the custom-alert guide recommends) and the event template in the detector. Confirm in the detector preview that the query is accepted as a source before relying on it. AIOPS-02 §4 walks through the analyzer, tuning and event-template settings, and ALERT-02 covers choosing between mechanisms.
 
-> <sub>**Sources:** [anomaly-detection-dql-best-practice (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app/anomaly-detection-dql-best-practice) — *"Don't use from: and to: when creating a DQL query for the custom alert. Otherwise, you'll get failures whenever the custom alert tries to execute your query"* and *"When you use the timeseries or makeTimeseries command, we highly recommend using interval: 1m . Otherwise, the custom alert might not work."*</sub>
+> <sub>**Sources:** [anomaly-detection-dql-best-practice (DT docs)](https://docs.dynatrace.com/latest/best-practices/intelligence/anomaly-detection-dql-best-practice) — *"Don't use from: and to: when creating a DQL query for the custom alert. Otherwise, you'll get failures whenever the custom alert tries to execute your query"* and *"When you use the timeseries or makeTimeseries command, we highly recommend using interval: 1m . Otherwise, the custom alert might not work."*</sub>
 
 > **Where the detector is created (SaaS 1.344).** *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings. Because Anomaly Detection is deprecated, we highly recommend that you use Settings to access your existing configurations and create new ones."* SaaS 1.344 rolls out to tenants in stages — check your tenant's version before following either path. On earlier versions the **Anomaly Detection** app is where custom alerts are created, and the steps above describe that path.
 
-> <sub>**Sources:** [Anomaly Detection (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app) — *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings."*</sub>
+> <sub>**Sources:** [Anomaly Detection (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app) — *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings."*</sub>
 
 ### Classic path: metric events
 
 The classic surface is **Settings** > **Anomaly Detection** > **Metric Events**. `builtin:anomaly-detection.metric-events` is on Dynatrace's list of Settings schemas removed in Latest Dynatrace, so metric events built there have to become DQL-based custom alerts (`builtin:davis.anomaly-detectors`) when the tenant moves to the latest Dynatrace. The Anomaly Detection app's **Transform** action converts an existing metric event into a custom alert and disables the original; management zones are not carried over. Existing metric events keep working until then. Use it only while your tenant is still on the classic surface.
 
-> <sub>**Sources:** [Removed Settings schemas (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas) — *"None of the schemas on this page are visible in Latest Dynatrace."*; its table row for `builtin:anomaly-detection.metric-events` reads *"Metric events Replaced by metric events"*, pointing to *"Configure a simple custom alert"*. [Configure a simple custom alert (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app/configure-a-simple-ad) — *"The converted metric event is automatically disabled and the newly created configuration is active instead."*, *"Management zones aren't supported in Anomaly Detection and will be lost after transforming metric events."*</sub>
+> <sub>**Sources:** [Removed Settings schemas (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/removed-schemas) — *"None of the schemas on this page are visible in Latest Dynatrace."*; its table row for `builtin:anomaly-detection.metric-events` reads *"Metric events Replaced by metric events"*, pointing to *"Configure a simple custom alert"*. [Configure a simple custom alert (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app/configure-a-simple-ad) — *"The converted metric event is automatically disabled and the newly created configuration is active instead."*, *"Management zones aren't supported in Anomaly Detection and will be lost after transforming metric events."*</sub>
 
 > **Correction (09/28/2026).** Earlier revisions showed a metric-event example on a metric key `dt.rum.mobile.crash.count`. No such key is documented, and none appears in the metric catalog of the validation tenant (`metrics | filter startsWith(metric.key, "dt.rum.mobile")` returns nothing, 09/28/2026), so the example could not be built. It has been replaced by the detector above.
 
@@ -297,13 +297,13 @@ tasks:
 
 > **Deprecated problem fields (updated 11/11/2026).** The alert-notification upgrade guide states: *"root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity, and affected_entity_ids in favor of smartscape.affected_entities. Build new payloads against the Smartscape fields."* The query above and the template's *Affected* line read `smartscape.affected_entities`, a record array whose elements carry `id`, `type` and `name`. The custom-filter row still shows the classic `affected_entity_ids` matcher, which works while the deprecated field exists, but it has no one-line Smartscape equivalent: mobile and web apps are both `FRONTEND` nodes, and the problem record does not say which kind an affected frontend is. Prefer the tag filter for new triggers.
 >
-> <sub>**Sources:** [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — the quote above, and *"Record array; each element has id, type, name"*, re-read 11/11/2026. Query executed 11/11/2026: no problem on the validation tenant affected a `FRONTEND` node; the same shape on `SERVICE` nodes returned rows.</sub>
+> <sub>**Sources:** [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — the quote above, and *"Record array; each element has id, type, name"*, re-read 11/11/2026. Query executed 11/11/2026: no problem on the validation tenant affected a `FRONTEND` node; the same shape on `SERVICE` nodes returned rows.</sub>
 
 > **Correction (09/28/2026).** Earlier revisions showed the trigger as a `trigger: type: davis-problem / entityTagsMatch` YAML block. No editor, export or API accepts that shape. The Problem trigger is configured through the settings above.
 
-> <sub>**Sources:** [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger) — *"Additional custom filter query : Add a DQL matcher expression to further refine which problems start the trigger."*; [threat-detection-notification-sender.yaml (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/security/threat%20detection/threat-detection-notification-sender.yaml) — *"action: dynatrace.slack:slack-send-message"*.</sub>
+> <sub>**Sources:** [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger) — *"Additional custom filter query : Add a DQL matcher expression to further refine which problems start the trigger."*; [threat-detection-notification-sender.yaml (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/security/threat%20detection/threat-detection-notification-sender.yaml) — *"action: dynatrace.slack:slack-send-message"*.</sub>
 
-> **Template fields come from the problem record.** The Problem trigger's `event()` is the `dt.davis.problems` record — run `fetch dt.davis.problems, from:-24h | limit 1` to see every field a template can read. It has no `title` field, and its `severity` field is not a CRITICAL/HIGH label (0 of 3,209 problem records on a validation tenant, 09/24/2026): the title is `event.name`, the kind of problem is `event.category`, and the link is `{{ problem_link() }}`, which *"evaluates correctly in workflows with Davis problem event triggers only."* ([Jinja expressions for Workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/reference), [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger))
+> **Template fields come from the problem record.** The Problem trigger's `event()` is the `dt.davis.problems` record — run `fetch dt.davis.problems, from:-24h | limit 1` to see every field a template can read. It has no `title` field, and its `severity` field is not a CRITICAL/HIGH label (0 of 3,209 problem records on a validation tenant, 09/24/2026): the title is `event.name`, the kind of problem is `event.category`, and the link is `{{ problem_link() }}`, which *"evaluates correctly in workflows with Davis problem event triggers only."* ([Jinja expressions for Workflows (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-reference), [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger))
 
 <a id="executive-summary"></a>
 
@@ -340,11 +340,11 @@ Use the query above as a table tile on your dashboard. Add conditional formattin
 
 > **Tip:** For stakeholders who do not log into Dynatrace, share the dashboard externally with an anonymous link, or export it to PDF from print view.
 >
-> <sub>**Sources:** [Dashboards (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new) — *"Create an anonymous link to let people without a Dynatrace account view a dashboard"*, *"From there, you can print the dashboard or save it as a PDF file."*</sub>
+> <sub>**Sources:** [Dashboards (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new) — *"Create an anonymous link to let people without a Dynatrace account view a dashboard"*, *"From there, you can print the dashboard or save it as a PDF file."*</sub>
 
 > **OneAgent for Mobile 8.351 (rollout from 11/18/2026).** *"For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions"*. Actions per session and unique sessions are counted over sessions, so both shift as users move to app builds on 8.351. Compare app versions before and after the agent upgrade, then re-baseline these thresholds. MOBL-01 lists the new rules.
 >
-> <sub>**Sources:** [What's new in OneAgent for Mobile 8.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-351) — *"For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions"* **Derived:** values computed over sessions shift when the session start and end rules change.</sub>
+> <sub>**Sources:** [What's new in OneAgent for Mobile 8.351 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-351) — *"For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions"* **Derived:** values computed over sessions shift when the session start and end rules change.</sub>
 
 ---
 
@@ -373,12 +373,12 @@ Continue to **MOBL-12: Advanced Instrumentation & Optimization** to explore:
 
 ## References
 
-- [Dashboards and notebooks (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks)
-- [Anomaly detection metric events (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection-classic/metric-events)
+- [Dashboards and notebooks (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/differences-dashboards-notebooks)
+- [Anomaly detection metric events (DT docs)](https://docs.dynatrace.com/classic/intelligence/metric-events)
 - [Mobile App Monitoring](https://docs.dynatrace.com/latest/observe/mobile/mobile-frontends)
-- [Davis Problems app (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app)
-- [Workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows)
-- [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger)
+- [Davis Problems app (DT docs)](https://docs.dynatrace.com/latest/intelligence/introduction-problems-app)
+- [Workflows (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-overview)
+- [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger)
 
 ---
 

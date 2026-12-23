@@ -1,6 +1,6 @@
 # MOBL-01: Mobile Monitoring Fundamentals
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 1 of 12 | **Created:** February 2026 | **Last Updated:** 12/21/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 1 of 12 | **Created:** February 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -48,7 +48,7 @@ Rollout started 08/11/2026. No Flutter, React Native, or Cordova changes in this
 
 **The 8.351 session rules.** Verbatim: *"For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions, so that only user actions and navigations keep a session active, and a session ends after 30 minutes of inactivity; if it's still active after 8 hours, a new session starts. There's no event limit per session anymore, and each event is assigned to the session that was active when the event started."* Session counts, session duration, actions per session, crash-free-session rates and bounce rate are all computed over sessions, so expect them to shift as users move to app builds on 8.351. Compare app versions before and after the agent upgrade rather than reading the change as user behaviour, and re-baseline session-based alerts. Older app builds keep the old rules until users update.
 
-> <sub>**Sources:** [What's new in OneAgent for Mobile 8.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-347), [What's new in OneAgent for Mobile 8.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-349) — *"R8 full mode is enabled automatically with Android Gradle Plugin 9.0 or higher."*, [What's new in OneAgent for Mobile 8.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-351) — the session rules quoted above, all re-read 11/11/2026. **Derived:** the list of affected session metrics follows from the new start and end rules.</sub>
+> <sub>**Sources:** [What's new in OneAgent for Mobile 8.347 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-347), [What's new in OneAgent for Mobile 8.349 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-349) — *"R8 full mode is enabled automatically with Android Gradle Plugin 9.0 or higher."*, [What's new in OneAgent for Mobile 8.351 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-351) — the session rules quoted above, all re-read 11/11/2026. **Derived:** the list of affected session metrics follows from the new start and end rules.</sub>
 
 ---
 
@@ -86,7 +86,7 @@ Dynatrace mobile RUM automatically captures:
 - **Network requests** -- all HTTP/HTTPS calls made by the app, including response times and errors
 - **Device context** -- OS version, device model, carrier, connection type, battery level
 
-> <sub>**Sources:** [Error and crash reporting for iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-07-error-and-crash-reporting) — *"On iOS, ANRs are detected when the main thread is blocked for longer than the configured timeout interval (default: 2 seconds)."*</sub>
+> <sub>**Sources:** [Error and crash reporting for iOS (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/ios/07-error-and-crash-reporting) — *"On iOS, ANRs are detected when the main thread is blocked for longer than the configured timeout interval (default: 2 seconds)."*</sub>
 
 ### Key Mobile Metrics
 
@@ -151,7 +151,7 @@ Dynatrace provides native SDKs for all major mobile platforms and cross-platform
 
 > **Note:** Auto-instrumentation coverage varies by platform and mechanism. UIKit and Android Views are instrumented at runtime/bytecode level; SwiftUI needs the build-time SwiftUI instrumentor (MOBL-02 §5); Jetpack Compose is auto-instrumented by default from Android Gradle plugin 8.271 (MOBL-03 §5).
 
-> <sub>**Sources:** [.NET MAUI (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/cross-platform-frameworks/maui) — the .NET MAUI row's features: *"Supported features Auto-instrumentation User actions Lifecycle events Web requests Crashes"*</sub>
+> <sub>**Sources:** [.NET MAUI (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/cross-platform-frameworks/maui) — the .NET MAUI row's features: *"Supported features Auto-instrumentation User actions Lifecycle events Web requests Crashes"*</sub>
 
 <a id="mobile-entity-types"></a>
 
@@ -177,7 +177,7 @@ Dynatrace models mobile monitoring data using specific entity types and data obj
 
 Two surfaces answer this question, and **Smartscape is now the preferred one**. SaaS 1.344 (**staged tenant rollout from 07/29/2026**) migrated the Digital Experience apps — Experience Vitals, Users & Sessions, Error Inspector, Synthetic — so that their queries and filters "primarily use `dt.smartscape.*` entities, instead of `dt.entity.*` and `dt.rum.application.*`". Verify 1.344 has reached your tenant before relying on the UI change; the `FRONTEND` node type itself is queryable via DQL independently of it.
 
-The classic `fetch dt.entity.mobile_application` table still exists, but returns only apps whose lifetime overlaps the query window (*"The lifetime of an entity needs to overlap with the query timeframe for the entity to be included in the query."* — [Querying monitored entities (DT docs)](https://docs.dynatrace.com/docs/platform/grail/querying-monitored-entities)), so it is not a complete inventory. It remains a genuine fallback for tenants awaiting 1.344 and for saved queries still in circulation.
+The classic `fetch dt.entity.mobile_application` table still exists, but returns only apps whose lifetime overlaps the query window (*"The lifetime of an entity needs to overlap with the query timeframe for the entity to be included in the query."* — [Querying monitored entities (DT docs)](https://docs.dynatrace.com/latest/operate/setup/querying-monitored-entities)), so it is not a complete inventory. It remains a genuine fallback for tenants awaiting 1.344 and for saved queries still in circulation.
 
 The Smartscape query below lists all configured mobile applications in your environment:
 
@@ -254,7 +254,7 @@ smartscapeNodes "FRONTEND"
 
 > **Mobile sessions gain bounce classification (SaaS 1.346 — staged rollout from 08/25/2026).** Mobile sessions are now classified as bounces using the **same definition already applied to web sessions**, which removes one of the mobile-vs-web asymmetries this section documents: bounce rate becomes comparable across both surfaces rather than web-only. It carries a hard floor — **Mobile agent 8.343+** — so an app on an older agent will not produce the classification regardless of tenant version. Check your app's shipped agent version, not just the tenant, before reporting on it.
 >
-> <sub>Source: [What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346)</sub>
+> <sub>Source: [What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-346)</sub>
 
 Understanding the differences between mobile and web RUM helps you choose the right approach and set correct expectations for each platform:
 
@@ -315,8 +315,8 @@ Follow these steps to set up mobile monitoring for your application:
 
 9. **Define custom actions (optional)** -- Use the SDK API to report custom user actions and business events that are specific to your app's workflow.
 
-10. **Create dashboards and alerts** -- Build dashboards for crash rate, app launch time, and network errors. For alerting, use **Davis anomaly detectors** for detection and **Workflows** for notification routing, rather than classic alerting profiles. The [upgrade guide (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-09-team-based-global-alerting) says: *"For each classic alerting profile, translate the filter logic (management zone filters, severity thresholds, and tag-based rules) into equivalent workflow trigger conditions."* See ALERT-01 for the target architecture and MOBL-11 §5 for a mobile crash-rate detector.
-> <sub>**Sources:** [enable-rum-for-android-frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-01-initial-setup/enable-rum-for-android-frontends) — *"The OneAgent for Mobile version is OneAgent for Android version 8.329+."* and *"user actions require OneAgent for Android version 8.343+"*; [enable-rum-for-ios-frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-01-initial-setup/enable-rum-for-ios-frontends) — *"The OneAgent for Mobile version is OneAgent for iOS version 8.329+."* and *"user actions require OneAgent for iOS version 8.343+"*</sub>
+10. **Create dashboards and alerts** -- Build dashboards for crash rate, app launch time, and network errors. For alerting, use **Davis anomaly detectors** for detection and **Workflows** for notification routing, rather than classic alerting profiles. The [upgrade guide (DT docs)](https://docs.dynatrace.com/latest/best-practices/upgrade-best-practices/stage-09-team-based-global-alerting) says: *"For each classic alerting profile, translate the filter logic (management zone filters, severity thresholds, and tag-based rules) into equivalent workflow trigger conditions."* See ALERT-01 for the target architecture and MOBL-11 §5 for a mobile crash-rate detector.
+> <sub>**Sources:** [enable-rum-for-android-frontends (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/android/enable-rum-for-android-frontends) — *"The OneAgent for Mobile version is OneAgent for Android version 8.329+."* and *"user actions require OneAgent for Android version 8.343+"*; [enable-rum-for-ios-frontends (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/ios/enable-rum-for-ios-frontends) — *"The OneAgent for Mobile version is OneAgent for iOS version 8.329+."* and *"user actions require OneAgent for iOS version 8.343+"*</sub>
 
 ### Verify Your Mobile App Configuration
 

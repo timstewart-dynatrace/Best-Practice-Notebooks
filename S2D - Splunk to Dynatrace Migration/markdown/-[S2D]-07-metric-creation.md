@@ -1,6 +1,6 @@
 # S2D-07: Metric Creation from Logs
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 7 of 9 | **Created:** January 2026 | **Last Updated:** 12/21/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 7 of 9 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -160,7 +160,7 @@ fetch logs, from:-24h
 | **Dimensions** | `k8s.deployment.name`, `k8s.namespace.name` |
 | **Metric Name** | `log.ecommerce.error_count` |
 
-`status == "ERROR"` covers every error-or-worse level (SEVERE, ERROR, CRITICAL, ALERT, FATAL, EMERGENCY; [Automatic log enrichment (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-via-api/lma-log-data-transformation)). Confirm with your platform team that `status` is populated before the metric-extraction stage of your pipeline; if it is not, list the levels explicitly instead.
+`status == "ERROR"` covers every error-or-worse level (SEVERE, ERROR, CRITICAL, ALERT, FATAL, EMERGENCY; [Automatic log enrichment (DT docs)](https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-logs/lma-log-data-transformation)). Confirm with your platform team that `status` is populated before the metric-extraction stage of your pipeline; if it is not, list the levels explicitly instead.
 
 <a id="best-practices"></a>
 ## Best Practices
@@ -234,8 +234,8 @@ Metric extraction is typically managed by a platform or DevOps team through Open
 
 ## References
 
-- [tutorial-log-processing-pipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/tutorial-log-processing-pipeline)
-- [Log metrics (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-processing/lma-log-metrics)
+- [tutorial-log-processing-pipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/use-cases/tutorial-log-processing-pipeline)
+- [Log metrics (DT docs)](https://docs.dynatrace.com/latest/observe/logs/lma-log-processing/lma-log-metrics)
 - [DQL Matcher Functions](https://docs.dynatrace.com/docs/shortlink/dql-matcher-openpipeline)
 
 ---

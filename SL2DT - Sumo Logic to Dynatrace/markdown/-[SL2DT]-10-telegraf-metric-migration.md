@@ -1,6 +1,6 @@
 # SL2DT-10: Migrating Telegraf-Collected Metrics
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 10 of 11 | **Created:** July 2026 | **Last Updated:** 12/15/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 10 of 11 | **Created:** July 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -34,7 +34,7 @@ Steps 03 through 06 cover the **log** path end to end. Metrics are a separate wo
 | **Sumo access** | Metrics sources readable; Telegraf `.conf` files retrievable from the hosts |
 | **Dynatrace access** | Tenant with metric ingest available; for the remote route, a token with `metrics.ingest` scope |
 | **Prior reading** | SL2DT-02 (inventory and cut scope), FAQ-11 (how metrics work in Dynatrace), OPIPE-04 (cardinality budgets) |
-| **Grail read permissions** | To run the DQL cells: `storage:metrics:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
+| **Grail read permissions** | To run the DQL cells: `storage:metrics:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="outputs"></a>
 ## 1. What You'll Produce
@@ -124,7 +124,7 @@ The `outputs.dynatrace` plugin ships with Telegraf. There are two endpoint modes
 
 The local route needs Telegraf 1.16+ **and** Telegraf metric ingestion turned on in Dynatrace. For the whole environment, go to **Settings > Fleet management > Extension Execution Controller** and turn on **Enable Extension Execution Controller** and **Enable local HTTP Metric, Log and Event Ingest API**. The page gives the equivalent steps for a single host and for a host group, and *"the host-level configuration overrides the environment-level configuration."* The default metric ingestion port is **14499**.
 
-> <sub>**Sources:** [Send Telegraf metrics to Dynatrace (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extend-dynatrace/extend-metrics/ingestion-methods/telegraf) — *"enable the Dynatrace Output Plugin in your Telegraf configuration (Telegraf version 1.16+) and enable Telegraf metric ingestion at the environment or host level in your Dynatrace configuration"*, *"Turn on Enable local HTTP Metric, Log and Event Ingest API."*</sub>
+> <sub>**Sources:** [Send Telegraf metrics to Dynatrace (DT docs)](https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-metrics/telegraf) — *"enable the Dynatrace Output Plugin in your Telegraf configuration (Telegraf version 1.16+) and enable Telegraf metric ingestion at the environment or host level in your Dynatrace configuration"*, *"Turn on Enable local HTTP Metric, Log and Event Ingest API."*</sub>
 
 ```toml
 ## Local OneAgent endpoint — no API token required
@@ -266,13 +266,13 @@ Do not include metrics in the SL2DT-09 cutover until every box is checked:
 ## 8. References
 
 ### Dynatrace — metric ingestion
-- [Send Telegraf metrics to Dynatrace (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extend-dynatrace/extend-metrics/ingestion-methods/telegraf) — *"enable Telegraf metric ingestion at the environment or host level in your Dynatrace configuration"* (Telegraf 1.16+; Extension Execution Controller settings); default ingestion port 14499
-- [OneAgent metric API (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extend-dynatrace/extend-metrics/ingestion-methods/oneagent-metric-api) — host ID and host name added automatically on the local endpoint
-- [Metric ingestion protocol (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extend-dynatrace/extend-metrics/reference/metric-ingestion-protocol) — metric key character, section, and length rules; *"Grail metrics do not apply the `.count` and `.gauge` suffixes"*
-- [POST ingest metrics (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/metric-v2/post-ingest-metrics) — `metrics.ingest` scope
+- [Send Telegraf metrics to Dynatrace (DT docs)](https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-metrics/telegraf) — *"enable Telegraf metric ingestion at the environment or host level in your Dynatrace configuration"* (Telegraf 1.16+; Extension Execution Controller settings); default ingestion port 14499
+- [OneAgent metric API (DT docs)](https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-metrics/oneagent-metric-api) — host ID and host name added automatically on the local endpoint
+- [Metric ingestion protocol (DT docs)](https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-metrics/metric-ingestion-protocol) — metric key character, section, and length rules; *"Grail metrics do not apply the `.count` and `.gauge` suffixes"*
+- [POST ingest metrics (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/metrics/metrics-ingest-post) — `metrics.ingest` scope
 - [Access limit (DT docs)](https://docs.dynatrace.com/latest/reference/api-basics/access-limit) — *"The payload size is limited to 1 MB."*
-- [Metrics limits (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/limits) — reserved `dt.` prefix; data ingested with it is dropped
-- [About OTLP metrics ingest (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/about-metrics-ingest) — delta temporality requirement; automatic key suffixing
+- [Metrics limits (DT docs)](https://docs.dynatrace.com/latest/observe/metrics/limits) — reserved `dt.` prefix; data ingested with it is dropped
+- [About OTLP metrics ingest (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/about-metrics-ingest) — delta temporality requirement; automatic key suffixing
 
 ### Telegraf — the `outputs.dynatrace` plugin
 - [Dynatrace output plugin README (InfluxData GitHub)](https://github.com/influxdata/telegraf/blob/master/plugins/outputs/dynatrace/README.md) — endpoint modes, `prefix`, gauge-by-default behaviour

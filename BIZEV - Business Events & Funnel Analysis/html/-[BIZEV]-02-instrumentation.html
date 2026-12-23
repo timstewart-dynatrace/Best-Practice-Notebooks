@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>BIZEV-02: Instrumentation</h1>
 <blockquote>
-<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
+<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Capturing meaningful business events requires deliberate instrumentation. This notebook covers the practical techniques for generating business events — from OneAgent capture rules on web request data, to custom API ingestion, the RUM and mobile <code>sendBizEvent</code> APIs, and OpenPipeline span-to-bizevent extraction. You will also learn best practices for event naming conventions, payload design, and cardinality management to keep your business analytics clean and performant.</p>
@@ -286,7 +286,7 @@ Authorization: Api-Token dt0c01.xxxxx
 <blockquote>
 <p><strong>Important:</strong> The documented limit is on payload size — <em>&quot;The Business events API limits payload size to 5 MB per request.&quot;</em> No request-rate figure is published, so for high throughput send batches under that size and retry with exponential backoff on <code>429</code> and <code>5xx</code> responses.</p>
 <p><strong>Timestamps:</strong> <em>&quot;If the timestamp is provided, it must be no more than 10 minutes in the future and no more than 24 hours in the past. Business events with a timestamp outside this range are dropped.&quot;</em></p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/bo-events-capturing-external-sources">Ingest business events via API (DT docs)</a></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/business-events/bo-events-capturing/bo-events-capturing-external-sources">Ingest business events via API (DT docs)</a></sub></p>
 </blockquote>
 <pre><code class="language-dql">// Verify API-ingested events are arriving
 // API-ingested events often have a custom source/provider value
@@ -573,14 +573,14 @@ fetch bizevents, from:-1h
 </ul>
 <h3>References</h3>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api">Environment API (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/bo-events-capturing-oneagent">Get business events via OneAgent (DT docs)</a> — <em>&quot;OneAgent Full-Stack Monitoring mode is mandatory for the hosts in which you want to capture business events.&quot;</em></li>
-<li><a href="https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/web-and-mobile-rum">Get business events from web and mobile RUM (DT docs)</a> — <em>&quot;Business events are available for all Dynatrace RUM technologies (web RUM, mobile RUM, and OpenKit).&quot;</em></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/api-environment-v2">Environment API (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/observe/business-events/bo-events-capturing/bo-events-capturing-oneagent">Get business events via OneAgent (DT docs)</a> — <em>&quot;OneAgent Full-Stack Monitoring mode is mandatory for the hosts in which you want to capture business events.&quot;</em></li>
+<li><a href="https://docs.dynatrace.com/latest/observe/business-events/bo-events-capturing/bo-events-capturing-rum">Get business events from web and mobile RUM (DT docs)</a> — <em>&quot;Business events are available for all Dynatrace RUM technologies (web RUM, mobile RUM, and OpenKit).&quot;</em></li>
 <li><a href="https://docs.dynatrace.com/javascriptapi/doc/types/dynatrace.html">RUM JavaScript API — dynatrace (DT docs)</a> — <em>&quot;Business events are only supported on Dynatrace SaaS deployments currently.&quot;</em></li>
 <li><a href="https://docs.dynatrace.com/latest/observe/business-events/bo-events-capturing/bo-events-capturing-workflows-overview">Business event capture (DT docs)</a> — <em>&quot;Generate business events from automated workflow tasks.&quot;</em></li>
-<li><a href="https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/bo-events-capturing-logs-and-spans">Get business events from logs and spans (DT docs)</a> — <em>&quot;When spans are captured by OneAgent, span-level request attributes are available and can be mapped as data fields.&quot;</em></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/dql-matcher-in-openpipeline">DQL matcher in OpenPipeline (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/openpipeline">OpenPipeline Processing</a></li>
+<li><a href="https://docs.dynatrace.com/latest/observe/business-events/bo-events-capturing/bo-events-capturing-logs-and-spans">Get business events from logs and spans (DT docs)</a> — <em>&quot;When spans are captured by OneAgent, span-level request attributes are available and can be mapped as data fields.&quot;</em></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/reference/dql-matcher-in-openpipeline">DQL matcher in OpenPipeline (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow">OpenPipeline Processing</a></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

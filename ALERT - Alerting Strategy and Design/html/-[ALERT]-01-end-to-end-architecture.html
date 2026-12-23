@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ALERT-01: End-to-End Alerting Architecture</h1>
 <blockquote>
-<p><strong>Series:</strong> ALERT — Alerting Strategy and Design | <strong>Notebook:</strong> 01 of 05 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
+<p><strong>Series:</strong> ALERT — Alerting Strategy and Design | <strong>Notebook:</strong> 01 of 05 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Alerting in Dynatrace is a cross-cutting concern: detection lives in one app, routing in another, reliability targets in a third. Teams that try to assemble it ad hoc end up with noise, gaps, and the wrong people paged. This notebook draws the <strong>whole board on one canvas</strong> — what you set up, where, and how it connects end to end — so you can see the complete solution before building any one piece.</p>
@@ -283,10 +283,10 @@ For environments where SVG doesn't render
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app">Anomaly Detection (DT docs)</a> — <em>&quot;Starting with Dynatrace version 1.344, custom alerts have moved to Settings.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/license/capabilities/telemetry/dps-metrics">Metrics consumption (DPS) (DT docs)</a> — <em>&quot;Querying metrics with the DQL timeseries command is included with Metrics - Ingest &amp; Process, regardless of where the query originates&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/avoid-overalerting">Avoid overalerting (DT docs)</a> — <em>&quot;instead of the custom alert running 60 times per hour at the default 1-minute interval, it runs only once per hour.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives">Service-level objectives (DT docs)</a> — <em>&quot;Dynatrace SLOs are defined using DQL, allowing you to determine the SLI based on your chosen data&quot;</em>; burn-rate alerting: <em>&quot;create a custom alert and enter your SLI as a DQL query&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app">Anomaly Detection (DT docs)</a> — <em>&quot;Starting with Dynatrace version 1.344, custom alerts have moved to Settings.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/administer/license/telemetry/metrics">Metrics consumption (DPS) (DT docs)</a> — <em>&quot;Querying metrics with the DQL timeseries command is included with Metrics - Ingest &amp; Process, regardless of where the query originates&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/best-practices/intelligence/avoid-overalerting">Avoid overalerting (DT docs)</a> — <em>&quot;instead of the custom alert running 60 times per hour at the default 1-minute interval, it runs only once per hour.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/operate/service-level-objectives-overview">Service-level objectives (DT docs)</a> — <em>&quot;Dynatrace SLOs are defined using DQL, allowing you to determine the SLI based on your chosen data&quot;</em>; burn-rate alerting: <em>&quot;create a custom alert and enter your SLI as a DQL query&quot;</em></sub></li>
 <li><sub><strong>Derived:</strong> the SLO row applies the metrics-consumption quote to an SLI written as a <code>timeseries</code> query</sub></li>
 </ul>
 </blockquote>
@@ -296,7 +296,7 @@ For environments where SVG doesn't render
 <p>Where Minimum duration is not available yet, the sliding-window minimum on the analyzer remains the control to rely on for this class of noise (ALERT-02, AIOPS-02 §4).</p>
 <p>ALERT-02 covers choosing detection; ALERT-03 covers routing and cost; ALERT-04 covers ServiceNow.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-344">SaaS 1.344 release notes (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger">Event triggers for workflows (DT docs)</a> — <em>&quot;The Minimum duration option postpones the trigger until the problem has been open for at least the configured duration.&quot;</em> <strong>Derived:</strong> the &quot;different layer, composes rather than substitutes&quot; placement follows from the delay acting on the problem-to-notification step while analyzer parameters act on the series.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-344">SaaS 1.344 release notes (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/operate/trigger/event-trigger">Event triggers for workflows (DT docs)</a> — <em>&quot;The Minimum duration option postpones the trigger until the problem has been open for at least the configured duration.&quot;</em> <strong>Derived:</strong> the &quot;different layer, composes rather than substitutes&quot; placement follows from the delay acting on the problem-to-notification step while analyzer parameters act on the series.</sub></p>
 </blockquote>
 <p><a id="rule"></a></p>
 <h2>4. The One Rule That Makes Routing Work</h2>
@@ -311,7 +311,7 @@ For environments where SVG doesn't render
 </ul>
 <p>A problem that fires with no team or ownership metadata forces every workflow to re-derive routing from scratch — the most common reason an alerting setup degenerates into &quot;everything goes to one channel.&quot; Spend the effort upstream.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification">Upgrade from Classic problem notification to simple workflows (DT docs)</a> — <em>&quot;You can filter and template on them directly on the problem&quot;</em>; <em>&quot;The problem carries the deduplicated union.&quot;</em>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-337">SaaS 1.337 release notes (DT docs)</a> — <em>&quot;Ownership information is now available in Smartscape and for Smartscape nodes.&quot;</em>, <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/simple-workflow">Create a simple workflow (DT docs)</a> — <em>&quot;limited to only one task&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification">Upgrade from Classic problem notification to simple workflows (DT docs)</a> — <em>&quot;You can filter and template on them directly on the problem&quot;</em>; <em>&quot;The problem carries the deduplicated union.&quot;</em>, <a href="https://docs.dynatrace.com/latest/news/saas/sprint-337">SaaS 1.337 release notes (DT docs)</a> — <em>&quot;Ownership information is now available in Smartscape and for Smartscape nodes.&quot;</em>, <a href="https://docs.dynatrace.com/latest/operate/build/simple-workflow">Create a simple workflow (DT docs)</a> — <em>&quot;limited to only one task&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="next"></a></p>
 <h2>5. Where to Go Next</h2>
@@ -346,7 +346,7 @@ For environments where SVG doesn't render
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications">Alerting and notifications (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app">Anomaly Detection app (DT docs)</a>. <strong>Derived:</strong> the anti-noise funnel ordering is a synthesis of OOTB-first guidance and the query-cost economics in OPIPE/FINOPS.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/alerting-and-notifications-overview">Alerting and notifications (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app">Anomaly Detection app (DT docs)</a>. <strong>Derived:</strong> the anti-noise funnel ordering is a synthesis of OOTB-first guidance and the query-cost economics in OPIPE/FINOPS.</sub></p>
 </blockquote>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

@@ -1,6 +1,6 @@
 # MZ2POL-13: Spaces — What Is Coming and How to Prepare
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 14 of 17 | **Created:** October 2026 | **Last Updated:** 12/09/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 14 of 17 | **Created:** October 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -58,7 +58,7 @@ Conclusion: design production access on dt.security_context and boundaries today
 For environments where SVG doesn't render
 -->
 
-> <sub>**Sources:** [Permission fields — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/tags/permission) — *"The space associated with the record. Spaces enable granular scoping and delegation of monitoring responsibilities."* (listed `experimental`, tags `permission`, `primary-field`; read 10/13/2026).</sub>
+> <sub>**Sources:** [Permission fields — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/tags/permission) — *"The space associated with the record. Spaces enable granular scoping and delegation of monitoring responsibilities."* (listed `experimental`, tags `permission`, `primary-field`; read 10/13/2026).</sub>
 
 <a id="what-is-not-documented"></a>
 ## 2. What Is Not Documented
@@ -77,7 +77,7 @@ As of 10/13/2026, re-checked 11/11/2026:
 
 **What this means for a migration plan:** none of the MZ2POL replacements may depend on Spaces. Access goes through `dt.security_context` and boundaries (MZ2POL-12), filtering through segments (MZ2POL-05), alerting through workflows (MZ2POL-09). Those are documented and available, and they do not need to be undone if Spaces arrive.
 
-> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — no `dt.space` condition, checked 10/13/2026. [What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — read 09/24/2026 (pre-release) with a Spaces entry; 10/13/2026 and 10/23/2026 (GA, rollout start 10/12/2026) without one. **Dictionary:** no `dt.space` row under `filter contains(name, "space")`, read 10/13/2026 (control: `dt.security_context` returned, `stable`, tagged `permission`); `dt.space` (`experimental`, tagged `permission`) present, read 11/11/2026. [Dynatrace API changelog 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-351) — *"Rollout start: November 11, 2026"*, `spaceAware` listed under *Added property*.</sub>
+> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — no `dt.space` condition, checked 10/13/2026. [What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-348) — read 09/24/2026 (pre-release) with a Spaces entry; 10/13/2026 and 10/23/2026 (GA, rollout start 10/12/2026) without one. **Dictionary:** no `dt.space` row under `filter contains(name, "space")`, read 10/13/2026 (control: `dt.security_context` returned, `stable`, tagged `permission`); `dt.space` (`experimental`, tagged `permission`) present, read 11/11/2026. [Dynatrace API changelog 1.351 (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-351) — *"Rollout start: November 11, 2026"*, `spaceAware` listed under *Added property*.</sub>
 
 <a id="where-it-would-sit"></a>
 ## 3. Where a Space Field Would Sit
@@ -89,7 +89,7 @@ Given only the two tags and the one sentence, the most that can be said is where
 | Access (MZ2POL-12) | `dt.security_context`, built-in fields | Another field of the same kind — *if* IAM conditions on it are introduced |
 | Filtering (MZ2POL-05) | `primary_tags.*`, built-in fields | A primary field can be filtered like `dt.host_group.id` is today |
 | Alerting (MZ2POL-09) | Entity tags, DQL matcher on the problem | Not indicated by the entry |
-| Configuration ownership | **No per-team container today** — settings permissions, `settings:schemaId`; owner-based control exists only for some schemas ([OpenPipeline access control (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/access-control): *"Owner-based control is available for pipelines and ingest sources, and not routing."*) | The entry's "delegation of monitoring responsibilities" points at this gap, but no mechanism is documented |
+| Configuration ownership | **No per-team container today** — settings permissions, `settings:schemaId`; owner-based control exists only for some schemas ([OpenPipeline access control (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/access-control): *"Owner-based control is available for pipelines and ingest sources, and not routing."*) | The entry's "delegation of monitoring responsibilities" points at this gap, but no mechanism is documented |
 
 The last row is the honest reason Spaces attract so much interest from teams leaving management zones. A zone let a central team hand a slice of the environment — and often its settings, dashboards and alerts — to an application team. Today's replacements cover **data** access and **views** well; delegating **configuration** is the part with no clean equivalent, which FAQ-02 §2 also records. If Spaces close that gap, they will matter. Until it is documented, treat that as hope, not plan.
 
@@ -181,9 +181,9 @@ This notebook will be revised when any of the following is published:
 
 ## Additional Resources
 
-- [Permission fields — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/tags/permission)
-- [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)
-- [What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348)
+- [Permission fields — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/tags/permission)
+- [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)
+- [What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-348)
 
 ---
 

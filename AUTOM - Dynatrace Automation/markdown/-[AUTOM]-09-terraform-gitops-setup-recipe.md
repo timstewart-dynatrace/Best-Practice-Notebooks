@@ -1,6 +1,6 @@
 # AUTOM-09: Terraform GitOps Setup Recipe
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 9 of 9 | **Created:** May 2026 | **Last Updated:** 12/15/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 9 of 9 | **Created:** May 2026 | **Last Updated:** 12/22/2026
 
 A practical, opinionated recipe for standing up a Terraform GitOps shop for Dynatrace from scratch. This notebook covers what AUTOM-04 (Terraform resources) and AUTOM-07 (CI/CD integration) deliberately don't — repo layout, state backend choices, multi-environment promotion, lifecycle protections, secrets handling end-to-end, team onboarding, and operational realities. Use it as the bootstrap reference; consult AUTOM-04 for resource-level patterns and AUTOM-07 for CI/CD pipeline specifics.
 
@@ -368,7 +368,7 @@ The Dynatrace provider has been on a steady cadence — v1.88 (November 2025) th
 > - <sub>[dynatrace-oss/terraform-provider-dynatrace releases (GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/releases) — release cadence reference (v1.105.0, released 09/23/2026, at time of writing).</sub>
 > - <sub>[Provider index (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md) — `platform_token`: *"Platform tokens can't be used for IAM (Account Management) or classic resources."*; the `DYNATRACE_HTTP_OAUTH_PREFERENCE` variable.</sub>
 > - <sub>[`platform_slo.md` (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_slo.md) — OAuth client with **View SLOs** (`slo:slos:read`) and **Create and edit SLOs** (`slo:slos:write`).</sub>
-> - <sub>[Create a service-level objective (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-slo-v1/slos-post) — *"To execute this request, you need a platform token or OAuth access token with slo:slos:write scope."*</sub>
+> - <sub>[Create a service-level objective (DT docs)](https://docs.dynatrace.com/latest/reference/platform-slo-v1/slo-post) — *"To execute this request, you need a platform token or OAuth access token with slo:slos:write scope."*</sub>
 
 <a id="module-strategy"></a>
 ## 5. Module Strategy
@@ -811,9 +811,9 @@ The Dynatrace API has rate limits. Plans against a tenant with hundreds of resou
 
 > <sub>**Sources:**</sub>
 > - <sub>**Derived:** the DPS-impact list combines documented Dynatrace billing categories (FINOPS-01, FAQ-09, ALERT-03) with how each maps to Terraform resource types; not a single vendor-published checklist. Classic tenants on DDU licensing see the same pattern under different unit names — a custom metric (`dynatrace_calculated_service_metric`) or extra events count against DDUs instead. Verify specific resource cost behavior against current [Dynatrace pricing documentation](https://www.dynatrace.com/pricing/) at use time.</sub>
-> - <sub>[HTTP Monitor consumption (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/real-user-synthetic-monitoring/http-monitor) — *"One synthetic request is consumed each time a monitor runs, for each HTTP(S) request that is executed, at each location."*</sub>
-> - <sub>[Browser Monitor or Clickpath consumption (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/real-user-synthetic-monitoring/browser-monitor-clickpath) — *"Browser Monitors consume usage based on the number of synthetic actions executed"*.</sub>
-> - <sub>[Automation consumption (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/automation/automation) — *"Workflow hours are the number of hours that a workflow has existed in your environment, measured since the point of its creation."*; *"Simple workflows do not directly consume workflow hours"*.</sub>
+> - <sub>[HTTP Monitor consumption (DT docs)](https://docs.dynatrace.com/latest/administer/license/real-user-synthetic-monitoring/http-monitor) — *"One synthetic request is consumed each time a monitor runs, for each HTTP(S) request that is executed, at each location."*</sub>
+> - <sub>[Browser Monitor or Clickpath consumption (DT docs)](https://docs.dynatrace.com/latest/administer/license/real-user-synthetic-monitoring/browser-monitor-clickpath) — *"Browser Monitors consume usage based on the number of synthetic actions executed"*.</sub>
+> - <sub>[Automation consumption (DT docs)](https://docs.dynatrace.com/latest/administer/license/automation/automation-consumption) — *"Workflow hours are the number of hours that a workflow has existed in your environment, measured since the point of its creation."*; *"Simple workflows do not directly consume workflow hours"*.</sub>
 > - <sub>[terraform refresh (HashiCorp)](https://developer.hashicorp.com/terraform/cli/commands/refresh) — *"This command is deprecated. Instead, add the -refresh-only flag to terraform apply and terraform plan commands."*</sub>
 > - <sub>[Terraform CLI command — apply (HashiCorp)](https://developer.hashicorp.com/terraform/cli/commands/apply) — `-parallelism` flag.</sub>
 

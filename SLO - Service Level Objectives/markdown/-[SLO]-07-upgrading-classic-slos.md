@@ -1,6 +1,6 @@
 # SLO-07: Upgrading Classic SLOs
 
-> **Series:** SLO — Service Level Objectives | **Notebook:** 7 of 7 | **Created:** November 2026 | **Last Updated:** 12/21/2026
+> **Series:** SLO — Service Level Objectives | **Notebook:** 7 of 7 | **Created:** November 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -78,9 +78,9 @@ For environments where SVG doesn't render
 -->
 
 > <sub>**Sources:**</sub>
-> - <sub>[Upgrade from Service-Level Objectives Classic to Service-Level Objectives (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/service-level-objective-upgrade-classic) — *"An automated upgrade flow is under consideration; however, given the highly customized nature of SLOs, manual review is expected to yield the best results."*</sub>
-> - <sub>[Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas) — *"None of the schemas on this page are visible in Latest Dynatrace."*; *"If you use configuration-as-code or other automations that reference these schemas by ID, you need to update these automations before the schemas are removed from your environment."*</sub>
-> - <sub>[Service-level Objectives API classic (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/service-level-objectives-classic), [Service-Level Objectives API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-slo-v1), [platform_slo.md (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_slo.md), [slo_v2.md (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/slo_v2.md)</sub>
+> - <sub>[Upgrade from Service-Level Objectives Classic to Service-Level Objectives (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/service-level-objective-upgrade-classic) — *"An automated upgrade flow is under consideration; however, given the highly customized nature of SLOs, manual review is expected to yield the best results."*</sub>
+> - <sub>[Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/removed-schemas) — *"None of the schemas on this page are visible in Latest Dynatrace."*; *"If you use configuration-as-code or other automations that reference these schemas by ID, you need to update these automations before the schemas are removed from your environment."*</sub>
+> - <sub>[Service-level Objectives API classic (DT docs)](https://docs.dynatrace.com/classic/reference/api-environment-v2/service-level-objectives), [Service-Level Objectives API (DT docs)](https://docs.dynatrace.com/latest/reference/platform-slo-v1), [platform_slo.md (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_slo.md), [slo_v2.md (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/slo_v2.md)</sub>
 
 <a id="inventory"></a>
 ## 2. Inventory and Classify
@@ -144,9 +144,9 @@ done
 | Is it managed as code? | A `dynatrace_slo_v2` resource or a Monaco `builtin:monitoring.slo` config | Add the new resource, retire the old one last (§8) |
 
 > <sub>**Sources:**</sub>
-> - <sub>[List all SLOs — Service-level Objectives API classic (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/service-level-objectives-classic/get-all) — *"The maximal allowed page size is 10000."*; *"When the nextPageKey is set to obtain subsequent pages, you must omit all other query parameters."*; *"The percentage-based metric expression for the calculation of the SLO."*; *"The entity filter for the SLO evaluation."*</sub>
-> - <sub>[Configure and monitor service-level objectives (SLOs Classic) (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives-classic/configure-and-monitor-slo) — *"Burn rate alerts are sent when the error budget of an SLO decreases at a specific rate."*; *"will appear on the Metric events page, where you can configure it further."*</sub>
-> - <sub>[Settings API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings)</sub>
+> - <sub>[List all SLOs — Service-level Objectives API classic (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/service-level-objectives/slo-get) — *"The maximal allowed page size is 10000."*; *"When the nextPageKey is set to obtain subsequent pages, you must omit all other query parameters."*; *"The percentage-based metric expression for the calculation of the SLO."*; *"The entity filter for the SLO evaluation."*</sub>
+> - <sub>[Configure and monitor service-level objectives (SLOs Classic) (DT docs)](https://docs.dynatrace.com/classic/operate/configure-and-monitor-slo) — *"Burn rate alerts are sent when the error budget of an SLO decreases at a specific rate."*; *"will appear on the Metric events page, where you can configure it further."*</sub>
+> - <sub>[Settings API (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings)</sub>
 
 <a id="translate"></a>
 ## 3. Translate the SLI
@@ -216,11 +216,11 @@ timeseries {
 The query keeps `timeframe` and `interval` after the `summarize`, as the guide's own example keeps them in its final `fields`. The merged form was run as a notebook query only. Check it in the SLO app's preview before saving: the app requires *"an `sli` field that returns an array of `double` type values"*.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Upgrade from Service-Level Objectives Classic to Service-Level Objectives (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/service-level-objective-upgrade-classic) — *"The SLO requires the query to return a field named `sli`."*; *"If the Classic SLO used entity selectors, management zones, or SLO tags, you may have to upgrade metrics, entities, and filters separately."*; *"For complex metric expressions, you might need to manually adapt the DQL queries."*</sub>
-> - <sub>[Service metric migration (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/preserve-metrics-and-service-visibility/metrics/service-metric-migration) — *"To convert the Classic service metrics that track the count and rate of successful versus failed requests, use the `dt.service.request.count` Grail-based metric filtered by `failed == false` or `failed == true`."*</sub>
-> - <sub>[Built-in Metrics on Grail (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/built-in-metrics-on-grail) — the classic keys listed under `dt.service.request.count` and `dt.service.request.failure_count`</sub>
-> - <sub>[Upgrade metric selectors to DQL (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/preserve-metrics-and-service-visibility/metrics/metric-selector-conversion) — *"Not all Classic metric selectors have equivalent DQL."*; *"The Classic `smooth` transformation has no equivalent in DQL."*</sub>
-> - <sub>[Create service-level objectives (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives/create-slo) — *"Your query must include an `sli` field that returns an array of `double` type values"*</sub>
+> - <sub>[Upgrade from Service-Level Objectives Classic to Service-Level Objectives (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/service-level-objective-upgrade-classic) — *"The SLO requires the query to return a field named `sli`."*; *"If the Classic SLO used entity selectors, management zones, or SLO tags, you may have to upgrade metrics, entities, and filters separately."*; *"For complex metric expressions, you might need to manually adapt the DQL queries."*</sub>
+> - <sub>[Service metric migration (DT docs)](https://docs.dynatrace.com/latest/best-practices/preserve-metrics-and-service-visibility/metrics/service-metric-migration) — *"To convert the Classic service metrics that track the count and rate of successful versus failed requests, use the `dt.service.request.count` Grail-based metric filtered by `failed == false` or `failed == true`."*</sub>
+> - <sub>[Built-in Metrics on Grail (DT docs)](https://docs.dynatrace.com/latest/observe/metrics/built-in-metrics-on-grail) — the classic keys listed under `dt.service.request.count` and `dt.service.request.failure_count`</sub>
+> - <sub>[Upgrade metric selectors to DQL (DT docs)](https://docs.dynatrace.com/latest/best-practices/preserve-metrics-and-service-visibility/metrics/metric-selector-conversion) — *"Not all Classic metric selectors have equivalent DQL."*; *"The Classic `smooth` transformation has no equivalent in DQL."*</sub>
+> - <sub>[Create service-level objectives (DT docs)](https://docs.dynatrace.com/latest/operate/create-slo) — *"Your query must include an `sli` field that returns an array of `double` type values"*</sub>
 
 <a id="prove-scope"></a>
 ## 4. Prove the Query Selects the Same Services
@@ -267,7 +267,7 @@ Nothing errors in either case. An SLO rebuilt on `dt.service.name` would report 
 
 Run the cell for every SLO whose `filter` selects by name, with that SLO's names. Do the same for `tag(…)` conditions: compare the services the tag selects with the ones the new filter selects.
 
-> <sub>**Sources:** [General functions (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/functions/general-functions) — *"We recommend using new Smartscape-compatible functions, getNodeName, instead of entityName."*, read 12/04/2026. **Dictionary:** `dt.service.name` (`stable`), semantic dictionary definition — *"The Dynatrace service name derived from service detection rules. It is equal to the Smartscape service node name."*; `dt.smartscape.service` (`stable`, type `smartscapeId`); `dt.entity.service` (`deprecated`), read 11/19/2026.</sub>
+> <sub>**Sources:** [General functions (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/functions/general-functions) — *"We recommend using new Smartscape-compatible functions, getNodeName, instead of entityName."*, read 12/04/2026. **Dictionary:** `dt.service.name` (`stable`), semantic dictionary definition — *"The Dynatrace service name derived from service detection rules. It is equal to the Smartscape service node name."*; `dt.smartscape.service` (`stable`, type `smartscapeId`); `dt.entity.service` (`deprecated`), read 11/19/2026.</sub>
 
 <a id="scope-and-access"></a>
 ## 5. Scope and Access
@@ -279,10 +279,10 @@ Only the first job moves to a segment. The guide: *"In this step, management zon
 The second job does not move at all. The guide's own entity-selector table says *"Segments aren't related to permissions or access control."*, and the segments documentation adds that *"All queries, with or without segments, always respect data access permissions enforced by IAM policies."* Who can see SLOs in the new app is set by IAM (`slo:slos:read`, SLO-01 Prerequisites), and what data a viewer's SLO queries return is set by their data-access policies. If a zone was hiding SLOs from some users, design that with MZ2POL-12 before the Classic SLO goes away.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Configure and monitor service-level objectives (SLOs Classic) (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives-classic/configure-and-monitor-slo) — *"If you add an SLO to a management zone, only users who have access to that management zone can see it"*</sub>
-> - <sub>[Upgrade from Service-Level Objectives Classic to Service-Level Objectives (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/service-level-objective-upgrade-classic) — *"In this step, management zones become segments."*; *"Segments aren't related to permissions or access control."*</sub>
-> - <sub>[Create service-level objectives (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives/create-slo) — *"The selected segments are stored with the SLO definition."*</sub>
-> - <sub>[Visibility of segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-visibility) — *"All queries, with or without segments, always respect data access permissions enforced by IAM policies."*</sub>
+> - <sub>[Configure and monitor service-level objectives (SLOs Classic) (DT docs)](https://docs.dynatrace.com/classic/operate/configure-and-monitor-slo) — *"If you add an SLO to a management zone, only users who have access to that management zone can see it"*</sub>
+> - <sub>[Upgrade from Service-Level Objectives Classic to Service-Level Objectives (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/service-level-objective-upgrade-classic) — *"In this step, management zones become segments."*; *"Segments aren't related to permissions or access control."*</sub>
+> - <sub>[Create service-level objectives (DT docs)](https://docs.dynatrace.com/latest/operate/create-slo) — *"The selected segments are stored with the SLO definition."*</sub>
+> - <sub>[Visibility of segments (DT docs)](https://docs.dynatrace.com/latest/administer/segments/concepts/segments-concepts-visibility) — *"All queries, with or without segments, always respect data access permissions enforced by IAM policies."*</sub>
 
 <a id="criteria"></a>
 ## 6. Criteria
@@ -298,7 +298,7 @@ The guide's instruction is to enter the same target and evaluation period as the
 
 Keep the target and period the same during the parallel run, even if you plan to change them. A changed target makes the §9 comparison meaningless. Change it after the Classic SLO is retired.
 
-> <sub>**Sources:** [Upgrade from Service-Level Objectives Classic to Service-Level Objectives (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/service-level-objective-upgrade-classic), [Create service-level objectives (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives/create-slo), [platform_slo.md (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_slo.md), [slo_v2.md (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/slo_v2.md). **Derived:** the field mapping pairs the two resources' schemas; no page lists it.</sub>
+> <sub>**Sources:** [Upgrade from Service-Level Objectives Classic to Service-Level Objectives (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/service-level-objective-upgrade-classic), [Create service-level objectives (DT docs)](https://docs.dynatrace.com/latest/operate/create-slo), [platform_slo.md (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_slo.md), [slo_v2.md (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/slo_v2.md). **Derived:** the field mapping pairs the two resources' schemas; no page lists it.</sub>
 
 <a id="dependents"></a>
 ## 7. Alerts and Other Dependents
@@ -324,11 +324,11 @@ A guardian objective can reference a Classic SLO. The guardian reference marks t
 - **`func:slo.*` readers.** Charts and metric events that read a Classic SLO's status, error-budget or burn-rate metrics read nothing once it is gone. The `slo-alerts.tsv` search in §2 finds the metric events, not the charts.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Upgrade Metric Alerting (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/metric-alerting) — *"In Service-Level Objectives Classic you have the option to create a burn rate or status alerts."*; *"SLO use functional metrics which behave different during transformation."*; *"We're working on a separated guide, covering SLOs and how to upgrade them."*</sub>
-> - <sub>[Service-Level Objectives (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives) — *"To narrow the alert to a subset of your data, such as a region or a team, you can apply segments."*</sub>
-> - <sub>[Use segments with Anomaly Detection custom alerts (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/use-segments-anomaly-detection) — *"Segment filters are automatically applied to your query during execution."*</sub>
-> - <sub>[Add Site Reliability Guardian objective (DT docs)](https://docs.dynatrace.com/docs/deliver/site-reliability-guardian/reference) — *"If you want to reference a Classic SLO, you need to create a Classic SLO first and then the SRG allows you to select it."*</sub>
-> - <sub>[Service-level objective tile view (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives/service-level-objective-tile-view), [Service-Level Objectives API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-slo-v1)</sub>
+> - <sub>[Upgrade Metric Alerting (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/metric-alerting) — *"In Service-Level Objectives Classic you have the option to create a burn rate or status alerts."*; *"SLO use functional metrics which behave different during transformation."*; *"We're working on a separated guide, covering SLOs and how to upgrade them."*</sub>
+> - <sub>[Service-Level Objectives (DT docs)](https://docs.dynatrace.com/latest/operate/service-level-objectives-overview) — *"To narrow the alert to a subset of your data, such as a region or a team, you can apply segments."*</sub>
+> - <sub>[Use segments with Anomaly Detection custom alerts (DT docs)](https://docs.dynatrace.com/latest/intelligence/use-segments-anomaly-detection) — *"Segment filters are automatically applied to your query during execution."*</sub>
+> - <sub>[Add Site Reliability Guardian objective (DT docs)](https://docs.dynatrace.com/latest/operate/site-reliability-guardian-reference) — *"If you want to reference a Classic SLO, you need to create a Classic SLO first and then the SRG allows you to select it."*</sub>
+> - <sub>[Service-level objective tile view (DT docs)](https://docs.dynatrace.com/latest/operate/service-level-objective-tile-view), [Service-Level Objectives API (DT docs)](https://docs.dynatrace.com/latest/reference/platform-slo-v1)</sub>
 
 <a id="as-code"></a>
 ## 8. SLOs as Code
@@ -416,12 +416,12 @@ If the classic alert is in Terraform too, retire it in the same change, after it
 
 > <sub>**Sources:**</sub>
 > - <sub>[platform_slo.md (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_slo.md) — *"This resource is excluded by default in the export utility"*</sub>
-> - <sub>[SLO Service Public API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-slo-v1) — *"Platform API endpoints use Platform token and OAuth client authentication."*</sub>
+> - <sub>[SLO Service Public API (DT docs)](https://docs.dynatrace.com/latest/reference/platform-slo-v1) — *"Platform API endpoints use Platform token and OAuth client authentication."*</sub>
 > - <sub>[slo_v2.md (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/slo_v2.md) — *"downloads all existing service-level objectives configuration"*</sub>
 > - <sub>[Refactoring (HashiCorp)](https://developer.hashicorp.com/terraform/language/modules/develop/refactoring) — *"Refer to the provider documentation for details on which resources can move between types."*</sub>
 > - <sub>[removed block reference (HashiCorp)](https://developer.hashicorp.com/terraform/language/block/removed) — *"Set `destroy` to `false` to remove the resource from state without destroying the actual resource."*</sub>
-> - <sub>[Monaco YAML configuration: SaaS type fields (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/yaml-configuration-saas-type-fields) — *"These two configuration types are incompatible,"*</sub>
-> - <sub>[Upgrade from Service-Level Objectives Classic to Service-Level Objectives (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/service-level-objective-upgrade-classic) — *"Configuration as Code via Terraform overview support the SLO Service Public API since v1.78.0"*</sub>
+> - <sub>[Monaco YAML configuration: SaaS type fields (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/configuration/yaml-configuration-saas-type-fields) — *"These two configuration types are incompatible,"*</sub>
+> - <sub>[Upgrade from Service-Level Objectives Classic to Service-Level Objectives (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/service-level-objective-upgrade-classic) — *"Configuration as Code via Terraform overview support the SLO Service Public API since v1.78.0"*</sub>
 
 <a id="run-both"></a>
 ## 9. Run Both, Then Retire
@@ -463,7 +463,7 @@ timeseries {
 
 Rollback lasts until step 6: while the Classic SLO exists, it keeps evaluating, and a problem found in step 4 costs nothing more than a fix to the new SLO. The guide does not describe carrying a Classic SLO's past results over to the new one. If you report on them, export them before step 6.
 
-> <sub>**Sources:** [Upgrade from Service-Level Objectives Classic to Service-Level Objectives (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/service-level-objective-upgrade-classic) — *"To verify the upgraded SLO, keep both SLOs running for one evaluation period and compare the values before you remove the Classic SLO."*; [List all SLOs — Service-level Objectives API classic (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/service-level-objectives-classic/get-all) — the `evaluatedPercentage` field. **Derived:** the retirement order follows from which dependents need the Classic SLO to exist (§7); no page sets an order.</sub>
+> <sub>**Sources:** [Upgrade from Service-Level Objectives Classic to Service-Level Objectives (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/service-level-objective-upgrade-classic) — *"To verify the upgraded SLO, keep both SLOs running for one evaluation period and compare the values before you remove the Classic SLO."*; [List all SLOs — Service-level Objectives API classic (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/service-level-objectives/slo-get) — the `evaluatedPercentage` field. **Derived:** the retirement order follows from which dependents need the Classic SLO to exist (§7); no page sets an order.</sub>
 
 <a id="checklist"></a>
 ## 10. Checklist and Summary

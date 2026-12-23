@@ -1,6 +1,6 @@
 # SPANS-07: Grail Buckets & OpenPipeline
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 7 of 8 | **Created:** December 2025 | **Last Updated:** 12/16/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 7 of 8 | **Created:** December 2025 | **Last Updated:** 12/22/2026
 
 ## Data Architecture and Processing for Distributed Traces
 This notebook covers Dynatrace Grail's bucket architecture for span storage, OpenPipeline configuration patterns, and data governance strategies.
@@ -72,7 +72,7 @@ DT_TAGS="primary_tags.team=platform primary_tags.environment=production"
 | Cost allocation | Not supported | `dt.cost.costcenter`, `dt.cost.product` fields |
 | Security context | Not supported | `dt.security_context` for data governance |
 
-> **See:** [Primary Grail fields and tags enrichment through OneAgent](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment), [Classic auto-tagging vs primary Grail tags (DT docs)](https://docs.dynatrace.com/latest/best-practices/foundations/tags-difference-classic)
+> **See:** [Primary Grail fields and tags enrichment through OneAgent](https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-attribute-enrichment), [Classic auto-tagging vs primary Grail tags (DT docs)](https://docs.dynatrace.com/latest/best-practices/foundations/tags-difference-classic)
 
 <a id="understanding-grail-buckets"></a>
 ## 1. Understanding Grail Buckets
@@ -100,7 +100,7 @@ Grail stores observability data in **buckets** - logical containers that provide
 
 > 💡 **Tip:** The default bucket for spans is `default_spans`. You create custom buckets in storage management, and OpenPipeline's **Bucket assignment** stage sends records to them. Retention for distributed tracing on Grail is *"Configurable, from 10 days to 10 years of retention time"*; the built-in `default_spans` bucket kept 10 days on the validation tenant (`fetch dt.system.buckets`).
 
-> <sub>**Sources:** [Data retention periods (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/data-retention-periods).</sub>
+> <sub>**Sources:** [Data retention periods (DT docs)](https://docs.dynatrace.com/latest/administer/data-privacy/data-retention-periods).</sub>
 
 ---
 
@@ -349,7 +349,7 @@ fetch spans, from:-1h
 
 If you tail-sample in a Collector, compute service metrics **before** the sampler. The Dynatrace Collector sampling use case does that with the `spanmetrics` connector, so the request counts stay accurate. See **OPIPE-03** for extrapolating counts from sampled spans.
 
-> <sub>**Sources:** [Adaptive Traffic Management with DPS (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/adaptive-traffic-management/adaptive-traffic-management-saas-dps), [Sampling with the OTel Collector (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector-use-cases/sampling).</sub>
+> <sub>**Sources:** [Adaptive Traffic Management with DPS (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/adaptive-traffic-management/adaptive-traffic-management-saas-dps), [Sampling with the OTel Collector (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/collector-use-cases/sampling).</sub>
 
 ```dql
 // Identify high-volume services — candidates for ATM or Collector sampling at the source
@@ -524,11 +524,11 @@ For configuring span processing pipelines, see **OPIPE-02: Span Processing & Enr
 
 ## References
 
-- [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing)
-- [Adaptive Traffic Management with DPS (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/adaptive-traffic-management/adaptive-traffic-management-saas-dps)
-- [Sampling with the OTel Collector (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector-use-cases/sampling)
-- [Data retention periods (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/data-retention-periods)
-- [DQL best practices (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/dql-best-practices)
+- [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors)
+- [Adaptive Traffic Management with DPS (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/adaptive-traffic-management/adaptive-traffic-management-saas-dps)
+- [Sampling with the OTel Collector (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/collector-use-cases/sampling)
+- [Data retention periods (DT docs)](https://docs.dynatrace.com/latest/administer/data-privacy/data-retention-periods)
+- [DQL best practices (DT docs)](https://docs.dynatrace.com/latest/best-practices/reference/dql-best-practices)
 
 ---
 

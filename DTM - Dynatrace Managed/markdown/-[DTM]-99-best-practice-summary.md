@@ -48,7 +48,7 @@ Use it as the operating reference, and the earlier notebooks for the detail behi
 
 Across all five, the most important habit is reading CMC **Events**. Many of the serious signals never email you (§4).
 
-> <sub>**Sources:** [Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/single-cluster-high-availability), [Configure Cluster event notifications (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-event-notifications).</sub>
+> <sub>**Sources:** [Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/single-cluster-high-availability), [Configure Cluster event notifications (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/configure-cluster-event-notifications).</sub>
 
 <a id="checklist"></a>
 ## 2. The Five-Layer Health-Check Checklist
@@ -98,10 +98,10 @@ Across all five, the most important habit is reading CMC **Events**. Many of the
 | Version | CMC user menu vs. the release table | Inside "Currently supported" |
 
 > <sub>**Sources:**</sub>
-> - <sub>[Get cluster information about known cluster nodes (DT docs)](https://docs.dynatrace.com/managed/dynatrace-api/cluster-api/cluster-api-v1/cluster-v1/get-cluster-info-known-servers), [Start/stop/restart a node (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/start-stop-restart-node), [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements)</sub>
-> - <sub>[Start/stop/restart a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/start-stop-restart-cluster), [Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/single-cluster-high-availability), [Adaptive traffic management for Managed (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-oneagent/adaptive-traffic-management-managed)</sub>
-> - <sub>[Mission Control proactive support (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/mission-control-proactive-support), [Set up load balancer (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/set-up-load-balancer), [Update Cluster ActiveGate (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/update-dynatrace-managed-activegate)</sub>
-> - <sub>[Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster), [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console), [Dynatrace Managed release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed)</sub>
+> - <sub>[Get cluster information about known cluster nodes (DT docs)](https://docs.dynatrace.com/managed/reference/api-cluster-v1/cluster-get), [Start/stop/restart a node (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-nodes/start-stop-restart-node), [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements)</sub>
+> - <sub>[Start/stop/restart a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-nodes/start-stop-restart-cluster), [Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/single-cluster-high-availability), [Adaptive traffic management for Managed (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-oneagent/adaptive-traffic-management-managed)</sub>
+> - <sub>[Mission Control proactive support (DT docs)](https://docs.dynatrace.com/managed/cluster/data-privacy/mission-control-proactive-support), [Set up load balancer (DT docs)](https://docs.dynatrace.com/managed/cluster/network-and-endpoints/set-up-load-balancer), [Update Cluster ActiveGate (DT docs)](https://docs.dynatrace.com/managed/cluster/updates/update-dynatrace-managed-activegate)</sub>
+> - <sub>[Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster), [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-management-console), [Dynatrace Managed release notes (DT docs)](https://docs.dynatrace.com/managed/news/managed)</sub>
 
 <a id="design-review"></a>
 ## 3. The Design and Configuration Review
@@ -151,10 +151,10 @@ Adding nodes or ActiveGates changes the cluster's layout, so the review above ap
 | Follow-ups | Planned, not remembered | Load balancer targets (*"This list needs to be updated after node join or removal."*), the Log Monitoring ingest limit, and environment quotas if load moves between environments | DTM-15 §6, §7 |
 
 > <sub>**Sources:**</sub>
-> - <sub>[Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements) — *"Both columns are limits, so check which one your environment reaches first."*</sub>
-> - <sub>[Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/single-cluster-high-availability), [Add a cluster node (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/add-cluster-node), [Rack awareness (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/rack-awareness)</sub>
-> - <sub>[Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster), [Set up load balancer (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/set-up-load-balancer)</sub>
-> - <sub>[Linux ActiveGate hardware and system requirements (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/installation/linux/linux-activegate-hardware-and-system-requirements), [Update ActiveGate (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/operation/update-activegate)</sub>
+> - <sub>[Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements) — *"Both columns are limits, so check which one your environment reaches first."*</sub>
+> - <sub>[Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/single-cluster-high-availability), [Add a cluster node (DT docs)](https://docs.dynatrace.com/managed/cluster/installation/add-cluster-node), [Rack awareness (DT docs)](https://docs.dynatrace.com/managed/cluster/rack-awareness/overview)</sub>
+> - <sub>[Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster), [Set up load balancer (DT docs)](https://docs.dynatrace.com/managed/cluster/network-and-endpoints/set-up-load-balancer)</sub>
+> - <sub>[Linux ActiveGate hardware and system requirements (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/linux/linux-activegate-hardware-and-system-requirements), [Update ActiveGate (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/operation/update-activegate)</sub>
 > - <sub>**Derived:** the checklist gathers each documented precondition of a node or ActiveGate addition into one place. "Confirm rack placement with support" reflects that the add-node page doesn't describe rack placement. "No cluster update in the expansion window" is community practice.</sub>
 
 <a id="not-emailed"></a>
@@ -196,7 +196,7 @@ Cluster events appear in the CMC **Events** list, and the docs' event table give
 
 For contrast, these **do** email: *"Node is down - %s."* (*"if happened outside of the upgrade procedure"*), *"Host is down."*, and *"There is lack of connection to Dynatrace Mission Control."*. So does *"Your Dynatrace Managed cluster should be scaled-out!"*, and *"Backup has been disabled because the configuration is no longer supported."* The *Configurable* ones are insufficient disk space, an undersized node (*"Your Dynatrace Managed cluster node {0} is undersized!"*), the 4 TB metrics ceiling, retention truncation and adaptive load reduction. Whether they email by default is contradicted on the events page itself: its default example sets truncation and adaptive load reduction to `sendEmail: false`. Set all of them explicitly (DTM-10 §6.2).
 
-> <sub>**Sources:** [Configure Cluster event notifications (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-event-notifications), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference) — Email notification column, read 11/30/2026.</sub>
+> <sub>**Sources:** [Configure Cluster event notifications (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/configure-cluster-event-notifications), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/cluster-event-notifications-reference) — Email notification column, read 11/30/2026.</sub>
 
 <a id="cadence"></a>
 ## 5. A Review Cadence
@@ -238,10 +238,10 @@ The "after every change" column is the one teams most often skip. Each item in i
 | **4 weeks** | Release cadence | *"typically released every four weeks"* |
 
 > <sub>**Sources:**</sub>
-> - <sub>[Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements), [Data retention periods (DT docs)](https://docs.dynatrace.com/managed/manage/data-privacy-and-security/data-privacy/data-retention-periods), [Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/single-cluster-high-availability)</sub>
-> - <sub>[Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/multi-data-centers), [Multi-data center failover (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/failover), [Adaptive traffic management for Managed (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-oneagent/adaptive-traffic-management-managed)</sub>
-> - <sub>[Managed 1.348 (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-348) — *"Existing Managed Clusters receive the higher limits automatically after you upgrade."*</sub>
-> - <sub>[Remove a cluster node (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/remove-a-cluster-node), [Update a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/update-cluster), [Mission Control proactive support (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/mission-control-proactive-support)</sub>
+> - <sub>[Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements), [Data retention periods (DT docs)](https://docs.dynatrace.com/managed/administer/data-privacy/data-retention-periods), [Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/single-cluster-high-availability)</sub>
+> - <sub>[Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/multi-data-centers), [Multi-data center failover (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/failover), [Adaptive traffic management for Managed (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-oneagent/adaptive-traffic-management-managed)</sub>
+> - <sub>[Managed 1.348 (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-348) — *"Existing Managed Clusters receive the higher limits automatically after you upgrade."*</sub>
+> - <sub>[Remove a cluster node (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-nodes/remove-a-cluster-node), [Update a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/updates/update-cluster), [Mission Control proactive support (DT docs)](https://docs.dynatrace.com/managed/cluster/data-privacy/mission-control-proactive-support)</sub>
 
 <a id="anti-patterns"></a>
 ## 7. Anti-Patterns
@@ -260,9 +260,9 @@ The "after every change" column is the one teams most often skip. Each item in i
 | **Assuming a backup is a full copy** | *"Transaction storage data is not backed up, so after a restore you might see gaps in deep monitoring data"* |
 
 > <sub>**Sources:**</sub>
-> - <sub>[Configure Cluster event notifications (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-event-notifications), [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements)</sub>
-> - <sub>[Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster), [Start/stop/restart a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/start-stop-restart-cluster)</sub>
-> - <sub>[Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/single-cluster-high-availability), [Managed deployments (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/managed-deployments), [Set up load balancer (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/set-up-load-balancer)</sub>
+> - <sub>[Configure Cluster event notifications (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/configure-cluster-event-notifications), [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements)</sub>
+> - <sub>[Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster), [Start/stop/restart a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-nodes/start-stop-restart-cluster)</sub>
+> - <sub>[Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/single-cluster-high-availability), [Managed deployments (DT docs)](https://docs.dynatrace.com/managed/cluster/managed-deployments), [Set up load balancer (DT docs)](https://docs.dynatrace.com/managed/cluster/network-and-endpoints/set-up-load-balancer)</sub>
 
 <a id="doc-gaps"></a>
 ## 8. What the Documentation Does Not Say
@@ -302,10 +302,10 @@ The Managed documentation is the primary source for this series. These are the m
 
 | Resource | Type | Useful for |
 |----------|------|-----------|
-| [ActiveGate self-monitoring metrics](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/activegate-sfm-metrics) | Dynatrace docs | The 81 `dsfm:active_gate.*` keys (DTM-14) |
+| [ActiveGate self-monitoring metrics](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/activegate-sfm-metrics) | Dynatrace docs | The 81 `dsfm:active_gate.*` keys (DTM-14) |
 | [Proactive self-monitoring for Dynatrace Managed](https://www.dynatrace.com/news/blog/proactive-self-monitoring-ensures-seamless-operations-for-dynatrace-managed-at-scale/) | Dynatrace blog | Reading the capacity indicator (DTM-15) |
 | [Premium High Availability and turnkey disaster recovery](https://www.dynatrace.com/news/blog/premium-high-availability-and-turnkey-disaster-recovery-for-dynatrace-managed-early-adopter/) | Dynatrace blog | Node-loss tolerance by cluster size (DTM-10) |
-| [Managed 1.348 release notes](https://docs.dynatrace.com/managed/whats-new/managed/sprint-348) | Dynatrace docs | The built-in self-monitoring dashboard that replaced the end-of-life Self-Monitoring (Managed) Hub extension (DTM-15) |
+| [Managed 1.348 release notes](https://docs.dynatrace.com/managed/news/managed/sprint-348) | Dynatrace docs | The built-in self-monitoring dashboard that replaced the end-of-life Self-Monitoring (Managed) Hub extension (DTM-15) |
 | [dtmgd](https://github.com/dynatrace-oss/dtmgd) and [dynatrace-managed-mcp](https://github.com/dynatrace-oss/dynatrace-managed-mcp) | Dynatrace open source (Apache-2.0) | A CLI and an MCP server for Managed environments and the cluster API. The MCP server's documented token scopes are read scopes. `dtmgd` v0.5.0 and later also writes Settings 2.0 objects where a context's write level allows it; *"every context is `readonly` until you raise it"* (dtmgd README) |
 | [state of nodes](https://community.dynatrace.com/t/state-of-nodes/19542) | Dynatrace community | All 12 `operationState` values (DTM-11) |
 | [How to restart Dynatrace nodes on the cluster](https://community.dynatrace.com/t/how-to-restart-dynatrace-nodes-on-the-cluster/20505) | Dynatrace community | The CMC per-node Restart (DTM-11, a recorded conflict) |

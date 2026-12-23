@@ -1,6 +1,6 @@
 # MZ2POL-05: Migrating Management Zone Filtering to Segments
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 6 of 17 | **Created:** December 2025 | **Last Updated:** 12/16/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 6 of 17 | **Created:** December 2025 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -63,7 +63,7 @@ If removing the Management Zone would let someone see data they are **not allowe
 
 Most MZ estates contain far more of the filtering kind than teams expect. Run the inventory in MZ2POL-00 and MZ2POL-03 first; it classifies the estate for you.
 
-> <sub>**Sources:** [Visibility of segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-visibility) — *"Regardless of configured visibility, any segment can be accessed with `storage:filter-segments:read` permission."*</sub>
+> <sub>**Sources:** [Visibility of segments (DT docs)](https://docs.dynatrace.com/latest/administer/segments/concepts/segments-concepts-visibility) — *"Regardless of configured visibility, any segment can be accessed with `storage:filter-segments:read` permission."*</sub>
 
 ---
 
@@ -121,7 +121,7 @@ This rule is canonical in **ORGNZ-10** (§ *Best Practice: One Segment Per Dimen
 - Zones with no query activity in the last 90 days: delete rather than convert.
 - Zones that duplicate a dimension already carried by a Primary Grail field (host group, K8s namespace, cloud tags) — those come nearly free via §4.2 and §4.4.
 
-> <sub>**Sources:** [Best practice examples: from Management Zones to Segments (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/upgrade-guide-segments), [Segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments), [Monaco configuration type fields (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/yaml-configuration-saas-type-fields) — *"the segment type is supported"* (Monaco CLI 2.19.0+), [dynatrace_segment (Dynatrace Terraform provider)](https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs/resources/segment), [Upgrade metric alerting (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/metric-alerting) — *"Only metric selectors are available to transform."*, *"the check can't detect whether the data from the metric is available or the necessary tags are present."*</sub>
+> <sub>**Sources:** [Best practice examples: from Management Zones to Segments (DT docs)](https://docs.dynatrace.com/latest/best-practices/foundations/upgrade-guide-segments), [Segments (DT docs)](https://docs.dynatrace.com/latest/administer/segments), [Monaco configuration type fields (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/configuration/yaml-configuration-saas-type-fields) — *"the segment type is supported"* (Monaco CLI 2.19.0+), [dynatrace_segment (Dynatrace Terraform provider)](https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs/resources/segment), [Upgrade metric alerting (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/metric-alerting) — *"Only metric selectors are available to transform."*, *"the check can't detect whether the data from the metric is available or the necessary tags are present."*</sub>
 
 ---
 
@@ -173,7 +173,7 @@ Reach for a type-specific include only when a dimension genuinely differs by dat
 
 > **Classic entity includes are a backward-compatibility path, not the default.** Dynatrace states that entity relationships in segments "are only supported for backward compatibility with classic entities." The includes page describes them for higher-cardinality classic entities (Kubernetes workloads filtered by their related clusters, for example), but the later Services and Smartscape tutorial says *"Do not use legacy dt.entity.* attributes in include blocks in your segments."* A migration should not build on them. For services in particular, §8 has the documented replacement.
 
-> <sub>**Sources:** [Segment limits (DT docs)](https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits) — *"15,000 values in the variable dropdown (5 MB byte cap also applies)"*, [Include data in segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-includes) — verbatim: entity relationships in segments *"are only supported for backward compatibility with classic entities"*, [Filter Smartscape nodes with segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/getting-started/segments-getting-started-filter-smartscape-nodes) — the `Data (all types)` include block is the recommended form, [Use segments to scope Services and Smartscape apps (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/segment-services) — as quoted.</sub>
+> <sub>**Sources:** [Segment limits (DT docs)](https://docs.dynatrace.com/latest/administer/segments/reference/segments-reference-limits) — *"15,000 values in the variable dropdown (5 MB byte cap also applies)"*, [Include data in segments (DT docs)](https://docs.dynatrace.com/latest/administer/segments/concepts/segments-concepts-includes) — verbatim: entity relationships in segments *"are only supported for backward compatibility with classic entities"*, [Filter Smartscape nodes with segments (DT docs)](https://docs.dynatrace.com/latest/administer/segments/getting-started/segments-getting-started-filter-smartscape-nodes) — the `Data (all types)` include block is the recommended form, [Use segments to scope Services and Smartscape apps (DT docs)](https://docs.dynatrace.com/latest/observe/services/use-cases/segment-services) — as quoted.</sub>
 
 ---
 
@@ -195,7 +195,7 @@ Dynatrace documents a set of fully supported upgrade scenarios, organized by **h
 
 The guide describes these as its *"fully supported scenarios"* — its stated purpose is *"sharing best practices for fully supported scenarios."* Treat them as the supported set today, not an exhaustive account of every MZ shape.
 
-> <sub>**Sources:** [Best practice examples: from Management Zones to Segments (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/upgrade-guide-segments).</sub>
+> <sub>**Sources:** [Best practice examples: from Management Zones to Segments (DT docs)](https://docs.dynatrace.com/latest/best-practices/foundations/upgrade-guide-segments).</sub>
 
 ### 4.1 Auto-tagging on process, host, or service names
 
@@ -207,7 +207,7 @@ This is the single most common scenario and also the one that requires the most 
 
 > **Watch the derived-data caveat.** Derived data — service metrics, Davis events and problems — carries primary Grail fields, the special fields (`dt.security_context`, `dt.cost.costcenter`, `dt.cost.product`) and `primary_tags.*`. Standard tags and signal-local attributes do **not** carry through. The `primary_tags.` prefix is therefore what decides whether a converted tag also works on metric-based dashboards. See §5.2.
 
-> <sub>**Sources:** [Primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags) — standard tags: *"Dynatrace doesn't automatically enrich them on raw telemetry signals."*</sub>
+> <sub>**Sources:** [Primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/primary-tags) — standard tags: *"Dynatrace doesn't automatically enrich them on raw telemetry signals."*</sub>
 
 ### 4.2 Host group membership
 
@@ -250,11 +250,11 @@ If your host groups are *not* systematically named, this scenario is unavailable
 
 **The move:** Kubernetes signals are automatically enriched with cluster and namespace information — no additional tagging. Build the variable from the namespace entity and filter on the enrichment fields.
 
-That is enough for simple setups. For production the guide recommends a richer baseline: *"For most production environments, use Namespace annotations and labels as the baseline."* Map the namespace labels or annotations your teams already maintain through Kubernetes telemetry enrichment, and filter segments on those ([upgrade guide (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/upgrade-guide-segments)).
+That is enough for simple setups. For production the guide recommends a richer baseline: *"For most production environments, use Namespace annotations and labels as the baseline."* Map the namespace labels or annotations your teams already maintain through Kubernetes telemetry enrichment, and filter segments on those ([upgrade guide (DT docs)](https://docs.dynatrace.com/latest/best-practices/foundations/upgrade-guide-segments)).
 
 > **Version gate.** The Kubernetes enrichment page is labelled *"Dynatrace Operator version 1.10+"*, *"OneAgent version 1.333+"* and *"ActiveGate version 1.343+"*; annotations on the workload object itself (`Deployment`, `StatefulSet`, `DaemonSet`) additionally carry *"Dynatrace Operator version 1.11+"* and *"ActiveGate version 1.347+"*. A rule that writes to the **Primary tag** target needs more: *"The Primary tag target requires Dynatrace Operator version 1.10+ (1.11+ for workload and pod rule types), Dynatrace version 1.348+ , and ActiveGate version 1.345+ . In earlier versions, a rule can't write primary tags, so no primary_tags.<key> field appears on your telemetry."* Operators, OneAgents and ActiveGates are upgraded cluster by cluster, so verify the versions in each cluster before relying on primary tags there. Until they are in place, the built-in `k8s.cluster.name` and `k8s.namespace.name` fields remain the working path, and namespace-level annotations are the level to use where workload-level ones are not yet supported.
 >
-> <sub>**Sources:** [Enrich Kubernetes telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-k8s) — version labels as quoted; *"Annotations on the workload object itself"* apply *"to every pod created by that workload."*</sub>
+> <sub>**Sources:** [Enrich Kubernetes telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-k8s) — version labels as quoted; *"Annotations on the workload object itself"* apply *"to every pod created by that workload."*</sub>
 
 ```dql
 // Segment variable definition — Kubernetes namespaces.
@@ -272,7 +272,7 @@ For the filter conditions themselves, the Primary Grail Fields are `k8s.cluster.
 > - OneAgent-based enrichment needs the **Cloud Native Full Stack** or **Application Monitoring** deployment mode; Classic Full Stack is not supported.
 > - The cost-allocation page says **pod** annotations don't reach Kubernetes metrics, events, Smartscape entities or Prometheus metrics, while the Kubernetes page ticks a combined pod/workload/namespace column. Until the pages agree, set any tag that must scope K8s metrics with a central rule or at namespace level.
 >
-> <sub>**Sources:** [Enrich Kubernetes telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-k8s) — *"consistently across logs, metrics, spans, events, and Smartscape entities"*; *"OneAgent-based enrichment requires the Cloud Native Full Stack or Application Monitoring deployment mode. Classic Full Stack is not supported."*, [Configure cost allocation (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-cost-allocation) — *"Pod annotations don't enrich Kubernetes metrics, events, Smartscape entities, or Prometheus metrics."*</sub>
+> <sub>**Sources:** [Enrich Kubernetes telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-k8s) — *"consistently across logs, metrics, spans, events, and Smartscape entities"*; *"OneAgent-based enrichment requires the Cloud Native Full Stack or Application Monitoring deployment mode. Classic Full Stack is not supported."*, [Configure cost allocation (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-cost-allocation) — *"Pod annotations don't enrich Kubernetes metrics, events, Smartscape entities, or Prometheus metrics."*</sub>
 
 ### 4.5 Host tags and properties
 
@@ -282,7 +282,7 @@ For the filter conditions themselves, the Primary Grail Fields are `k8s.cluster.
 
 A plain host tag does not reach signals (logs, spans, metrics, problems) either. The primary Grail fields and tags page classes tags *"defined at the host or process level"* as standard tags: *"These tags are available only on the respective Smartscape node. Dynatrace doesn't automatically enrich them on raw telemetry signals."* Re-set the value with a `primary_tags.` prefix (`--set-host-tag="primary_tags.app=checkout"`, §4.1) and filter on `primary_tags.app` in a `Data (all types)` include. The upgrade guide's host-tag procedure says the key-value lands *"on every signal as a field value combination"*; the reference page says the opposite for unprefixed tags, so check a log record from a tagged host before relying on an unprefixed key.
 
-> <sub>**Sources:** [Primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags) — as quoted, [Best practice examples: from Management Zones to Segments (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/upgrade-guide-segments) — *"the tag is visible on the host level with the [Environment] prefix"*.</sub>
+> <sub>**Sources:** [Primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/primary-tags) — as quoted, [Best practice examples: from Management Zones to Segments (DT docs)](https://docs.dynatrace.com/latest/best-practices/foundations/upgrade-guide-segments) — *"the tag is visible on the host level with the [Environment] prefix"*.</sub>
 
 ```dql
 // Segment variable definition — distinct values of a primary tag.
@@ -334,7 +334,7 @@ Two consequences worth accepting up front:
 
 > **They are not interchangeable.** `DT_TAGS` and `OTEL_RESOURCE_ATTRIBUTES` look similar but separate their key-value pairs differently. The OneAgent enrichment page's `DT_TAGS` example is **space**-separated — `DT_TAGS="primary_tags.environment=production primary_tags.team=bravo"` — while the OpenTelemetry enrichment page's `OTEL_RESOURCE_ATTRIBUTES` example is **comma**-separated — `primary_tags.team=alpha,primary_tags.app=myapp`. Both use `=` between key and value. (The upgrade guide describes the difference as *"a colon instead of a space as a separator"*; follow the two enrichment pages' examples.) Setting one and assuming the other is covered is a reliable way to produce a segment that half-works.
 
-> <sub>**Sources:** [Best practice examples: from Management Zones to Segments (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/upgrade-guide-segments) — for non-auto-tagging zones, a new tag *"with the value set to the name of the management zone"*; extensions: *"you can configure the enrichment attributes Security context, Product, and Cost center for every extension configuration"*, [Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent) — `DT_TAGS` example, [Enrich OpenTelemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-otel) — `OTEL_RESOURCE_ATTRIBUTES` example, [Segment data by Kubernetes clusters (DT docs)](https://docs.dynatrace.com/docs/manage/segments/use-cases/segments-use-cases-kubernetes-clusters).</sub>
+> <sub>**Sources:** [Best practice examples: from Management Zones to Segments (DT docs)](https://docs.dynatrace.com/latest/best-practices/foundations/upgrade-guide-segments) — for non-auto-tagging zones, a new tag *"with the value set to the name of the management zone"*; extensions: *"you can configure the enrichment attributes Security context, Product, and Cost center for every extension configuration"*, [Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent) — `DT_TAGS` example, [Enrich OpenTelemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-otel) — `OTEL_RESOURCE_ATTRIBUTES` example, [Segment data by Kubernetes clusters (DT docs)](https://docs.dynatrace.com/latest/administer/segments/use-cases/segments-use-cases-kubernetes-clusters).</sub>
 
 ### 4.9 Shortcut: reuse `dt.security_context` as a segment dimension
 
@@ -400,9 +400,9 @@ A segment built on a standard tag may filter Smartscape-based views correctly an
 > **The upgrade guide is narrower than the reference page.** The Management Zones → Segments guide still says *"Currently, only keys will be carried over to derived data: dt.security_context, dt.cost.costcenter, and dt.cost.product."* The primary Grail fields and tags page says derived signals carry *"the same tags"*, and the OpenTelemetry enrichment page says the same for spans → service metrics. On the validation tenant on 10/06/2026, `timeseries sum(dt.service.request.count)` split cleanly by `dt.security_context`, `dt.host_group.id` and two different `primary_tags.*` keys. Read the guide's sentence as true of **non-primary** tags. FAQ-26 §4 carries the full reach-by-kind matrix.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags) — *"Dynatrace enriches all derived signals (service metrics, Davis events, and problems) with the same tags."*</sub>
-> - <sub>[Enrich OpenTelemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-otel) — *"Dynatrace automatically propagates the dt.security_context value, along with other primary Grail fields and tags carried on the resource, from spans to the corresponding service metrics."*; non-convention attributes *"aren't automatically propagated across signal types or to Davis events and problems."*</sub>
-> - <sub>[Best practice examples: from Management Zones to Segments (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/upgrade-guide-segments) — *"Derived data such as service metrics, which are calculated based on span data, don't get every key-value that you add on the OneAgent side as a dimension."*</sub>
+> - <sub>[Primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/primary-tags) — *"Dynatrace enriches all derived signals (service metrics, Davis events, and problems) with the same tags."*</sub>
+> - <sub>[Enrich OpenTelemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-otel) — *"Dynatrace automatically propagates the dt.security_context value, along with other primary Grail fields and tags carried on the resource, from spans to the corresponding service metrics."*; non-convention attributes *"aren't automatically propagated across signal types or to Davis events and problems."*</sub>
+> - <sub>[Best practice examples: from Management Zones to Segments (DT docs)](https://docs.dynatrace.com/latest/best-practices/foundations/upgrade-guide-segments) — *"Derived data such as service metrics, which are calculated based on span data, don't get every key-value that you add on the OneAgent side as a dimension."*</sub>
 > - <sub>**Derived:** "true of non-primary tags" reconciles the guide with the two reference pages; the primary-tag half was checked on `dt.service.request.count`, validation tenant, 10/06/2026.</sub>
 
 ### 5.3 Entity properties other than `entity.name` are equals-only
@@ -434,7 +434,7 @@ Entity includes alone do **not** filter the problem feed. To scope problems, the
 
 If the Management Zone was used to give a team a filtered problem view — a very common use — this is the include that does the work. ORGNZ-10 §12 has the full include shape and a worked example.
 
-> <sub>**Sources:** [Segment limits (DT docs)](https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits) — classic entities: *"starts-with, contains, and ends-with are not supported"*, *"The only exception is entity.name, which supports starts-with"*, *"Other properties only support equals"*, *"Only selected properties (suggested in the filter field) are allowed"*, *"These limits don't apply to Smartscape on Grail."*, [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"This is because matchesValue used in DQL queries, performs better when word separators are present."*, [Best practice examples: from Management Zones to Segments (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/upgrade-guide-segments), [Problems app (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app).</sub>
+> <sub>**Sources:** [Segment limits (DT docs)](https://docs.dynatrace.com/latest/administer/segments/reference/segments-reference-limits) — classic entities: *"starts-with, contains, and ends-with are not supported"*, *"The only exception is entity.name, which supports starts-with"*, *"Other properties only support equals"*, *"Only selected properties (suggested in the filter field) are allowed"*, *"These limits don't apply to Smartscape on Grail."*, [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"This is because matchesValue used in DQL queries, performs better when word separators are present."*, [Best practice examples: from Management Zones to Segments (DT docs)](https://docs.dynatrace.com/latest/best-practices/foundations/upgrade-guide-segments), [Problems app (DT docs)](https://docs.dynatrace.com/latest/intelligence/introduction-problems-app).</sub>
 
 ---
 
@@ -565,7 +565,7 @@ Segments and Management Zones coexist, which makes a staged migration practical.
 | Classic apps | Management Zones — segments do not apply |
 | Alerting profiles | Management Zones, for as long as you keep the profiles. Segment support for alerting profiles is **not** pending — the exit is a problem-triggered workflow, not a segment |
 
-> <sub>**Sources:** [SaaS 1.348 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"Infrastructure Observability apps support segment filtering by primary Grail fields and tags"* and *"Rollout start: October 12, 2026"*.</sub>
+> <sub>**Sources:** [SaaS 1.348 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-348) — *"Infrastructure Observability apps support segment filtering by primary Grail fields and tags"* and *"Rollout start: October 12, 2026"*.</sub>
 
 > **Corrected 10/14/2026: no classic include for services.** Earlier versions of this section said to keep a hand-built classic-entity include (typically an `application:$app` tag filter) so that the Services app's default Explorer could be filtered. Dynatrace's Services and Smartscape segment tutorial says the opposite: *"Do not use dt.entity.service in your segments. Instead, use dt.smartscape.service."* Legacy `dt.entity.*` attributes *"might incorrectly filter the service list"*, and the segment editor shows a warning on them.
 >
@@ -582,9 +582,9 @@ Segments and Management Zones coexist, which makes a staged migration practical.
 >
 > The tutorial checks the result in **Services > Explorer (Early Access)** and does not mention the default Explorer.
 >
-> **The docs disagree on entity-ID variables.** The general [Variables in segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-variables) page says *"Avoid replicating entity lookups through segment variables filtering on entity IDs."* The services tutorial is newer (published 10/07/2026) and specific to services, and it documents this variable build, so this notebook follows it for services. For other entity types, follow the general advice.
+> **The docs disagree on entity-ID variables.** The general [Variables in segments (DT docs)](https://docs.dynatrace.com/latest/administer/segments/concepts/segments-concepts-variables) page says *"Avoid replicating entity lookups through segment variables filtering on entity IDs."* The services tutorial is newer (published 10/07/2026) and specific to services, and it documents this variable build, so this notebook follows it for services. For other entity types, follow the general advice.
 
-> <sub>**Sources:** [Use segments to scope Services and Smartscape apps (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/segment-services) — published 10/07/2026; all quotes above except the Variables one, [Variables in segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-variables) — *"Avoid replicating entity lookups through segment variables filtering on entity IDs."* **Derived:** the services tutorial is newer and more specific, so it is followed for services; the general advice applies to other entity types.</sub>
+> <sub>**Sources:** [Use segments to scope Services and Smartscape apps (DT docs)](https://docs.dynatrace.com/latest/observe/services/use-cases/segment-services) — published 10/07/2026; all quotes above except the Variables one, [Variables in segments (DT docs)](https://docs.dynatrace.com/latest/administer/segments/concepts/segments-concepts-variables) — *"Avoid replicating entity lookups through segment variables filtering on entity IDs."* **Derived:** the services tutorial is newer and more specific, so it is followed for services; the general advice applies to other entity types.</sub>
 
 The practical consequence: **do not delete the Management Zones when the segments go live.** Keep both running until the classic surfaces that depend on MZs are themselves retired or migrated. MZ2POL-06 covers the parallel-running period, cutover sequencing, and rollback; MZ2POL-07 covers post-cutover validation.
 
@@ -631,7 +631,7 @@ The common team pattern that follows from this: application teams keep their seg
 
 ORGNZ-10 §6 maps these to the default Dynatrace user policies and covers the governance model; ORGNZ-10 §10 covers restricting write scope when segments are managed as code.
 
-> <sub>**Sources:** [Visibility of segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-visibility) — verbatim: any segment can be accessed with `storage:filter-segments:read` regardless of configured visibility, [Dynatrace default policies reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies), [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `storage:filter-segments:delete`: *"Delete own filter-segments in grail"*; `storage:filter-segments:admin`: *"Write and delete all filter-segments in grail"*.</sub>
+> <sub>**Sources:** [Visibility of segments (DT docs)](https://docs.dynatrace.com/latest/administer/segments/concepts/segments-concepts-visibility) — verbatim: any segment can be accessed with `storage:filter-segments:read` regardless of configured visibility, [Dynatrace default policies reference (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/default-policies), [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `storage:filter-segments:delete`: *"Delete own filter-segments in grail"*; `storage:filter-segments:admin`: *"Write and delete all filter-segments in grail"*.</sub>
 
 ---
 
@@ -680,16 +680,16 @@ Continue to **MZ2POL-06: Migration Execution** for the phased rollout, parallel-
 <a id="additional-resources"></a>
 ## Additional Resources
 
-- [Best practice examples: from Management Zones to Segments (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/upgrade-guide-segments)
-- [Segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments)
-- [Segment limits (DT docs)](https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits)
-- [Visibility of segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-visibility)
-- [Include data in segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-includes)
-- [Segment data by Kubernetes clusters (DT docs)](https://docs.dynatrace.com/docs/manage/segments/use-cases/segments-use-cases-kubernetes-clusters)
-- [Filter Smartscape nodes with segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/getting-started/segments-getting-started-filter-smartscape-nodes)
-- [Services app (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/services-app)
-- [Use segments to scope Services and Smartscape apps (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/segment-services)
-- [Dynatrace default policies reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies)
+- [Best practice examples: from Management Zones to Segments (DT docs)](https://docs.dynatrace.com/latest/best-practices/foundations/upgrade-guide-segments)
+- [Segments (DT docs)](https://docs.dynatrace.com/latest/administer/segments)
+- [Segment limits (DT docs)](https://docs.dynatrace.com/latest/administer/segments/reference/segments-reference-limits)
+- [Visibility of segments (DT docs)](https://docs.dynatrace.com/latest/administer/segments/concepts/segments-concepts-visibility)
+- [Include data in segments (DT docs)](https://docs.dynatrace.com/latest/administer/segments/concepts/segments-concepts-includes)
+- [Segment data by Kubernetes clusters (DT docs)](https://docs.dynatrace.com/latest/administer/segments/use-cases/segments-use-cases-kubernetes-clusters)
+- [Filter Smartscape nodes with segments (DT docs)](https://docs.dynatrace.com/latest/administer/segments/getting-started/segments-getting-started-filter-smartscape-nodes)
+- [Services app (DT docs)](https://docs.dynatrace.com/latest/observe/services/services-app)
+- [Use segments to scope Services and Smartscape apps (DT docs)](https://docs.dynatrace.com/latest/observe/services/use-cases/segment-services)
+- [Dynatrace default policies reference (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/default-policies)
 
 ---
 

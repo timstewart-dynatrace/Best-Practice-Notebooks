@@ -1,6 +1,6 @@
 # S2D-03: SPL to DQL Translation
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 3 of 9 | **Created:** January 2026 | **Last Updated:** 12/19/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 3 of 9 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -68,7 +68,7 @@ By the end of this notebook, you will be able to:
 | `head 10` | `limit 10` | Limit results |
 | `eval new=field1+field2` | `fieldsAdd new = field1 + field2` | Calculate fields |
 | `rename old AS new` | `fieldsRename old, alias:new` | Rename fields |
-| `dedup field` | `dedup field` | Keeps one record per value. DQL chooses it at random unless you add `sort:` ([filtering commands (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/filtering-commands): *"by default the sequence of records that are chosen during deduplication is random."*). Splunk returns events in search order, most recent first ([dedup (Splunk docs)](https://help.splunk.com/en/splunk-enterprise/search/spl-search-reference/10.6/search-commands/dedup): *"For historical searches, the most recent events are searched first."*), so use `dedup field, sort:{timestamp desc}` to keep the most recent event. Nulls differ: DQL keeps one record for null values, while Splunk drops them by default ([dedup (Splunk docs)](https://help.splunk.com/en/splunk-enterprise/search/spl-search-reference/10.6/search-commands/dedup): *"Default: false. All events where any of the selected fields are null are dropped."*) |
+| `dedup field` | `dedup field` | Keeps one record per value. DQL chooses it at random unless you add `sort:` ([filtering commands (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/filtering-commands): *"by default the sequence of records that are chosen during deduplication is random."*). Splunk returns events in search order, most recent first ([dedup (Splunk docs)](https://help.splunk.com/en/splunk-enterprise/search/spl-search-reference/10.6/search-commands/dedup): *"For historical searches, the most recent events are searched first."*), so use `dedup field, sort:{timestamp desc}` to keep the most recent event. Nulls differ: DQL keeps one record for null values, while Splunk drops them by default ([dedup (Splunk docs)](https://help.splunk.com/en/splunk-enterprise/search/spl-search-reference/10.6/search-commands/dedup): *"Default: false. All events where any of the selected fields are null are dropped."*) |
 
 ### String Matching
 
@@ -357,9 +357,9 @@ With your queries translated, proceed to **S2D-04: Alert Migration - Anomaly Det
 - [DQL Reference](https://docs.dynatrace.com/docs/shortlink/dql-reference)
 - [DQL Functions](https://docs.dynatrace.com/docs/shortlink/dql-functions)
 - [Log ingest rules (DT docs)](https://docs.dynatrace.com/docs/shortlink/lma-log-ingest-rules)
-- [Log data transformation (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-via-api/lma-log-data-transformation)
-- [DQL extraction and parsing commands (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/extraction-and-parsing-commands)
-- [DQL string functions (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/functions/string-functions)
+- [Log data transformation (DT docs)](https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-logs/lma-log-data-transformation)
+- [DQL extraction and parsing commands (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/extraction-and-parsing-commands)
+- [DQL string functions (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/functions/string-functions)
 - [Use CASE() and TERM() to match phrases (Splunk docs)](https://help.splunk.com/en/splunk-enterprise/search/search-manual/10.6/search-primer/use-case-and-term-to-match-phrases)
 - [Difference between != and NOT (Splunk docs)](https://help.splunk.com/en/splunk-enterprise/search/search-manual/10.6/expressions-and-predicates/difference-between-and-not)
 - [where command (Splunk docs)](https://help.splunk.com/en/splunk-enterprise/search/spl-search-reference/10.6/search-commands/where)

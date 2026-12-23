@@ -1,6 +1,6 @@
 # DASH-06: Variables and Filters
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/19/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -57,11 +57,11 @@ There is no entity-selector type and no time-range variable: the timeframe is th
 
 > **Important:** DQL references the variable's **key**, not its display name. Dynatrace derives the key from the name by replacing every character that is not a letter or a number with `_`. Use the same key in every tile that should respond to the variable.
 
-> <sub>**Sources:** [Dashboard variables (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new/components/dashboard-component-variable) — DQL: *"the value is returned from a query you enter when you define the variable"*; List: *"a comma-separated values (CSV) list of values"*; key: *"Dynatrace derives a key from the name by replacing any character that isn't a letter or a number with `_`."*</sub>
+> <sub>**Sources:** [Dashboard variables (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new/dashboard-component-variable) — DQL: *"the value is returned from a query you enter when you define the variable"*; List: *"a comma-separated values (CSV) list of values"*; key: *"Dynatrace derives a key from the name by replacing any character that isn't a letter or a number with `_`."*</sub>
 
 > **Update (April 2026): Variables can drive dynamic coloring.** Dashboard variables now feed into tile coloring and threshold conditions, not just query filters. A single template can apply different color thresholds per selected environment or team — for example, a stricter "red above 2%" error threshold in prod versus a looser one in dev — by referencing the variable in the tile's color rules. This keeps visual rules in sync with the variable selection instead of hard-coding one threshold for all contexts.
 >
-> <sub>**Sources:** [SaaS 1.336 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-336) — *"you can now use dashboard variables in your coloring and threshold conditions for fully dynamic styling"*; *"Rollout start: April 7, 2026"*.</sub>
+> <sub>**Sources:** [SaaS 1.336 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-336) — *"you can now use dashboard variables in your coloring and threshold conditions for fully dynamic styling"*; *"Rollout start: April 7, 2026"*.</sub>
 
 <a id="entity-selector-variables"></a>
 
@@ -80,7 +80,7 @@ A dropdown of services or hosts is the most common variable. In the Dashboards a
 
 ### Querying Available Entities for Variable Population
 
-The variables page warns that *"The deprecated dt.entity.* fields will eventually be removed."* ([Dashboard variables (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new/components/dashboard-component-variable)). **FAQ-16** walks through moving `dt.entity.*` queries like the one below to Smartscape.
+The variables page warns that *"The deprecated dt.entity.* fields will eventually be removed."* ([Dashboard variables (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new/dashboard-component-variable)). **FAQ-16** walks through moving `dt.entity.*` queries like the one below to Smartscape.
 
 ```dql
 // List all services — useful for populating a service variable
@@ -157,7 +157,7 @@ Once variables are defined on a dashboard, reference them in tile DQL queries us
 
 > **Do not put quotes around the variable.** By default the value is substituted already wrapped in double quotes — *"the variable value is wrapped in doublequote"* characters — so `== $service` is right and `== "$service"` produces `""checkout-service""`, which matches nothing. The variables page documents other substitution strategies for when you need the raw value.
 >
-> <sub>**Sources:** [Dashboard variables (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new/components/dashboard-component-variable)</sub>
+> <sub>**Sources:** [Dashboard variables (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new/dashboard-component-variable)</sub>
 
 ### Patterns for Using Variables in DQL
 
@@ -237,7 +237,7 @@ Filter propagation ensures that when a user selects a variable value, all releva
 
 **Data-point filters.** The Dashboard variables page describes filtering a dashboard from a chart: *"In a DQL tile chart, select a data point."* Then, *"In the menu that opens, in the Filter dashboard by section, select the field you want to filter by."* *"By default, filtering happens in your browser, on query results that are already loaded"*, and *"Aggregated values, for example from count() or avg(), aren't recalculated for the filtered records."* SaaS 1.353 (rollout started 12/14/2026) adds **Server-side filtering** in the variables bar menu: *"To rerun queries with the filters added, turn on server-side filtering."* It is *"turned off each time you open the dashboard."* Verify that it has reached your tenant before you rely on it. If your tenant does not show **Filter dashboard by**, variables remain the way to filter tiles.
 
-> <sub>**Sources:** [Dashboard variables (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new/components/dashboard-component-variable), [SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353).</sub>
+> <sub>**Sources:** [Dashboard variables (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new/dashboard-component-variable), [SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353).</sub>
 
 ### Best Practices for Filter Propagation
 

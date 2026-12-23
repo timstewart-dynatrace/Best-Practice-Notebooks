@@ -1,6 +1,6 @@
 # MZ2POL-09: Migrating Management Zone-Scoped Alerting and Notifications
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 10 of 17 | **Created:** July 2026 | **Last Updated:** 12/09/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 10 of 17 | **Created:** July 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -60,7 +60,7 @@ A workflow trigger cannot. It evaluates the **problem record** — an affected-e
 
 That asymmetry is the single biggest source of surprise in this part of the migration, and §4 is devoted to it.
 
-> <sub>**Sources:** [Segment limits (DT docs)](https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits) — *"Only operators `=`, and `in()` are supported."*; *"You can use wildcards `*` for `starts-with`, `contains`, and `ends-with` matches."* [Event trigger (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger) — *"limited to 1,000 characters across all trigger fields."*</sub>
+> <sub>**Sources:** [Segment limits (DT docs)](https://docs.dynatrace.com/latest/administer/segments/reference/segments-reference-limits) — *"Only operators `=`, and `in()` are supported."*; *"You can use wildcards `*` for `starts-with`, `contains`, and `ends-with` matches."* [Event trigger (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger) — *"limited to 1,000 characters across all trigger fields."*</sub>
 
 <a id="what-replaces-a-profile"></a>
 ## 2. What Actually Replaces an Alerting Profile
@@ -75,9 +75,9 @@ Segments touch alerting in exactly one documented place: **scoping an anomaly de
 
 > **Where anomaly detectors are created (SaaS 1.344).** *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings. Because Anomaly Detection is deprecated, we highly recommend that you use Settings to access your existing configurations and create new ones."* SaaS 1.344 rolls out to tenants in stages — check your tenant's version before following either path. On earlier versions the **Anomaly Detection** app is where custom alerts are created, and the *Set scope* path above is in that app.
 
-> <sub>**Sources:** [Anomaly Detection (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app) — *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings."*</sub>
+> <sub>**Sources:** [Anomaly Detection (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app) — *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings."*</sub>
 
-> **Where the misconception came from.** The claim traces to a Dynatrace community forum answer rather than to documentation, and it propagated into this series: MZ2POL-01, -03, -05, -06, and -99 all carried some version of "alerting profiles → Segments (upcoming)" until July 2026. Independent corroboration that it was never the direction: Dynatrace's current [alerting and notifications hub](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications) links to problem triggers, Davis event triggers, the Anomaly Detection app, and workflow connectors — and does not link to alerting profiles at all.
+> **Where the misconception came from.** The claim traces to a Dynatrace community forum answer rather than to documentation, and it propagated into this series: MZ2POL-01, -03, -05, -06, and -99 all carried some version of "alerting profiles → Segments (upcoming)" until July 2026. Independent corroboration that it was never the direction: Dynatrace's current [alerting and notifications hub](https://docs.dynatrace.com/latest/operate/alerting-and-notifications-overview) links to problem triggers, Davis event triggers, the Anomaly Detection app, and workflow connectors — and does not link to alerting profiles at all.
 
 ### It is a problem-triggered workflow
 
@@ -105,7 +105,7 @@ Neither alerting profiles nor classic problem notifications are deprecated. Both
 
 The forcing function is not deprecation — it is **the Management Zone itself**. A profile scoped by an MZ is only as durable as that MZ. Profiles scoped purely by severity rules and tags are unaffected by this migration and can be left alone.
 
-> <sub>**Sources:** [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — where filtering goes in a workflow, and that alerting profiles and problem notifications *"continue to work and are not being removed on a published schedule, but they'll not receive new capabilities."* [Event trigger (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger) — trigger filter surface and DQL-matcher scope. [Alerting profiles (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications-classic/alerting-profiles) — Dynatrace Classic status. [Use segments in anomaly detection (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/use-segments-anomaly-detection) — the detector-scoping exception.</sub>
+> <sub>**Sources:** [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — where filtering goes in a workflow, and that alerting profiles and problem notifications *"continue to work and are not being removed on a published schedule, but they'll not receive new capabilities."* [Event trigger (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger) — trigger filter surface and DQL-matcher scope. [Alerting profiles (DT docs)](https://docs.dynatrace.com/classic/operate/alerting-profiles) — Dynatrace Classic status. [Use segments in anomaly detection (DT docs)](https://docs.dynatrace.com/latest/intelligence/use-segments-anomaly-detection) — the detector-scoping exception.</sub>
 
 <a id="inventory"></a>
 ## 3. Inventory Before You Start
@@ -165,7 +165,7 @@ Measure on the problems themselves, not on entities. Entity-side tags tell you n
 
 Replace `team` / `Team:` with whichever key carries your routing dimension.
 
-> <sub>**Sources:** [Differences between classic auto-tagging and primary Grail tags (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/tags-difference-classic) — *"Route alerts on the primary fields and tags carried by the alert events themselves."*; *"Auto-tagging rules have no effect on Smartscape on Grail and are not used in any Latest Dynatrace app."* [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — *"Primary Grail fields and tags ( `primary_tags.*` ), `dt.security_context`, and the Cost Allocation fields are automatically propagated from the alerting events into the problem record."* [Event trigger (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger) — the *Affected entities* tag-filter modes.</sub>
+> <sub>**Sources:** [Differences between classic auto-tagging and primary Grail tags (DT docs)](https://docs.dynatrace.com/latest/best-practices/foundations/tags-difference-classic) — *"Route alerts on the primary fields and tags carried by the alert events themselves."*; *"Auto-tagging rules have no effect on Smartscape on Grail and are not used in any Latest Dynatrace app."* [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — *"Primary Grail fields and tags ( `primary_tags.*` ), `dt.security_context`, and the Cost Allocation fields are automatically propagated from the alerting events into the problem record."* [Event trigger (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger) — the *Affected entities* tag-filter modes.</sub>
 
 ```dql
 // Routing-tag coverage on PROBLEM RECORDS: the classic tag vs the primary tag that replaces it.
@@ -201,7 +201,7 @@ fetch dt.davis.problems, from:-7d
 
 > ⚠️ **On a problem record these fields are arrays, and `==` silently matches nothing.** The upgrade guide: *"Values accumulate across every event grouped under the problem."* On the validation tenant over 7 days, `k8s.namespace.name == "otel-demo"` matched **0** problems while `matchesValue(k8s.namespace.name, "otel-demo")` and `in("otel-demo", k8s.namespace.name)` each matched **1,202** — with no notification on the `==` form (10/13/2026). Write the trigger's custom filter as `matchesValue(primary_tags.team, "checkout")`, and confirm it with *Query past events* before saving.
 
-> <sub>**Sources:** [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — *"Values accumulate across every event grouped under the problem."* Counts executed against the validation tenant, 10/13/2026.</sub>
+> <sub>**Sources:** [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — *"Values accumulate across every event grouped under the problem."* Counts executed against the validation tenant, 10/13/2026.</sub>
 
 ### New values reach new problems only
 
@@ -231,7 +231,7 @@ All of these compile into one matching expression, *"limited to 1,000 characters
 
 > **SaaS 1.348 (rollout start 10/12/2026, staged tenant rollout):** *"Davis events and problems no longer default `event.severity` to `3`."* A severity filter carried over from a profile that never set severity explicitly may stop matching once 1.348 reaches your tenant. The release note's action plan: *"If it was relying on the default, change the filter to Any severity so the workflow continues to fire after the upgrade."* For each converted trigger, decide whether its severity filter is intentional. Until 1.348 arrives, the current defaulting still applies — verify your tenant's version.
 
-> <sub>**Sources:** [Event trigger (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger) — the problem-state options; *"When enabled, the trigger starts only after Dynatrace Intelligence has completed root cause analysis for the problem."*; *"limited to 1,000 characters across all trigger fields."* [SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"Davis events and problems no longer default `event.severity` to `3`."*</sub>
+> <sub>**Sources:** [Event trigger (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger) — the problem-state options; *"When enabled, the trigger starts only after Dynatrace Intelligence has completed root cause analysis for the problem."*; *"limited to 1,000 characters across all trigger fields."* [SaaS 1.348 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-348) — *"Davis events and problems no longer default `event.severity` to `3`."*</sub>
 
 ### Granularity: one simple workflow per destination
 
@@ -241,7 +241,7 @@ All of these compile into one matching expression, *"limited to 1,000 characters
 | **One simple workflow per team/channel** | = destination count | ✅ Recommended |
 | One workflow branching to all teams | 1 | ❌ Single point of failure; multi-step billing; hard to review |
 
-A **simple** workflow — one trigger, one notification action — avoids the workflow-hour consumption that multi-step workflows incur. That one action can be an HTTP Request: the [simple workflow page (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/simple-workflow) says *"A simple workflow is limited to only one task"* and *"You can use all available actions to create a simple workflow except Run JavaScript"* (or Run workflow); its comparison table also excludes Approval Request. A second task, branching logic, or one of those three actions moves it into the billed category. ALERT-03 covers that boundary; re-verify the current billing rule against your contract before committing to a fleet size.
+A **simple** workflow — one trigger, one notification action — avoids the workflow-hour consumption that multi-step workflows incur. That one action can be an HTTP Request: the [simple workflow page (DT docs)](https://docs.dynatrace.com/latest/operate/build/simple-workflow) says *"A simple workflow is limited to only one task"* and *"You can use all available actions to create a simple workflow except Run JavaScript"* (or Run workflow); its comparison table also excludes Approval Request. A second task, branching logic, or one of those three actions moves it into the billed category. ALERT-03 covers that boundary; re-verify the current billing rule against your contract before committing to a fleet size.
 
 ### Do not route on the management-zone payload field
 
@@ -302,7 +302,7 @@ Documented connector mapping:
 
 **Trello, VictorOps, and xMatters have no dedicated connector** — the guide: *"No dedicated connector. Use HTTP Request."*
 
-**Opsgenie moves to the Jira Service Management connector.** Atlassian is retiring Opsgenie in favour of Jira Service Management (JSM), and Dynatrace ships a [Jira Service Management Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/jira-service-management) (SaaS 1.349, rollout from 10/27/2026): *"The Jira Service Management Connector integrates Workflows with Jira Service Management (JSM) to automate the creation, enrichment, acknowledgment, and closing of alerts."* The [alert-notification upgrade guide (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) now agrees: *"Opsgenie is being retired by Atlassian and replaced by Jira Service Management (JSM). Use Jira Service Management Connector or HTTP Request."*
+**Opsgenie moves to the Jira Service Management connector.** Atlassian is retiring Opsgenie in favour of Jira Service Management (JSM), and Dynatrace ships a [Jira Service Management Connector (DT docs)](https://docs.dynatrace.com/latest/operate/jira-service-management) (SaaS 1.349, rollout from 10/27/2026): *"The Jira Service Management Connector integrates Workflows with Jira Service Management (JSM) to automate the creation, enrichment, acknowledgment, and closing of alerts."* The [alert-notification upgrade guide (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification) now agrees: *"Opsgenie is being retired by Atlassian and replaced by Jira Service Management (JSM). Use Jira Service Management Connector or HTTP Request."*
 
 Each of the three becomes an HTTP-action rebuild: reconstruct the payload against the destination's current API, store credentials in the vault, and keep it to that single HTTP Request task if it should stay a simple workflow — a second task (a Run JavaScript step to build the payload, say) moves it into the billed category.
 
@@ -314,7 +314,7 @@ Some people were added to an MZ-scoped email profile purely for awareness, not a
 
 > **Problems app personal notifications — deprecated from SaaS 1.347.** SaaS 1.347 (staged tenant rollout from 09/16/2026) deprecates them: *"Personal problem notifications in Problems, are deprecated. You can no longer create new ones, and existing notifications continue to work but prompt you to turn them off. The recommended alternative is Workflows."* Verify your tenant's version. Before 1.347 reaches your tenant, a personal subscription still works for an awareness-only recipient; after it, that recipient needs a simple email workflow of their own. Either way, do not plan an MZ migration around **new** personal subscriptions. (The Problems app page still describes the feature without a deprecation note — the release note is the newer source.)
 
-> <sub>**Sources:** [Event trigger (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger) — the Minimum duration and active/closed-phase quotes; [Problems app (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app) — *"The email notification is directly triggered within OpenPipeline, meaning only simple filters can be applied."* [SaaS 1.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-347) — *"For each personal problem notification you rely on, build a simple workflow in Workflows that sends you email alerts for problems, then turn off the corresponding personal problem notification in Problems."* [SaaS 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349) — *"Rollout start: October 27, 2026"*.</sub>
+> <sub>**Sources:** [Event trigger (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger) — the Minimum duration and active/closed-phase quotes; [Problems app (DT docs)](https://docs.dynatrace.com/latest/intelligence/introduction-problems-app) — *"The email notification is directly triggered within OpenPipeline, meaning only simple filters can be applied."* [SaaS 1.347 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-347) — *"For each personal problem notification you rely on, build a simple workflow in Workflows that sends you email alerts for problems, then turn off the corresponding personal problem notification in Problems."* [SaaS 1.349 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-349) — *"Rollout start: October 27, 2026"*.</sub>
 
 <a id="visibility"></a>
 ## 7. Problem Visibility Is a Separate Axis
@@ -350,7 +350,7 @@ Problem records hold `dt.security_context` as an array (every problem record tha
 
 This is the same field the access-control half of the migration uses, which is convenient: MZ2POL-02 and MZ2POL-04 already establish it. If those notebooks' work is done, visibility is largely already handled — verify rather than rebuild.
 
-> <sub>**Sources:** [Problems app (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app) — the array-filtering constraint. [SaaS 1.333 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-333) — `dt.security_context` propagation onto alerting events. [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"Using `=`, `STARTSWITH` or `IN` when the field holds an array will always return `false`."*</sub>
+> <sub>**Sources:** [Problems app (DT docs)](https://docs.dynatrace.com/latest/intelligence/introduction-problems-app) — the array-filtering constraint. [SaaS 1.333 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-333) — `dt.security_context` propagation onto alerting events. [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"Using `=`, `STARTSWITH` or `IN` when the field holds an array will always return `false`."*</sub>
 
 <a id="cutover"></a>
 ## 8. Cutover Sequencing and the Deletion Test
@@ -559,16 +559,16 @@ A coverage figure this low is also worth a second look before you treat it as pu
 
 ## Additional Resources
 
-- [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — the authoritative old→new mapping: where filtering goes, the connector table, and delay as a workflow-trigger capability
-- [Event trigger (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger) — problem-trigger filter surface and DQL-matcher scope
-- [Alerting and notifications (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications) — the current Gen3 hub
-- [Alerting profiles (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications-classic/alerting-profiles) — Dynatrace Classic status
-- [Problem notifications (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications-classic/problem-notifications) — classic notification status
-- [Problems app (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app) — array-filtering constraint; personal email subscription (deprecated from SaaS 1.347)
-- [SaaS 1.347 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-347) — Problems-app personal notifications deprecated; migrate to Workflows
-- [SaaS 1.348 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — `event.severity` no longer defaulted to `3`
-- [Use segments in anomaly detection (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/use-segments-anomaly-detection) — the one documented segment/alerting intersection
-- [SaaS 1.333 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-333) — `dt.security_context` propagation onto alerting events
+- [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — the authoritative old→new mapping: where filtering goes, the connector table, and delay as a workflow-trigger capability
+- [Event trigger (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger) — problem-trigger filter surface and DQL-matcher scope
+- [Alerting and notifications (DT docs)](https://docs.dynatrace.com/latest/operate/alerting-and-notifications-overview) — the current Gen3 hub
+- [Alerting profiles (DT docs)](https://docs.dynatrace.com/classic/operate/alerting-profiles) — Dynatrace Classic status
+- [Problem notifications (DT docs)](https://docs.dynatrace.com/classic/operate/problem-notifications) — classic notification status
+- [Problems app (DT docs)](https://docs.dynatrace.com/latest/intelligence/introduction-problems-app) — array-filtering constraint; personal email subscription (deprecated from SaaS 1.347)
+- [SaaS 1.347 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-347) — Problems-app personal notifications deprecated; migrate to Workflows
+- [SaaS 1.348 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-348) — `event.severity` no longer defaulted to `3`
+- [Use segments in anomaly detection (DT docs)](https://docs.dynatrace.com/latest/intelligence/use-segments-anomaly-detection) — the one documented segment/alerting intersection
+- [SaaS 1.333 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-333) — `dt.security_context` propagation onto alerting events
 
 ---
 

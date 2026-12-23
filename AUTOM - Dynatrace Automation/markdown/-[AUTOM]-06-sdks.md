@@ -1,6 +1,6 @@
 # AUTOM-06: Dynatrace SDKs
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 6 of 9 | **Created:** January 2026 | **Last Updated:** 12/19/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 6 of 9 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 Dynatrace publishes official TypeScript SDK clients (`@dynatrace-sdk/*`) for programmatic access to the platform, auto-generated from OpenAPI specifications. There is no official Python SDK package — Python automation calls the REST APIs directly.
 
@@ -71,7 +71,7 @@ By the end of this notebook, you will:
 | **`eventsClient`** (`client-classic-environment-v2`) | Create (ingest) events. To query events, run DQL (`fetch events`) through `queryExecutionClient`: `getEvents` calls `GET /events`, deprecated in Dynatrace API 1.349 |
 | **`logsClient`** (`client-classic-environment-v2`) | Ingest logs (`storeLog`). To query logs, run DQL (`fetch logs`) through `queryExecutionClient`: the Logs v2 `search`, `export` and `aggregate` endpoints *"are deprecated and will be removed by the end of 2027"* ([Logs API v2 (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/logs)) |
 
-Names are the exports of `@dynatrace-sdk/client-query` 1.29.0 and `@dynatrace-sdk/client-classic-environment-v2` 11.0.0, checked 12/05/2026 ([client-query reference (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-query/), [client-classic-environment-v2 reference (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/)); a list call returns `nextPageKey` for the caller to follow. The API 1.349 changelog lists *"GET /events Deprecated"* ([Dynatrace API changelog 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-349), rollout from 10/27/2026), and `client-classic-environment-v2` 11.0.0 marks `getEvents` *"This endpoint is deprecated. Use the Grail Query API instead."*
+Names are the exports of `@dynatrace-sdk/client-query` 1.29.0 and `@dynatrace-sdk/client-classic-environment-v2` 11.0.0, checked 12/05/2026 ([client-query reference (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-query/), [client-classic-environment-v2 reference (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/)); a list call returns `nextPageKey` for the caller to follow. The API 1.349 changelog lists *"GET /events Deprecated"* ([Dynatrace API changelog 1.349 (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-349), rollout from 10/27/2026), and `client-classic-environment-v2` 11.0.0 marks `getEvents` *"This endpoint is deprecated. Use the Grail Query API instead."*
 
 ---
 
@@ -84,7 +84,7 @@ npm install @dynatrace-sdk/client-query
 npm install @dynatrace-sdk/client-classic-environment-v2
 ```
 
-(`@dynatrace-sdk/client-core` and `@dynatrace-sdk/client-settings-v2` are not published on npm; Settings 2.0 objects are reached through `client-classic-environment-v2`.) Inside a Dynatrace app, the platform Settings API has its own client: *"Building a Dynatrace app? Use the @dynatrace-sdk/client-settings SDK client instead of calling this API directly"* ([Settings API (platform) (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-settings-v1)).
+(`@dynatrace-sdk/client-core` and `@dynatrace-sdk/client-settings-v2` are not published on npm; Settings 2.0 objects are reached through `client-classic-environment-v2`.) Inside a Dynatrace app, the platform Settings API has its own client: *"Building a Dynatrace app? Use the @dynatrace-sdk/client-settings SDK client instead of calling this API directly"* ([Settings API (platform) (DT docs)](https://docs.dynatrace.com/latest/reference/platform-services/platform-settings-v1)).
 
 ### Configuration
 
@@ -269,7 +269,7 @@ def get_all_hosts() -> list[dict]:
     return run_query('smartscapeNodes "HOST", from:-7d | fields id, name | sort name asc')
 ```
 
-> <sub>**Sources:** [platform tokens (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens), [custom alerts via API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/set-up-anomaly-detectors-via-api) — *"An example Settings 2.0 endpoint URL can be seen below"*, [query:execute (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-storage-query-v1/query-execute-post), [query:poll (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-storage-query-v1/query-poll-get). [Smartscape on Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/smartscape-on-grail) — *"To query Smartscape on Grail, you need the storage:smartscape:read permission."*</sub>
+> <sub>**Sources:** [platform tokens (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens), [custom alerts via API (DT docs)](https://docs.dynatrace.com/latest/intelligence/set-up-anomaly-detectors-via-api) — *"An example Settings 2.0 endpoint URL can be seen below"*, [query:execute (DT docs)](https://docs.dynatrace.com/latest/reference/storage/platform-storage-query-v1/query-execute-post), [query:poll (DT docs)](https://docs.dynatrace.com/latest/reference/storage/platform-storage-query-v1/query-poll-get). [Smartscape on Grail (DT docs)](https://docs.dynatrace.com/latest/operate/smartscape-on-grail) — *"To query Smartscape on Grail, you need the storage:smartscape:read permission."*</sub>
 
 ---
 
@@ -416,7 +416,7 @@ def generate_host_report() -> pd.DataFrame:
 
 ### Dynatrace MCP Server
 
-The [Dynatrace MCP server (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/dynatrace-mcp) is hosted in your Dynatrace environment and gives AI assistants (MCP clients) a set of Dynatrace tools through the Model Context Protocol. There is nothing to install or run locally.
+The [Dynatrace MCP server (DT docs)](https://docs.dynatrace.com/latest/intelligence/dynatrace-mcp) is hosted in your Dynatrace environment and gives AI assistants (MCP clients) a set of Dynatrace tools through the Model Context Protocol. There is nothing to install or run locally.
 
 ### Connection
 
@@ -490,9 +490,9 @@ The use cases the docs page lists for the hosted server:
 
 - [Dynatrace Developer Portal](https://developer.dynatrace.com/)
 - [TypeScript SDK Documentation](https://developer.dynatrace.com/develop/sdks/)
-- [Settings 2.0 API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings)
-- [API Reference](https://docs.dynatrace.com/docs/dynatrace-api)
-- [MCP Server Documentation](https://docs.dynatrace.com/docs/dynatrace-intelligence/dynatrace-mcp)
+- [Settings 2.0 API (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings)
+- [API Reference](https://docs.dynatrace.com/latest/reference)
+- [MCP Server Documentation](https://docs.dynatrace.com/latest/intelligence/dynatrace-mcp)
 
 ---
 

@@ -1,6 +1,6 @@
 # S2D-02: Locating Logs in Dynatrace
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 2 of 9 | **Created:** January 2026 | **Last Updated:** 12/13/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 2 of 9 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -210,7 +210,7 @@ oneagentctl --get-app-log-content-access
 
 To enable it, run `oneagentctl --set-app-log-content-access=true`. The OneAgent CLI page says: *"Use the --get-app-log-content-access parameter to check whether Log Monitoring is enabled"* and *"Set the --set-app-log-content-access parameter to true or false"*.
 
-> **Note:** Check the host scope as well as the environment scope. The [log ingestion page (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-via-oa) says to *"check if Dynatrace Log Monitoring is enabled at environment or host scope"*. If log monitoring is disabled on the OneAgent, environment-level rules will not apply.
+> **Note:** Check the host scope as well as the environment scope. The [log ingestion page (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/lma-log-ingestion-via-oa) says to *"check if Dynatrace Log Monitoring is enabled at environment or host scope"*. If log monitoring is disabled on the OneAgent, environment-level rules will not apply.
 
 ### Timestamp and Splitting Issues
 
@@ -225,9 +225,9 @@ If logs appear but counts differ or content seems incorrect, you may need [Times
 > **Quiet a warning you have already accepted, and only that one.** A migration surfaces SFM warnings for sources you have investigated and decided to leave as they are. Suppression rules are set through the Settings API with the `builtin:logmonitoring.log-sfm-settings` schema, at tenant, host-group, Kubernetes-cluster or host scope. Keep each rule narrow, for example one event type on one log source, so the same warning still fires elsewhere. Rolling out in **SaaS 1.351** (released with a staged tenant rollout from 11/11/2026): a UI for the same rules under **Settings > Collect and capture > Log monitoring > Configure log module > Advanced settings > SFM Events**. Until it reaches your tenant, the Settings API is the working path.
 >
 > <sub>**Sources:**</sub>
-> - <sub>[SaaS 1.340 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-340)</sub>
-> - <sub>[Monitor log source health with SFM events (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-via-oa/lma-log-agent-sfm) — *"To customize this functionality, update your configuration via the Settings API. Use the builtin:logmonitoring.log-sfm-settings schema ID."*; *"Keep the suppression scope as narrow as needed."*</sub>
-> - <sub>[SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"Rollout start: November 11, 2026"*; *"Manage self-monitoring configuration without working directly with the configuration API."*</sub>
+> - <sub>[SaaS 1.340 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-340)</sub>
+> - <sub>[Monitor log source health with SFM events (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/lma-log-ingestion-via-oa/lma-log-agent-sfm) — *"To customize this functionality, update your configuration via the Settings API. Use the builtin:logmonitoring.log-sfm-settings schema ID."*; *"Keep the suppression scope as narrow as needed."*</sub>
+> - <sub>[SaaS 1.351 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-351) — *"Rollout start: November 11, 2026"*; *"Manage self-monitoring configuration without working directly with the configuration API."*</sub>
 
 ```dql
 // Log-source coverage from the OneAgent log-module self-monitoring events.
@@ -281,8 +281,8 @@ Once you've validated that required logs are available in Dynatrace, proceed to 
 
 - [Log Ingest Rules](https://docs.dynatrace.com/docs/shortlink/lma-log-ingest-rules)
 - [Custom Log Sources](https://docs.dynatrace.com/docs/shortlink/lma-custom-log-source)
-- [OneAgent CLI — log content access (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-configuration-via-command-line-interface#check-if-log-monitoring-is-enabled)
-- [SaaS 1.340 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-340)
+- [OneAgent CLI — log content access (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-configuration-via-command-line-interface#check-if-log-monitoring-is-enabled)
+- [SaaS 1.340 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-340)
 - [Timestamp Configuration](https://docs.dynatrace.com/docs/shortlink/lma-timestamp-configuration)
 
 ---

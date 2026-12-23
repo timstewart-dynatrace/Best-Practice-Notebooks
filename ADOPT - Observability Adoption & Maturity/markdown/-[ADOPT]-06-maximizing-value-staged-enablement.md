@@ -59,7 +59,7 @@ Run the audit before any enablement conversation — most estates find at least 
 
 **Hosts by monitoring mode** — read from the billing usage events, which name the capability each host was charged under. Do not use the classic `monitoringMode` host property for this: it is empty for many hosts. On the validation tenant (10/01/2026), 29 of the 36 hosts billed as Full-Stack had no `monitoringMode` value, so a breakdown by that field hid most of the Full-Stack estate in a null bucket. `smartscapeNodes "HOST"` does not expose a mode field either.
 
-> **SaaS 1.347 — staged tenant rollout from 09/16/2026:** billing usage events are moving their host ID from `dt.entity.host` to `dt.smartscape.host`. Verbatim: *"If you use custom DQL queries that reference entity ID attributes in billing usage events, review and update them to the new Smartscape attribute names."* The query below reads `coalesce(toString(dt.smartscape.host), dt.entity.host)`, so it returns the same hosts before and after the change reaches your tenant (on the validation tenant both fields were written, with identical values, on 10/05/2026). [What's new in SaaS 1.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-347).
+> **SaaS 1.347 — staged tenant rollout from 09/16/2026:** billing usage events are moving their host ID from `dt.entity.host` to `dt.smartscape.host`. Verbatim: *"If you use custom DQL queries that reference entity ID attributes in billing usage events, review and update them to the new Smartscape attribute names."* The query below reads `coalesce(toString(dt.smartscape.host), dt.entity.host)`, so it returns the same hosts before and after the change reaches your tenant (on the validation tenant both fields were written, with identical values, on 10/05/2026). [What's new in SaaS 1.347 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-347).
 
 ```dql
 // Wave 0 — hosts by the capability they were billed under (DPS), last 24 hours.
@@ -98,7 +98,7 @@ timeseries {
 }, from:now()@d - 7d, to:now()@d, interval:24h
 ```
 
-**Deep-monitoring exceptions** are configuration, not telemetry: review **Settings → Process and contextualize → Process groups → Process group monitoring** ([Process group monitoring (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/process-groups/configuration/pg-monitoring): *"Go to Settings > Process and contextualize > Process groups > Process group monitoring."*) for rules that switch off service/code-level monitoring — a Full-Stack host whose main workload is excluded delivers Infrastructure value at Full-Stack cost (FAQ-12 gotcha #1). Record all four measurements as the Wave-0 baseline; every value gate re-runs them.
+**Deep-monitoring exceptions** are configuration, not telemetry: review **Settings → Process and contextualize → Process groups → Process group monitoring** ([Process group monitoring (DT docs)](https://docs.dynatrace.com/latest/observe/infrastructure-and-operations/processes/process-deep-monitoring): *"Go to Settings > Process and contextualize > Process groups > Process group monitoring."*) for rules that switch off service/code-level monitoring — a Full-Stack host whose main workload is excluded delivers Infrastructure value at Full-Stack cost (FAQ-12 gotcha #1). Record all four measurements as the Wave-0 baseline; every value gate re-runs them.
 
 > **Query provenance:** all three queries were executed live on a SaaS tenant 10/01/2026 (36 hosts billed as Full-Stack and 22 as Code Monitoring over 24 h; 22 hosts shipping 24.7M log records in 24 h; the daily Full-Stack series averaged about 170 GiB-hours per hour, matching the billing events). RUM coverage (`fetch user.sessions, from:-24h | summarize sessions = count()`) executed on the same tenant 10/23/2026 (3,264 sessions in 24 h).
 
@@ -166,11 +166,11 @@ Coverage gaps are a value decision usually made by default rather than on purpos
 
 ## References
 
-- [OneAgent monitoring modes (DT docs)](https://docs.dynatrace.com/docs/platform/oneagent/monitoring-modes/monitoring-modes) — mode capability matrix and segment recommendations
-- [Enable OneAgent monitoring modes (DT docs)](https://docs.dynatrace.com/docs/platform/oneagent/monitoring-modes/enable-monitoring-modes)
-- [Application & Infrastructure Observability overview — DPS (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/app-infra-observability)
-- [Container Application Monitoring (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/app-infra-observability/container-application-monitoring) — *"Don't enable Container Application Monitoring on containers that run on a host monitored by OneAgent in any host monitoring mode"*
-- [Process deep monitoring (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/process-groups/configuration/pg-monitoring) — injection-at-start mechanics, per-PG rules, short-lived-process guidance
+- [OneAgent monitoring modes (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/monitoring-modes/oneagent-monitoring-modes) — mode capability matrix and segment recommendations
+- [Enable OneAgent monitoring modes (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/monitoring-modes/enable-monitoring-modes)
+- [Application & Infrastructure Observability overview — DPS (DT docs)](https://docs.dynatrace.com/latest/administer/license/app-infra-observability)
+- [Container Application Monitoring (DT docs)](https://docs.dynatrace.com/latest/administer/license/app-infra-observability/container-application-monitoring) — *"Don't enable Container Application Monitoring on containers that run on a host monitored by OneAgent in any host monitoring mode"*
+- [Process deep monitoring (DT docs)](https://docs.dynatrace.com/latest/observe/infrastructure-and-operations/processes/process-deep-monitoring) — injection-at-start mechanics, per-PG rules, short-lived-process guidance
 
 ---
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-99: Summary &amp; Runbook Index</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 11 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 11 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this notebook:</strong> single-page index for the entire SL2DT series. Use as a reference card during migration work, a hand-off document for incoming teams, and a quick-start for future Sumo-to-Dynatrace engagements.</p>
@@ -186,7 +186,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Grail read permissions</strong></td>
-<td>To run the DQL cells: <code>storage:logs:read</code>, <code>storage:metrics:read</code>, <code>storage:events:read</code> (<code>dt.davis.problems</code>), <code>storage:entities:read</code> (<code>dt.entity.host</code> lookup) and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
+<td>To run the DQL cells: <code>storage:logs:read</code>, <code>storage:metrics:read</code>, <code>storage:events:read</code> (<code>dt.davis.problems</code>), <code>storage:entities:read</code> (<code>dt.entity.host</code> lookup) and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -614,45 +614,45 @@ For environments where SVG doesn't render
 <h3>Dynatrace — by topic</h3>
 <p><strong>Platform / DQL / Grail</strong></p>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language">DQL Reference (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language">DPL Pattern Reference (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail">Grail (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/openpipeline">OpenPipeline (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language">DQL Reference (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language">DPL Pattern Reference (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/dynatrace-grail">Grail (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow">OpenPipeline (DT docs)</a></li>
 </ul>
 <p><strong>Ingest</strong></p>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from">Ingest from (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent">Dynatrace OneAgent (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry">OpenTelemetry ingest (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs">Logs (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/dynatrace-api">Dynatrace API (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest">Ingest from (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/oneagent">Dynatrace OneAgent (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/opentelemetry">OpenTelemetry ingest (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/observe/logs">Logs (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference">Dynatrace API (DT docs)</a></li>
 </ul>
 <p><strong>Intelligence and workflows</strong></p>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection">Anomaly detection (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app">Problems app (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows">Workflows (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications-classic">Notifications and alerting (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications-classic/maintenance-windows">Maintenance windows (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/intelligence/anomaly-detection-overview">Anomaly detection (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/intelligence/introduction-problems-app">Problems app (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/workflows-overview">Workflows (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/classic/operate/alerting-profiles">Notifications and alerting (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/classic/operate/maintenance-windows">Maintenance windows (DT docs)</a></li>
 </ul>
 <p><strong>Visualization</strong></p>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks">Dashboards and notebooks (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/notebooks">Notebooks (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/differences-dashboards-notebooks">Dashboards and notebooks (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/notebooks">Notebooks (DT docs)</a></li>
 </ul>
 <p><strong>Access and tokens</strong></p>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management">Identity and access management (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies">Manage user permissions and policies (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management-classic/access-tokens-and-oauth-clients/access-tokens">Access tokens (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/iam-overview">Identity and access management (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/access-management/working-with-policies">Manage user permissions and policies (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/classic/administer/access-tokens">Access tokens (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/shortlink/platform-tokens">Platform tokens (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/shortlink/api-authentication">API authentication (DT docs)</a></li>
 </ul>
 <p><strong>Automation</strong></p>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code">Configuration as code (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/terraform">Terraform configuration (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco">Monaco configuration (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/configuration-as-code-overview">Configuration as code (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/terraform-overview">Terraform configuration (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/monaco">Monaco configuration (DT docs)</a></li>
 <li><a href="https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs">Dynatrace Terraform provider (Terraform Registry)</a></li>
 <li><a href="https://github.com/Dynatrace/dynatrace-configuration-as-code">Monaco (Dynatrace GitHub)</a></li>
 </ul>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-95 LAB: Terraform IAM Provisioning — Groups, Policies, Boundaries, Bindings</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Reference:</strong> 95 — Terraform IAM Provisioning LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Reference:</strong> 95 — Terraform IAM Provisioning LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Hands-on lab: provision a complete persona + team IAM model with <strong>Terraform</strong>. The lab is <strong>self-contained</strong> — Step 1 gives you every module and the composition that wires them, so there is nothing to clone. Commands and outputs were verified live against the Account Management API on 07/16/2026. The current revision (10/14/2026) was checked with <code>terraform validate</code> and <code>terraform plan -refresh=false</code> only, so its apply and destroy counts are expected, not observed. The HCL is schema-verified against <code>dynatrace-oss/dynatrace</code> v1.100.0.</p>
@@ -482,7 +482,7 @@ EOF
 </code></pre>
 <blockquote>
 <p><strong><code>mz_scoped_config_template</code> and <code>gen2_mz_boundary_query_example</code> stop working in Latest Dynatrace.</strong> Both scope on <code>environment:management-zone</code>. Dynatrace's scoped-settings upgrade guide: <em>&quot;Because management zones no longer exist, these conditions never match.&quot;</em> — and for grants, <em>&quot;ALLOW statements stop granting access.&quot;</em> Keep them only while the environment is still on Dynatrace Classic. The same guide shows scoping by schema instead (<code>WHERE settings:schemaId = &quot;builtin:alerting.profile&quot;</code>), and a <code>settings:dt.security_context</code> condition, which matches only where <em>&quot;security context must be set at the edge&quot;</em>.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-scoped-settings-objects">Upgrade your security policies for scoped settings access (DT docs)</a> — <em>&quot;Because management zones no longer exist, these conditions never match.&quot;</em>, <em>&quot;ALLOW statements stop granting access. Users who previously had access through a management zone or entity scope condition lose that access.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-scoped-settings-objects">Upgrade your security policies for scoped settings access (DT docs)</a> — <em>&quot;Because management zones no longer exist, these conditions never match.&quot;</em>, <em>&quot;ALLOW statements stop granting access. Users who previously had access through a management zone or entity scope condition lose that access.&quot;</em></sub></p>
 </blockquote>
 <p><strong><code>modules/iam_groups/main.tf</code></strong> — <code>dynatrace_iam_group</code> — persona and team groups.</p>
 <pre><code class="language-bash">cat &gt; modules/iam_groups/main.tf &lt;&lt;'EOF'
@@ -543,7 +543,7 @@ EOF
 <pre><code class="language-bash">cat &gt; modules/iam_policies/main.tf &lt;&lt;'EOF'
 # IAM Policies Module
 # Manages Dynatrace IAM policies using official permission syntax.
-# Reference: https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management
+# Reference: https://docs.dynatrace.com/latest/administer/access-management
 #
 # Schema verified against dynatrace-oss/dynatrace v1.100.0:
 #   dynatrace_iam_policy supports: name (required), statement_query (required),
