@@ -1,6 +1,6 @@
 # FAQ-26: What Metadata Should We Set, Where, and Why?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 26 — Metadata Strategy | **Created:** October 2026 | **Last Updated:** 12/22/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 26 — Metadata Strategy | **Created:** October 2026 | **Last Updated:** 12/23/2026
 
 > **Applies to: Dynatrace SaaS** with Grail, Smartscape on Grail and OpenPipeline.
 
@@ -54,7 +54,7 @@ It is the strategy layer over three existing references, which it routes to rath
 Five rules carry most of the weight:
 
 1. **Use what is already there.** Host group, Kubernetes cluster and namespace, and cloud account fields are populated automatically. If they answer the question, add nothing.
-2. **Only three kinds of value reach everything.** Primary Grail fields, the three special fields (`dt.security_context`, `dt.cost.costcenter`, `dt.cost.product`) and `primary_tags.<key>` are enriched on every signal, on Smartscape nodes, and on derived data such as service metrics and Davis events. Cloud tags, Kubernetes labels and plain host tags, on their own, are not. One node type is the exception: `SERVICE` Smartscape nodes carry no primary Grail tags, although the spans and service metrics a service produces do (§4).
+2. **Only three kinds of value reach everything.** Primary Grail fields, the three special fields (`dt.security_context`, `dt.cost.costcenter`, `dt.cost.product`) and `primary_tags.<key>` are enriched on every signal, on Smartscape nodes, and on derived data such as service metrics and Davis events. Cloud tags, Kubernetes labels and plain host tags, on their own, are not. Some node types are exceptions: `SERVICE` Smartscape nodes carry no primary Grail tags, although the spans and service metrics a service produces do; GenAI provider and model nodes don't inherit primary tags; and a security context set on GenAI spans doesn't reach GenAI Smartscape nodes (§4).
 3. **Access control needs `dt.security_context` or a permission field — not a primary tag.** The semantic dictionary marks which fields an IAM policy can use. `primary_tags.*` is not one of them.
 4. **Set it at source when routing depends on it.** A value written by an OpenPipeline processor arrives after the pipeline was chosen. Source enrichment, central rules, and OpenPipeline *primary Grail tag rules* all apply before routing.
 5. **Check the producers that inherit nothing.** Remote extensions, synthetic monitors and RUM do not pick up host or namespace metadata. Each needs its own configuration, and they are where coverage audits find gaps.
@@ -127,11 +127,13 @@ The six jobs read different surfaces — raw signals, Smartscape nodes, derived 
 For environments where SVG doesn't render
 -->
 
-Two rows deserve a closer look, and one node type is an exception.
+Two rows deserve a closer look, and some node types are exceptions.
 
 **Derived data.** Primary tags and special fields carry through to service metrics, Davis events and problems. This was confirmed on the validation tenant: `dt.service.request.count` split cleanly by `dt.security_context`, by `dt.host_group.id` and by two different `primary_tags.*` keys set through central enrichment rules. That is what lets a segment, an alert filter and a dashboard tile all use one value. Signal-local fields do not carry through — Dynatrace says non-convention OpenTelemetry attributes *"aren't automatically propagated across signal types or to Davis events and problems."*
 
 **`SERVICE` nodes are the exception.** Dynatrace's AWS end-to-end example states that *"SERVICE nodes don't carry primary Grail tags."* The tags are on the spans and service metrics a service produces, and on the process, container, pod and host it runs on. So a segment that filters on `primary_tags.team` matches a team's data but not its service nodes. To include them, the segment needs a variable that looks up the team's service IDs from service metrics, and an Entities include on those IDs. ORGNZ-08 covers how to build it. The same page notes that *"A tag set at a narrower level isn't inherited by broader levels: a workload label never tags the namespace node."*
+
+**GenAI nodes are exceptions too.** [Restrict access to GenAI topology by team (DT docs)](https://docs.dynatrace.com/latest/observe/sample-use-cases/genai-topology-security-context) says that *"GenAI service and agent nodes inherit the `primary_tags.*` fields of the spans that create them"*, but *"Provider and model nodes, such as `openai` or `gpt-4o`, don't inherit primary tags."* A security context does not carry over either: *"A security context that you set on GenAI spans applies to spans only. It does not reach GenAI Smartscape nodes."* On that page, *"a security context processor in a Smartscape events pipeline turns the team tag into dt.security_context on each node."*
 
 **Before routing.** Two OpenPipeline features look alike and behave differently. *Primary Grail tag rules* (Dynatrace 1.342) are evaluated before routing and apply to any record type. A DQL or *Set security context* processor inside a pipeline runs after routing. Use the first when the value has to pick a pipeline or bucket; the second is fine for values that only filter or restrict access.
 
@@ -141,6 +143,7 @@ Two rows deserve a closer look, and one node type is an exception.
 > - <sub>[Best practices for enriching primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/best-practices/administer/tags-best-practices) — *"OpenPipeline primary Grail tag rules derive or assign primary Grail tags from existing signal fields before pipeline routing."* and *"Routing selects the custom pipeline before its processors run, so tags derived by processors in that selected pipeline can't influence that route."*</sub>
 > - <sub>[Enrich OpenTelemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-otel)</sub>
 > - <sub>[Apply primary Grail tags across an example AWS estate (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-example-end-to-end-aws) — *"SERVICE nodes don't carry primary Grail tags."*</sub>
+> - <sub>[Restrict access to GenAI topology by team (DT docs)](https://docs.dynatrace.com/latest/observe/sample-use-cases/genai-topology-security-context) — *"Provider and model nodes, such as `openai` or `gpt-4o`, don't inherit primary tags."*</sub>
 > - <sub>**Derived:** the derived-data claim was also checked on `dt.service.request.count` on the validation tenant, 10/06/2026 (§7, last query).</sub>
 
 <a id="producer-by-producer"></a>

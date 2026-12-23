@@ -1,6 +1,6 @@
 # OTEL-07: Dynatrace OTLP Integration
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 7 of 8 | **Created:** January 2026 | **Last Updated:** 12/22/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 7 of 8 | **Created:** January 2026 | **Last Updated:** 12/23/2026
 
 ## Complete Setup for OpenTelemetry with Dynatrace
 This notebook provides end-to-end configuration for sending OpenTelemetry data to Dynatrace, including authentication, endpoints, and verification.
@@ -145,13 +145,13 @@ The `Api-Token` scheme above is for **classic API Tokens** (prefix `dt0c01.*`). 
 # Classic API Token
 Authorization: Api-Token dt0c01.XXXXXXXX...
 
-# Platform Token (Gen3-preferred)
+# Platform Token (Latest Dynatrace)
 Authorization: Bearer dt0s16.XXXXXXXX...
 ```
 
-Using the wrong scheme returns **401 Unauthorized** even when the token has the correct scopes — a frequent first-deployment failure mode. Platform Tokens are preferred in Gen3 environments because they support fine-grained scopes via IAM policies. For OTLP ingest both token types work, with different scopes: a Platform Token needs `openpipeline:traces:ingest`, `openpipeline:metrics:ingest` and `openpipeline:logs:ingest`; a classic token needs the scopes in the table above.
+Using the wrong scheme returns **401 Unauthorized** even when the token has the correct scopes — a frequent first-deployment failure mode. On Latest Dynatrace, *"Platform tokens replace Classic access tokens"*; a platform token works *"within the bounds of the assigned user permissions"*. For OTLP ingest both token types work, with different scopes: a Platform Token needs `openpipeline:traces:ingest`, `openpipeline:metrics:ingest` and `openpipeline:logs:ingest`; a classic token needs the scopes in the table above.
 
-> <sub>**Sources:** [OTLP API (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api) — *"To authenticate, use a platform token with `Bearer` in the `Authorization` HTTP header."* *"The required scopes are `openpipeline:logs:ingest`, `openpipeline:metrics:ingest`, and `openpipeline:traces:ingest`."*; [API authentication (DT docs)](https://docs.dynatrace.com/latest/reference/api-basics/api-authentication) — `openTelemetryTrace.ingest`: *"Grants permission to ingest OpenTelemetry traces."* *"dt0s16 Platform Token enabling programmatic access to Dynatrace platform services."*</sub>
+> <sub>**Sources:** [OTLP API (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api) — *"To authenticate, use a platform token with `Bearer` in the `Authorization` HTTP header."* *"The required scopes are `openpipeline:logs:ingest`, `openpipeline:metrics:ingest`, and `openpipeline:traces:ingest`."*; [API authentication (DT docs)](https://docs.dynatrace.com/latest/reference/api-basics/api-authentication) — `openTelemetryTrace.ingest`: *"Grants permission to ingest OpenTelemetry traces."* *"dt0s16 Platform Token enabling programmatic access to Dynatrace platform services."*; [Platform tokens (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens) — *"Platform tokens replace Classic access tokens"*, *"work within the bounds of the assigned user permissions"*</sub>
 
 <a id="collector-configuration"></a>
 ## 3. Collector Configuration
@@ -439,9 +439,9 @@ Before enabling it, list the dimensions your SLOs, alerts and dashboards filter 
 
 ### Scope Attributes as Dimensions
 
-With Advanced OTLP metric dimensions on, *"Meter name and version are always added as dimensions (otel.scope.name and otel.scope.version) for Grail-ingested metrics, regardless of the Add Meter name and version as metric dimensions setting."* With it off, the **Add Meter name and version as metric dimensions** setting controls them.
+With Advanced OTLP metric dimensions on, *"Meter name and version are always added as dimensions (otel.scope.name and otel.scope.version) for Grail-ingested metrics, regardless of the Add Meter name and version as metric dimensions setting."* With it off, the **Add Meter name and version as metric dimensions** setting applies only to Metrics Classic: the settings schema marks it *(Metrics Classic)*, and *"Settings marked with `(Metrics Classic)` have no effect in Metrics powered by Grail."*
 
-> <sub>**Sources:** [Configure OTLP metrics ingestion (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/configure-otlp-metrics), [About OTLP metrics ingest (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/about-metrics-ingest) — instrument mapping table.</sub>
+> <sub>**Sources:** [Configure OTLP metrics ingestion (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/configure-otlp-metrics), [About OTLP metrics ingest (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/about-metrics-ingest) — instrument mapping table, [builtin:opentelemetry-metrics schema (DT docs)](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-opentelemetry-metrics).</sub>
 
 ### OTLP Auto-Configuration for Kubernetes
 
@@ -490,17 +490,17 @@ fetch spans, from:-1h
 ## 8. Verification
 ### Verify Data in Dynatrace
 
-1. **Services**: Go to **Services** - OTel services appear with OTel icon
-2. **Traces**: Go to **Distributed Traces** - Filter by service
-3. **Metrics**: Go to **Metrics** - Search for custom metric names
-4. **Logs**: Go to **Logs & Events** - Filter by trace_id
+1. **Services**: open the **Services** app - it lists *"Services instrumented with OneAgent or OpenTelemetry"*
+2. **Traces**: open the **Distributed Tracing** app - Filter by service
+3. **Metrics**: in a **Notebook** or **Dashboard**, open the **Add** menu and select **Metrics** - Search for custom metric names
+4. **Logs**: open the **Logs** app - Filter by trace_id
 
 ### Troubleshooting Checklist
 
 | Check | How |
 |-------|-----|
 | Token scopes | Classic access token: Settings > Access tokens. Platform token: Account Management > My platform tokens |
-| Collector logs | `otelcol-contrib --config config.yaml` |
+| Collector logs | The Collector writes its own logs to stderr: `kubectl logs <collector-pod>` on Kubernetes, `journalctl -u <collector-service>` for a Linux service |
 | Network connectivity | `curl -v https://{env}.live.dynatrace.com/api/v2/otlp` |
 | service.name set | Check resource attributes |
 
@@ -514,7 +514,15 @@ fetch spans, from:-1h
 | Request rejected over payload format | JSON payload — *"Binary format must be used"* | Send binary protobuf (`OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf`) |
 | Partial data | Network timeout | Check batch size, retry config |
 
-> <sub>**Sources:** [OTLP API (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api) — *"Binary format must be used."*; [Platform tokens (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens) — *"The platform token management operations listed below are all performed using the Account Management pages."*</sub>
+> <sub>**Sources:**</sub>
+> - <sub>[OTLP API (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api) — *"Binary format must be used."*</sub>
+> - <sub>[Platform tokens (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens) — *"The platform token management operations listed below are all performed using the Account Management pages."*</sub>
+> - <sub>[Services app (DT docs)](https://docs.dynatrace.com/latest/observe/services/services-app) — *"Services instrumented with OneAgent or OpenTelemetry"*</sub>
+> - <sub>[Distributed Tracing app (DT docs)](https://docs.dynatrace.com/latest/observe/distributed-tracing/distributed-tracing-app)</sub>
+> - <sub>[Explore data (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/explore-data) — *"open the Add menu and select Metrics"*</sub>
+> - <sub>[Logs (DT docs)](https://docs.dynatrace.com/latest/observe/logs)</sub>
+> - <sub>[Internal telemetry (opentelemetry.io)](https://opentelemetry.io/docs/collector/internal-telemetry/) — *"Logs are emitted to stderr by default"*</sub>
+> - <sub>[Install on Linux (opentelemetry.io)](https://opentelemetry.io/docs/collector/install/binary/linux/) — *"To check the log output from the otelcol service, run"* `sudo journalctl -u otelcol`</sub>
 
 <a id="hybrid-with-oneagent"></a>
 ## 9. Coexistence with OneAgent and DynaKube

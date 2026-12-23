@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SPANS-04: Service Dependencies &amp; Flow Analysis</h1>
 <blockquote>
-<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Mapping Your Distributed System</h2>
 <p>This notebook teaches you how to use span data to understand service relationships, analyze request flows, and identify critical dependencies in your system.</p>
@@ -175,16 +175,16 @@ sub { font-size: .8em; vertical-align: baseline; }
 </ul>
 <h3>SaaS 1.337: OpenTelemetry <code>service.name</code> in SDv1 Service Names</h3>
 <p>Per the SaaS 1.337 release notes, <em>&quot;You can now use the OTel service.name attribute to customize the name of SDv1 services.&quot;</em> Smartscape shows the result as <code>service.name (detected name)</code>, and the change <em>&quot;affects the service name in all Smartscape use cases, and the dt.service.name attribute on spans and metrics.&quot;</em></p>
-<p>So <code>dt.service.name</code> — present on every span, OneAgent and OpenTelemetry alike — carries the enriched name where an OTel <code>service.name</code> exists, and the detected name otherwise. That makes it the service field this series groups by:</p>
+<p>So <code>dt.service.name</code> — present on every span, OneAgent and OpenTelemetry alike — carries the service's name. Where an OTel <code>service.name</code> exists, <em>&quot;Services detected by Service Detection v2 use <code>service.name</code> as the service name directly&quot;</em>, and SDv1 services show it as <code>service.name (detected name)</code>; otherwise it carries the name the detection model derived. That makes it the service field this series groups by:</p>
 <pre><code class="language-dql">fetch spans, from:-1h
 | filter isNotNull(dt.service.name)
 | summarize span_count = count(), by:{dt.service.name, dt.smartscape.service}
 | sort span_count desc
 | limit 50
 </code></pre>
-<p>From SaaS 1.351 (rollout from 11/11/2026), an OpenPipeline rule can also rename the service: <em>&quot;To rename dt.service.name, use OpenPipeline to add a span-processing renaming step.&quot;</em> Unlike the earlier service naming rules, <em>&quot;names set through OpenPipeline are written to the underlying data&quot;</em>, so where your team uses such a rule, <code>dt.service.name</code> on stored spans carries the rule's name. Verify the release has reached your tenant before relying on it.</p>
+<p>From SaaS 1.351 (rollout from 11/11/2026), an OpenPipeline rule can also rename the service: <em>&quot;To rename dt.service.name, use OpenPipeline to add a span-processing renaming step.&quot;</em> Unlike the earlier service naming rules, <em>&quot;names set through OpenPipeline are written to the underlying data&quot;</em>, so where your team uses such a rule, <code>dt.service.name</code> on spans ingested after you save the rule carries the rule's name (<em>&quot;allow a few minutes for new spans to be processed&quot;</em>); spans already stored keep the name they were recorded with. Verify the release has reached your tenant before relying on it.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-337">SaaS 1.337 release notes (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/news/saas/sprint-351">SaaS 1.351 release notes (DT docs)</a>. <strong>Dictionary:</strong> <code>dt.service.name</code> (<code>stable</code>; described as equal to the Smartscape service node name), read 10/02/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-337">SaaS 1.337 release notes (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/news/saas/sprint-351">SaaS 1.351 release notes (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/observe/services/service-naming">Service naming (DT docs)</a> — <em>&quot;Services detected by Service Detection v2 use <code>service.name</code> as the service name directly.&quot;</em>, <em>&quot;After saving, allow a few minutes for new spans to be processed.&quot;</em> <strong>Derived:</strong> OpenPipeline renames at ingest, so stored spans keep their earlier name. <strong>Dictionary:</strong> <code>dt.service.name</code> (<code>stable</code>; described as equal to the Smartscape service node name), read 10/02/2026.</sub></p>
 </blockquote>
 <hr />
 <h3>SaaS 1.344: Frontend nodes in the service dependency graph</h3>
@@ -692,7 +692,6 @@ fetch spans, from:-1h
 <li>Time series analysis and trending</li>
 <li>Complex aggregations and calculations</li>
 <li>Building dashboard-ready queries</li>
-<li>Alerting patterns</li>
 </ul>
 <hr />
 <h2>References</h2>

@@ -1,6 +1,6 @@
 # MOBL-08: Session Replay for Mobile
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 8 of 12 | **Created:** February 2026 | **Last Updated:** 12/22/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 8 of 12 | **Created:** February 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
@@ -108,6 +108,8 @@ For environments where SVG doesn't render
 
 OneAgent applies **Safest** by default. To use Safe or Custom, set the masking level through the API.
 
+> **Cross-platform previews: web views differ.** The levels above are those of the native iOS and Android pages. In Flutter, *"On Android, WebView content is unmasked by default at every masking level unless you explicitly mask it"*, and *"On iOS, WebView content isn't captured and appears blank in the replay."* In React Native, *"Safe: all editable text fields and WebViews are masked."*
+
 ### Choosing the Right Level
 
 - **Safest** (default) -- Use for apps handling financial, healthcare, or highly regulated data. Replays show layout and navigation but no readable content.
@@ -167,7 +169,7 @@ On both platforms, a view whose `accessibilityIdentifier` (iOS) or `android:tag`
 
 > **Tip:** Start with the default **Safest** level or with **Safe**, and move to **Custom** only when specific elements need to be unmasked for debugging. This keeps privacy by default.
 
-> <sub>**Sources:** [Session Replay Classic for iOS (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay/session-replay-ios) — *"Safest —all the editable text fields, images, labels, web views, and switches are masked. Safe —all the editable text fields are masked."*, *"Custom —by default, masks the same elements as Safest"*, [Session Replay Classic for Android (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay/session-replay-android).</sub>
+> <sub>**Sources:** [Session Replay Classic for iOS (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay/session-replay-ios) — *"Safest —all the editable text fields, images, labels, web views, and switches are masked. Safe —all the editable text fields are masked."*, *"Custom —by default, masks the same elements as Safest"*, [Session Replay Classic for Android (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay/session-replay-android); [Session Replay for Flutter (DT docs)](https://docs.dynatrace.com/latest/observe/session-replay/latest-session-replay-flutter) — *"On Android, WebView content is unmasked by default at every masking level unless you explicitly mask it"*, *"On iOS, WebView content isn't captured and appears blank in the replay."*; [Session Replay for React Native (DT docs)](https://docs.dynatrace.com/latest/observe/session-replay/latest-session-replay-react-native) — *"Safe: all editable text fields and WebViews are masked."*</sub>
 
 <a id="sampling-cost-control"></a>
 
@@ -251,12 +253,12 @@ Enablement and the capture percentage live in the app settings (Section 2), and 
 
 | Framework | Session Replay Support | Notes |
 |-----------|----------------------|-------|
-| **React Native** | Preview (Latest Dynatrace + DPS) | `@dynatrace/react-native-plugin` 2.349.1+ with `@dynatrace/react-native-session-replay`; register for the preview program |
+| **React Native** | Preview (Latest Dynatrace + DPS) | `@dynatrace/react-native-plugin` 2.349.1+ with `@dynatrace/react-native-session-replay`; from 2.353.1, install matching releases of both packages; React Native 0.67+ on Android, 0.68+ on iOS, React 16.11+; register for the preview program |
 | **Flutter** | Preview (Latest Dynatrace + DPS) | `dynatrace_flutter_plugin` 3.349.1+ with `dynatrace_flutter_plugin_replay`; register for the preview program |
 | **Xamarin / .NET MAUI** | Not available | Both named as unsupported on the Session Replay overview |
 | **Cordova / Ionic** | Not available | For hybrid apps, only the native part is replayed |
 
-> <sub>**Sources:** [Session Replay for Android (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay/session-replay-android) — *"Kotlin Gradle plugin version 2.2.10+ is supported"*; [OneAgent for Mobile 8.351 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-351) — *"OneAgent for Android requires the Kotlin Gradle plugin minimum version 2.2. Projects using older Kotlin compiler versions must update their Kotlin Gradle plugin to 2.2 or higher."*</sub>
+> <sub>**Sources:** [Session Replay for Android (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay/session-replay-android) — *"Kotlin Gradle plugin version 2.2.10+ is supported"*; [OneAgent for Mobile 8.351 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-351) — *"OneAgent for Android requires the Kotlin Gradle plugin minimum version 2.2. Projects using older Kotlin compiler versions must update their Kotlin Gradle plugin to 2.2 or higher."*; [Session Replay for React Native (DT docs)](https://docs.dynatrace.com/latest/observe/session-replay/latest-session-replay-react-native) — *"from 2.353.1+, install matching releases of both packages"*, *"React Native 0.67+ on Android, 0.68+ on iOS, and React 16.11+"*</sub>
 
 <a id="querying-session-data"></a>
 

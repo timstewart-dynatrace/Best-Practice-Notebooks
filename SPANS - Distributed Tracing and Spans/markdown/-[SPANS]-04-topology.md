@@ -1,6 +1,6 @@
 # SPANS-04: Service Dependencies & Flow Analysis
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 4 of 8 | **Created:** December 2025 | **Last Updated:** 12/22/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 4 of 8 | **Created:** December 2025 | **Last Updated:** 12/23/2026
 
 ## Mapping Your Distributed System
 This notebook teaches you how to use span data to understand service relationships, analyze request flows, and identify critical dependencies in your system.
@@ -34,7 +34,7 @@ Before starting this notebook, ensure you have:
 
 Per the SaaS 1.337 release notes, *"You can now use the OTel service.name attribute to customize the name of SDv1 services."* Smartscape shows the result as `service.name (detected name)`, and the change *"affects the service name in all Smartscape use cases, and the dt.service.name attribute on spans and metrics."*
 
-So `dt.service.name` — present on every span, OneAgent and OpenTelemetry alike — carries the enriched name where an OTel `service.name` exists, and the detected name otherwise. That makes it the service field this series groups by:
+So `dt.service.name` — present on every span, OneAgent and OpenTelemetry alike — carries the service's name. Where an OTel `service.name` exists, *"Services detected by Service Detection v2 use `service.name` as the service name directly"*, and SDv1 services show it as `service.name (detected name)`; otherwise it carries the name the detection model derived. That makes it the service field this series groups by:
 
 ```dql
 fetch spans, from:-1h
@@ -44,9 +44,9 @@ fetch spans, from:-1h
 | limit 50
 ```
 
-From SaaS 1.351 (rollout from 11/11/2026), an OpenPipeline rule can also rename the service: *"To rename dt.service.name, use OpenPipeline to add a span-processing renaming step."* Unlike the earlier service naming rules, *"names set through OpenPipeline are written to the underlying data"*, so where your team uses such a rule, `dt.service.name` on stored spans carries the rule's name. Verify the release has reached your tenant before relying on it.
+From SaaS 1.351 (rollout from 11/11/2026), an OpenPipeline rule can also rename the service: *"To rename dt.service.name, use OpenPipeline to add a span-processing renaming step."* Unlike the earlier service naming rules, *"names set through OpenPipeline are written to the underlying data"*, so where your team uses such a rule, `dt.service.name` on spans ingested after you save the rule carries the rule's name (*"allow a few minutes for new spans to be processed"*); spans already stored keep the name they were recorded with. Verify the release has reached your tenant before relying on it.
 
-> <sub>**Sources:** [SaaS 1.337 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-337), [SaaS 1.351 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-351). **Dictionary:** `dt.service.name` (`stable`; described as equal to the Smartscape service node name), read 10/02/2026.</sub>
+> <sub>**Sources:** [SaaS 1.337 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-337), [SaaS 1.351 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-351), [Service naming (DT docs)](https://docs.dynatrace.com/latest/observe/services/service-naming) — *"Services detected by Service Detection v2 use `service.name` as the service name directly."*, *"After saving, allow a few minutes for new spans to be processed."* **Derived:** OpenPipeline renames at ingest, so stored spans keep their earlier name. **Dictionary:** `dt.service.name` (`stable`; described as equal to the Smartscape service node name), read 10/02/2026.</sub>
 
 ---
 
@@ -549,7 +549,6 @@ Continue to **SPANS-05: Advanced Span Analytics** to learn:
 - Time series analysis and trending
 - Complex aggregations and calculations
 - Building dashboard-ready queries
-- Alerting patterns
 
 ---
 

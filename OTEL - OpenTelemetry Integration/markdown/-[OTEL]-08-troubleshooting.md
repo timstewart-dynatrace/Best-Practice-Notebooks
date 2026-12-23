@@ -1,6 +1,6 @@
 # OTEL-08: Troubleshooting OTel Pipelines
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 8 of 8 | **Created:** January 2026 | **Last Updated:** 12/22/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 8 of 8 | **Created:** January 2026 | **Last Updated:** 12/23/2026
 
 ## Debugging OpenTelemetry Data Flows
 When telemetry data doesn't arrive as expected, systematic troubleshooting is essential. This notebook covers common issues, diagnostic techniques, and resolution steps for OpenTelemetry pipelines.
@@ -110,7 +110,8 @@ logging.basicConfig(level=logging.DEBUG)
 # Verify tracer provider is set
 from opentelemetry import trace
 print(trace.get_tracer_provider())
-# Should NOT be NoOpTracerProvider
+# Should be the SDK TracerProvider (opentelemetry.sdk.trace.TracerProvider).
+# ProxyTracerProvider means no provider was set.
 ```
 
 **Java:**
@@ -125,7 +126,7 @@ java -javaagent:opentelemetry-javaagent.jar \
 
 | Issue | Cause | Fix |
 |-------|-------|-----|
-| NoOpTracer | Provider not set | Call set_tracer_provider() |
+| ProxyTracerProvider (no SDK provider) | Provider not set | Call set_tracer_provider() |
 | No export | Processor not added | Add BatchSpanProcessor |
 | Missing spans | Not in context | Use start_as_current_span |
 | Lost context | Async not handled | Use context propagation |

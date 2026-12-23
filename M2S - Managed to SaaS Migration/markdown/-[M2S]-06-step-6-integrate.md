@@ -1,6 +1,6 @@
 # M2S-06: Step 6 — Integrate: Reconnect Integrations
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 6 of 9 | **Phase:** Upgrade | **Step:** Integrate | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 6 of 9 | **Phase:** Upgrade | **Step:** Integrate | **Created:** March 2026 | **Last Updated:** 12/23/2026
 
 With OneAgents reporting to SaaS and configurations migrated, the next challenge is ensuring every external system that depends on Dynatrace is reconnected. Dashboards need updated links, alerting channels need validation, CI/CD pipelines need new API endpoints, and ITSM integrations need reconfiguration. This notebook provides a systematic approach to reconnecting every integration point.
 
@@ -440,6 +440,10 @@ Most organizations have scripts and tools that call Dynatrace APIs for automatio
 4. **Test each script** — Run every script and verify it completes successfully against SaaS
 5. **Document the mapping** — Record which SaaS token replaces which Managed token
 
+> **Latest Dynatrace:** a SaaS environment on Latest Dynatrace no longer creates Classic access tokens: *"Platform tokens replace Classic access tokens. You can still use your existing Classic access tokens in Latest Dynatrace, but you can't create new ones there."* On such an environment, step 2 creates platform tokens.
+>
+> <sub>**Sources:** [Platform tokens (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens) — *"Platform tokens replace Classic access tokens."*</sub>
+
 ### Meta-Monitoring Considerations
 
 If you monitor Dynatrace itself (meta-monitoring), the health checks change:
@@ -476,7 +480,7 @@ curl -s "https://{tenant}.live.dynatrace.com/api/v2/apiTokens/lookup" \
   -d '{"token": "{SAAS_TOKEN}"}' | jq '.scopes'
 ```
 
-> **Deprecation — Dynatrace API 1.348 (rollout start 10/12/2026, staged tenant rollout).** The API 1.348 changelog marks the whole `/apiTokens` endpoint family deprecated — *"The following endpoints are deprecated"*, covering `GET` and `POST /apiTokens`, `POST /apiTokens/lookup` and the per-token `GET`/`PUT`/`DELETE`. No successor is named. Deprecated endpoints keep working during the deprecation period, so the scope check above (`POST /api/v2/apiTokens/lookup`) and the classic token it inspects remain the working path — re-check the [API 1.348 changelog (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-348) for a successor before building new automation on `/apiTokens/lookup`.
+> **Deprecation — Dynatrace API 1.348 (rollout start 10/12/2026, staged tenant rollout).** The API 1.348 changelog marks the whole `/apiTokens` endpoint family deprecated — *"The following endpoints are deprecated"*, covering `GET` and `POST /apiTokens`, `POST /apiTokens/lookup` and the per-token `GET`/`PUT`/`DELETE`. The changelog names no successor; the docs name platform tokens as the replacement for Classic access tokens ([Platform tokens (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens)), and *"`v2/apiTokens` isn't available in latest environments"* ([Upgrade from Classic access tokens to platform tokens (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-from-access-tokens-classic)). On an environment not yet on Latest Dynatrace, deprecated endpoints keep working during the deprecation period, so the scope check above (`POST /api/v2/apiTokens/lookup`) and the classic token it inspects remain the working path — re-check the [API 1.348 changelog (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-348) for a successor before building new automation on `/apiTokens/lookup`.
 
 > **Deprecation — Dynatrace API 1.349 (rollout start 10/27/2026, staged tenant rollout).** The API 1.349 changelog marks the Environment API v2 problem endpoints (`GET /problems`, `GET /problems/{problemId}` and the problem-comment endpoints) and `GET /events`, `GET /events/{eventId}` deprecated. No successor is named. Reporting scripts and ITSM integrations that poll these endpoints are affected, so check the [API 1.349 changelog (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-349) — *"/problems GET /problems Deprecated GET /problems/{problemId} Deprecated"*; *"Environment API v2 /events GET /events Deprecated"* — before you repoint them.
 

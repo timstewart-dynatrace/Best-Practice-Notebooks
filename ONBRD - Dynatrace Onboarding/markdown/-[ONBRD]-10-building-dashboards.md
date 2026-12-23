@@ -1,6 +1,6 @@
 # ONBRD-10: Building Dashboards
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 10 of 10 | **Created:** December 2025 | **Last Updated:** 12/22/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 10 of 10 | **Created:** December 2025 | **Last Updated:** 12/23/2026
 
 ## Visualizing Your Data
 Dashboards provide at-a-glance visibility into your environment's health and performance. This notebook covers dashboard creation, common visualization patterns, and sharing with your team.
@@ -168,7 +168,7 @@ Key elements:
 
 <a id="useful-queries-for-dashboards"></a>
 ## 5. Useful Queries for Dashboards
-These queries work well as dashboard tiles. Each sets its own timeframe with `from:`, and *"If the timeframe is defined in the query itself, the dropdown list is disabled."* Remove `from:` when the tile should follow the dashboard timeframe.
+These queries work well as dashboard tiles. Each log, problem and metric query sets its own timeframe with `from:`; the host queries set none, so on a tile they follow the dashboard timeframe. As the dashboards docs put it, *"If the timeframe is defined in the query itself, the dropdown list is disabled."* Remove `from:` when the tile should follow the dashboard timeframe.
 
 > <sub>**Sources:** [Dashboards (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new).</sub>
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SPANS-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <p>Recommended starting settings for distributed tracing and span analysis. Each entry gives a concrete configuration to start from; adjust it to your environment.</p>
 <hr />
@@ -198,7 +198,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><code>span.kind</code> values</td>
-<td>Lowercase only: <code>&quot;server&quot;</code>, <code>&quot;client&quot;</code>, <code>&quot;internal&quot;</code>, <code>&quot;producer&quot;</code>, <code>&quot;consumer&quot;</code></td>
+<td>Lowercase only: <code>&quot;server&quot;</code>, <code>&quot;client&quot;</code>, <code>&quot;internal&quot;</code>, <code>&quot;producer&quot;</code>, <code>&quot;consumer&quot;</code>, <code>&quot;link&quot;</code></td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -233,6 +233,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Dictionary:</strong> <code>span.kind</code> (<code>stable</code>), supported values <code>client</code>, <code>consumer</code>, <code>internal</code>, <code>link</code>, <code>producer</code>, <code>server</code>, read 12/23/2026.</sub></p>
+</blockquote>
 <p><a id="filtering-performance"></a></p>
 <h2>2. Filtering &amp; Performance</h2>
 <table>
@@ -587,7 +590,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tbody>
 <tr>
 <td>Drop health check spans at ingestion</td>
-<td><strong>Drop record</strong> processor, matching condition <code>matchesValue(span.name, &quot;*health*&quot;) or matchesValue(span.name, &quot;*/ready*&quot;)</code> (matchers reject <code>contains()</code>)</td>
+<td><strong>Drop record</strong> processor, matching condition <code>matchesValue(span.name, &quot;*health*&quot;) or matchesValue(span.name, &quot;*/ready*&quot;) or matchesValue(span.name, &quot;*/alive*&quot;)</code> (matchers reject <code>contains()</code>)</td>
 <td>Critical</td>
 </tr>
 <tr>

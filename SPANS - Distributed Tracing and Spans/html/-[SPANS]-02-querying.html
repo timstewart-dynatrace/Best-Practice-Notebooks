@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SPANS-02: Querying Spans with DQL</h1>
 <blockquote>
-<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Mastering Span Queries in Dynatrace</h2>
 <p>This notebook covers essential techniques for querying and filtering span data to find exactly what you need. You'll learn to filter by service, operation, and attributes to quickly locate relevant traces.</p>
@@ -589,7 +589,7 @@ fetch spans, from:-1h
 <hr />
 <p><a id="rpc-and-grpc-span-queries"></a></p>
 <h2>7a. RPC and gRPC Span Queries</h2>
-<p>Not every service-to-service call is an HTTP request. RPC frameworks — gRPC above all, plus Java RMI and Apache Dubbo — carry their own span attributes, modelled in the semantic dictionary as the <strong><code>rpc</code></strong> model on the <code>spans</code> data object.</p>
+<p>Not every service-to-service call is an HTTP request. RPC frameworks — gRPC above all, plus Java RMI, WCF and JAX-WS (for example Apache CXF) — carry their own span attributes, modelled in the semantic dictionary as the <strong><code>rpc</code></strong> model on the <code>spans</code> data object.</p>
 <h3>Core <code>rpc.*</code> Attributes</h3>
 <table>
 <thead>

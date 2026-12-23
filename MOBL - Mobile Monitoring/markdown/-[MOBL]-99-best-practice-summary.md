@@ -1,6 +1,6 @@
 # MOBL-99: Best Practice Summary
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
@@ -127,7 +127,7 @@ Best practices for configuring mobile session replay with appropriate privacy co
 | 2 | Choose the masking level deliberately | Safest is the default; to use Safe, set `MaskingConfiguration(maskingLevelType: .safe)` (iOS) or `MaskingConfiguration.Safe()` (Android) in code | **Critical** | MOBL-08 |
 | 3 | Set the production Full Session Replay percentage to 5-10% | App settings > General > Enablement and cost control (Latest Dynatrace: **Capture rate of session replay**); there is no SDK sample rate | **Critical** | MOBL-08 |
 | 4 | Set staging/QA sample rate to 100% | Full coverage for pre-release testing and bug verification | **Recommended** | MOBL-08 |
-| 5 | Use Safest masking for financial/healthcare apps | Replays show layout and navigation but no readable content | **Critical** | MOBL-08 |
+| 5 | Use Safest masking for financial/healthcare apps | Replays show layout and navigation but no readable content (native apps; in Flutter, mask Android WebViews explicitly) | **Critical** | MOBL-08 |
 | 6 | Only use Custom masking when you need to unmask specific elements | Start with Safest or Safe, move to Custom only for targeted debugging; mask views via `MaskingConfiguration` (`addMaskedView` / `addMaskedIds`), `Modifier.dtMask()` in Compose, or the `data-dtrum-mask` tag | **Recommended** | MOBL-08 |
 | 7 | Temporarily increase sample rate during incidents | Raise to 50-100% when actively investigating a reported issue; lower again after resolution | **Recommended** | MOBL-08 |
 | 8 | Monitor Session Replay consumption | Track it in the license overview (DEM units on classic licensing; your DPS rate card otherwise) | **Recommended** | MOBL-08 |

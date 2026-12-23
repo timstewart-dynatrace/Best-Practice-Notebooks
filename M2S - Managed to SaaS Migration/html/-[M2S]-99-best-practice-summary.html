@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <p>An actionable reference of every best practice extracted from the M2S Managed-to-SaaS Migration series (notebooks 01–09). Each practice names a concrete setting or action, its priority, and its step. Treat them as recommended starting settings and adjust them to your environment.</p>
 <h2>The 9-Step Migration Framework</h2>
@@ -729,7 +729,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Compare entity counts against inventory</td>
-<td>Run <code>fetch dt.entity.host, from:-24h | summarize count()</code> (services and process groups the same way; applications via <code>smartscapeNodes &quot;FRONTEND&quot;, from:-24h | filter frontend.type == &quot;web&quot;</code>, synthetic monitors via <code>smartscapeNodes {&quot;BROWSER_MONITOR&quot;, &quot;HTTP_MONITOR&quot;, &quot;NETWORK_AVAILABILITY_MONITOR&quot;}, from:-24h</code>, as in M2S-09 § 1.1). Without <code>from:</code>, only entities seen in the last 2 hours are counted. Counts must match the planning-phase inventory.</td>
+<td>Run <code>fetch dt.entity.host, from:-24h | summarize count()</code> (services and process groups the same way; applications via <code>smartscapeNodes &quot;FRONTEND&quot;, from:-24h | filter frontend.type == &quot;web&quot;</code>, synthetic monitors via <code>smartscapeNodes {&quot;BROWSER_MONITOR&quot;, &quot;HTTP_MONITOR&quot;, &quot;NETWORK_AVAILABILITY_MONITOR&quot;}, from:-7d</code>, as in M2S-09 § 1.1). Without <code>from:</code>, only entities seen in the last 2 hours are counted. Counts must match the planning-phase inventory.</td>
 <td>Critical</td>
 </tr>
 <tr>

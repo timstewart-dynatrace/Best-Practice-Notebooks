@@ -1,6 +1,6 @@
 # SPANS-06: Security Analysis with Spans
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 6 of 8 | **Created:** December 2025 | **Last Updated:** 12/22/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 6 of 8 | **Created:** December 2025 | **Last Updated:** 12/23/2026
 
 ## Protecting Distributed Traces and Ensuring Compliance
 This notebook demonstrates how to use span data for security analysis, audit for sensitive data exposure, and ensure compliance with regulations.
@@ -60,11 +60,11 @@ PII audit query: fetch spans, from:-1h | filter contains(url.query, "email", cas
 | `db.query.text` (was `db.statement`) | SQL with user data | Parameterize or mask |
 | `span.events` → `exception.message` / `exception.stack_trace` | Values in exception text | Mask or limit capture |
 | Request attributes / custom attributes | Business data | Evaluate case by case |
-| `client.ip` | The end user's IP address (personal data) | Keep *Mask end-user IP addresses and GPS coordinates* on: server-side monitoring masks client IPs by default |
+| `client.ip` | The end user's IP address (personal data) | Keep *Mask end-user IP addresses and GPS coordinates* on: the option is enabled by default for new environments, so check it on older ones |
 
 Exceptions are recorded as **span events**, not span fields: on the validation tenant 6,004 spans in an hour carried an `exception` event with `exception.message` and `exception.stack_trace` inside `span.events`, while a top-level `exception.stacktrace` field has no dictionary row and was set on none.
 
-> <sub>**Dictionary:** `url.path`, `url.query`, `url.full`, `db.query.text`, `exception.message`, `http.request.header.__key__` (all `stable`); no row for `exception.stacktrace` or `messaging.payload`, read 10/02/2026 (control: `exception.message` returned a row); `client.ip` (`experimental`, tagged `sensitive-spans`), read 12/04/2026. [Personal data captured by Dynatrace (DT docs)](https://docs.dynatrace.com/latest/administer/data-privacy/personal-data-captured-by-dynatrace) lists client IP addresses as captured and masked by default; [Configure global privacy settings (DT docs)](https://docs.dynatrace.com/latest/administer/data-privacy/configure-global-privacy-settings) — *"With the Mask end-user IP addresses and GPS coordinates option turned on, Dynatrace masks end-user IP addresses and GPS coordinates captured by Real User Monitoring and server-side monitoring."*; [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"You can use field permissions to hide fields that might contain sensitive data. For this purpose, we provide fieldsets."*</sub>
+> <sub>**Dictionary:** `url.path`, `url.query`, `url.full`, `db.query.text`, `exception.message`, `http.request.header.__key__` (all `stable`); no row for `exception.stacktrace` or `messaging.payload`, read 10/02/2026 (control: `exception.message` returned a row); `client.ip` (`experimental`, tagged `sensitive-spans`), read 12/04/2026. [Personal data captured by Dynatrace (DT docs)](https://docs.dynatrace.com/latest/administer/data-privacy/personal-data-captured-by-dynatrace) lists client IP addresses as captured and masked by default; [Configure global privacy settings (DT docs)](https://docs.dynatrace.com/latest/administer/data-privacy/configure-global-privacy-settings) — *"With the Mask end-user IP addresses and GPS coordinates option turned on, Dynatrace masks end-user IP addresses and GPS coordinates captured by Real User Monitoring and server-side monitoring."*, *"The **Mask end-user IP addresses and GPS coordinates** — **Mask all IP addresses** option is enabled by default for new environments."*; [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"You can use field permissions to hide fields that might contain sensitive data. For this purpose, we provide fieldsets."*</sub>
 
 ---
 

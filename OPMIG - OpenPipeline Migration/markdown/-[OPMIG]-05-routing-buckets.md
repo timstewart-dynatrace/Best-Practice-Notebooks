@@ -1,6 +1,6 @@
 # OPMIG-05: Dynamic Routing & Bucket Management
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 5 of 10 | **Created:** December 2025 | **Last Updated:** 12/22/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 5 of 10 | **Created:** December 2025 | **Last Updated:** 12/23/2026
 
 ---
 
@@ -40,11 +40,11 @@ By completing this notebook, you will:
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | Dynatrace SaaS with Grail and OpenPipeline access — Managed is not covered by this series |
-| **Permissions** | `settings:objects:read`, `settings:objects:write` (OpenPipeline configuration), `storage:buckets:read` |
+| **Permissions** | `settings:objects:read`, `settings:objects:write` (OpenPipeline configuration), `storage:buckets:read`; `storage:bucket-definitions:read` and `storage:bucket-definitions:write` to create or change custom buckets |
 | **API Access** | `storage:logs:read` and `storage:spans:read`, with `storage:buckets:read`, for the DQL queries |
 | **Knowledge** | OPMIG-01 through OPMIG-04; understanding of pipeline configuration |
 
-> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"Besides granting access to buckets, you also need to configure table permissions."*; table rows *"logs storage:logs:read fetch"* and *"spans storage:spans:read fetch"*.</sub>
+> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"Besides granting access to buckets, you also need to configure table permissions."*; table rows *"logs storage:logs:read fetch"* and *"spans storage:spans:read fetch"*; [Data storage management (DT docs)](https://docs.dynatrace.com/latest/operate/setup) — *"To manage your buckets, ensure that you have configured the following permissions"*, a list that includes `storage:bucket-definitions:read` and `storage:bucket-definitions:write`.</sub>
 
 ---
 

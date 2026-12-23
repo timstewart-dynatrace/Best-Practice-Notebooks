@@ -1,6 +1,6 @@
 # M2S-99: Best Practice Summary
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/23/2026
 
 An actionable reference of every best practice extracted from the M2S Managed-to-SaaS Migration series (notebooks 01–09). Each practice names a concrete setting or action, its priority, and its step. Treat them as recommended starting settings and adjust them to your environment.
 
@@ -174,7 +174,7 @@ Within the upgrade phase, follow this precise execution order:
 |----------|--------------------------|----------|
 | Allow for the baseline relearn window | In community practice: availability ~2–3 days, response time and error rate ~1–2 weeks, resource usage and traffic ~2–4 weeks. Measure each host's history depth with the FAQ-25 § 5 query instead of guessing. Do not disable alerting. | Critical |
 | Tune alert thresholds after the baseline period | Not during it — thresholds set against a half-learned baseline get baked in. Then: tune noisy detectors, set a Minimum duration on notifying workflows, and fix missing alerts. | Recommended |
-| Compare entity counts against inventory | Run `fetch dt.entity.host, from:-24h \| summarize count()` (services and process groups the same way; applications via `smartscapeNodes "FRONTEND", from:-24h \| filter frontend.type == "web"`, synthetic monitors via `smartscapeNodes {"BROWSER_MONITOR", "HTTP_MONITOR", "NETWORK_AVAILABILITY_MONITOR"}, from:-24h`, as in M2S-09 § 1.1). Without `from:`, only entities seen in the last 2 hours are counted. Counts must match the planning-phase inventory. | Critical |
+| Compare entity counts against inventory | Run `fetch dt.entity.host, from:-24h \| summarize count()` (services and process groups the same way; applications via `smartscapeNodes "FRONTEND", from:-24h \| filter frontend.type == "web"`, synthetic monitors via `smartscapeNodes {"BROWSER_MONITOR", "HTTP_MONITOR", "NETWORK_AVAILABILITY_MONITOR"}, from:-7d`, as in M2S-09 § 1.1). Without `from:`, only entities seen in the last 2 hours are counted. Counts must match the planning-phase inventory. | Critical |
 | Verify metrics flow with no gaps >15 minutes | Run `timeseries avg(dt.host.cpu.usage), from:-1h, to:-5m, by:{dt.entity.host}` (`to:-5m` leaves out the minutes still being filled, which read as null on healthy hosts). Any host without a `paasVendorType` that is missing from the result, or has null buckets, has a data gap. PaaS hosts (for example AWS ECS Fargate) report no `dt.host.cpu.usage`, so they never appear in this query. | Critical |
 | Validate log ingestion is continuous | Run `fetch logs, from:-1h, to:-5m \| makeTimeseries c = count(default: 0), interval: 5m` and confirm no interval is 0 (a `summarize … by:{bin()}` result leaves empty intervals out, so it never shows a gap). | Critical |
 | Confirm distributed traces are flowing | Run `fetch spans, from:-1h, to:-5m \| makeTimeseries c = count(default: 0), interval: 5m, time: start_time` and check for 0 intervals. Zero spans after agent migration means application processes need restart. | Critical |

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OTEL-08: Troubleshooting OTel Pipelines</h1>
 <blockquote>
-<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Debugging OpenTelemetry Data Flows</h2>
 <p>When telemetry data doesn't arrive as expected, systematic troubleshooting is essential. This notebook covers common issues, diagnostic techniques, and resolution steps for OpenTelemetry pipelines.</p>
@@ -325,7 +325,8 @@ logging.basicConfig(level=logging.DEBUG)
 # Verify tracer provider is set
 from opentelemetry import trace
 print(trace.get_tracer_provider())
-# Should NOT be NoOpTracerProvider
+# Should be the SDK TracerProvider (opentelemetry.sdk.trace.TracerProvider).
+# ProxyTracerProvider means no provider was set.
 </code></pre>
 <p><strong>Java:</strong></p>
 <pre><code class="language-bash"># Enable agent debug
@@ -344,7 +345,7 @@ java -javaagent:opentelemetry-javaagent.jar \
 </thead>
 <tbody>
 <tr>
-<td>NoOpTracer</td>
+<td>ProxyTracerProvider (no SDK provider)</td>
 <td>Provider not set</td>
 <td>Call set_tracer_provider()</td>
 </tr>

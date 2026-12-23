@@ -1,6 +1,6 @@
 # OTEL-99: Best Practice Summary
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/23/2026
 
 ## Introduction
 
@@ -180,7 +180,7 @@ This notebook consolidates every actionable best practice from the OTEL series (
 | 89 | Enable `zpages` extension in non-production | `extensions.zpages.endpoint: 0.0.0.0:55679` | Recommended | OTEL-02, OTEL-08 |
 | 90 | Use `debug` exporter during development | `exporters.debug.verbosity: detailed` alongside production exporter | Recommended | OTEL-02, OTEL-08 |
 | 91 | Set Collector log level to `info` in production, `debug` for troubleshooting | `service.telemetry.logs.level: info` (default), switch to `debug` when investigating | Recommended | OTEL-08 |
-| 92 | Verify tracer provider is not NoOp | In Python: `print(trace.get_tracer_provider())` must not show `NoOpTracerProvider` | Critical | OTEL-08 |
+| 92 | Verify an SDK tracer provider is set | In Python: `print(trace.get_tracer_provider())` must show the SDK `TracerProvider`, not `ProxyTracerProvider` | Critical | OTEL-08 |
 | 93 | Test connectivity with curl before deploying | `curl -v https://{env}.live.dynatrace.com/api/v2/otlp/v1/traces -X POST -H "Authorization: Api-Token <token>" -H "Content-Type: application/x-protobuf" --data-binary ''` | Recommended | OTEL-08 |
 | 94 | Troubleshoot systematically: SDK -> Collector -> Backend | Follow the data path; isolate which component is failing | Recommended | OTEL-08 |
 | 95 | Enable `pprof` extension for Go heap profiling (Contrib or custom builds only; not in the Dynatrace OTel Collector) | `extensions.pprof.endpoint: 0.0.0.0:1777` | Optional | OTEL-08 |

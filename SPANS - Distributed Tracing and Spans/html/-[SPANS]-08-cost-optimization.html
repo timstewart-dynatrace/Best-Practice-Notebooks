@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SPANS-08: Cost-Efficient DQL Queries</h1>
 <blockquote>
-<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Optimizing Span Queries for Performance and Cost Efficiency</h2>
 <p>This notebook covers best practices for writing cost-efficient DQL queries, minimizing query consumption while maintaining effective observability.</p>
@@ -490,7 +490,7 @@ fetch spans, from:-15m                    // Narrow time
 <p>Optimized query templates for common production use cases.</p>
 <pre><code class="language-dql">// Production Pattern: Service Health Dashboard
 // Optimized for dashboard refresh (low cost)
-fetch spans, from:-1h, bucket: {&quot;default_spans&quot;}   // use your own bucket names
+fetch spans, from:-1h, bucket: {&quot;default_spans&quot;}   // use your own bucket names: run the SPANS-07 § 3 Bucket Discovery query first; a wrong name returns 0 rows with no warning
 | filter span.kind == &quot;server&quot;
 | summarize {
     requests = count(),
@@ -503,7 +503,7 @@ fetch spans, from:-1h, bucket: {&quot;default_spans&quot;}   // use your own buc
 </code></pre>
 <pre><code class="language-dql">// Production Pattern: Error Investigation
 // Fast targeted query for debugging
-fetch spans, from:-30m, bucket: {&quot;default_spans&quot;}   // use your own bucket names
+fetch spans, from:-30m, bucket: {&quot;default_spans&quot;}   // use your own bucket names: run the SPANS-07 § 3 Bucket Discovery query first; a wrong name returns 0 rows with no warning
 | filter span.kind == &quot;server&quot;
 | filter span.status_code == &quot;error&quot; or http.response.status_code &gt;= 500
 | fields start_time,
@@ -516,7 +516,7 @@ fetch spans, from:-30m, bucket: {&quot;default_spans&quot;}   // use your own bu
 </code></pre>
 <pre><code class="language-dql">// Production Pattern: Latency Trend Analysis
 // Using bin() for time-series without makeTimeseries
-fetch spans, from:-1h, bucket: {&quot;default_spans&quot;}   // use your own bucket names
+fetch spans, from:-1h, bucket: {&quot;default_spans&quot;}   // use your own bucket names: run the SPANS-07 § 3 Bucket Discovery query first; a wrong name returns 0 rows with no warning
 | filter span.kind == &quot;server&quot;
 | filter isNotNull(dt.service.name)
 | fieldsAdd time_bucket = bin(start_time, 5m)
@@ -529,7 +529,7 @@ fetch spans, from:-1h, bucket: {&quot;default_spans&quot;}   // use your own buc
 </code></pre>
 <pre><code class="language-dql">// Production Pattern: Top Slow Operations
 // Focus on actionable data
-fetch spans, from:-1h, bucket: {&quot;default_spans&quot;}   // use your own bucket names
+fetch spans, from:-1h, bucket: {&quot;default_spans&quot;}   // use your own bucket names: run the SPANS-07 § 3 Bucket Discovery query first; a wrong name returns 0 rows with no warning
 | filter span.kind == &quot;server&quot;
 | filter duration &gt; 1s
 | summarize {

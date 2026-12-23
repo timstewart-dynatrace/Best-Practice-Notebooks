@@ -1,6 +1,6 @@
 # OTEL-05: Metrics Instrumentation
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 5 of 8 | **Created:** January 2026 | **Last Updated:** 12/22/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 5 of 8 | **Created:** January 2026 | **Last Updated:** 12/23/2026
 
 ## Creating Custom Metrics with OpenTelemetry
 OpenTelemetry metrics provide quantitative measurements of your application's behavior over time. This notebook covers metric types, instrumentation patterns, and integration with Dynatrace.
@@ -113,7 +113,7 @@ request_duration = meter.create_histogram(
 active_requests = meter.create_up_down_counter(
     name="http.server.active_requests",
     description="Active HTTP requests",
-    unit="1"
+    unit="{request}"
 )
 ```
 
@@ -132,7 +132,7 @@ import time
 
 def handle_request(request):
     # Increment active requests
-    active_requests.add(1, {"method": request.method})
+    active_requests.add(1, {"http.request.method": request.method})
     start = time.time()
     
     try:
@@ -145,18 +145,18 @@ def handle_request(request):
         # Record duration
         duration_s = time.time() - start
         request_duration.record(duration_s, {
-            "method": request.method,
-            "status": str(status)
+            "http.request.method": request.method,
+            "http.response.status_code": status
         })
         
         # Increment counter
         request_counter.add(1, {
-            "method": request.method,
-            "status": str(status)
+            "http.request.method": request.method,
+            "http.response.status_code": status
         })
         
         # Decrement active requests
-        active_requests.add(-1, {"method": request.method})
+        active_requests.add(-1, {"http.request.method": request.method})
     
     return response
 ```
@@ -182,8 +182,8 @@ last_bytes = {"sent": 0, "recv": 0}
 
 def get_network_io(options):
     net = psutil.net_io_counters()
-    yield metrics.Observation(net.bytes_sent, {"direction": "sent"})
-    yield metrics.Observation(net.bytes_recv, {"direction": "recv"})
+    yield metrics.Observation(net.bytes_sent, {"network.io.direction": "transmit"})
+    yield metrics.Observation(net.bytes_recv, {"network.io.direction": "receive"})
 
 network_counter = meter.create_observable_counter(
     name="system.network.io",
@@ -282,7 +282,7 @@ The bucket boundaries decide what shape of latency distribution your histogram c
 
 - 8–12 buckets, log-spaced.
 - Span from `P50 / 10` to `P99 × 2` of observed latency.
-- Add `+Inf` (implicit in OpenTelemetry; explicit in Prometheus client libraries).
+- `+Inf` is implicit in both OpenTelemetry and the Prometheus client libraries; listing it is harmless.
 
 **Two realistic patterns:**
 
@@ -499,6 +499,7 @@ processors:
 
 exporters:
   otlphttp:
+    # DT_ENDPOINT is the OTLP base URL: https://<tenant>.live.dynatrace.com/api/v2/otlp
     endpoint: ${env:DT_ENDPOINT}
     headers:
       Authorization: Api-Token ${env:DT_API_TOKEN}
@@ -518,7 +519,7 @@ service:
 | `memory_limiter` | Sheds load before the collector OOMs. First in the pipeline. |
 | `cumulativetodelta` | Prometheus emits cumulative counters; Dynatrace requires delta temporality, and its instrument mapping gives a cumulative Counter no Dynatrace metric type. Convert before export. |
 | `k8sattributes` | Enriches each metric with pod / deployment / namespace / node so Dynatrace's entity model can join the data. |
-| `transform` | Normalizes workload metadata — `k8s.workload.{name,kind,uid}` are derived from whichever workload kind (deployment / statefulset / daemonset / etc.) owns the pod. |
+| `transform` | Sets `k8s.workload.name` and `k8s.workload.kind` for Deployment-owned pods. For StatefulSets, DaemonSets, Jobs and CronJobs, add the matching statements from the Dynatrace [k8s-enrich reference](https://docs.dynatrace.com/latest/ingest/opentelemetry/collector-use-cases/k8s-enrich). |
 | `batch/metrics` | Reduces export overhead. `send_batch_size: 500` keeps batches small enough for OTLP/HTTP without hitting tenant-side payload limits. |
 
 The `otlphttp` exporter posts to `https://<tenant>.live.dynatrace.com/api/v2/otlp/v1/metrics`. The `Api-Token` auth scheme is for classic API Tokens (prefix `dt0c01.*`); Platform Tokens use `Bearer ${TOKEN}` instead. See **OTEL-07 — Dynatrace Integration** for the full token / endpoint / scope matrix.

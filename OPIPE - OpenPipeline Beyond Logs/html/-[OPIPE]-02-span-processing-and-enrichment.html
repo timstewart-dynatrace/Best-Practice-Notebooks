@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPIPE-02: Span Processing &amp; Enrichment</h1>
 <blockquote>
-<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Filtering, Enriching, and Routing Distributed Traces at Ingestion</h2>
 <p>Span data from distributed tracing can be high-volume and noisy. Health check probes, readiness endpoints, and internal synthetic calls generate spans that consume storage but rarely provide troubleshooting value. OpenPipeline's <strong>Spans scope</strong> lets you filter, enrich, and route trace data before it reaches Grail — reducing cost and improving signal-to-noise ratio.</p>
@@ -209,7 +209,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tbody>
 <tr>
 <td><code>span.kind</code></td>
-<td><code>server</code>, <code>client</code>, <code>internal</code>, <code>producer</code>, <code>consumer</code></td>
+<td><code>server</code>, <code>client</code>, <code>internal</code>, <code>producer</code>, <code>consumer</code>, <code>link</code></td>
 <td>Route by span type</td>
 </tr>
 <tr>
@@ -263,7 +263,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><strong>Which service field?</strong> On the validation tenant (12/07/2026, one hour), <code>dt.service.name</code> was set on all 614,397 spans, while <code>service.name</code> was set on every OpenTelemetry span but on only about 1% of OneAgent spans (3,574 of 331,180). A query grouped by <code>service.name</code> puts almost every OneAgent span in one null row, so the DQL cells in this series use <code>dt.service.name</code>. For a pipeline matcher, check in the pipeline's sample-data preview that the field you match on is present on the records at that point.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Dictionary:</strong> <code>service.name</code> (<code>stable</code>), <code>dt.service.name</code> (<code>stable</code>), <code>dt.smartscape.service</code> (<code>stable</code>), <code>dt.entity.service</code> (<code>deprecated</code>), read 10/02/2026.</sub></p>
+<p><sub><strong>Dictionary:</strong> <code>service.name</code> (<code>stable</code>), <code>dt.service.name</code> (<code>stable</code>), <code>dt.smartscape.service</code> (<code>stable</code>), <code>dt.entity.service</code> (<code>deprecated</code>), read 10/02/2026; <code>span.kind</code> (<code>stable</code>, supported values <code>client</code>, <code>consumer</code>, <code>internal</code>, <code>link</code>, <code>producer</code>, <code>server</code>), read 12/23/2026.</sub></p>
 </blockquote>
 <h3>Discovering Your Span Landscape</h3>
 <pre><code class="language-dql">// Span volume by kind and service (top 20)

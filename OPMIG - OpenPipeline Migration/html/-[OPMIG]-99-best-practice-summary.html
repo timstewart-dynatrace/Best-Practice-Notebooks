@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <p>Recommended starting settings for migrating from classic logs to OpenPipeline. Each entry gives a concrete configuration to start from; adjust it to your environment.</p>
 <hr />
@@ -436,7 +436,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Grok-to-DPL conversion</td>
-<td><code>%{IP}</code> → <code>IPADDR</code>, <code>%{INT}</code> → <code>INT</code>, <code>%{WORD}</code> → <code>WORD</code>, <code>%{GREEDYDATA}</code> → <code>DATA</code></td>
+<td><code>%{IP}</code> → <code>IPADDR</code>, <code>%{INT}</code> → <code>INT</code>, <code>%{WORD}</code> → <code>WORD</code>, <code>%{GREEDYDATA}</code> → <code>DATA</code> (DATA stops at 4,096 characters by default; use <code>DATA{1,N}</code> for longer values)</td>
 <td>Recommended</td>
 </tr>
 <tr>

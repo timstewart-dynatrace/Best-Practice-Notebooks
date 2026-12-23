@@ -1,6 +1,6 @@
 # SPANS-02: Querying Spans with DQL
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 2 of 8 | **Created:** December 2025 | **Last Updated:** 12/22/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 2 of 8 | **Created:** December 2025 | **Last Updated:** 12/23/2026
 
 ## Mastering Span Queries in Dynatrace
 This notebook covers essential techniques for querying and filtering span data to find exactly what you need. You'll learn to filter by service, operation, and attributes to quickly locate relevant traces.
@@ -351,7 +351,7 @@ fetch spans, from:-1h
 <a id="rpc-and-grpc-span-queries"></a>
 ## 7a. RPC and gRPC Span Queries
 
-Not every service-to-service call is an HTTP request. RPC frameworks — gRPC above all, plus Java RMI and Apache Dubbo — carry their own span attributes, modelled in the semantic dictionary as the **`rpc`** model on the `spans` data object.
+Not every service-to-service call is an HTTP request. RPC frameworks — gRPC above all, plus Java RMI, WCF and JAX-WS (for example Apache CXF) — carry their own span attributes, modelled in the semantic dictionary as the **`rpc`** model on the `spans` data object.
 
 ### Core `rpc.*` Attributes
 
