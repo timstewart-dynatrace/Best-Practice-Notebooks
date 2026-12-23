@@ -1,6 +1,6 @@
 # AUTOM-08: Migration Automation
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 8 of 9 | **Created:** January 2026 | **Last Updated:** 12/15/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 8 of 9 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 Configuration migration is the process of transferring Dynatrace settings from one environment to another. This is common in tenant consolidation, Managed-to-SaaS migration, and disaster recovery scenarios.
 
@@ -28,7 +28,7 @@ Before starting this notebook, ensure you have:
 | Target tenant access | Admin access to target environment |
 | Credentials | On both source and target: an access token **and** a platform token (or OAuth client) — platform types (SLOs, workflows, documents, segments) need the latter |
 | Monaco or Terraform | Migration tool installed |
-| Permissions | To run the § 6 DQL cell: `storage:smartscape:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
+| Permissions | To run the § 6 DQL cell: `storage:smartscape:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 ---
 
@@ -192,7 +192,7 @@ Keep this manifest **outside** `migration-export/`. The project path points at t
 
 The target needs **both** credentials. Without `platformToken` (or an `oAuth` client), Monaco refuses to deploy the platform configs the download brought along — `slo-v2`, workflows, documents, segments and buckets — with *"requires platform credentials"*, and `--dry-run` fails the same way.
 
-Sources: [Manage resources — auth section (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/monaco-manage-resources) — *"Access tokens and platform tokens are not interchangeable."*; [deploy.go @ v2.30.0 (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/cmd/monaco/deploy/deploy.go).
+Sources: [Manage resources — auth section (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/configuration/monaco-manage-resources) — *"Access tokens and platform tokens are not interchangeable."*; [deploy.go @ v2.30.0 (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/cmd/monaco/deploy/deploy.go).
 
 ### Step 4: Validate and Deploy
 
@@ -357,7 +357,7 @@ Adding `-import-state` to the original export runs `terraform init` and imports 
 
 The full `-export` flag reference lives in **AUTOM-04 §8**. The end-to-end Managed-to-SaaS Terraform walkthrough — export, triage, repoint, apply, verify — is in **M2S-95 LAB**, and is not repeated here.
 
-Sources: [Terraform CLI commands (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/terraform/terraform-cli-commands) — *"Export OpenPipeline resources of all owners, not just the current user's."*; [Terraform export utility (DT docs)](https://docs.dynatrace.com/managed/deliver/configuration-as-code/terraform/guides/export-utility) — *"These files are moved to .requires_attention"*; [export/initialize.go (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/dynatrace/export/initialize.go) — *"enable migration output. mutually exclusive with -ref"*; [config/config.go (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/provider/config/config.go) — *"No API Token, Platform Token, Workload Identity Federation, or OAuth has been specified for export."*; [envutils/env_vars.go (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/provider/envutils/env_vars.go) — *"DynatraceSourceEnvURL is the URL of the source Dynatrace environment for migration."*; [automation_workflow resource (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/automation_workflow.md) — *"This resource is excluded by default in the export utility"* (the `segment`, `document` and `platform_slo` pages say the same); [Provider configuration (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md) — *"The Dynatrace platform token used for platform APIs."*; export source (Dynatrace GitHub): [module.go](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/dynatrace/export/module.go) writes each resource type to `modules/<type>`, [enums.go](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/dynatrace/export/enums.go) strips the `dynatrace_` prefix from the folder name, and [environment.go](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/dynatrace/export/environment.go) writes `main.tf` and `___providers___.tf`
+Sources: [Terraform CLI commands (DT docs)](https://docs.dynatrace.com/latest/operate/terraform-cli-commands) — *"Export OpenPipeline resources of all owners, not just the current user's."*; [Terraform export utility (DT docs)](https://docs.dynatrace.com/managed/operate/terraform-guides/export-utility) — *"These files are moved to .requires_attention"*; [export/initialize.go (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/dynatrace/export/initialize.go) — *"enable migration output. mutually exclusive with -ref"*; [config/config.go (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/provider/config/config.go) — *"No API Token, Platform Token, Workload Identity Federation, or OAuth has been specified for export."*; [envutils/env_vars.go (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/provider/envutils/env_vars.go) — *"DynatraceSourceEnvURL is the URL of the source Dynatrace environment for migration."*; [automation_workflow resource (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/automation_workflow.md) — *"This resource is excluded by default in the export utility"* (the `segment`, `document` and `platform_slo` pages say the same); [Provider configuration (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md) — *"The Dynatrace platform token used for platform APIs."*; export source (Dynatrace GitHub): [module.go](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/dynatrace/export/module.go) writes each resource type to `modules/<type>`, [enums.go](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/dynatrace/export/enums.go) strips the `dynatrace_` prefix from the folder name, and [environment.go](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/dynatrace/export/environment.go) writes `main.tf` and `___providers___.tf`
 
 ---
 
@@ -385,7 +385,7 @@ Upload the archive the Cluster Management Console produces. The docs describe no
 | **Partial deployment** | Choose which configurations to migrate and deploy only those |
 | **Dashboard owners** | Automatically update dashboard owners |
 
-Sources: [SaaS Upgrade Assistant (DT docs)](https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant) — *"Choose which configurations you want to migrate and run partial deployment."*; [Migrate configuration (DT docs)](https://docs.dynatrace.com/managed/upgrade/up-execute-upgrade/up-migrate-cfg) — *"you export the Dynatrace Managed environment's configuration in the Cluster Management Console and upload it to the app."*
+Sources: [SaaS Upgrade Assistant (DT docs)](https://docs.dynatrace.com/managed/best-practices/saas-upgrade-assistant/overview) — *"Choose which configurations you want to migrate and run partial deployment."*; [Migrate configuration (DT docs)](https://docs.dynatrace.com/managed/best-practices/up-execute-upgrade/up-migrate-cfg) — *"you export the Dynatrace Managed environment's configuration in the Cluster Management Console and upload it to the app."*
 
 ### When to Use
 
@@ -602,12 +602,12 @@ AUTOM-09 (Terraform GitOps setup recipe) and the appendix LABs (95–98) follow.
 
 - [Monaco Documentation](https://github.com/dynatrace/dynatrace-configuration-as-code)
 - [Terraform Provider](https://registry.terraform.io/providers/dynatrace-oss/dynatrace)
-- [Dynatrace API Reference](https://docs.dynatrace.com/docs/dynatrace-api)
-- [Terraform export utility (DT docs)](https://docs.dynatrace.com/managed/deliver/configuration-as-code/terraform/guides/export-utility)
+- [Dynatrace API Reference](https://docs.dynatrace.com/latest/reference)
+- [Terraform export utility (DT docs)](https://docs.dynatrace.com/managed/operate/terraform-guides/export-utility)
 - [Migrate configuration — Managed to SaaS (DT docs)](https://docs.dynatrace.com/managed/shortlink/up-migrate-cfg)
 - **M2S series** — for Managed-to-SaaS specific guidance, including the **M2S-95 LAB** Terraform migration walkthrough
 - **DTM series** — the Managed source cluster: run the DTM-99 health-check checklist before exporting configuration from it
-- [Monaco commands reference (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/reference/commands-saas)
+- [Monaco commands reference (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/monaco-reference/commands-saas)
 
 ---
 

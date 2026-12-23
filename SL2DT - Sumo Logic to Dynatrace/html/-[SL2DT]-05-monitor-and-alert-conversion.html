@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-05: Monitor &amp; Alert Conversion</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 5 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 5 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> rebuild Sumo Monitors in Dynatrace, choosing the right target for each (a custom alert, a Workflow with a DQL threshold, or — on the classic surface — a metric event). This is the notebook where the biggest fidelity-vs-better-approach decisions happen.</p>
@@ -196,7 +196,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/set-up-anomaly-detectors-via-api">Set up anomaly detectors via API (DT docs)</a> — <em>&quot;You need the following permissions to be able to set up custom alerts using API: settings:schemas:read settings:objects:read&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/intelligence/set-up-anomaly-detectors-via-api">Set up anomaly detectors via API (DT docs)</a> — <em>&quot;You need the following permissions to be able to set up custom alerts using API: settings:schemas:read settings:objects:read&quot;</em></sub></p>
 </blockquote>
 <p><a id="outputs"></a></p>
 <h2>1. What You'll Produce</h2>
@@ -328,8 +328,8 @@ For environments where SVG doesn't render
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app">Anomaly Detection app (DT docs)</a> — <em>&quot;Starting with Dynatrace version 1.344, custom alerts have moved to&quot;</em> Settings; <em>&quot;Because Anomaly Detection is deprecated, we highly recommend that you use&quot;</em> Settings.</sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/set-up-anomaly-detectors-via-api">Set up anomaly detectors via API (DT docs)</a> — schema <code>builtin:davis.anomaly-detectors</code>; <em>&quot;The query must have a time interval explicitly set to interval:1m. You can't set timeframes using from: and to: DQL operators with this configuration.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app">Anomaly Detection app (DT docs)</a> — <em>&quot;Starting with Dynatrace version 1.344, custom alerts have moved to&quot;</em> Settings; <em>&quot;Because Anomaly Detection is deprecated, we highly recommend that you use&quot;</em> Settings.</sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/intelligence/set-up-anomaly-detectors-via-api">Set up anomaly detectors via API (DT docs)</a> — schema <code>builtin:davis.anomaly-detectors</code>; <em>&quot;The query must have a time interval explicitly set to interval:1m. You can't set timeframes using from: and to: DQL operators with this configuration.&quot;</em></sub></li>
 <li><sub><strong>Dictionary:</strong> <code>dt.source_entity</code> (<code>deprecated</code>), <code>dt.smartscape_source.id</code> (<code>stable</code>), read 12/16/2026.</sub></li>
 </ul>
 </blockquote>
@@ -369,7 +369,7 @@ For environments where SVG doesn't render
 </table>
 <p>Log metric keys carry the <code>log.</code> prefix. A new log metric has data only for logs ingested after it is created, so give it time to fill before the custom alert's baseline means anything.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-processing/lma-log-metrics">Log metrics (DT docs)</a> — <em>&quot;All metrics based on a log monitoring query have a metric key with the <code>log.</code> prefix.&quot;</em>, <em>&quot;A created log metric is available only when new log data is ingested.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/extraction/metric-extraction">Metric extraction (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/logs/lma-log-processing/lma-log-metrics">Log metrics (DT docs)</a> — <em>&quot;All metrics based on a log monitoring query have a metric key with the <code>log.</code> prefix.&quot;</em>, <em>&quot;A created log metric is available only when new log data is ingested.&quot;</em>; <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/metric-extraction">Metric extraction (DT docs)</a>.</sub></p>
 </blockquote>
 <h3>Classic path — metric events</h3>
 <p>Tenants that already manage alerting as classic metric events (<code>builtin:anomaly-detection.metric-events</code>) can keep that surface; it evaluates Metrics Classic keys, not DQL. An adaptive or seasonal model there needs a <code>METRIC_SELECTOR</code> query definition — <em>&quot;Metric-key-based query definitions only support static thresholds&quot;</em> — and every model needs its full set of sample counts plus an event template. New monitors in this migration should use custom alerts (above).</p>
@@ -404,7 +404,7 @@ For environments where SVG doesn't render
 }
 </code></pre>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-anomaly-detection-metric-events">builtin:anomaly-detection.metric-events schema (DT docs)</a>; <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection-classic/metric-events">Metric events (DT docs)</a> — <em>&quot;We encourage you to try Anomaly Detection&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-anomaly-detection-metric-events">builtin:anomaly-detection.metric-events schema (DT docs)</a>; <a href="https://docs.dynatrace.com/classic/intelligence/metric-events">Metric events (DT docs)</a> — <em>&quot;We encourage you to try Anomaly Detection&quot;</em>.</sub></p>
 </blockquote>
 <h3>Validation</h3>
 <pre><code class="language-dql">// Confirm the log metric is producing data (it fills only from logs ingested after it was created)
@@ -507,7 +507,7 @@ timeseries c = sum(log.sumo.api_error_count), from:-1h, by:{dt.entity.host}
 </code></pre>
 <p>A DQL task in state <em>Success</em> can still return no records, and reading <code>records[0]</code> from an empty result makes the condition error. Guard with <code>| length &gt; 0</code>, as above. An ungrouped <code>summarize</code> always returns one record — with no matching logs it returns <code>total</code> 0 and no <code>error_pct</code> — so the query ends with <code>| filter total &gt; 0</code>: the no-data case then returns no records and the guard applies.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/dql-query-workflow-action">DQL query action (DT docs)</a> — <em>&quot;Accessing a specific record without first checking the array length will cause a condition error.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions/dql-query-workflow-action">DQL query action (DT docs)</a> — <em>&quot;Accessing a specific record without first checking the array length will cause a condition error.&quot;</em></sub></p>
 </blockquote>
 <h3>Scheduled Search → Workflow</h3>
 <p>A Sumo scheduled search (query + schedule + action) maps directly:</p>
@@ -635,7 +635,7 @@ timeseries c = sum(log.sumo.api_error_count), from:-1h, by:{dt.entity.host}
 <p>The request body goes in <code>payload</code>, and dotted field names need bracket access (<code>records[0]['dt.entity.service']</code>). The HTTP route keeps custom fields such as <code>u_affected_service</code>. The ServiceNow Connector's <strong>Create Incident</strong> action (<code>dynatrace.servicenow:snow-create-incident</code>) is the alternative when the standard fields are enough. It takes named inputs (<code>shortDescription</code>, <code>description</code>, <code>impact</code>, <code>urgency</code>, <code>category</code>, <code>group</code>, <code>correlationId</code>, …) rather than a raw body. For the query above, <code>u_affected_service</code> stays empty unless the query groups by <code>dt.entity.service</code>.</p>
 <p>Either route reaches ServiceNow only after you add the instance host under <strong>Settings</strong> → <strong>General</strong> → <strong>External requests</strong>: Dynatrace says <em>&quot;All HTTP calls are validated against the global allowlist.&quot;</em></p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/http-request-workflow-action">HTTP request action (DT docs)</a> — <em>&quot;Payload : The payload of the HTTP request.&quot;</em>, <em>&quot;We strictly advise against providing any static Authorization header and therefore, leak a secret.&quot;</em>; <a href="https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/Messaging%20and%20Incident%20Management/wftpl_sample_servicenow_incident_man.yaml">wftpl_sample_servicenow_incident_man.yaml (Dynatrace GitHub)</a> — <em>&quot;action: dynatrace.servicenow:snow-create-incident&quot;</em>; <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/service-now/set-up-servicenow-connector">Set up ServiceNow Connector (DT docs)</a> — <em>&quot;You need to add a host pattern to allow Workflows to reach the ServiceNow APIs.&quot;</em>, <em>&quot;Go to Settings &gt; General &gt; External requests&quot;</em>; HTTP request action — <em>&quot;All HTTP calls are validated against the global allowlist.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions/http-request-workflow-action">HTTP request action (DT docs)</a> — <em>&quot;Payload : The payload of the HTTP request.&quot;</em>, <em>&quot;We strictly advise against providing any static Authorization header and therefore, leak a secret.&quot;</em>; <a href="https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/Messaging%20and%20Incident%20Management/wftpl_sample_servicenow_incident_man.yaml">wftpl_sample_servicenow_incident_man.yaml (Dynatrace GitHub)</a> — <em>&quot;action: dynatrace.servicenow:snow-create-incident&quot;</em>; <a href="https://docs.dynatrace.com/latest/operate/service-now/set-up-servicenow-connector">Set up ServiceNow Connector (DT docs)</a> — <em>&quot;You need to add a host pattern to allow Workflows to reach the ServiceNow APIs.&quot;</em>, <em>&quot;Go to Settings &gt; General &gt; External requests&quot;</em>; HTTP request action — <em>&quot;All HTTP calls are validated against the global allowlist.&quot;</em></sub></p>
 </blockquote>
 <p><strong>Verify</strong> with a test incident before flipping production traffic.</p>
 <p><a id="rare"></a></p>
@@ -686,7 +686,7 @@ timeseries c = sum(log.sumo.api_error_count), from:-1h, by:{dt.entity.host}
 <h3>anomaly detection — let it learn</h3>
 <p>Learned baselines need history before they settle: an auto-adaptive threshold is calculated from the last seven days of data, and a seasonal baseline from the last 14 days. Until a new detector has that much history, expect more sensitivity alerts. Keep them in a separate &quot;tuning&quot; severity class if possible; don't page on-call for them.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/auto-adaptive-threshold">Auto-adaptive thresholds (DT docs)</a> — <em>&quot;The reference values for threshold calculation are the metric data values over the last seven days.&quot;</em>, <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/reference/ai-models/seasonal-baseline">Seasonal baseline (DT docs)</a> — <em>&quot;The seasonal baseline model uses the metric values for each minute during the last 14 days as the reference for the baseline calculation.&quot;</em> <strong>Derived:</strong> the settling period follows from each model's reference window.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/intelligence/auto-adaptive-threshold">Auto-adaptive thresholds (DT docs)</a> — <em>&quot;The reference values for threshold calculation are the metric data values over the last seven days.&quot;</em>, <a href="https://docs.dynatrace.com/latest/intelligence/ai-models/seasonal-baseline">Seasonal baseline (DT docs)</a> — <em>&quot;The seasonal baseline model uses the metric values for each minute during the last 14 days as the reference for the baseline calculation.&quot;</em> <strong>Derived:</strong> the settling period follows from each model's reference window.</sub></p>
 </blockquote>
 <h3>Checking alert volume</h3>
 <pre><code class="language-dql">// Alert volume over time — compare Sumo baseline
@@ -701,7 +701,7 @@ fetch dt.davis.problems, from:-7d
 <p>On a classic tenant, maintenance windows use the classic schema <code>builtin:alerting.maintenance-window</code>, whose <code>suppression</code> option chooses between <em>Detect problems and alert</em>, <em>Detect problems but don't alert</em>, and <em>Disable problem detection during maintenance</em>. Classic windows are not migrated automatically when you upgrade; recreate them as Latest Dynatrace windows.</p>
 <p>A scheduled DQL workflow (§5, §7) is not a problem trigger, and the maintenance-window pages do not say it consults the window. In community practice, disable those workflows for the window, or move the alert to a custom alert plus a problem-triggered workflow so the filter above applies.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/upgrade/upgrade-from-classic-maintenance-windows">Upgrade from classic maintenance windows (DT docs)</a> — <em>&quot;Latest Dynatrace always detects problems.&quot;</em>, <em>&quot;There is no equivalent to disabling problem detection entirely.&quot;</em>, <em>&quot;Window scope uses DQL matcher filter criteria on Grail primary fields and tags.&quot;</em>, <em>&quot;Classic maintenance windows are not migrated automatically&quot;</em>; <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-maintenance-windows">builtin:maintenance-windows schema (DT docs)</a>; <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-alerting-maintenance-window">builtin:alerting.maintenance-window schema (DT docs)</a>; <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications/maintenance-windows/use-maintenance-window-data-grail">Use maintenance window data in Grail (DT docs)</a> — <em>&quot;maintenance.is_under_maintenance != true&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-from-classic-maintenance-windows">Upgrade from classic maintenance windows (DT docs)</a> — <em>&quot;Latest Dynatrace always detects problems.&quot;</em>, <em>&quot;There is no equivalent to disabling problem detection entirely.&quot;</em>, <em>&quot;Window scope uses DQL matcher filter criteria on Grail primary fields and tags.&quot;</em>, <em>&quot;Classic maintenance windows are not migrated automatically&quot;</em>; <a href="https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-maintenance-windows">builtin:maintenance-windows schema (DT docs)</a>; <a href="https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-alerting-maintenance-window">builtin:alerting.maintenance-window schema (DT docs)</a>; <a href="https://docs.dynatrace.com/latest/operate/maintenance-windows/use-maintenance-window-data-grail">Use maintenance window data in Grail (DT docs)</a> — <em>&quot;maintenance.is_under_maintenance != true&quot;</em>.</sub></p>
 </blockquote>
 <h3>Severity mapping</h3>
 <p>Dynatrace has no P1/P2/P3 severity. A problem carries an <code>event.category</code> (for example <code>AVAILABILITY</code>, <code>ERROR</code>, <code>SLOWDOWN</code>, <code>RESOURCE_CONTENTION</code>, <code>CUSTOM_ALERT</code>), and routing happens in the problem-triggered Workflow. Carry the Sumo priority across as an extra key-value property on the custom alert's event template (for example <code>sumo.priority</code>), confirm it appears on the resulting problem in your tenant, and route on it; FAQ-21 covers the routing pattern.</p>
@@ -753,11 +753,11 @@ fetch dt.davis.problems, from:-7d
 <h2>10. References</h2>
 <h3>Dynatrace alerting and intelligence</h3>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection">Anomaly detection (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows">Workflows (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications-classic">Notifications and alerting (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app">Problems app (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications-classic/maintenance-windows">Maintenance windows (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/intelligence/anomaly-detection-overview">Anomaly detection (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/workflows-overview">Workflows (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/classic/operate/alerting-profiles">Notifications and alerting (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/intelligence/introduction-problems-app">Problems app (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/classic/operate/maintenance-windows">Maintenance windows (DT docs)</a></li>
 </ul>
 <h3>Sumo Logic monitor and alert reference (source)</h3>
 <ul>

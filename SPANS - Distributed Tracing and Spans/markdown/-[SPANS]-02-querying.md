@@ -1,6 +1,6 @@
 # SPANS-02: Querying Spans with DQL
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 2 of 8 | **Created:** December 2025 | **Last Updated:** 12/14/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 2 of 8 | **Created:** December 2025 | **Last Updated:** 12/22/2026
 
 ## Mastering Span Queries in Dynatrace
 This notebook covers essential techniques for querying and filtering span data to find exactly what you need. You'll learn to filter by service, operation, and attributes to quickly locate relevant traces.
@@ -184,7 +184,7 @@ fetch spans, from:-1h
 **Filtering rule of thumb:**
 - Group and filter by `endpoint.name` on request root spans (`isNotNull(endpoint.name)`) when you mean "endpoint". Use `span.name` for the raw operation name.
 - On `span.name`, prefer `contains()` / `startsWith()` on the path stem over equality with a literal URL — span names differ by framework and instrumentation.
-- For services without the `http.route` span attribute (often Nginx, Apache, IIS in front of a backend), Enhanced endpoints derives a fallback route from the URL path (SaaS 1.341+): *"For services that don't emit an http.route span attribute, Dynatrace derives a fallback route based on the URL path."* It is included out of the box only where Enhanced endpoints was first activated on SaaS 1.341+; where it was activated on 1.340 or earlier, *"automatic naming for services without http.route is not enabled by default"* and the account team turns it on. Where it is off, or the URL path's first segment looks volatile, endpoints may still collapse to `GET /*`. Use request-naming rules to recover named endpoints — see [Enhanced endpoints for SDv1 (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/service-detection/service-detection-v1/enhanced-endpoints-sdv1).
+- For services without the `http.route` span attribute (often Nginx, Apache, IIS in front of a backend), Enhanced endpoints derives a fallback route from the URL path (SaaS 1.341+): *"For services that don't emit an http.route span attribute, Dynatrace derives a fallback route based on the URL path."* It is included out of the box only where Enhanced endpoints was first activated on SaaS 1.341+; where it was activated on 1.340 or earlier, *"automatic naming for services without http.route is not enabled by default"* and the account team turns it on. Where it is off, or the URL path's first segment looks volatile, endpoints may still collapse to `GET /*`. Use request-naming rules to recover named endpoints — see [Enhanced endpoints for SDv1 (DT docs)](https://docs.dynatrace.com/latest/observe/services/service-detection-v1/enhanced-endpoints-sdv1).
 
 > **Changed (SaaS 1.346 — staged rollout from 08/25/2026): fewer `/*` endpoints on SDv2.** Verbatim: *"SDv2 now derives a `http.route` in cases where OneAgent sent the fallback value of `/*`."* On services detected by **SDv2**, endpoints that previously collapsed to `GET /*` may now carry a real derived route — which is the outcome you want, and also a change in the data your saved queries match against. Two things to check once it reaches your tenant: queries or dashboards that **filter for `/*`** as a proxy for "unnamed endpoint" will match fewer rows (that population is shrinking by design, not disappearing), and any **request-naming rule you added purely to work around `/*`** may now be redundant or, worse, competing with a derived route. The `isNull(http.route)` diagnostic in §9 finds routes that are missing entirely. A route that Dynatrace derived carries `supportability.is_http_route_derived == true` (the semantic dictionary: derived from `url.path` by Dynatrace rather than sent by instrumentation), so the §9 query checks both. SDv1 services are unaffected by this 1.346 change; on SDv1 the 1.341 fallback above applies where it is enabled.
 
@@ -194,7 +194,7 @@ fetch spans, from:-1h
 
 **Services not affected:** external services, background activity, queue listeners, key-value stores — Enhanced Endpoints does not create endpoints for these.
 
-> <sub>**Dictionary:** `endpoint.name` (`stable`), read 10/02/2026; `supportability.is_http_route_derived` (`experimental`), read 11/23/2026. **Sources:** [Enhanced endpoints for SDv1 (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/service-detection/service-detection-v1/enhanced-endpoints-sdv1), [What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346) — the derived `http.route` change quoted above; [What's new in Dynatrace SaaS 1.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-347) — *"URL path pattern matching conditions now also consider calculated HTTP.route values, correcting a previous inconsistency where these values were ignored."*, and the endpoint-naming change for volatile segments quoted above.</sub>
+> <sub>**Dictionary:** `endpoint.name` (`stable`), read 10/02/2026; `supportability.is_http_route_derived` (`experimental`), read 11/23/2026. **Sources:** [Enhanced endpoints for SDv1 (DT docs)](https://docs.dynatrace.com/latest/observe/services/service-detection-v1/enhanced-endpoints-sdv1), [What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-346) — the derived `http.route` change quoted above; [What's new in Dynatrace SaaS 1.347 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-347) — *"URL path pattern matching conditions now also consider calculated HTTP.route values, correcting a previous inconsistency where these values were ignored."*, and the endpoint-naming change for volatile segments quoted above.</sub>
 
 ---
 
@@ -212,7 +212,7 @@ DQL provides several string matching functions:
 
 `contains`, `startsWith` and `endsWith` are case-sensitive by default: `contains(span.name, "checkout")` does not match `CheckoutService`. Add `caseSensitive: false` when you do not know the casing. `matchesPhrase` and `matchesValue` are case-insensitive by default.
 
-> <sub>**Sources:** [String functions (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/functions/string-functions) — *"All string matching functions are case sensitive per default."*; `contains`: *"Whether the search should be done in a case sensitive way. The default value is true."*; `matchesPhrase` / `matchesValue`: *"Whether the match should be done case sensitive (default: false)."*</sub>
+> <sub>**Sources:** [String functions (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/functions/string-functions) — *"All string matching functions are case sensitive per default."*; `contains`: *"Whether the search should be done in a case sensitive way. The default value is true."*; `matchesPhrase` / `matchesValue`: *"Whether the match should be done case sensitive (default: false)."*</sub>
 
 ```dql
 // Contains - partial match anywhere in the string
@@ -408,7 +408,7 @@ Until 1.343 reaches those hosts, .NET gRPC spans are **still captured** — you 
 
 The query below separates those two populations so you can see which is which.
 
-> <sub>**Sources:** [OneAgent 1.343 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-343) — *"Rollout start: July 28, 2026"*; *"Support for .NET applications now includes the gRPC status code in traces."*</sub>
+> <sub>**Sources:** [OneAgent 1.343 release notes (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-343) — *"Rollout start: July 28, 2026"*; *"Support for .NET applications now includes the gRPC status code in traces."*</sub>
 
 ```dql
 // gRPC status-code coverage: populated vs. not captured.
@@ -435,7 +435,7 @@ fetch spans, from:-1h
 
 **PHP and Node.js from OneAgent 1.351** (rollout from 12/01/2026): the PHP code module enriches distributed traces with OpenFeature feature-flag evaluations, and OneAgent adds OpenFeature tracing support for Node.js. Verify the OneAgent version on the PHP and Node.js hosts concerned; until 1.351 reaches them, the working path below applies.
 
-> <sub>**Sources:** [OneAgent 1.347 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-347) — *"Rollout start: September 30, 2026"*; *"Added reporting OpenFeature flag monitoring for Python."*, [OneAgent 1.351 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-351) — *"Rollout start: December 1, 2026"*; *"The OneAgent code module for PHP now enriches distributed traces with information about feature flag evaluations of the OpenFeature SDK."*; *"Added OpenFeature tracing support for Node.js."*, [Technology support news (DT docs)](https://docs.dynatrace.com/docs/whats-new/technology) — under *1.347 OneAgent*: *"OpenFeature SDK 0.8.0+ (Python module)"*, [OneAgent 1.343 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-343) — *"The OneAgent code module for Java now enriches distributed traces with information about feature flag evaluations of the OpenFeature SDK."*</sub>
+> <sub>**Sources:** [OneAgent 1.347 release notes (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-347) — *"Rollout start: September 30, 2026"*; *"Added reporting OpenFeature flag monitoring for Python."*, [OneAgent 1.351 release notes (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-351) — *"Rollout start: December 1, 2026"*; *"The OneAgent code module for PHP now enriches distributed traces with information about feature flag evaluations of the OpenFeature SDK."*; *"Added OpenFeature tracing support for Node.js."*, [Technology support news (DT docs)](https://docs.dynatrace.com/latest/news/new-technology-support) — under *1.347 OneAgent*: *"OpenFeature SDK 0.8.0+ (Python module)"*, [OneAgent 1.343 release notes (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-343) — *"The OneAgent code module for Java now enriches distributed traces with information about feature flag evaluations of the OpenFeature SDK."*</sub>
 
 **The pre-1.343 working path is unchanged and stays valid:** set the flag variant yourself as a custom span attribute at instrumentation time (see **OTEL-04 § 5 — Span Attributes and Events**) and query it like any other business attribute. That approach is also the portable one — it works on any runtime and any agent version, and it is what you fall back to for languages the platform-native enrichment does not cover.
 
@@ -626,7 +626,7 @@ Two further traps:
 
 For the request-attribute question in its wider context — including what happened to the classic PurePath sub-timings and why external calls carry no endpoint — see **FAQ-22**.
 
-> <sub>**Sources:** [Request attributes (DT docs)](https://docs.dynatrace.com/docs/shortlink/request-attributes), [Semantic Dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary), [Sensitive spans fields (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/tags/sensitive-spans). Field names, `stable` levels, array typing, and the mixed-type-to-string rule read from `dt.semantic_dictionary.fields` on a live SaaS tenant, 08/04/2026; re-read 12/07/2026, when a string-typed `request_attribute` on the validation tenant matched `==` and `matchesValue()` alike.</sub>
+> <sub>**Sources:** [Request attributes (DT docs)](https://docs.dynatrace.com/docs/shortlink/request-attributes), [Semantic Dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary), [Sensitive spans fields (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/tags/sensitive-spans). Field names, `stable` levels, array typing, and the mixed-type-to-string rule read from `dt.semantic_dictionary.fields` on a live SaaS tenant, 08/04/2026; re-read 12/07/2026, when a string-typed `request_attribute` on the validation tenant matched `==` and `matchesValue()` alike.</sub>
 
 ```dql
 // Confirm the contract for both request-attribute field families

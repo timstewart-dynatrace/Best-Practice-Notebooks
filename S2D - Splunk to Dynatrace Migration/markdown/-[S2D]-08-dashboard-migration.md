@@ -1,6 +1,6 @@
 # S2D-08: Dashboard Migration Best Practices
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 8 of 9 | **Created:** January 2026 | **Last Updated:** 12/19/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 8 of 9 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -85,7 +85,7 @@ By the end of this notebook, you will be able to:
 
 The Dynatrace visualization list for dashboards and notebooks includes Gauge, Meter bar, Choropleth map, Dot map and Scatterplot.
 
-> <sub>**Sources:** [Categorical chart (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar-categorical) — *"compare their aggregated values rather than see them over time"*; [Bar chart (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar) — *"When you want to show the frequency of a single or a few (2-3) different categories over time."*</sub>
+> <sub>**Sources:** [Categorical chart (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar-categorical) — *"compare their aggregated values rather than see them over time"*; [Bar chart (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar) — *"When you want to show the frequency of a single or a few (2-3) different categories over time."*</sub>
 
 <a id="query-translation-examples"></a>
 ## Query Translation Examples
@@ -149,7 +149,7 @@ Dynatrace dashboards support variables for interactive filtering:
 | List | *"a comma-separated values (CSV) list of values."* |
 | Free Text | *"free text. You can enter a Default value."* |
 
-> <sub>**Sources:** [Variable component (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new/components/dashboard-component-variable).</sub>
+> <sub>**Sources:** [Variable component (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new/dashboard-component-variable).</sub>
 
 ### Using Variables in Queries
 
@@ -293,8 +293,8 @@ fetch logs, from:-1h
 ## References
 
 - [Dynatrace Dashboards](https://docs.dynatrace.com/docs/shortlink/dashboards)
-- [Dashboards and notebooks (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks)
-- [Edit visualizations (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations)
+- [Dashboards and notebooks (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/differences-dashboards-notebooks)
+- [Edit visualizations (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations)
 
 ---
 

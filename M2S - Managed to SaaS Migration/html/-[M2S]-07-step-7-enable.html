@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-07: Step 7 — Enable: User Enablement and Communication</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 7 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Enable | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 7 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Enable | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <p>A successful migration is measured not by the technical cutover but by whether every team in the organization can use the new platform effectively. Step 7 focuses on communication, training, documentation, and establishing the support structures that ensure adoption. Without deliberate enablement, teams will struggle with new URLs, unfamiliar interfaces, and unanswered questions — undermining the value of the migration.</p>
 <blockquote>
@@ -478,7 +478,7 @@ fetch user.sessions, from:-24h
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/upgrade/up-information">Pre-upgrade information (DT docs)</a> — Managed: <em>&quot;Automatic upgrades every 4 weeks; OS Patches by Customer&quot;</em>; SaaS: <em>&quot;Automatic upgrades every 2 weeks; OS Security patches by Dynatrace ACE team.&quot;</em>; SSO and LDAP: Managed <em>&quot;SSO with SAML/OIDC; LDAP&quot;</em>, SaaS <em>&quot;SSO with SAML/SCIM; LDAP via SCIM&quot;</em>; <a href="https://docs.dynatrace.com/managed/managed-cluster/operation/update-cluster">Update a cluster (DT docs)</a> — <em>&quot;If your Managed Cluster consists of fewer than three nodes, Dynatrace Managed will not be accessible during the update process.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/best-practices/up-information">Pre-upgrade information (DT docs)</a> — Managed: <em>&quot;Automatic upgrades every 4 weeks; OS Patches by Customer&quot;</em>; SaaS: <em>&quot;Automatic upgrades every 2 weeks; OS Security patches by Dynatrace ACE team.&quot;</em>; SSO and LDAP: Managed <em>&quot;SSO with SAML/OIDC; LDAP&quot;</em>, SaaS <em>&quot;SSO with SAML/SCIM; LDAP via SCIM&quot;</em>; <a href="https://docs.dynatrace.com/managed/cluster/updates/update-cluster">Update a cluster (DT docs)</a> — <em>&quot;If your Managed Cluster consists of fewer than three nodes, Dynatrace Managed will not be accessible during the update process.&quot;</em></sub></p>
 </blockquote>
 <h3>DQL Transition Guide</h3>
 <p>The biggest workflow change for power users is the transition from USQL to DQL. Include these common translations in training:</p>
@@ -514,7 +514,7 @@ fetch user.sessions, from:-24h
 </table>
 <p>The field names change along with the grammar: Dynatrace maps USQL fields to the RUM field names in the Semantic Dictionary. <strong>WEBRUM-09</strong> has the full grammar and field mapping, including the fields with no New RUM equivalent.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/upgrade/upgrade-digital-experience-monitoring/upgrade-rum/measurements-analysis-and-operations">Recreate measurements, analysis, and operations (DT docs)</a> — <em>&quot;Update field name references to RUM field names.&quot;</em>; <em>&quot;For the exact field names, see User sessions and User events in the Semantic Dictionary.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/best-practices/upgrade-digital-experience-monitoring/upgrade-rum/measurements-analysis-and-operations">Recreate measurements, analysis, and operations (DT docs)</a> — <em>&quot;Update field name references to RUM field names.&quot;</em>; <em>&quot;For the exact field names, see User sessions and User events in the Semantic Dictionary.&quot;</em></sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Tip:</strong> DQL is far more powerful than USQL. Frame the transition as an upgrade, not a disruption. Teams that learn DQL gain access to all Grail data sources (logs, spans, events, metrics, entities) through a single query language.</p>
@@ -777,7 +777,7 @@ fetch spans, from:-1h
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/session-segmentation/custom-queries-segmentation-and-aggregation-of-session-data">RUM Classic custom queries (DT docs)</a> — <em>&quot;using either the Dynatrace API or Dynatrace User Sessions Query Language (USQL)&quot;</em>, <em>&quot;go to Query user sessions&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens">platform tokens (DT docs)</a> — <em>&quot;Platform tokens are directly usable with the APIs offered by the Dynatrace platform services.&quot;</em>, <em>&quot;Go to My platform tokens&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/observe/rum/session-segmentation/custom-queries-segmentation-and-aggregation-of-session-data">RUM Classic custom queries (DT docs)</a> — <em>&quot;using either the Dynatrace API or Dynatrace User Sessions Query Language (USQL)&quot;</em>, <em>&quot;go to Query user sessions&quot;</em>; <a href="https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens">platform tokens (DT docs)</a> — <em>&quot;Platform tokens are directly usable with the APIs offered by the Dynatrace platform services.&quot;</em>, <em>&quot;Go to My platform tokens&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="support-channels"></a></p>
 <h2>5. Support Channels</h2>
@@ -951,7 +951,7 @@ fetch spans, from:-1h
 <h3>Tracking Active Users</h3>
 <p>Monitor platform adoption using audit events. On SaaS these are platform audit events in <code>dt.system.events</code> (<code>event.kind == &quot;AUDIT_EVENT&quot;</code>), not records in the generic <code>events</code> table. Grail-based audit logging is on by default. Reading it needs <code>storage:system:read</code> for <code>AUDIT_EVENT</code> records and <code>storage:buckets:read</code> on the <code>dt_system_events</code> bucket:</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/data-privacy-and-security/configuration/audit-logs-grail">Audit logs (DT docs)</a> — <em>&quot;Grail-based audit logging is active by default in all Dynatrace environments.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/data-security/audit-logs-grail">Audit logs (DT docs)</a> — <em>&quot;Grail-based audit logging is active by default in all Dynatrace environments.&quot;</em></sub></p>
 </blockquote>
 <pre><code class="language-dql">// Track daily active users over the past 7 days (sign-ins recorded in the platform audit log)
 fetch dt.system.events, from:-7d
@@ -1133,10 +1133,10 @@ fetch dt.entity.service, from:-24h
 <ul>
 <li><a href="https://university.dynatrace.com/learn">Dynatrace University</a> — Self-paced learning and certifications</li>
 <li><a href="https://community.dynatrace.com/">Dynatrace Community</a> — Peer support and shared best practices</li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language">DQL Documentation</a> — Full DQL reference</li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/notebooks">Notebooks Documentation</a> — Interactive data exploration</li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows">Workflows Documentation</a> — AutomationEngine for alerting and remediation</li>
-<li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management">IAM Documentation</a> — User and access management in SaaS</li>
+<li><a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language">DQL Documentation</a> — Full DQL reference</li>
+<li><a href="https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/notebooks">Notebooks Documentation</a> — Interactive data exploration</li>
+<li><a href="https://docs.dynatrace.com/latest/operate/workflows-overview">Workflows Documentation</a> — AutomationEngine for alerting and remediation</li>
+<li><a href="https://docs.dynatrace.com/latest/administer/iam-overview">IAM Documentation</a> — User and access management in SaaS</li>
 </ul>
 <hr />
 <h2>Summary</h2>

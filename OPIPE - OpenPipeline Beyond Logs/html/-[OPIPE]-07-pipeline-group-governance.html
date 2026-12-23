@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPIPE-07: Pipeline Group Governance Patterns</h1>
 <blockquote>
-<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 7 of 7 | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
+<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 7 of 7 | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Central Control, Team Autonomy</h2>
 <p>A pipeline group lets a central team enforce stages — permissions, cost and product allocation, bucket assignment, masking — on many pipelines that other teams own. <strong>OPIPE-01</strong> covers <em>when</em> a group is the right tool. This notebook covers <em>how to run one</em>: who owns which object, which stages to mandate or hand to teams, how the composition executes, what to budget for, how to gate changes, and how to verify that data really flows through the group.</p>
@@ -235,7 +235,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><strong><code>compositionPipeline</code> is the old name for <code>basePipeline</code>.</strong> The pipelines schema (version 1.77, read 10/26/2026) lists both values and marks <code>compositionPipeline</code> as deprecated. Exports and older examples, including the Terraform provider's own example, still use it. Use <code>basePipeline</code> in new configuration.</li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/pipeline-groups">OpenPipeline pipeline groups (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/pipeline-groups-multicloud">Configure multi-cloud ingest governance with pipeline groups (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits">OpenPipeline limits (DT docs)</a>. Schema constraints and the rejected requests were read and reproduced on a tenant on 10/26/2026 (<code>builtin:openpipeline.logs.pipeline-groups</code>, <code>builtin:openpipeline.logs.pipelines</code>, schema version 1.77).</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/pipeline-groups">OpenPipeline pipeline groups (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/use-cases/pipeline-groups-multicloud">Configure multi-cloud ingest governance with pipeline groups (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/reference/limits">OpenPipeline limits (DT docs)</a>. Schema constraints and the rejected requests were read and reproduced on a tenant on 10/26/2026 (<code>builtin:openpipeline.logs.pipeline-groups</code>, <code>builtin:openpipeline.logs.pipelines</code>, schema version 1.77).</sub></p>
 </blockquote>
 <p><a id="ownership-model"></a></p>
 <h2>2. Ownership Model</h2>
@@ -297,11 +297,11 @@ sub { font-size: .8em; vertical-align: baseline; }
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/pipeline-groups">OpenPipeline pipeline groups (DT docs)</a></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/pipeline-groups-multicloud">Configure multi-cloud ingest governance with pipeline groups (DT docs)</a></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/pipeline-groups">OpenPipeline pipeline groups (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/use-cases/pipeline-groups-multicloud">Configure multi-cloud ingest governance with pipeline groups (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Processing in OpenPipeline (DT docs)</a></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines">Pipelines in OpenPipeline (DT docs)</a></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/access-control">Owner-based access control in OpenPipeline (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/access-control">Owner-based access control in OpenPipeline (DT docs)</a></sub></li>
 <li><sub>Owner-based access control on the pipeline and pipeline-group schemas, and the single routing object, were read from the settings schemas on 10/26/2026.</sub></li>
 </ul>
 </blockquote>
@@ -388,7 +388,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </table>
 <p>Teams can still add their own stages after the mandated ones — <em>&quot;Teams can add optional stages after mandated ones, but can't override restricted stages.&quot;</em></p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/pipeline-groups">OpenPipeline pipeline groups (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/pipeline-groups-multicloud">Configure multi-cloud ingest governance with pipeline groups (DT docs)</a>. Stage values read from <code>builtin:openpipeline.logs.pipeline-groups</code> (version 1.77) on 10/26/2026. <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-351">What's new in SaaS 1.351 (DT docs)</a> — <em>&quot;Rollout start: November 11, 2026&quot;</em>; <em>&quot;The Davis stage is now called Alerts stage&quot;</em>; <em>&quot;The change affects names in the UI only.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/pipeline-groups">OpenPipeline pipeline groups (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/use-cases/pipeline-groups-multicloud">Configure multi-cloud ingest governance with pipeline groups (DT docs)</a>. Stage values read from <code>builtin:openpipeline.logs.pipeline-groups</code> (version 1.77) on 10/26/2026. <a href="https://docs.dynatrace.com/latest/news/saas/sprint-351">What's new in SaaS 1.351 (DT docs)</a> — <em>&quot;Rollout start: November 11, 2026&quot;</em>; <em>&quot;The Davis stage is now called Alerts stage&quot;</em>; <em>&quot;The change affects names in the UI only.&quot;</em></sub></p>
 </blockquote>
 <p><a id="stage-overlap-and-memberstages"></a></p>
 <h2>4. Stage Overlap and memberStages</h2>
@@ -427,7 +427,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </ul>
 <p><strong>Verified on a tenant (10/26/2026).</strong> A member pipeline set its own security context while the group's <code>memberStages</code> allowed only <code>processing</code> and <code>metricExtraction</code>. Every stored record carried the value set by the base pipeline, not the member's.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/pipeline-groups">OpenPipeline pipeline groups (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/pipeline-groups">OpenPipeline pipeline groups (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="composition-layout-and-execution-order"></a></p>
 <h2>5. Composition Layout and Execution Order</h2>
@@ -499,7 +499,7 @@ Stages run in their fixed order; within each stage, composition entries run top 
 </table>
 <p>Masking goes in position 1 so no member processor ever sees the raw value — <strong>OPMIG-08</strong> covers masking order. The masking pipeline only protects downstream processors; routing still sees the raw record (§7).</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/pipeline-groups">OpenPipeline pipeline groups (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines">Pipelines in OpenPipeline (DT docs)</a>. <strong>Derived:</strong> the stage-by-stage reading of composition order combines the fixed stage sequence with the tenant test above.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/pipeline-groups">OpenPipeline pipeline groups (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Processing in OpenPipeline (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines">Pipelines in OpenPipeline (DT docs)</a>. <strong>Derived:</strong> the stage-by-stage reading of composition order combines the fixed stage sequence with the tenant test above.</sub></p>
 </blockquote>
 <p><a id="grouping-topologies"></a></p>
 <h2>6. Grouping Topologies</h2>
@@ -552,7 +552,7 @@ Stages run in their fixed order; within each stage, composition entries run top 
 <li><strong>The platform team owns the routing table</strong> (§2). Routing has no owner-based access control, so a team that can edit a route can capture another team's traffic.</li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/pipeline-groups">OpenPipeline pipeline groups (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/pipeline-groups-multicloud">Configure multi-cloud ingest governance with pipeline groups (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/access-control">Owner-based access control in OpenPipeline (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/pipeline-groups">OpenPipeline pipeline groups (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/use-cases/pipeline-groups-multicloud">Configure multi-cloud ingest governance with pipeline groups (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/access-control">Owner-based access control in OpenPipeline (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="capacity-budgeting"></a></p>
 <h2>8. Capacity Budgeting</h2>
@@ -605,14 +605,14 @@ Stages run in their fixed order; within each stage, composition entries run top 
 </ul>
 <p><strong>Worked example.</strong> A logs group has a global base pipeline (cost, bucket), a security base pipeline (masking, permission) and a domain base pipeline that extracts two metrics and a business event. The domain team's member pipeline also extracts metrics. Counted conservatively, two pipelines extract from each record — domain base and member — which leaves three of five for downstream re-ingestion chains, such as a business event that is extracted again in its own scope. Add a base pipeline that extracts and you are at three.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits">OpenPipeline limits (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/reference/limits">OpenPipeline limits (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="extending-ready-made-extension-pipelines"></a></p>
 <h2>9. Extending Ready-Made Extension Pipelines</h2>
 <p>Ready-made pipelines that extensions install are view-only — you cannot edit their processors. A group lets you add to them: one documented use case is to <em>&quot;Extend an immutable extension pipeline by adding a base pipeline to the group that applies custom processing&quot;</em>, for example to drop records the extension would keep.</p>
 <p>The docs allow a ready-made pipeline in either role — base or member — and a standalone ready-made base pipeline stays routable, while one inside a group does not. They do not give a worked composition for this case, and it was not tested for this notebook. Before relying on it, confirm on a non-production tenant that your added processing runs where you expect: §5's stage-by-stage order means a base pipeline's Processing runs before every pipeline's extraction stages, whatever its position.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/pipeline-groups">OpenPipeline pipeline groups (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/pipeline-groups">OpenPipeline pipeline groups (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Processing in OpenPipeline (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="risks-of-member-side-extraction"></a></p>
 <h2>10. Risks of Member-Side Extraction</h2>
@@ -645,7 +645,7 @@ Stages run in their fixed order; within each stage, composition entries run top 
 </table>
 <p>None of these is stopped by <code>memberStages</code> alone, which is all-or-nothing per stage for the whole group. The finer control is a pipeline check (§11).</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-351">What's new in SaaS 1.351 (DT docs)</a> — <em>&quot;Rollout start: November 11, 2026&quot;</em>; <em>&quot;The Davis stage is now called Alerts stage&quot;</em>; <em>&quot;The change affects names in the UI only.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-351">What's new in SaaS 1.351 (DT docs)</a> — <em>&quot;Rollout start: November 11, 2026&quot;</em>; <em>&quot;The Davis stage is now called Alerts stage&quot;</em>; <em>&quot;The change affects names in the UI only.&quot;</em></sub></p>
 </blockquote>
 <p><a id="enablement-and-automated-gating"></a></p>
 <h2>11. Enablement and Automated Gating</h2>
@@ -782,7 +782,7 @@ fetch dt.system.events, from:-7d
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/pipeline-groups">OpenPipeline pipeline groups (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/pipeline-groups">OpenPipeline pipeline groups (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="configuration-as-code-example"></a></p>
 <h2>14. Configuration-as-Code Example</h2>
@@ -894,7 +894,7 @@ fetch dt.system.events, from:-7d
 </code></pre>
 <p>The provider's own example sets <code>group_role = &quot;compositionPipeline&quot;</code> on the base pipeline; use <code>basePipeline</code> (§1). The provider page recommends platform credentials, because they set an owner on the created object — <strong>AUTOM-04</strong> covers provider authentication.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/pipeline-groups">OpenPipeline pipeline groups (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/pipeline-groups-multicloud">Configure multi-cloud ingest governance with pipeline groups (DT docs)</a>, <a href="https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs/resources/openpipeline_v2_logs_pipelinegroups">dynatrace_openpipeline_v2_logs_pipelinegroups (Terraform Registry)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/pipeline-groups">OpenPipeline pipeline groups (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/use-cases/pipeline-groups-multicloud">Configure multi-cloud ingest governance with pipeline groups (DT docs)</a>, <a href="https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs/resources/openpipeline_v2_logs_pipelinegroups">dynatrace_openpipeline_v2_logs_pipelinegroups (Terraform Registry)</a>.</sub></p>
 </blockquote>
 <hr />
 <p><a id="summary"></a></p>
@@ -919,11 +919,11 @@ fetch dt.system.events, from:-7d
 <p><a id="references"></a></p>
 <h2>16. References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/pipeline-groups">OpenPipeline pipeline groups (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/pipeline-groups-multicloud">Configure multi-cloud ingest governance with pipeline groups (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits">OpenPipeline limits (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/access-control">Owner-based access control in OpenPipeline (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/pipeline-groups">OpenPipeline pipeline groups (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/use-cases/pipeline-groups-multicloud">Configure multi-cloud ingest governance with pipeline groups (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/reference/limits">OpenPipeline limits (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Processing in OpenPipeline (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/access-control">Owner-based access control in OpenPipeline (DT docs)</a></li>
 <li><a href="https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs/resources/openpipeline_v2_logs_pipelinegroups">dynatrace_openpipeline_v2_logs_pipelinegroups (Terraform Registry)</a></li>
 </ul>
 <hr />

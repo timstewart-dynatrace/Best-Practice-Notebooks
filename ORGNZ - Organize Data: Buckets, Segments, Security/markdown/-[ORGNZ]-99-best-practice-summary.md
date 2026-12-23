@@ -1,6 +1,6 @@
 # ORGNZ-99: Best Practice Summary & DQL Reference
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/21/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -41,7 +41,7 @@ This notebook consolidates every actionable best practice from the ORGNZ series 
 | 10 | Split high-volume buckets to maintain queryability | If a bucket exceeds the range in row 1, split by line of business first, then by application where volume or compliance justify it | Recommended | Performance |
 | 10a | Give an application its own bucket above 250 GB/day | *"Create a dedicated bucket for any application ingesting more than 250 GB/day."* Below that, applications can share a bucket | Recommended | Performance |
 
-> <sub>**Sources:** [Best practices for a logs bucket strategy (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/logs-bucket-strategy) — row 1 as quoted; *"Split log buckets by line of business rather than by individual application."*, [Use Grail buckets to partition data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data) — *"We recommend splitting up buckets that receive more than 2 TB of daily ingest."*, [Best practices for data partitioning (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/data-partitioning) — row 10a as quoted, [Set up Cost Allocation (DT docs)](https://docs.dynatrace.com/docs/manage-your-costs/allocate/plan-and-set-up) — row 7. [Bucket management SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-bucket-management/) — row 4: *"Bucket name can not start with"* `default_` or `dt_`; *"It has to be between 3-100 characters long and start with a letter"*. [SaaS 1.346 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346) — row 6: *"up to 250 custom Grail buckets by default"*. Where the pages differ, the newer and more specific page is followed (read 10/14/2026).</sub>
+> <sub>**Sources:** [Best practices for a logs bucket strategy (DT docs)](https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-05-partition-data/logs-bucket-strategy) — row 1 as quoted; *"Split log buckets by line of business rather than by individual application."*, [Use Grail buckets to partition data (DT docs)](https://docs.dynatrace.com/latest/operate/setup/partition-data) — *"We recommend splitting up buckets that receive more than 2 TB of daily ingest."*, [Best practices for data partitioning (DT docs)](https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-05-partition-data/data-partitioning) — row 10a as quoted, [Set up Cost Allocation (DT docs)](https://docs.dynatrace.com/latest/administer/manage-your-costs/allocate/plan-and-set-up) — row 7. [Bucket management SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-bucket-management/) — row 4: *"Bucket name can not start with"* `default_` or `dt_`; *"It has to be between 3-100 characters long and start with a letter"*. [SaaS 1.346 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-346) — row 6: *"up to 250 custom Grail buckets by default"*. Where the pages differ, the newer and more specific page is followed (read 10/14/2026).</sub>
 
 ### Validation Queries — Bucket Design
 
@@ -77,7 +77,7 @@ fetch dt.system.buckets
 | 16 | Set security event retention to 90-365 days | Bucket retention: 365 days for security investigation timelines | Recommended | Security |
 | 17 | Never lower retention without understanding data loss | Reducing retention permanently deletes data older than the new setting; the deletion can take up to a few days | Critical | Operations |
 
-> <sub>**Sources:** [SaaS 1.349 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349) — row 13: *"By default, metrics are stored in the system default bucket (default_metrics) for 462 days."*; [Organize data in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data) — row 17: *"shortening the retention period will permanently delete all data exceeding the new limit"*, *"deleting data can take up to a few days"*.</sub>
+> <sub>**Sources:** [SaaS 1.349 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-349) — row 13: *"By default, metrics are stored in the system default bucket (default_metrics) for 462 days."*; [Organize data in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup) — row 17: *"shortening the retention period will permanently delete all data exceeding the new limit"*, *"deleting data can take up to a few days"*.</sub>
 
 ### Validation Queries — Retention Strategy
 
@@ -171,7 +171,7 @@ fetch logs, from:-1h
 | 34 | Use `dt.security_context` for record-level access control | Set at the source first (host tag, `DT_TAGS`, K8s namespace labels, OTel resource attribute); OpenPipeline Set security context processor for computed values | Critical | Security |
 | 35 | Use hierarchical encoding in security context values | Format: `<org>/<department>/<team>` (e.g., `acme/engineering/platform`); enables department-level access with `MATCH ('acme/engineering/*')` | Critical | Scalability |
 | 36 | Use type prefixes for security context values | Prefix with `team:`, `lob:`, `env:`, `cloud:` (e.g., `team:checkout`, `lob:finance`, `env:production`) | Recommended | Naming |
-| 37 | Plan security context hierarchy before implementation | OpenPipeline's security context processors assign `dt.security_context` *"when new data arrives"* ([advanced permission setup (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/advanced-permission-setup)) | Critical | Planning |
+| 37 | Plan security context hierarchy before implementation | OpenPipeline's security context processors assign `dt.security_context` *"when new data arrives"* ([advanced permission setup (DT docs)](https://docs.dynatrace.com/latest/operate/setup/advanced-permission-setup)) | Critical | Planning |
 | 38 | Use security context instead of additional buckets when at the bucket-count limit | Security context enables multi-team isolation within shared buckets without consuming bucket quota | Recommended | Scalability |
 | 39 | Set security context on entities via Grail Security Context settings | Settings → Topology model → Grail Security Context; this scopes the entities only, not their logs/spans/metrics — use a host tag or primary-field enrichment for those | Recommended | Security |
 | 40 | Always use MATCH for array-valued security context in IAM policies | `ALLOW storage:logs:read WHERE storage:dt.security_context MATCH ("team-a*")` | Critical | Security |
@@ -265,7 +265,7 @@ fetch logs, from:-1h
 | 52 | Filter signals on primary Grail fields; keep entity relationships only for existing classic-entity segments | Entity relationships in segments *"are only supported for backward compatibility with classic entities"*; build new segments on a `Data (all types)` include (ORGNZ-08) | Recommended | Architecture |
 | 53 | Segments reduce scanned bytes | Applying a segment injects filters at query time, reducing data scanned and improving performance on high-volume buckets | Recommended | Performance |
 
-> <sub>**Sources:** [Segment limits (DT docs)](https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits) — row 51: *"15,000 values in the variable dropdown (5 MB byte cap also applies)"*. [Include data in segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-includes) — row 52, as quoted.</sub>
+> <sub>**Sources:** [Segment limits (DT docs)](https://docs.dynatrace.com/latest/administer/segments/reference/segments-reference-limits) — row 51: *"15,000 values in the variable dropdown (5 MB byte cap also applies)"*. [Include data in segments (DT docs)](https://docs.dynatrace.com/latest/administer/segments/concepts/segments-concepts-includes) — row 52, as quoted.</sub>
 
 ### Validation Queries — Segment Design
 
@@ -314,7 +314,7 @@ fetch logs, from:-1h
 | 60 | Use Primary Grail Tags (`primary_tags.*`) when standard fields do not match your organization | Set via **host tags** (`hostautotag.conf` / `oneagentctl --set-host-tag`) or the `DT_TAGS` environment variable; propagates across logs, spans, and topology. **Host-level properties (`hostcustomproperties.conf`) no longer work for this** from OneAgent 1.345 — see row 60a | Recommended | Architecture |
 | 60a | Do not set host-level `primary_tags.*` via `hostcustomproperties.conf` | **Breaking, OneAgent 1.345:** *"the OS Agent derives `primary_tags` from host tags (`hostautotag.conf`) rather than from host properties (`hostcustomproperties.conf`) at the host level."* Existing primary tags configured through host properties silently stop being promoted once a host reaches 1.345 — audit before the fleet upgrades, and migrate them to host tags | Critical | Migration |
 
-> <sub>**Sources:** [OneAgent 1.345 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-345) — row 60a, as quoted; [Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent) — row 58, as quoted.</sub>
+> <sub>**Sources:** [OneAgent 1.345 release notes (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-345) — row 60a, as quoted; [Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent) — row 58, as quoted.</sub>
 
 ### Validation Queries — Metadata Enrichment
 
@@ -385,7 +385,7 @@ smartscapeNodes "K8S_NAMESPACE"
 | 66 | Know the default result limits: 1,000 records and 1 MB | Dynatrace lists *"1,000 records returned per result"* and *"1 MB result payload"* among its default query limits; aggregate (`summarize`, `makeTimeseries`) or raise `maxResultRecords` / `maxResultBytes` on a Query API request | Recommended | Performance |
 | 67 | Prefer a few broad segments over many narrow ones | In community practice, a small set of broad segments is easier to govern than many narrow ones; the Segment limits page sets no per-query segment count | Recommended | Architecture |
 
-> <sub>**Sources:** [Best practices for a logs bucket strategy (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/logs-bucket-strategy) — row 66 as quoted, [Grail storage query SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-query/) — `maxResultRecords` and `maxResultBytes` request parameters.</sub>
+> <sub>**Sources:** [Best practices for a logs bucket strategy (DT docs)](https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-05-partition-data/logs-bucket-strategy) — row 66 as quoted, [Grail storage query SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-query/) — `maxResultRecords` and `maxResultBytes` request parameters.</sub>
 
 ### Validation Queries — Query Performance
 
@@ -424,7 +424,7 @@ fetch logs, from:-1h
 | 76 | Delete specific records with the record deletion API | Hard delete of the records a DQL filter matches; needs `storage:records:delete`; at most 24 hours of data per request, ending at least 4 hours before the request; final, and does not reduce bucket size | Critical | Operations |
 | 77 | Bucket deletion destroys all data permanently | Deleting a bucket permanently deletes it and all its records (irreversible). Deletion runs asynchronously, and is refused (409) while an OpenPipeline processor still references the bucket | Critical | Operations |
 
-> <sub>**Sources:** [Record deletion in Grail via API (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/record-deletion-in-grail) — row 76: *"You can delete records from Grail using the API by leveraging DQL"*; *"The maximum timeframe for a record deletion request is 24 hours."*; *"The end of the timeframe must be at least 4 hours prior to the time of record deletion."*; *"Deleting data using the record deletion API is a hard delete, but it won't reduce the bucket size."*; [Organize data in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data) — row 77: *"Permanently deletes a user-defined bucket, including all data stored within it."*; *"If the bucket is still in use, the request returns a 409 conflict"*; [Bucket management SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-bucket-management/) — row 77: *"Delete is an asynchronous task."*</sub>
+> <sub>**Sources:** [Record deletion in Grail via API (DT docs)](https://docs.dynatrace.com/latest/operate/record-deletion-in-grail) — row 76: *"You can delete records from Grail using the API by leveraging DQL"*; *"The maximum timeframe for a record deletion request is 24 hours."*; *"The end of the timeframe must be at least 4 hours prior to the time of record deletion."*; *"Deleting data using the record deletion API is a hard delete, but it won't reduce the bucket size."*; [Organize data in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup) — row 77: *"Permanently deletes a user-defined bucket, including all data stored within it."*; *"If the bucket is still in use, the request returns a 409 conflict"*; [Bucket management SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-bucket-management/) — row 77: *"Delete is an asynchronous task."*</sub>
 
 ### Validation Queries — Governance and Operations
 
@@ -459,7 +459,7 @@ fetch dt.system.events, from:-90d
 
 **Audit segment changes** — who created, updated or deleted a segment and when. Run it first when a segment stops matching data: an `UPDATE` event carries the definition before and after the change, so you can tell a changed definition from changed data. Ready-made segments show `user.id` `system`.
 
-> <sub>**Sources:** [Audit logs for segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-audit-logs) — *"If the segment was updated, the event includes both the previous and the new configuration."*; [SaaS 1.348 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"the audit trail lives in the same dt.system.events as other audit logs."*</sub>
+> <sub>**Sources:** [Audit logs for segments (DT docs)](https://docs.dynatrace.com/latest/administer/segments/reference/segments-reference-audit-logs) — *"If the segment was updated, the event includes both the previous and the new configuration."*; [SaaS 1.348 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-348) — *"the audit trail lives in the same dt.system.events as other audit logs."*</sub>
 
 ```dql
 // Audit segment management actions — create, update, delete (SaaS 1.348+)

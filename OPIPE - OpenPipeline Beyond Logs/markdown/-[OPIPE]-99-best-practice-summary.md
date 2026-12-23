@@ -1,6 +1,6 @@
 # OPIPE-99: Best Practice Summary
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/19/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 Recommended starting settings for OpenPipeline beyond logs — spans, metrics, events, and cross-scope patterns. Each entry gives a concrete configuration to start from; adjust it to your environment.
 
@@ -133,7 +133,7 @@ Recommended starting settings for OpenPipeline beyond logs — spans, metrics, e
 
 > **Built-in security events need SaaS 1.353.** *"Built-in security events are usable in OpenPipeline. From Dynatrace version 1.353, you can configure them exactly as you configure events, logs, and traces"* (staged rollout; verify it has reached your tenant). Until it does, the security rows above apply to security events ingested from third-party tools; **OPIPE-05** §5 sets out what changes with 1.353.
 
-> <sub>**Sources:** [What's new in Dynatrace SaaS 1.350 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-350). **Derived:** that the rows apply only to third-party security events before 1.353 follows from built-in events becoming configurable *"From Dynatrace version 1.353"*.</sub>
+> <sub>**Sources:** [What's new in Dynatrace SaaS 1.350 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-350). **Derived:** that the rows apply only to third-party security events before 1.353 follows from built-in events becoming configurable *"From Dynatrace version 1.353"*.</sub>
 
 <a id="cross-scope-patterns"></a>
 ## 8. Cross-Scope Patterns

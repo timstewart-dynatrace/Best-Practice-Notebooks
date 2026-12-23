@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ORGNZ-06: Security Context</h1>
 <blockquote>
-<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 6 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 11/30/2026</p>
+<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 6 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>If permissions on deployment-level attributes or bucket level are insufficient, Dynatrace allows you to set up <strong>fine-grained permissions</strong> by adding a <code>dt.security_context</code> attribute to your data. This enables record-level access control that scales beyond bucket limits.</p>
@@ -279,7 +279,7 @@ dt.security_context: &quot;region-us/aws-account-123/team-platform&quot;
 </code></pre>
 <p>From OneAgent 1.349 (rollout start 11/09/2026 — verify the version has reached your hosts) you can <em>&quot;assign multiple dt.security_context values to a single host or process, set during installation or with oneagentctl for hosts, and with environment variables for processes.&quot;</em> A second value on a host turns the field on its records into an array, so policies on that data need <code>MATCH</code> — see <em>Array Field Access with MATCH</em> below — before the second value is rolled out.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349">OneAgent 1.349 release notes (DT docs)</a> — <em>&quot;You can now assign multiple dt.security_context values to a single host or process.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/oneagent/sprint-349">OneAgent 1.349 release notes (DT docs)</a> — <em>&quot;You can now assign multiple dt.security_context values to a single host or process.&quot;</em></sub></p>
 </blockquote>
 <p><a id="setting-security-context"></a></p>
 <h2>Setting Security Context</h2>
@@ -328,7 +328,7 @@ dt.security_context: &quot;region-us/aws-account-123/team-platform&quot;
 <p>On a workload: <em>&quot;Starting with Dynatrace Operator version 1.11.0+, you can set the same annotation on the workload instead of the pod, and Dynatrace Operator propagates it to every pod created by that workload.&quot;</em></p>
 <p>It also enriches less: <em>&quot;They do not enrich Kubernetes metrics, Kubernetes events, Kubernetes Smartscape entities, or Prometheus metrics.&quot;</em></p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/tags/tags-security-context">Configure security context (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/k8-security-context">Kubernetes security context (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/tags/tags-security-context">Configure security context (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/setup-on-k8s/deployment/k8-security-context">Kubernetes security context (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="iam-policies-with-security-context"></a></p>
 <h2>IAM Policies with Security Context</h2>
@@ -360,7 +360,7 @@ ALLOW storage:logs:read WHERE storage:dt.security_context MATCH (&quot;crn-70400
 ALLOW storage:logs:read WHERE storage:dt.security_context = &quot;crn-70400-team&quot;;
 </code></pre>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail (DT docs)</a> — <em>&quot;Using =, STARTSWITH or IN when the field holds an array will always return false.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail">Permissions in Grail (DT docs)</a> — <em>&quot;Using =, STARTSWITH or IN when the field holds an array will always return false.&quot;</em></sub></p>
 </blockquote>
 <p><a id="querying-security-context"></a></p>
 <h2>Querying Security Context</h2>
@@ -401,7 +401,7 @@ ALLOW ... WHERE storage:dt.security_context = &quot;acme/engineering/platform&qu
 ALLOW storage:logs:read WHERE storage:dt.security_context MATCH (&quot;lob:finance&quot;);
 ALLOW storage:logs:read WHERE storage:dt.security_context MATCH (&quot;acme/engineering/platform&quot;);
 </code></pre>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail (DT docs)</a> — as quoted; the page's own team example is <code>MATCH (&quot;TeamA&quot;)</code>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail">Permissions in Grail (DT docs)</a> — as quoted; the page's own team example is <code>MATCH (&quot;TeamA&quot;)</code>.</sub></p>
 </blockquote>
 <h3>Pattern 4: Cloud Account Mapping</h3>
 <pre><code>Context value: &quot;&lt;cloud&gt;/&lt;account&gt;&quot;
@@ -513,7 +513,7 @@ ALLOW storage:logs:read WHERE storage:dt.security_context startsWith &quot;comp:
 </ol>
 <p>This enables entity-level access control for services, hosts, and other monitored entities.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-security-context">Grant access to entities with security context (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context">Grant access to entities with security context (DT docs)</a>.</sub></p>
 </blockquote>
 <h2>Next Steps</h2>
 <p>Continue with the ORGNZ series:</p>
@@ -522,9 +522,9 @@ ALLOW storage:logs:read WHERE storage:dt.security_context startsWith &quot;comp:
 </ul>
 <h2>References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/advanced-permission-setup">Configure advanced permissions with security context</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-security-context">Set up Grail permissions for OneAgent</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-security-context">Grant access to entities with security context</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/setup/advanced-permission-setup">Configure advanced permissions with security context</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-security-context">Set up Grail permissions for OneAgent</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context">Grant access to entities with security context</a></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from Dynatrace documentation and enterprise best practices. It is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

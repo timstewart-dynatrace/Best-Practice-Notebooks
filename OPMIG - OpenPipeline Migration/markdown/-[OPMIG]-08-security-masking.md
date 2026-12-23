@@ -1,6 +1,6 @@
 # OPMIG-08: Security, Masking & Compliance
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 8 of 10 | **Created:** December 2025 | **Last Updated:** 12/21/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 8 of 10 | **Created:** December 2025 | **Last Updated:** 12/22/2026
 
 ---
 
@@ -43,7 +43,7 @@ By completing this notebook, you will:
 | **DPL Architect** | Access to `https://{env}.apps.dynatrace.com/ui/apps/dynatrace.dpl.architect` |
 | **Knowledge** | OPMIG-01 through OPMIG-07; understanding of compliance requirements (PCI, HIPAA, GDPR) |
 
-> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"Besides granting access to buckets, you also need to configure table permissions."*; table row *"logs storage:logs:read fetch"*.</sub>
+> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"Besides granting access to buckets, you also need to configure table permissions."*; table row *"logs storage:logs:read fetch"*.</sub>
 
 ---
 
@@ -55,7 +55,7 @@ Place masking processors **first within the Processing stage**, before any proce
 
 Masking at capture is not limited to OneAgent. *"If you send logs to Dynatrace using Fluent Bit, OpenTelemetry, or the Log Ingest API and need to mask sensitive data at capture"*, the masking page says to *"mask your data by configuring a log producer"* or *"set up a log shipper or forwarder that masks sensitive data before it's sent to Dynatrace."* SaaS 1.352 (staged rollout from 12/01/2026) adds Edge Processing: *"You can now process logs that Dynatrace collects from OneAgent, extensions, and the REST API before they leave your environment."* Edge Processing on host-based or Kubernetes ActiveGates *"sends logs through a Bindplane gateway that you run"*, and one of its uses is to *"mask sensitive attributes to support your compliance and data residency requirements."* Verify it has reached your tenant before relying on it. Until then, OneAgent-side or shipper masking remains the working path.
 
-> <sub>**Sources:** [Mask sensitive data in logs (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-use-cases/methods-of-masking-sensitive-data) — *"Set up a log shipper or forwarder that masks sensitive data before it's sent to Dynatrace."*; [What's new in SaaS 1.352 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-352) — *"You can now process logs that Dynatrace collects from OneAgent, extensions, and the REST API before they leave your environment."*</sub>
+> <sub>**Sources:** [Mask sensitive data in logs (DT docs)](https://docs.dynatrace.com/latest/ingest/logs/lma-use-cases/methods-of-masking-sensitive-data) — *"Set up a log shipper or forwarder that masks sensitive data before it's sent to Dynatrace."*; [What's new in SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352) — *"You can now process logs that Dynatrace collects from OneAgent, extensions, and the REST API before they leave your environment."*</sub>
 
 ![Place masking first in the Processing stage](images/masking-order.png)
 
@@ -76,7 +76,7 @@ Masking at capture is not limited to OneAgent. *"If you send logs to Dynatrace u
 | **Before storage** | Compliance-safe from the start |
 | **Before extraction** | Metrics/events don't contain PII |
 
-> <sub>**Sources:** [Routing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/routing) — *"After data is ingested (and optionally pre-processed), it's routed to pipelines."*; [Data flow (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow) — *"Fields that you extract or restructure during pre-processing are available for routing matching conditions"*, *"Custom ingest sources are available for the generic events, SDLC events, and security events configuration scopes."*; [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines) — *"The processor order in the stage; each processor output becomes the input for the next one."* **Derived:** masking in pre-processing combines *"You add processors and they run in the order you list them"* (Data flow) with the routing-conditions quote.</sub>
+> <sub>**Sources:** [Routing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/routing) — *"After data is ingested (and optionally pre-processed), it's routed to pipelines."*; [Data flow (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow) — *"Fields that you extract or restructure during pre-processing are available for routing matching conditions"*, *"Custom ingest sources are available for the generic events, SDLC events, and security events configuration scopes."*; [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines) — *"The processor order in the stage; each processor output becomes the input for the next one."* **Derived:** masking in pre-processing combines *"You add processors and they run in the order you list them"* (Data flow) with the routing-conditions quote.</sub>
 
 ---
 
@@ -107,7 +107,7 @@ Masking is done with a **DQL** processor (`replacePattern`, or `fieldsRemove` fo
 | **Matching condition** | When to apply masking (`true` for all records) |
 | **Definition** | One `fieldsAdd <field> = replacePattern(<field>, "<DPL pattern>", replacement: "<text>")` per field to mask, joined with `\|` |
 
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — *"The following table lists alphabetically all available processors in a pipeline."* **Derived:** none of the processors in that table is a masking type; DQL is the one that runs `replacePattern`.</sub>
+> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — *"The following table lists alphabetically all available processors in a pipeline."* **Derived:** none of the processors in that table is a masking type; DQL is the one that runs `replacePattern`.</sub>
 
 ### Masking vs. Dropping
 
@@ -595,10 +595,10 @@ Now that security is configured, complete your migration:
 ## References
 
 - [processing-examples, masking (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/use-cases/processing-examples#mask-data)
-- [string-functions, replacePattern (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/functions/string-functions)
-- [methods-of-masking-sensitive-data (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-use-cases/methods-of-masking-sensitive-data)
-- [data-privacy-and-security (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security)
-- [data-privacy (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy)
+- [string-functions, replacePattern (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/functions/string-functions)
+- [methods-of-masking-sensitive-data (DT docs)](https://docs.dynatrace.com/latest/ingest/logs/lma-use-cases/methods-of-masking-sensitive-data)
+- [data-privacy-and-security (DT docs)](https://docs.dynatrace.com/latest/administer/data-privacy)
+- [data-privacy (DT docs)](https://docs.dynatrace.com/latest/administer/data-privacy)
 
 ---
 

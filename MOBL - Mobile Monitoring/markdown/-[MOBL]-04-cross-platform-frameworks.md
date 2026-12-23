@@ -1,6 +1,6 @@
 # MOBL-04: Cross-Platform Frameworks
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 4 of 12 | **Created:** February 2026 | **Last Updated:** 12/21/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 4 of 12 | **Created:** February 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -64,7 +64,7 @@ For environments where SVG doesn't render
 
 > **Note:** Flutter and React Native are the most actively developed plugins with the broadest feature coverage. Cordova remains supported. **Xamarin is past end of support**: Dynatrace deprecated its Xamarin NuGet package in May 2024 and ended support in May 2025, and recommends the **.NET MAUI** NuGet package instead (§6).
 
-> <sub>**Sources:** [Session Replay for Flutter (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/session-replay-latest/configure-session-replay-mobile/latest-session-replay-flutter) — *"Session Replay for Flutter is available as a preview."*, *"The preview is available to customers with latest and DPS licensing."*; [Session Replay for React Native (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/session-replay-latest/configure-session-replay-mobile/latest-session-replay-react-native) — *"Session Replay for React Native is available as a preview."*; [Session Replay Classic (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic) — *"is not supported on Cordova, React Native, Flutter, Xamarin, and .NET MAUI"* (the Flutter and React Native preview pages above are newer); [.NET MAUI (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/cross-platform-frameworks/maui) — *"Supported features Auto-instrumentation User actions Lifecycle events Web requests Crashes Manual instrumentation Custom actions"*</sub>
+> <sub>**Sources:** [Session Replay for Flutter (DT docs)](https://docs.dynatrace.com/latest/observe/session-replay/latest-session-replay-flutter) — *"Session Replay for Flutter is available as a preview."*, *"The preview is available to customers with latest and DPS licensing."*; [Session Replay for React Native (DT docs)](https://docs.dynatrace.com/latest/observe/session-replay/latest-session-replay-react-native) — *"Session Replay for React Native is available as a preview."*; [Session Replay Classic (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay) — *"is not supported on Cordova, React Native, Flutter, Xamarin, and .NET MAUI"* (the Flutter and React Native preview pages above are newer); [.NET MAUI (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/cross-platform-frameworks/maui) — *"Supported features Auto-instrumentation User actions Lifecycle events Web requests Crashes Manual instrumentation Custom actions"*</sub>
 
 <a id="flutter-setup"></a>
 
@@ -277,7 +277,7 @@ Upload one source map per platform for every release you ship — a release with
 
 > **Note (Flutter):** iOS symbol extract files and Android R8/ProGuard mapping files (MOBL-03 §6) do not cover obfuscated Dart code: *"Flutter release builds obfuscate Dart code by default, which previously left crash stack traces unreadable and forced you to run the Dart symbolizer locally against the exact build that produced the crash."* SaaS 1.353 (rollout planned from 12/14/2026, staged by tenant; verify it has reached yours before relying on it) adds server-side symbolication in Error Inspector: *"To enable symbolication, upload the Dart symbol files generated during your obfuscated release build and associate them with your app version."* Until then, running the Dart symbolizer locally against the build that crashed remains the working path.
 
-> <sub>**Sources:** [Upload and manage symbol files (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/analyze-and-use/upload-and-manage-symbol-files) — *"The Dynatrace platform lets you manage Android mapping files, iOS or tvOS symbol extract files and React Native source maps"*, *"For Dynatrace SaaS, the maximum storage size for source maps and symbol files is 1 GiB."*; [@dynatrace/react-native-plugin README (npm)](https://www.npmjs.com/package/@dynatrace/react-native-plugin) — *"Once generated, upload your sourcemaps to Dynatrace."*; [What's new in Dynatrace SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353) (Flutter note) — *"Rollout start: December 14, 2026 (planned)"*, plus the two quotes above.</sub>
+> <sub>**Sources:** [Upload and manage symbol files (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/analyze/upload-and-manage-symbol-files) — *"The Dynatrace platform lets you manage Android mapping files, iOS or tvOS symbol extract files and React Native source maps"*, *"For Dynatrace SaaS, the maximum storage size for source maps and symbol files is 1 GiB."*; [@dynatrace/react-native-plugin README (npm)](https://www.npmjs.com/package/@dynatrace/react-native-plugin) — *"Once generated, upload your sourcemaps to Dynatrace."*; [What's new in Dynatrace SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353) (Flutter note) — *"Rollout start: December 14, 2026 (planned)"*, plus the two quotes above.</sub>
 
 ### Event Volume by Application
 
@@ -285,7 +285,7 @@ Check the volume of mobile events flowing into Dynatrace, grouped by application
 
 > **Correction (11/11/2026).** Earlier revisions grouped by `characteristics.classifier`, which the User events dictionary page describes as *"Used for internal optimization when storing the data and not intended for query usage."* The same page lists it as `experimental` (Semantic Dictionary 1.353), so select with the stable `has_*` flags.
 
-> <sub>**Sources:** [User events (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events) — *"Used for internal optimization when storing the data and not intended for query usage."*. **Dictionary:** `characteristics.classifier` (`experimental`), `characteristics.has_*` (`stable`), read 12/09/2026.</sub>
+> <sub>**Sources:** [User events (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events) — *"Used for internal optimization when storing the data and not intended for query usage."*. **Dictionary:** `characteristics.classifier` (`experimental`), `characteristics.has_*` (`stable`), read 12/09/2026.</sub>
 
 ```dql
 // Event volume by application, one count per event characteristic
@@ -340,7 +340,7 @@ dotnet add package Dynatrace.OneAgent.MAUI
 
 > **Correction (09/28/2026).** Earlier revisions named the package `Dynatrace.Xamarin` (not a published package; nuget.org returns 404) and described Xamarin as supported and .NET MAUI as "preview". Both statuses were inverted.
 
-> <sub>**Sources:** [Xamarin NuGet package (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/cross-platform-frameworks/xamarin-nuget) — *"we will end support for the Dynatrace Xamarin NuGet package in May 2025."*, [.NET MAUI (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/cross-platform-frameworks/maui).</sub>
+> <sub>**Sources:** [Xamarin NuGet package (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/cross-platform-frameworks/xamarin-nuget) — *"we will end support for the Dynatrace Xamarin NuGet package in May 2025."*, [.NET MAUI (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/cross-platform-frameworks/maui).</sub>
 
 ### Platform Distribution
 

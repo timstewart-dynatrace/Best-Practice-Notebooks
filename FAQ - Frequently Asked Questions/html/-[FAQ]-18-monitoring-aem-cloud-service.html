@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-18: How Do I Monitor Adobe Experience Manager as a Cloud Service?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 18 — Monitoring AEM as a Cloud Service | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 18 — Monitoring AEM as a Cloud Service | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS and Managed.</strong> Managed also needs a reachable ActiveGate and its port.</p>
@@ -368,9 +368,9 @@ then use it to obtain the two values.</p>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
 <li><sub><a href="https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/using-cloud-manager/dynatrace">Dynatrace — AEM as a Cloud Service (Adobe Experience League)</a> — <em>&quot;which the customer support ticket can reference, along with the password.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/manage/identity-access-management-classic/access-tokens-and-oauth-clients/access-tokens">Access tokens (DT docs)</a> — the PaaS scope <em>Download OneAgent and ActiveGate installers</em> (<code>InstallerDownload</code>): <em>&quot;Allows download of installers via Deployment API.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-from-access-tokens-classic">Upgrade from access tokens (classic) (DT docs)</a> — (latest environment) <em>&quot;Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/deployment/oneagent/get-connectivity-info">Get connectivity information for OneAgent (DT docs)</a> — platform-token scope <em>&quot;fleet-management:oneagent.connection-info:read&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/classic/administer/access-tokens">Access tokens (DT docs)</a> — the PaaS scope <em>Download OneAgent and ActiveGate installers</em> (<code>InstallerDownload</code>): <em>&quot;Allows download of installers via Deployment API.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-from-access-tokens-classic">Upgrade from access tokens (classic) (DT docs)</a> — (latest environment) <em>&quot;Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/reference/api-environment-v1/deployment/deployment-installer-agent-connectioninfo-get">Get connectivity information for OneAgent (DT docs)</a> — platform-token scope <em>&quot;fleet-management:oneagent.connection-info:read&quot;</em></sub></li>
 <li><sub><strong>Derived:</strong> the separate-channel password, dedicated-token and least-scope practices apply standard credential hygiene to Adobe's stated transmission method; neither vendor states them for this integration.</sub></li>
 </ul>
 </blockquote>

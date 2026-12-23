@@ -1,6 +1,6 @@
 # DASH-03: Executive Dashboards
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 3 of 7 | **Created:** March 2026 | **Last Updated:** 12/19/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 3 of 7 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -80,7 +80,7 @@ This is the tile most often asked for and most often wrong. Detected problems te
 > (success-rate, which measures requests rather than problems) or an **SLO** — see the SLO series,
 > which exists for exactly this.
 
-> **Counting affected entities across the field change.** The alert-notification upgrade guide: *"root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity, and affected_entity_ids in favor of smartscape.affected_entities."* The classic field still works, but neither field alone counts the right entities today. Over 30 days of closed AVAILABILITY problems on the validation tenant (11/11/2026), `affected_entity_ids` gave 230 distinct entities and `smartscape.affected_entities` gave 18, because availability problems on process group instances carried no Smartscape field. Over 7 days of all problems it went the other way: the classic field named only `ENVIRONMENT-0000000000000001` on 1,479 problems whose Smartscape field named an AWS EC2 instance. The queries below take the Smartscape IDs where a problem has them and the classic IDs only where it has none (224 distinct entities for the same 30 days). ([Upgrade from Classic problem notification to simple workflows (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification))
+> **Counting affected entities across the field change.** The alert-notification upgrade guide: *"root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity, and affected_entity_ids in favor of smartscape.affected_entities."* The classic field still works, but neither field alone counts the right entities today. Over 30 days of closed AVAILABILITY problems on the validation tenant (11/11/2026), `affected_entity_ids` gave 230 distinct entities and `smartscape.affected_entities` gave 18, because availability problems on process group instances carried no Smartscape field. Over 7 days of all problems it went the other way: the classic field named only `ENVIRONMENT-0000000000000001` on 1,479 problems whose Smartscape field named an AWS EC2 instance. The queries below take the Smartscape IDs where a problem has them and the classic IDs only where it has none (224 distinct entities for the same 30 days). ([Upgrade from Classic problem notification to simple workflows (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification))
 
 ```dql
 // Problem impact over 7 days. NOTE: this is entity-hours of impact, NOT downtime —
@@ -283,7 +283,7 @@ An executive dashboard should tell a story without explanation. Follow these sto
 
 Here a *row* is a horizontal band of tiles, not a dashboard **row** container. Keep the top band outside any dashboard row: *"Rows are collapsed by default when someone opens the dashboard"*, and *"Tiles that aren't in a row sit at the top of the dashboard, above the first row"*.
 
-> <sub>**Sources:** [Group dashboard tiles into rows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new/components/dashboard-component-row).</sub>
+> <sub>**Sources:** [Group dashboard tiles into rows (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new/dashboard-component-row).</sub>
 
 ### Storytelling Principles
 

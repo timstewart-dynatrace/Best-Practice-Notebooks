@@ -1,6 +1,6 @@
 # SL2DT-07: User Governance & Access
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 7 of 11 | **Created:** April 2026 | **Last Updated:** 12/16/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 7 of 11 | **Created:** April 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -120,7 +120,7 @@ Common bucket-scope conditions:
 
 Conditions take `=`, `!=`, `IN`, `NOT IN`, `startsWith`, `NOT startsWith` and `MATCH`; there is no `LIKE`.
 
-> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements).</sub>
+> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements).</sub>
 
 <a id="bucket-policies"></a>
 ## 3. Bucket-Scoped Policies — Implementation
@@ -164,7 +164,7 @@ ALLOW slo:slos:read, slo:slos:write;
 
 > **Storage writes cannot be bucket-scoped (live-verified 07/2026):** `storage:logs:write WHERE storage:bucket-name ...` is rejected with `Invalid condition name`. Grant writes unscoped in a deliberately-assigned policy and route data via OpenPipeline. Wildcard permissions (`storage:*:read`, `ALLOW *`) are also rejected — enumerate.
 
-> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — *"slo:slos:write Grants permission to write Service-Level Objectives."*; [Removed settings schemas (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas) — lists `builtin:monitoring.slo` as *"Service-level objective definitions Replaced by Service-Level Objectives"*.</sub>
+> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — *"slo:slos:write Grants permission to write Service-Level Objectives."*; [Removed settings schemas (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/removed-schemas) — lists `builtin:monitoring.slo` as *"Service-level objective definitions Replaced by Service-Level Objectives"*.</sub>
 
 #### Pattern 4 — Full admin (limit to platform engineering)
 
@@ -220,7 +220,7 @@ On a federated user's sign-in, Dynatrace matches the incoming group claims again
 - SCIM creates its own groups: *"All groups created by SCIM will be of type `SCIM` in Account Management"*, *"Groups of type `SCIM` are managed by SCIM only and cannot be removed or modified through Account Management"*, and *"Permissions to SCIM groups still have to be assigned manually in Dynatrace"*. If § 2 creates the groups in Terraform, a SCIM push does not fill those groups: bind the § 2 policies to the SCIM-created groups, or keep SAML group mapping for those groups, and check at the first pilot login that SCIM users have the access you expect.
 - *"Users in SCIM groups are not listed in the web UI for sharing a document (dashboard or notebook) to specific users or groups unless you add those users to local Dynatrace groups."* Plan the § 5 shares with that in mind.
 
-> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"you need to specify the SAML Group Attribute Value in the attribute mapping configuration that contains the groups/roles of a user from your IdP"*; [SCIM (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-scim) — *"if a user is disabled or removed from the IdP, it will also disable the user in Dynatrace"*, *"SCIM synchronization is one-way from the IdP to Dynatrace."*, and the SCIM-group quotes above. **Derived:** the binding advice follows from SCIM groups being separate, SCIM-managed groups whose permissions are assigned in Dynatrace.</sub>
+> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/latest/administer/saml) — *"you need to specify the SAML Group Attribute Value in the attribute mapping configuration that contains the groups/roles of a user from your IdP"*; [SCIM (DT docs)](https://docs.dynatrace.com/latest/administer/identity-management/scim) — *"if a user is disabled or removed from the IdP, it will also disable the user in Dynatrace"*, *"SCIM synchronization is one-way from the IdP to Dynatrace."*, and the SCIM-group quotes above. **Derived:** the binding advice follows from SCIM groups being separate, SCIM-managed groups whose permissions are assigned in Dynatrace.</sub>
 
 ### User Lifecycle
 
@@ -255,7 +255,7 @@ Dashboards, notebooks, and workflows have their own access model (via `document:
 
 The policy reference lists no "owner" or "shared with" conditions for these permissions, so IAM does not decide *which* documents a user sees — sharing does. A document is visible beyond its owner only when it is shared with a user, a group or the environment, which is why the share defaults below matter.
 
-> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements).</sub>
+> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements).</sub>
 
 ### Default Shares
 
@@ -275,7 +275,7 @@ Dynatrace dashboards and notebooks have a flat namespace with labels and shares,
 | `Identity/Shared` | `team:identity` |
 | `Archive` | `status:archived` |
 
-> <sub>**Sources:** [dashboards (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new) — *"Labels let you organize and filter your dashboards."*, [notebooks (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/notebooks) — *"Labels let you organize and filter your notebooks."*</sub>
+> <sub>**Sources:** [dashboards (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new) — *"Labels let you organize and filter your dashboards."*, [notebooks (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/notebooks) — *"Labels let you organize and filter your notebooks."*</sub>
 
 <a id="audit"></a>
 ## 6. Audit Trail Parity
@@ -298,7 +298,7 @@ Sumo's audit log captures user actions in one place. Dynatrace splits them acros
 
 The `event.provider` / `event.type` values above are the ones a test tenant recorded over seven days on 10/05/2026 — run the query below on yours to see the full set. **FAQ-24** §7 and **IAM-07** cover audit reporting in depth.
 
-> <sub>**Sources:** [Upgrade from classic audit logs (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-from-audit-logs-classic), [Account Management audit logs (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/audit-logs), [SaaS 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349) — *"you can differentiate them by their event provider"*.</sub>
+> <sub>**Sources:** [Upgrade from classic audit logs (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-from-audit-logs-classic), [Account Management audit logs (DT docs)](https://docs.dynatrace.com/latest/administer/audit-logs), [SaaS 1.349 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-349) — *"you can differentiate them by their event provider"*.</sub>
 
 ### Query audit events
 
@@ -375,9 +375,9 @@ Bucket read/write permissions are evaluated per-query, so "who queried what" is 
 ## 9. References
 
 ### Dynatrace IAM
-- [Identity and access management (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management)
-- [Manage user permissions and policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies)
-- [Access tokens (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management-classic/access-tokens-and-oauth-clients/access-tokens)
+- [Identity and access management (DT docs)](https://docs.dynatrace.com/latest/administer/iam-overview)
+- [Manage user permissions and policies (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies)
+- [Access tokens (DT docs)](https://docs.dynatrace.com/classic/administer/access-tokens)
 - [Platform tokens (DT docs)](https://docs.dynatrace.com/docs/shortlink/platform-tokens)
 
 ### Sumo Logic users and roles (source)

@@ -26,7 +26,7 @@ OpenTelemetry (OTel) is the industry-standard framework for collecting telemetry
 | **Dynatrace Environment** | SaaS with OTLP ingestion enabled |
 | **Permissions** | Platform token: `openpipeline:traces:ingest`, `openpipeline:metrics:ingest`, `openpipeline:logs:ingest`. Classic access token: `openTelemetryTrace.ingest`, `metrics.ingest`, `logs.ingest` |
 | **Knowledge** | Basic observability concepts |
-| **Grail read permissions** | To run the DQL cells: `storage:spans:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
+| **Grail read permissions** | To run the DQL cells: `storage:spans:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="what-is-opentelemetry"></a>
 ## 1. What is OpenTelemetry?
@@ -228,7 +228,7 @@ Dynatrace accepts OTLP data natively via **HTTP only**, with binary Protocol Buf
 | **HTTP** | `https://{your-env}.live.dynatrace.com/api/v2/otlp` | Recommended for direct ingest |
 | **gRPC** | Not supported for direct Dynatrace ingest | Use a Collector to convert gRPC → HTTP |
 
-> **Important:** If your application uses gRPC to export OTLP data, route it through an OpenTelemetry Collector configured with an `otlp` gRPC receiver and an `otlphttp` exporter to Dynatrace. See [Transform OTLP gRPC](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector-use-cases/grpc).
+> **Important:** If your application uses gRPC to export OTLP data, route it through an OpenTelemetry Collector configured with an `otlp` gRPC receiver and an `otlphttp` exporter to Dynatrace. See [Transform OTLP gRPC](https://docs.dynatrace.com/latest/ingest/opentelemetry/collector-use-cases/grpc).
 
 ### Authentication
 
@@ -239,7 +239,7 @@ Two token types work, with different schemes and scopes:
 | Platform token | `Authorization: Bearer <token>` | `openpipeline:traces:ingest` | `openpipeline:metrics:ingest` | `openpipeline:logs:ingest` |
 | Classic access token | `Authorization: Api-Token <token>` | `openTelemetryTrace.ingest` | `metrics.ingest` | `logs.ingest` |
 
-> <sub>**Sources:** [OTLP API (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api) — *"To authenticate, use a platform token with `Bearer` in the `Authorization` HTTP header."* *"The required scopes are `openpipeline:logs:ingest`, `openpipeline:metrics:ingest`, and `openpipeline:traces:ingest`."*; [API authentication (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/basics/dynatrace-api-authentication) — `openTelemetryTrace.ingest`: *"Grants permission to ingest OpenTelemetry traces."*</sub>
+> <sub>**Sources:** [OTLP API (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api) — *"To authenticate, use a platform token with `Bearer` in the `Authorization` HTTP header."* *"The required scopes are `openpipeline:logs:ingest`, `openpipeline:metrics:ingest`, and `openpipeline:traces:ingest`."*; [API authentication (DT docs)](https://docs.dynatrace.com/latest/reference/api-basics/api-authentication) — `openTelemetryTrace.ingest`: *"Grants permission to ingest OpenTelemetry traces."*</sub>
 
 ### Configuration Example
 
@@ -278,7 +278,7 @@ OpenTelemetry data is billed exactly like any other ingested data under the Dyna
 
 **Included volume follows the source, not the protocol:** Full-Stack Monitoring includes a defined trace volume *"for traces that are sent via the OneAgent Trace API or from a Full-Stack monitored host"*, and *"Metrics originating from Full-Stack-monitored hosts or containers include a defined amount of metric data points"* — you are charged only for data above the included amount. *"Trace data from containers opted in to Container Application Monitoring first draws on the trace volume included with each container-hour; only the excess is charged."* OTel telemetry covered by neither Full-Stack Monitoring nor Container Application Monitoring (for example, a workload on a host with no OneAgent) has no included volume to draw on and bills on the rate card as ingested. Practical consequence: high-volume OTel traces/metrics from such sources are a direct cost line — size and (if needed) sample them deliberately (see OTEL-04 §7 and the FINOPS series).
 
-> <sub>**Sources:** [OpenTelemetry licensing (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/opentelemetry-licensing) — *"With Dynatrace, OpenTelemetry data is treated like any other ingested data."* **Derived:** OTel data covered by neither Full-Stack Monitoring nor Container Application Monitoring has no included volume, because the page scopes the allowances to data from those sources.</sub>
+> <sub>**Sources:** [OpenTelemetry licensing (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/opentelemetry-licensing) — *"With Dynatrace, OpenTelemetry data is treated like any other ingested data."* **Derived:** OTel data covered by neither Full-Stack Monitoring nor Container Application Monitoring has no included volume, because the page scopes the allowances to data from those sources.</sub>
 
 ```dql
 // View OpenTelemetry traces that arrived over OTLP
@@ -365,18 +365,18 @@ In this notebook, you learned:
 ## References
 
 - [OpenTelemetry Official Docs](https://opentelemetry.io/docs/)
-- [Dynatrace OpenTelemetry Integration](https://docs.dynatrace.com/docs/ingest-from/opentelemetry) — *"regardless of how you mix your instrumentation choices"*
+- [Dynatrace OpenTelemetry Integration](https://docs.dynatrace.com/latest/ingest/opentelemetry) — *"regardless of how you mix your instrumentation choices"*
 - [Dynatrace OpenTelemetry Collector (Dynatrace blog, 03/18/2024)](https://www.dynatrace.com/news/blog/dynatrace-opentelemetry-collector-for-production-ready-observability/) — *"Used together, Dynatrace extends OpenTelemetry observability, and OpenTelemetry extends Dynatrace observability."*
 - [Unified services (DT docs)](https://docs.dynatrace.com/docs/shortlink/unified-service) — services detected with Service Detection v2 *"were first introduced for OpenTelemetry"*
-- [OpenTelemetry Host Monitoring extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/opentelemetry-host-monitoring) — *"This extension automatically generates entities for hosts and their running processes."*
-- [Prometheus data source (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extensions/develop-your-extensions/data-sources/prometheus-extensions) — *"For high-volume Prometheus scraping in Kubernetes, and for new deployments, consider the OpenTelemetry Collector"*
-- [Runtime Vulnerability Analytics (DT docs)](https://docs.dynatrace.com/docs/secure/application-security/vulnerability-analytics) — *"Dynatrace OneAgent monitors loaded libraries, runtime components, and data flows in real time."*
-- [Runtime Application Protection (DT docs)](https://docs.dynatrace.com/docs/secure/application-security/application-protection) — *"Code-level visibility provided by OneAgent"*
-- [Live Debugger (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/live-debugger) — *"OneAgent with Java Live-Debugger and Node.js Live-Debugger OneAgent features enabled"*
-- [RUM JavaScript injection (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/web-applications/initial-setup/rum-injection) — *"Once OneAgent is deployed in full-stack monitoring mode on a host, it by default automatically injects the RUM JavaScript"*
-- [AWS Lambda integration (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-lambda-integration) — *"using auto-instrumentation without code changes"*
+- [OpenTelemetry Host Monitoring extension (DT docs)](https://docs.dynatrace.com/latest/observe/extensions/opentelemetry-host-monitoring) — *"This extension automatically generates entities for hosts and their running processes."*
+- [Prometheus data source (DT docs)](https://docs.dynatrace.com/latest/ingest/extension-data-sources/prometheus) — *"For high-volume Prometheus scraping in Kubernetes, and for new deployments, consider the OpenTelemetry Collector"*
+- [Runtime Vulnerability Analytics (DT docs)](https://docs.dynatrace.com/latest/secure/vulnerability-analytics) — *"Dynatrace OneAgent monitors loaded libraries, runtime components, and data flows in real time."*
+- [Runtime Application Protection (DT docs)](https://docs.dynatrace.com/latest/secure/application-protection) — *"Code-level visibility provided by OneAgent"*
+- [Live Debugger (DT docs)](https://docs.dynatrace.com/latest/observe/live-debugger) — *"OneAgent with Java Live-Debugger and Node.js Live-Debugger OneAgent features enabled"*
+- [RUM JavaScript injection (DT docs)](https://docs.dynatrace.com/classic/observe/rum/set-up/rum-injection) — *"Once OneAgent is deployed in full-stack monitoring mode on a host, it by default automatically injects the RUM JavaScript"*
+- [AWS Lambda integration (DT docs)](https://docs.dynatrace.com/latest/ingest/amazon-web-services/aws-lambda-integration/introduction-aws-lambda) — *"using auto-instrumentation without code changes"*
 - [Trace Lambda functions (DT docs)](https://docs.dynatrace.com/latest/ingest/amazon-web-services/aws-lambda-integration/trace-lambda-functions) — *"Dynatrace provides extensive Python, Node.js, Java, Go, and .NET monitoring capabilities"*; *"Go support for AWS Lambda is available starting with OneAgent version 1.333+."*
-- [OneAgent 1.343 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-343) — Azure Functions: Python on the Flex Consumption Plan for Linux; Java and Node.js on Consumption, Premium, and Dedicated plans for Windows
+- [OneAgent 1.343 release notes (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-343) — Azure Functions: Python on the Flex Consumption Plan for Linux; Java and Node.js on Consumption, Premium, and Dedicated plans for Windows
 - [OTLP Specification](https://opentelemetry.io/docs/specs/otlp/)
 - [Semantic Conventions](https://opentelemetry.io/docs/specs/semconv/)
 - [HTTP Semconv Migration Guide](https://opentelemetry.io/docs/specs/semconv/non-normative/http-migration/)

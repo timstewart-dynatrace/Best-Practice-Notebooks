@@ -1,6 +1,6 @@
 # WFLOW-99: Best Practice Summary
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/08/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -84,7 +84,7 @@ This notebook consolidates every actionable best practice from the WFLOW series 
 |---|---------------|-----------------|----------|--------|
 | 1 | Multi-channel for Critical production problems | `event.severity` 1: PagerDuty + Slack #alerts-urgent + Email simultaneously | Critical | WFLOW-03, WFLOW-04 |
 | 2 | Slack + email for Major production problems | `event.severity` 2: Slack #alerts-production + Email | Recommended | WFLOW-04 |
-| 3 | Slack only for Minor problems | `event.severity` 3, or unset: Slack #alerts-production; staging gets a daily digest. Problems can carry 4 or 5 when a Davis event processor (shown as **Alerts processor** in OpenPipeline from [SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351), staged rollout from 11/11/2026) sets that severity (SaaS 1.350); the `>= 3` condition catches them | Recommended | WFLOW-04 |
+| 3 | Slack only for Minor problems | `event.severity` 3, or unset: Slack #alerts-production; staging gets a daily digest. Problems can carry 4 or 5 when a Davis event processor (shown as **Alerts processor** in OpenPipeline from [SaaS 1.351 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-351), staged rollout from 11/11/2026) sets that severity (SaaS 1.350); the `>= 3` condition catches them | Recommended | WFLOW-04 |
 | 4 | Use a Teams Workflows (Power Automate) webhook | Office 365 connectors stopped working in May 2026. The Teams connection takes the URL from *Send webhook alerts to a channel*; allow its host (e.g., `*.api.powerplatform.com`) under External requests | Critical | WFLOW-03 |
 | 5 | Use the built-in Send email action for simple notifications | Sends from `no-reply@apps.dynatrace.com`, up to 10 addresses per To/Cc/Bcc field, markdown rather than HTML, and needs `email:emails:send`. It has no SMTP option: for a corporate sender or high volume, call the provider's API (SendGrid, SES, a relay) from an HTTP Request task | Optional | WFLOW-03 |
 | 6 | Include the problem category in the email subject | `[{{ event()['event.category'] }}] {{ event()['event.name'] }}` | Recommended | WFLOW-03 |
@@ -257,25 +257,25 @@ This notebook contains **128 best practices** across 13 categories extracted fro
 
 ## References
 
-- [Workflows umbrella (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows)
-- [Workflow triggers (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger)
-- [Workflow actions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions)
-- [Notification actions umbrella (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions)
-- [HTTP request action (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/http-request-workflow-action)
-- [Run JavaScript action (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/run-javascript-workflow-action)
-- [Workflow reference / Jinja expressions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/reference)
-- [Davis Problems app (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app)
-- [Alerting and notifications umbrella (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications)
-- [Upgrade guide — Alert notification (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification)
-- [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger)
-- [Build workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build)
-- [Manage workflow permissions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/security)
-- [Automation Workflow consumption (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/automation/automation)
-- [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)
-- [Set up Slack Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/slack/automation-workflows-slack-setup)
-- [Email (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/email)
-- [ServiceNow Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/service-now)
-- [EdgeConnect (DT docs)](https://docs.dynatrace.com/docs/ingest-from/edgeconnect)
+- [Workflows umbrella (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-overview)
+- [Workflow triggers (DT docs)](https://docs.dynatrace.com/latest/operate/trigger)
+- [Workflow actions (DT docs)](https://docs.dynatrace.com/latest/operate/default-workflow-actions)
+- [Notification actions umbrella (DT docs)](https://docs.dynatrace.com/latest/operate/connectors-overview)
+- [HTTP request action (DT docs)](https://docs.dynatrace.com/latest/operate/default-workflow-actions/http-request-workflow-action)
+- [Run JavaScript action (DT docs)](https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action)
+- [Workflow reference / Jinja expressions (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-reference)
+- [Davis Problems app (DT docs)](https://docs.dynatrace.com/latest/intelligence/introduction-problems-app)
+- [Alerting and notifications umbrella (DT docs)](https://docs.dynatrace.com/latest/operate/alerting-and-notifications-overview)
+- [Upgrade guide — Alert notification (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification)
+- [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger)
+- [Build workflows (DT docs)](https://docs.dynatrace.com/latest/operate/build)
+- [Manage workflow permissions (DT docs)](https://docs.dynatrace.com/latest/operate/security)
+- [Automation Workflow consumption (DT docs)](https://docs.dynatrace.com/latest/administer/license/automation/automation-consumption)
+- [IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)
+- [Set up Slack Connector (DT docs)](https://docs.dynatrace.com/latest/operate/slack/automation-workflows-slack-setup)
+- [Email (DT docs)](https://docs.dynatrace.com/latest/operate/email)
+- [ServiceNow Connector (DT docs)](https://docs.dynatrace.com/latest/operate/service-now)
+- [EdgeConnect (DT docs)](https://docs.dynatrace.com/latest/operate/edgeconnect-overview)
 - [Dynatrace Developer Portal (Dynatrace)](https://developer.dynatrace.com/develop/)
 
 ---

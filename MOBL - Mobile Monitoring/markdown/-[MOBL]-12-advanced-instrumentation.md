@@ -1,6 +1,6 @@
 # MOBL-12: Advanced Instrumentation & Optimization
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 12 of 12 | **Created:** February 2026 | **Last Updated:** 12/16/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 12 of 12 | **Created:** February 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -82,7 +82,7 @@ JSONObject().apply {
 - **Avoid PII** -- never include email addresses, phone numbers, or other personal data in business event attributes
 - **Only monitored sessions send them** -- business events are captured only for monitored sessions; when OneAgent is disabled by a flag or by cost and traffic control, they are not reported (OneAgent for iOS/Android 8.253+)
 
-> <sub>**Sources:** [OneAgent SDK for iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/customization/oneagent-sdk-for-ios), [OneAgent SDK for Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-oneagent-sdk/oneagent-sdk-for-android) — *"With sendBizEvent , you can report business events. These are standalone events, as Dynatrace sends them separately from user actions or user sessions."*</sub>
+> <sub>**Sources:** [OneAgent SDK for iOS (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/instrument-ios-app/oneagent-sdk-for-ios), [OneAgent SDK for Android (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/android-oneagent-sdk/oneagent-sdk-for-android) — *"With sendBizEvent , you can report business events. These are standalone events, as Dynatrace sends them separately from user actions or user sessions."*</sub>
 
 ### Query Custom Purchase Events
 
@@ -105,7 +105,7 @@ While the Dynatrace SDK auto-instruments many user actions (taps, screen loads),
 
 > **New RUM experience:** the Android API reference marks `enterAction` and `DTXAction` (including action-scoped `reportValue` / `reportEvent` / `reportError`) *"only supported for RUM Classic"*. To start an API-triggered user action on the New RUM experience, use `Dynatrace.createUserAction(UserActionConfiguration)` (Android) or `Dynatrace.createUserAction(configuration:)` (Swift). The samples below are the RUM Classic calls.
 >
-> <sub>**Sources:** [Dynatrace class (Android Javadoc)](https://docs.dynatrace.com/javadoc/oneagent/android/agent/com/dynatrace/android/agent/Dynatrace.html) — *"Note: This feature is only supported for RUM Classic."*; [DTXAction (Android Javadoc)](https://docs.dynatrace.com/javadoc/oneagent/android/agent/com/dynatrace/android/agent/DTXAction.html) — *"This interface provides functionality to create (child) actions, report events/values/errors and tracing web requests in RUM Classic."*; [User actions — Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-10-user-actions) — *"Pass a UserActionConfiguration with a custom name that describes the workflow you are tracking."*; [User actions — iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-10-user-actions) — *"Pass a DTXUserActionConfiguration with a custom name that describes the workflow you track."*</sub>
+> <sub>**Sources:** [Dynatrace class (Android Javadoc)](https://docs.dynatrace.com/javadoc/oneagent/android/agent/com/dynatrace/android/agent/Dynatrace.html) — *"Note: This feature is only supported for RUM Classic."*; [DTXAction (Android Javadoc)](https://docs.dynatrace.com/javadoc/oneagent/android/agent/com/dynatrace/android/agent/DTXAction.html) — *"This interface provides functionality to create (child) actions, report events/values/errors and tracing web requests in RUM Classic."*; [User actions — Android (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/android/10-user-actions) — *"Pass a UserActionConfiguration with a custom name that describes the workflow you are tracking."*; [User actions — iOS (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/ios/10-user-actions) — *"Pass a DTXUserActionConfiguration with a custom name that describes the workflow you track."*</sub>
 
 ### Nested Actions
 
@@ -152,7 +152,7 @@ uploadPhoto { result in
 
 > **Limit:** *"The maximum duration of a mobile custom action is 9 minutes."* *"If a custom action takes longer than 9 minutes and is not closed, such an action is discarded."* Leave long-running actions before that limit.
 
-> <sub>**Sources:** [oneagent-sdk-for-ios (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/customization/oneagent-sdk-for-ios) — *"If a custom action takes longer than 9 minutes and is not closed, such an action is discarded."*; [oneagent-sdk-for-android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-oneagent-sdk/oneagent-sdk-for-android) — *"The maximum duration of a mobile custom action is 9 minutes."*</sub>
+> <sub>**Sources:** [oneagent-sdk-for-ios (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/instrument-ios-app/oneagent-sdk-for-ios) — *"If a custom action takes longer than 9 minutes and is not closed, such an action is discarded."*; [oneagent-sdk-for-android (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/android-oneagent-sdk/oneagent-sdk-for-android) — *"The maximum duration of a mobile custom action is 9 minutes."*</sub>
 
 ### Action Properties
 
@@ -175,7 +175,7 @@ Beyond automatic crash detection, the SDK provides APIs to report handled errors
 
 > **New RUM experience:** the Android API reference marks `enterAction` and `DTXAction` (including action-scoped `reportValue` / `reportEvent` / `reportError`) *"only supported for RUM Classic"*. To start an API-triggered user action on the New RUM experience, use `Dynatrace.createUserAction(UserActionConfiguration)` (Android) or `Dynatrace.createUserAction(configuration:)` (Swift). The samples below are the RUM Classic calls.
 >
-> <sub>**Sources:** [Dynatrace class (Android Javadoc)](https://docs.dynatrace.com/javadoc/oneagent/android/agent/com/dynatrace/android/agent/Dynatrace.html) — *"Note: This feature is only supported for RUM Classic."*; [DTXAction (Android Javadoc)](https://docs.dynatrace.com/javadoc/oneagent/android/agent/com/dynatrace/android/agent/DTXAction.html) — *"This interface provides functionality to create (child) actions, report events/values/errors and tracing web requests in RUM Classic."*; [User actions — Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-10-user-actions) — *"Pass a UserActionConfiguration with a custom name that describes the workflow you are tracking."*; [User actions — iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-10-user-actions) — *"Pass a DTXUserActionConfiguration with a custom name that describes the workflow you track."*</sub>
+> <sub>**Sources:** [Dynatrace class (Android Javadoc)](https://docs.dynatrace.com/javadoc/oneagent/android/agent/com/dynatrace/android/agent/Dynatrace.html) — *"Note: This feature is only supported for RUM Classic."*; [DTXAction (Android Javadoc)](https://docs.dynatrace.com/javadoc/oneagent/android/agent/com/dynatrace/android/agent/DTXAction.html) — *"This interface provides functionality to create (child) actions, report events/values/errors and tracing web requests in RUM Classic."*; [User actions — Android (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/android/10-user-actions) — *"Pass a UserActionConfiguration with a custom name that describes the workflow you are tracking."*; [User actions — iOS (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/ios/10-user-actions) — *"Pass a DTXUserActionConfiguration with a custom name that describes the workflow you track."*</sub>
 
 ### Reporting Handled Errors
 
@@ -216,7 +216,7 @@ Dynatrace.sendBizEvent(withType: "com.myapp.low_storage_warning", attributes: [
 
 > **Correction (09/28/2026).** Earlier revisions called `Dynatrace.reportError(withName:error:)` and `Dynatrace.reportEvent(withName:attributes:)` on iOS. Neither exists: errors are reported with `DTXAction.reportError(withName:error:)` (standalone) or on an action, and events with `action.reportEvent(withName:)`.
 
-> <sub>**Sources:** [OneAgent SDK for iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/customization/oneagent-sdk-for-ios) — *"The event must belong to an existing custom action or an autogenerated user action ."*</sub>
+> <sub>**Sources:** [OneAgent SDK for iOS (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/instrument-ios-app/oneagent-sdk-for-ios) — *"The event must belong to an existing custom action or an autogenerated user action ."*</sub>
 
 ### Query Reported Errors
 
@@ -291,7 +291,7 @@ webAction.leaveAction()
 
 > **Correction (09/28/2026).** Earlier revisions used `DTXAction.getRequestTag(for:)` (iOS) and `Dynatrace.getRequestTag(connection)` (Android). The documented calls are `action?.getTagFor(url)` / `Dynatrace.getRequestTagValue(for:)` on iOS and `action.getRequestTag()` / `Dynatrace.getRequestTag()` on Android, with the header name from `Dynatrace.getRequestTagHeader()`.
 
-> <sub>**Sources:** [OneAgent SDK for iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/customization/oneagent-sdk-for-ios), [OneAgent SDK for Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-oneagent-sdk/oneagent-sdk-for-android) — *"To track web requests, add the x-dynatrace HTTP header with a unique value to the web request."*, [Web request performance — Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-06-web-request-performance) — *"Use Dynatrace.generateTraceContext(traceparent, tracestate)"*, [Web request performance — iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-06-web-request-performance) — *"Use Dynatrace.generateTraceContext(traceparent:tracestate:) (Swift)"*.</sub>
+> <sub>**Sources:** [OneAgent SDK for iOS (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/instrument-ios-app/oneagent-sdk-for-ios), [OneAgent SDK for Android (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/android-oneagent-sdk/oneagent-sdk-for-android) — *"To track web requests, add the x-dynatrace HTTP header with a unique value to the web request."*, [Web request performance — Android (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/android/06-web-request-performance) — *"Use Dynatrace.generateTraceContext(traceparent, tracestate)"*, [Web request performance — iOS (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/ios/06-web-request-performance) — *"Use Dynatrace.generateTraceContext(traceparent:tracestate:) (Swift)"*.</sub>
 
 ### When to Use Manual Tagging
 
@@ -306,7 +306,7 @@ webAction.leaveAction()
 
 > **Note:** Most standard HTTP libraries are auto-instrumented by the SDK. Manual tagging is primarily needed for custom or non-standard network transports.
 
-> <sub>**Sources:** [Support and limitations — Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-02-support-and-limitations) — *"Only web requests from the frameworks HttpURLConnection and OkHttp (including frameworks that are based on these frameworks) are automatically instrumented"*; *"webSocket requests (ws://, wss://) and other non-HTTP protocols require manual instrumentation."*</sub>
+> <sub>**Sources:** [Support and limitations — Android (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/android/02-support-and-limitations) — *"Only web requests from the frameworks HttpURLConnection and OkHttp (including frameworks that are based on these frameworks) are automatically instrumented"*; *"webSocket requests (ws://, wss://) and other non-HTTP protocols require manual instrumentation."*</sub>
 
 <a id="ab-testing-feature-flags"></a>
 
@@ -320,7 +320,7 @@ Use session properties to tag the user's session with the assigned variant:
 
 > **New RUM experience:** action-scoped `reportValue` is RUM Classic only (Android API reference). Send session properties with `Dynatrace.sendSessionPropertyEvent(...)`. Each key needs the `session_properties.` prefix and must be allowed in Dynatrace first. The samples below are the RUM Classic calls.
 >
-> <sub>**Sources:** [DTXAction (Android Javadoc)](https://docs.dynatrace.com/javadoc/oneagent/android/agent/com/dynatrace/android/agent/DTXAction.html) — *"Note: This feature is only supported for RUM Classic."*; [User and session — Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-09-user-and-session) — *"Before you can send session properties from your application, you must first allow each property key in Dynatrace."*; [User and session — iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-09-user-and-session) — *"Keys must be prefixed with session_properties."*</sub>
+> <sub>**Sources:** [DTXAction (Android Javadoc)](https://docs.dynatrace.com/javadoc/oneagent/android/agent/com/dynatrace/android/agent/DTXAction.html) — *"Note: This feature is only supported for RUM Classic."*; [User and session — Android (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/android/09-user-and-session) — *"Before you can send session properties from your application, you must first allow each property key in Dynatrace."*; [User and session — iOS (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/ios/09-user-and-session) — *"Keys must be prefixed with session_properties."*</sub>
 
 Values are reported on a user action, then converted into a session property in the app settings:
 
@@ -402,7 +402,7 @@ Exclude third-party analytics and CDN URLs that generate noise without providing
 
 > **Correction (10/02/2026).** Earlier revisions showed an Android `dynatrace.config.xml` with `<excludeURLs>` entries. No such file is documented; Android configuration lives in the Gradle plugin DSL.
 
-> <sub>**Sources:** [Configuration — iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-03-configuration) — *"DTXURLFilters Array [] An array of URL patterns to exclude from automatic instrumentation. Supports wildcards."*; [What's new in OneAgent for Mobile 8.339 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-339) — *"The Dynatrace Android Gradle plugin now supports a new urlFilters property in the webRequests configuration."*</sub>
+> <sub>**Sources:** [Configuration — iOS (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/ios/03-configuration) — *"DTXURLFilters Array [] An array of URL patterns to exclude from automatic instrumentation. Supports wildcards."*; [What's new in OneAgent for Mobile 8.339 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-339) — *"The Dynatrace Android Gradle plugin now supports a new urlFilters property in the webRequests configuration."*</sub>
 
 ### Data Collection Levels
 
@@ -414,7 +414,7 @@ Reducing the share of monitored sessions lowers DEM unit consumption for high-tr
 
 > **Correction (09/28/2026).** Earlier revisions listed a four-level "performance collection level" table (Full / User actions / Crash-only / Off) and placed sampling under "Application Settings > Data Privacy > Session Replay & Data Collection". Neither matches the documentation.
 
-> <sub>**Sources:** [OneAgent SDK for Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-oneagent-sdk/oneagent-sdk-for-android) — *"The possible values for the data collection level are as follows: OFF PERFORMANCE USER_BEHAVIOR"*, [Session Replay Classic for Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/session-replay-android) — *"From the application settings, select General > Enablement and cost control ."*</sub>
+> <sub>**Sources:** [OneAgent SDK for Android (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/android-oneagent-sdk/oneagent-sdk-for-android) — *"The possible values for the data collection level are as follows: OFF PERFORMANCE USER_BEHAVIOR"*, [Session Replay Classic for Android (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay/session-replay-android) — *"From the application settings, select General > Enablement and cost control ."*</sub>
 
 ### Query Feature Flag Event Tracking
 
@@ -456,7 +456,7 @@ Use this query to compare daily session volumes (distinct `dt.rum.session.id` pe
 
 > **OneAgent for Mobile 8.351 (rollout from 11/18/2026).** *"For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions"*. Session counts per app shift as users move to app builds on 8.351. Compare app versions before and after the agent upgrade rather than reading the change as a change in usage. MOBL-01 lists the new rules.
 >
-> <sub>**Sources:** [What's new in OneAgent for Mobile 8.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-351) — *"For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions"* **Derived:** values computed over sessions shift when the session start and end rules change.</sub>
+> <sub>**Sources:** [What's new in OneAgent for Mobile 8.351 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-351) — *"For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions"* **Derived:** values computed over sessions shift when the session start and end rules change.</sub>
 
 ```dql
 // Session volume comparison across all mobile apps
@@ -492,7 +492,7 @@ Congratulations on completing all 12 notebooks in the **MOBL (Mobile Monitoring)
 
 - **Apply what you learned** -- Implement custom business events and manual instrumentation in your production apps
 - **Explore related series** -- Review the **SPANS** series for distributed tracing or **WFLOW** series for automated alerting workflows
-- **Stay current** -- Dynatrace regularly updates the mobile SDK with new capabilities. Check the [Dynatrace release notes](https://docs.dynatrace.com/docs/whats-new) for the latest features
+- **Stay current** -- Dynatrace regularly updates the mobile SDK with new capabilities. Check the [Dynatrace release notes](https://docs.dynatrace.com/latest/news) for the latest features
 
 ---
 

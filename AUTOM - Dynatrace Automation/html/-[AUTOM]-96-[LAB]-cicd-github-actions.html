@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-96 LAB: GitHub Actions CI/CD for Dynatrace Terraform</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Reference:</strong> 96 — GitHub Actions CI/CD LAB | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Reference:</strong> 96 — GitHub Actions CI/CD LAB | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Hands-on lab that takes the GitHub Actions material from <strong>AUTOM-07: CI/CD Integration</strong> §3 and the credential-handling pattern from <strong>AUTOM-04: Terraform Provider</strong> §3 and walks through them end-to-end. By the end of this lab you have a working pipeline that:</p>
@@ -388,7 +388,7 @@ resource &quot;dynatrace_generic_setting&quot; &quot;lab_team&quot; {
 <li>Sign in to <code>https://&lt;your-tenant&gt;.apps.dynatrace.com</code> as an account administrator.</li>
 <li>Open the <strong>Account Management</strong> console (the user-icon menu in the top right) -&gt; <strong>Identity &amp; access management</strong> -&gt; <strong>Service users</strong>.</li>
 <li>Create or select the service user that will own this token (e.g. <code>svc-terraform-lab</code>).</li>
-<li>Confirm the service user is in a group whose IAM policy grants the permissions that match the token scopes in step 7 — <code>settings:objects:read</code> and <code>settings:objects:write</code> (plus <code>settings:schemas:read</code> if you add that scope). For a platform token the Settings API requires the scope <code>settings:objects:write</code> (<a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/objects/post-object">Create an object (DT docs)</a>), and <em>&quot;a selected scope is only granting access if that user has the respective permissions&quot;</em> (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens">Platform tokens (DT docs)</a>).</li>
+<li>Confirm the service user is in a group whose IAM policy grants the permissions that match the token scopes in step 7 — <code>settings:objects:read</code> and <code>settings:objects:write</code> (plus <code>settings:schemas:read</code> if you add that scope). For a platform token the Settings API requires the scope <code>settings:objects:write</code> (<a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-post">Create an object (DT docs)</a>), and <em>&quot;a selected scope is only granting access if that user has the respective permissions&quot;</em> (<a href="https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens">Platform tokens (DT docs)</a>).</li>
 <li>Switch to <strong>Platform tokens</strong> (myaccount.dynatrace.com -&gt; Platform tokens) and select <strong>Platform token</strong>.</li>
 <li><strong>On behalf of:</strong> select the <code>svc-terraform-lab</code> service user.</li>
 <li><strong>Scopes:</strong> select <code>settings:objects:read</code> and <code>settings:objects:write</code>. (Add <code>settings:schemas:read</code> if your tenant requires it for schema discovery.)</li>
@@ -396,7 +396,7 @@ resource &quot;dynatrace_generic_setting&quot; &quot;lab_team&quot; {
 <li>Select <strong>Generate</strong>, then copy the token value (<code>dt0s16....</code>). It is shown <strong>once</strong>.</li>
 </ol>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens">Platform tokens (DT docs)</a> — <em>&quot;Select Platform token and specify&quot;</em>, <em>&quot;Select Generate to generate the platform token.&quot;</em> and <em>&quot;The created token will only be shown once&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens">Platform tokens (DT docs)</a> — <em>&quot;Select Platform token and specify&quot;</em>, <em>&quot;Select Generate to generate the platform token.&quot;</em> and <em>&quot;The created token will only be shown once&quot;</em>.</sub></p>
 </blockquote>
 <h3>Deposit the token into Vault</h3>
 <pre><code class="language-bash"># Authenticate to Vault as a human admin (any auth method that works for you)
@@ -452,7 +452,7 @@ vault kv put secret/dynatrace/lab \
 <p><sub><strong>Sources:</strong> <a href="https://docs.github.com/en/actions/reference/security/oidc">OIDC reference (GitHub docs)</a> — <em>&quot;repositories created after July 15, 2026 now use an immutable default subject format that includes both the owner ID and repository ID&quot;</em>; <em>&quot;The subject claim includes the branch name of the workflow, but only if the job doesn't reference an environment&quot;</em>.</sub></p>
 </blockquote>
 <blockquote>
-<p><strong>Preview — skipping the stored Dynatrace token entirely.</strong> Dynatrace now documents <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/workload-identity-federation">Workload identity federation (DT docs)</a> as a <strong>Preview</strong> feature: <em>&quot;Workload identity federation (WIF) lets an external workload call the Dynatrace API with a token issued by its own identity provider.&quot;</em> The page names a GitHub Actions job as a fitting workload, so the GitHub OIDC token could authenticate to Dynatrace directly, mapped to a service user — no Platform Token in Vault at all. Verify that WIF is available in your account before relying on it; until then, the Vault-held Platform Token in this LAB remains the working path.</p>
+<p><strong>Preview — skipping the stored Dynatrace token entirely.</strong> Dynatrace now documents <a href="https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/workload-identity-federation">Workload identity federation (DT docs)</a> as a <strong>Preview</strong> feature: <em>&quot;Workload identity federation (WIF) lets an external workload call the Dynatrace API with a token issued by its own identity provider.&quot;</em> The page names a GitHub Actions job as a fitting workload, so the GitHub OIDC token could authenticate to Dynatrace directly, mapped to a service user — no Platform Token in Vault at all. Verify that WIF is available in your account before relying on it; until then, the Vault-held Platform Token in this LAB remains the working path.</p>
 <p>Terraform provider v1.109.0+ can authenticate platform resources through WIF from a GitHub Actions job (<code>DYNATRACE_WIF_AUDIENCE</code> or <code>wif_audience</code>; the job needs <code>id-token: write</code>). It needs WIF, a preview feature, enabled on your account, and it does not cover IAM or classic resources, which still need OAuth credentials and an API token. Until both apply, the Vault-held Platform Token in this LAB remains the working path. The <a href="https://raw.githubusercontent.com/dynatrace-oss/terraform-provider-dynatrace/v1.109.0/docs/index.md">Terraform provider docs, v1.109.0 (Dynatrace GitHub)</a> say <em>&quot;GitHub Actions is the only supported one&quot;</em> and <em>&quot;IAM (Account Management) resources still require OAuth credentials, and classic resources still require an API token.&quot;</em></p>
 </blockquote>
 <h3>5.1 — Create the GitHub OIDC identity provider in AWS</h3>
@@ -964,8 +964,8 @@ grep 'secret/data/dynatrace/lab' /var/log/vault_audit.log
 <h2>13. Sources and References</h2>
 <h3>Dynatrace</h3>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens">Platform Tokens (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/terraform">Terraform for Dynatrace (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens">Platform Tokens (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/terraform-overview">Terraform for Dynatrace (DT docs)</a></li>
 <li><a href="https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs">Dynatrace Terraform Provider (Terraform Registry)</a></li>
 <li><a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace">Dynatrace Terraform Provider (Dynatrace GitHub)</a></li>
 </ul>

@@ -1,6 +1,6 @@
 # SPANS-08: Cost-Efficient DQL Queries
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 8 of 8 | **Created:** December 2025 | **Last Updated:** 12/16/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 8 of 8 | **Created:** December 2025 | **Last Updated:** 12/22/2026
 
 ## Optimizing Span Queries for Performance and Cost Efficiency
 This notebook covers best practices for writing cost-efficient DQL queries, minimizing query consumption while maintaining effective observability.
@@ -60,7 +60,7 @@ Query cost is driven by how much data a query scans. Under the **Dynatrace Platf
 
 All figures: one hour of spans on the validation tenant, 10/02/2026.
 
-> <sub>**Sources:** [DQL best practices (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/dql-best-practices) — *"A shorter analysis window provides better performance based on identical data sets."*, [Traces (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/traces) — *"Distributed Tracing and Services generate no query consumption—their usage is included with Dynatrace."*</sub>
+> <sub>**Sources:** [DQL best practices (DT docs)](https://docs.dynatrace.com/latest/best-practices/reference/dql-best-practices) — *"A shorter analysis window provides better performance based on identical data sets."*, [Traces (DT docs)](https://docs.dynatrace.com/latest/administer/license/telemetry/traces) — *"Distributed Tracing and Services generate no query consumption—their usage is included with Dynatrace."*</sub>
 
 ---
 
@@ -134,7 +134,7 @@ Only the last two rule out most of the data. `span.kind == "server"` and `span.s
 
 > 💡 **Tip:** `trace.id` is a `uid`, not a string. `trace.id == "abc…"` is **always false** — Grail says so in an INFO and a SEVERE notification, but returns zero rows rather than an error. Write `trace.id == toUid("abc…")`.
 
-> <sub>**Sources:** [Dynatrace Grail architecture (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-grail/architecture). **Dictionary:** `trace.id` (`stable`, `uid`), read 10/02/2026.</sub>
+> <sub>**Sources:** [Dynatrace Grail architecture (DT docs)](https://docs.dynatrace.com/latest/operate/introduction/architecture). **Dictionary:** `trace.id` (`stable`, `uid`), read 10/02/2026.</sub>
 
 ```dql
 // ✅ FAST: Filters first, right after fetch
@@ -491,9 +491,9 @@ You have completed the **Spans & Distributed Tracing** notebook series!
 
 ## References
 
-- [DQL best practices (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/dql-best-practices)
-- [Dynatrace Grail architecture (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-grail/architecture)
-- [Data source commands — fetch (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/data-source-commands)
+- [DQL best practices (DT docs)](https://docs.dynatrace.com/latest/best-practices/reference/dql-best-practices)
+- [Dynatrace Grail architecture (DT docs)](https://docs.dynatrace.com/latest/operate/introduction/architecture)
+- [Data source commands — fetch (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/data-source-commands)
 
 ---
 

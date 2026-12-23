@@ -1,6 +1,6 @@
 # NRLC-01: New Relic vs. Dynatrace — Platform Comparison
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 1 of 9 | **Created:** April 2026 | **Last Updated:** 12/19/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 1 of 9 | **Created:** April 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -14,11 +14,11 @@ Three sprint-1.337 changes affect the NR→DT component conversion patterns:
 
 1. **OTel `service.name` customizes SDv1 service names** — the OpenTelemetry `service.name` attribute can now customize the name of SDv1 services; Smartscape shows `service.name (detected name)`. This also changes the value of the existing `dt.service.name` attribute on spans and metrics.
 
-   > <sub>**Sources:** [What's new in Dynatrace SaaS 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-337) — *"You can now use the OTel service.name attribute to customize the name of SDv1 services in Smartscape."*; *"This affects the service name in all Smartscape use cases and the dt.service.name attribute on spans and metrics."*</sub>
+   > <sub>**Sources:** [What's new in Dynatrace SaaS 1.337 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-337) — *"You can now use the OTel service.name attribute to customize the name of SDv1 services in Smartscape."*; *"This affects the service name in all Smartscape use cases and the dt.service.name attribute on spans and metrics."*</sub>
 2. **OneAgent primary fields on AWS Lambda logs and spans** — OneAgent 1.337 adds primary fields set via `DT_TAGS` to logs and spans from its AWS Lambda deployments. For migrated Lambda workloads, that can reduce parse-processor work; verify against your own data.
 
-   > <sub>**Sources:** [What's new in OneAgent 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-337) — *"Primary fields set via DT_TAGS are now added to logs and spans in AWS Lambda deployments of OneAgent."*</sub>
-3. **Environment API v1: `attributes` removed from `GET /entity/...` responses** + **`metadata` removed from `GET /events`** ([Dynatrace API 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-337) — *"Changed Service schema (application/json; charset=utf-8) Removed properties: attributes"*). Update any conversion-engine code (Dynatrace-NewRelic / nrql-engine / nrql-translator) that parses these properties — the engine repositories are listed in **NRLC-09 §1**.
+   > <sub>**Sources:** [What's new in OneAgent 1.337 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-337) — *"Primary fields set via DT_TAGS are now added to logs and spans in AWS Lambda deployments of OneAgent."*</sub>
+3. **Environment API v1: `attributes` removed from `GET /entity/...` responses** + **`metadata` removed from `GET /events`** ([Dynatrace API 1.337 (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-337) — *"Changed Service schema (application/json; charset=utf-8) Removed properties: attributes"*). Update any conversion-engine code (Dynatrace-NewRelic / nrql-engine / nrql-translator) that parses these properties — the engine repositories are listed in **NRLC-09 §1**.
 
 ---
 
@@ -66,7 +66,7 @@ See **NRLC-09** for the full 42-transformer + 14-subcommand inventory and the [c
 
 **New Relic** is built around a unified telemetry data platform (NRDB) where every signal — metrics, events, logs, traces — is stored as discrete events in a columnar database. Agents (APM, Infrastructure, Browser, Mobile, OpenTelemetry collector) push data via HTTP. NerdGraph (GraphQL) is the unified API for both data queries and configuration.
 
-**Dynatrace** is built around **Smartscape topology + Dynatrace Intelligence + Grail data lakehouse**. OneAgent does deep instrumentation including code-level discovery; ActiveGate handles routing. Dynatrace also ingests OpenTelemetry directly over OTLP, so OTel instrumentation carries over as is ([OpenTelemetry and Dynatrace (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry)). Configuration lives in the Settings (v2) and Document (`/platform/document/v1`) APIs; data lives in Grail (queried via DQL). The platform infers entity relationships automatically (Smartscape) and applies causal AI to detect root cause.
+**Dynatrace** is built around **Smartscape topology + Dynatrace Intelligence + Grail data lakehouse**. OneAgent does deep instrumentation including code-level discovery; ActiveGate handles routing. Dynatrace also ingests OpenTelemetry directly over OTLP, so OTel instrumentation carries over as is ([OpenTelemetry and Dynatrace (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry)). Configuration lives in the Settings (v2) and Document (`/platform/document/v1`) APIs; data lives in Grail (queried via DQL). The platform infers entity relationships automatically (Smartscape) and applies causal AI to detect root cause.
 
 | Aspect | New Relic | Dynatrace |
 |--------|-----------|-----------|
@@ -111,7 +111,7 @@ For environments where SVG doesn't render
 
 **Migration implication:** New Relic's per-data-type retention maps poorly to Dynatrace's per-bucket retention. Plan retention per data class during migration design (see **ORGNZ-02 — Understanding Grail Buckets** and **ORGNZ-99 — Best Practice Summary** for the recommended bucket strategy template).
 
-> <sub>**Sources:** [Manage data retention (New Relic docs)](https://docs.newrelic.com/docs/data-apis/manage-data/manage-data-retention/), [data-retention-periods (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/data-retention-periods).</sub>
+> <sub>**Sources:** [Manage data retention (New Relic docs)](https://docs.newrelic.com/docs/data-apis/manage-data/manage-data-retention/), [data-retention-periods (DT docs)](https://docs.dynatrace.com/latest/administer/data-privacy/data-retention-periods).</sub>
 
 <a id="queries"></a>
 ## 3. Query Languages: NRQL vs. DQL
@@ -196,7 +196,7 @@ Plus: services, web and mobile applications, custom devices, and Kubernetes enti
 
 **Migration implication:** A NR multi-account setup typically becomes a single DT tenant + an attribute taxonomy applied via OpenPipeline enrichment + bucket-scoped IAM policies. See **FAQ-01 — Host Group Naming Strategy**, **ORGNZ-02 / ORGNZ-99** (Grail bucket strategy), and the **IAM** series (especially IAM-04 / IAM-05 / IAM-11 WORKSHOP) for the design patterns.
 
-> <sub>**Sources:** [User management concepts (New Relic docs)](https://docs.newrelic.com/docs/accounts/accounts-billing/new-relic-one-user-management/user-management-concepts/) — *"The only standard roles that can be replicated with a custom role are Standard user and Read only"*; [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — *"Custom field for security context."*; [iam-policy-boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries) — *"Whenever a boundary is selected in combination with a security policy, it further restricts the existing policy"*</sub>
+> <sub>**Sources:** [User management concepts (New Relic docs)](https://docs.newrelic.com/docs/accounts/accounts-billing/new-relic-one-user-management/user-management-concepts/) — *"The only standard roles that can be replicated with a custom role are Standard user and Read only"*; [IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — *"Custom field for security context."*; [iam-policy-boundaries (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries) — *"Whenever a boundary is selected in combination with a security policy, it further restricts the existing policy"*</sub>
 
 <a id="pricing"></a>
 ## 6. Pricing Models
@@ -222,10 +222,10 @@ Plus: services, web and mobile applications, custom devices, and Kubernetes enti
 **Migration implication:** NR's flat rate often appears cheaper at small scale but doesn't scale efficiently. DT's tiered model lets you right-size cost per data class. In community practice, teams report substantial reductions when an OpenPipeline + tiered bucket strategy replaces NR's flat ingest; measure your own baseline before committing to a number. See **NRLC-07 Logs/Tags/Drops** for cost-optimization patterns.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Full-Stack Monitoring (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/app-infra-observability/full-stack-monitoring) — *"Consumption is based on host memory"*</sub>
+> - <sub>[Full-Stack Monitoring (DT docs)](https://docs.dynatrace.com/latest/administer/license/app-infra-observability/full-stack-monitoring) — *"Consumption is based on host memory"*</sub>
 > - <sub>[Log Management & Analytics consumption (DT docs)](https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption) — *"Query: GiB scanned during DQL query execution"*</sub>
-> - <sub>[Browser monitor (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/real-user-synthetic-monitoring/browser-monitor-clickpath) — *"usage based on the number of synthetic actions executed"*</sub>
-> - <sub>[HTTP monitor (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/real-user-synthetic-monitoring/http-monitor) — *"HTTP Monitor consumption is measured in synthetic requests"*</sub>
+> - <sub>[Browser monitor (DT docs)](https://docs.dynatrace.com/latest/administer/license/real-user-synthetic-monitoring/browser-monitor-clickpath) — *"usage based on the number of synthetic actions executed"*</sub>
+> - <sub>[HTTP monitor (DT docs)](https://docs.dynatrace.com/latest/administer/license/real-user-synthetic-monitoring/http-monitor) — *"HTTP Monitor consumption is measured in synthetic requests"*</sub>
 > - <sub>[Pricing and billing (New Relic docs)](https://docs.newrelic.com/docs/accounts/accounts-billing/new-relic-one-pricing-billing/new-relic-one-pricing-billing/) — *"Your bill is based on Core Compute Capacity Units (Core CCUs) consumed to successfully run actions such as queries, alerts, API calls, and page loads."*</sub>
 
 <a id="mapping"></a>

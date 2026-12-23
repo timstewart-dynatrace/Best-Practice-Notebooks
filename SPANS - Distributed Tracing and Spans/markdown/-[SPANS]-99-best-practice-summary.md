@@ -1,6 +1,6 @@
 # SPANS-99: Best Practice Summary
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/15/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 Recommended starting settings for distributed tracing and span analysis. Each entry gives a concrete configuration to start from; adjust it to your environment.
 
@@ -53,7 +53,7 @@ Recommended starting settings for distributed tracing and span analysis. Each en
 | Sort late: after filter and summarize, just before limit | Sorting rows that a later filter or summarize would drop wastes resources | Critical |
 | Limit after sort, at pipeline end | `sort desc \| limit 20` as final commands — never `limit` before `summarize` | Critical |
 
-> <sub>**Sources:** [DQL operators (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/operators) — *"The performed comparison is case-insensitive and supports pattern matching using wildcards."*</sub>
+> <sub>**Sources:** [DQL operators (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/operators) — *"The performed comparison is case-insensitive and supports pattern matching using wildcards."*</sub>
 
 <a id="time-range-cost"></a>
 ## 3. Time Range & Cost
@@ -152,7 +152,7 @@ Recommended starting settings for distributed tracing and span analysis. Each en
 | Extract `dt.ingest.size` as metric | **Sampling aware value metric** (the value-metric variant on spans), key `span.ingest.size.by.app`, dim: app identifier | Recommended |
 | Verify bucket distribution monthly | `summarize n = count(), by:{dt.system.bucket}` — verify routing rules working | Recommended |
 
-> <sub>**Sources:** [Data retention periods (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/data-retention-periods) — *"For span buckets, the available retention period ranges from 10 days to 10 years, with an additional week."*</sub>
+> <sub>**Sources:** [Data retention periods (DT docs)](https://docs.dynatrace.com/latest/administer/data-privacy/data-retention-periods) — *"For span buckets, the available retention period ranges from 10 days to 10 years, with an additional week."*</sub>
 
 ---
 

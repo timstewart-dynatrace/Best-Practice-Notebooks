@@ -1,6 +1,6 @@
 # SLO-04: SLO Alerting
 
-> **Series:** SLO — Service Level Objectives | **Notebook:** 4 of 7 | **Created:** June 2026 | **Last Updated:** 12/15/2026
+> **Series:** SLO — Service Level Objectives | **Notebook:** 4 of 7 | **Created:** June 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -66,7 +66,7 @@ The Workbook's table also carries a middle **page** tier — 6× over 6 hours AN
 
 The **long window** gives sensitivity (it confirms the burn is real); the **short window** gives fast reset (it stops alerting quickly once the burn stops). Requiring both prevents a momentary spike from paging anyone. The query below checks the fast-burn condition over the last hour in a notebook. A custom alert cannot run it as written: a custom-alert query must not set `from:` and must return an array (timeseries) field, and this one sets `from:-1h` and reduces the series to single values. Build the alert from the burn-rate recipe in Section 3:
 
-> <sub>**Sources:** [anomaly-detection-dql-best-practice (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app/anomaly-detection-dql-best-practice) — *"Don't use from: and to: when creating a DQL query for the custom alert. Otherwise, you'll get failures whenever the custom alert tries to execute your query"*; the query must return *"One or more fields of the type array that contain only double values, long values, or null"*.</sub>
+> <sub>**Sources:** [anomaly-detection-dql-best-practice (DT docs)](https://docs.dynatrace.com/latest/best-practices/intelligence/anomaly-detection-dql-best-practice) — *"Don't use from: and to: when creating a DQL query for the custom alert. Otherwise, you'll get failures whenever the custom alert tries to execute your query"*; the query must return *"One or more fields of the type array that contain only double values, long values, or null"*.</sub>
 
 ```dql
 // Fast-burn check: is the 1h burn rate >= 14x against a 99.5% target?
@@ -97,7 +97,7 @@ It does not describe an alert raised by the SLO object itself, so build on the c
 
 > **Where the burn-rate custom alert is created (SaaS 1.344).** *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings. Because Anomaly Detection is deprecated, we highly recommend that you use Settings to access your existing configurations and create new ones."* SaaS 1.344 began rolling out on 07/29/2026 — check your tenant's version before following either path. On earlier versions the **Anomaly Detection** app is where custom alerts are created, and the custom-alert route above is built there.
 
-> <sub>**Sources:** [Anomaly Detection (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app) — *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings."*</sub>
+> <sub>**Sources:** [Anomaly Detection (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app) — *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings."*</sub>
 
 **The documented recipe for the burn-rate query** is to append two lines to the SLI definition, then feed that into the custom alert:
 
@@ -114,7 +114,7 @@ If you want one aggregated burn-rate value across every contributing entity rath
 
 > The **slow-burn tier** in §2 (longer look-back, lower threshold, ticket-not-page routing) comes from the Google SRE Workbook, not from Dynatrace. As of 09/28/2026 the Dynatrace SLO documentation — the Service-Level Objectives page and its subpages — gives a numeric recommendation only for fast burn (the -1h look-back, 10–14); no slow-burn window or threshold appears there. Treat the Workbook values as a starting point to tune against your own traffic and SLO criticality rather than a vendor-specified default, and confirm your detector can evaluate the longer slow-burn windows before relying on them.
 
-> <sub>**Sources:** [What's new in Dynatrace SaaS 1.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-347) — checked 09/18/2026: no burn-rate alerting item remains; the 09/08/2026 changelog entry, read 09/18/2026, is not on the republished page (checked 12/13/2026). [Service-Level Objectives (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives) — read 11/29/2026, documenting only the manual `burnRate` + custom-alert route: *"Go to Settings > Analyze and alert > Alerts > All alerts > Custom alerts, create a custom alert, and enter your SLI as a DQL query."*; read 11/30/2026: *"To narrow the alert to a subset of your data, such as a region or a team, you can apply segments."* [Use segments with Anomaly Detection custom alerts (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/use-segments-anomaly-detection) — *"Segment filters are automatically applied to your query during execution."*</sub>
+> <sub>**Sources:** [What's new in Dynatrace SaaS 1.347 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-347) — checked 09/18/2026: no burn-rate alerting item remains; the 09/08/2026 changelog entry, read 09/18/2026, is not on the republished page (checked 12/13/2026). [Service-Level Objectives (DT docs)](https://docs.dynatrace.com/latest/operate/service-level-objectives-overview) — read 11/29/2026, documenting only the manual `burnRate` + custom-alert route: *"Go to Settings > Analyze and alert > Alerts > All alerts > Custom alerts, create a custom alert, and enter your SLI as a DQL query."*; read 11/30/2026: *"To narrow the alert to a subset of your data, such as a region or a team, you can apply segments."* [Use segments with Anomaly Detection custom alerts (DT docs)](https://docs.dynatrace.com/latest/intelligence/use-segments-anomaly-detection) — *"Segment filters are automatically applied to your query during execution."*</sub>
 
 <a id="routing"></a>
 ## 4. Routing SLO Breaches
@@ -127,7 +127,7 @@ A burn-rate custom alert raises a Davis event, which Dynatrace Intelligence cons
 
 This is exactly the routing covered in WFLOW-04. The key dependency is upstream: the burn-rate detector's **event template must carry the team/service metadata** (AIOPS-02 §4) or the workflow has nothing to filter on.
 
-> <sub>**Sources:** [Service-Level Objectives (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives) — *"an event with the set event properties is raised"*; `dt.owner` is *"a team identifier that allows automatic routing and ticketing"*. Read 10/12/2026.</sub>
+> <sub>**Sources:** [Service-Level Objectives (DT docs)](https://docs.dynatrace.com/latest/operate/service-level-objectives-overview) — *"an event with the set event properties is raised"*; `dt.owner` is *"a team identifier that allows automatic routing and ticketing"*. Read 10/12/2026.</sub>
 
 <a id="fatigue"></a>
 ## 5. Avoiding Alert Fatigue
@@ -138,7 +138,7 @@ This is exactly the routing covered in WFLOW-04. The key dependency is upstream:
 - **One SLO breach, one notification.** Let the problem group related signals; do not also alert on the underlying raw metrics or you double-notify.
 - **Review what fired.** If an SLO pages and no one acts, the target or the burn thresholds are wrong — tune them.
 
-> <sub>**Sources:** [Service-Level Objectives (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives) — burn-rate DQL append pattern, -1h/10–14 fast-burn recommendation, and the four recommended event properties are cited verbatim from the "Monitor error-budget burn rates" section (fetched 07/01/2026, re-read 09/28/2026); [Site Reliability Engineering — Alerting on SLOs (Google SRE Workbook)](https://sre.google/workbook/alerting-on-slos/) — the §2 window pairs are from its *"Recommended parameters for a 99.9% SLO alerting configuration"* table. Fast-burn query re-executed against a live tenant 08/28/2026 (burn_rate 9.05, fast_burn 0 — below the 14x trigger, which is the expected shape for a healthy window); switched to window totals and re-executed 10/14/2026 (burn_rate 5.09, fast_burn 0). The fast-burn-only scope of the Dynatrace recommendation is a dated reading (09/28/2026) of the Service-Level Objectives page and its seven subpages, none of which gives a slow-burn window or threshold.</sub>
+> <sub>**Sources:** [Service-Level Objectives (DT docs)](https://docs.dynatrace.com/latest/operate/service-level-objectives-overview) — burn-rate DQL append pattern, -1h/10–14 fast-burn recommendation, and the four recommended event properties are cited verbatim from the "Monitor error-budget burn rates" section (fetched 07/01/2026, re-read 09/28/2026); [Site Reliability Engineering — Alerting on SLOs (Google SRE Workbook)](https://sre.google/workbook/alerting-on-slos/) — the §2 window pairs are from its *"Recommended parameters for a 99.9% SLO alerting configuration"* table. Fast-burn query re-executed against a live tenant 08/28/2026 (burn_rate 9.05, fast_burn 0 — below the 14x trigger, which is the expected shape for a healthy window); switched to window totals and re-executed 10/14/2026 (burn_rate 5.09, fast_burn 0). The fast-burn-only scope of the Dynatrace recommendation is a dated reading (09/28/2026) of the Service-Level Objectives page and its seven subpages, none of which gives a slow-burn window or threshold.</sub>
 
 ---
 

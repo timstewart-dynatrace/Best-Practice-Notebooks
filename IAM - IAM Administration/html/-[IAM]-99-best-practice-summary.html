@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook distills every actionable best practice from the IAM series (IAM-01 through IAM-12) into a single reference. Each practice gives a concrete configuration to start from, with its priority and category; adjust it to your environment. Use this as a pre-deployment checklist and ongoing governance audit sheet.</p>
@@ -292,7 +292,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml">SAML (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/saml">SAML (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="group-architecture"></a></p>
 <h2>2. Group Architecture</h2>
@@ -460,7 +460,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policy-templating">Policy templating (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data">Partition data (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/access-management/advanced/iam-policy-templating">Policy templating (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/operate/setup/partition-data">Partition data (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="boundaries-and-data-partitioning"></a></p>
 <h2>4. Boundaries and Data Partitioning</h2>
@@ -479,7 +479,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>28</td>
 <td>Attach one boundary per policy binding, covering every domain the policy grants</td>
-<td>One boundary may combine <code>storage:dt.security_context MATCH (...)</code>, <code>settings:dt.security_context IN (...)</code> and <code>environment:management-zone IN (...)</code> lines — Dynatrace's own <em>Kubernetes</em> boundary example mixes a management-zone and a Grail condition. <strong>Unverified:</strong> the zone line and the <code>settings:</code> line both apply to <code>settings:objects:*</code>, and Dynatrace does not say whether different condition names on one permission are ANDed — dry-run a pilot user's effective permissions (<code>effectivepermissions:dry-run</code>, listed in the <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-332">Dynatrace API changelog 1.332 (DT docs)</a> under its Cluster API section) before relying on the combined shape, or use the split-policy option below. Do not attach a second boundary to the same binding: <em>&quot;effective statements are calculated for each boundary separately&quot;</em>, so a domain one boundary does not mention is left unconditional under it. Splitting Gen2 and Gen3 permissions into separate policies, each bound with its own boundary, is also valid and lets MZ retirement remove the Gen2 binding cleanly. Entity reads are the exception to <code>MATCH</code>: the IAM policy reference lists no <code>MATCH</code> for <code>storage:dt.security_context</code> on <code>storage:entities:read</code>, so if the boundary is also bound with <em>Read Entities</em>, sign in as a pilot user and confirm entity access before rollout</td>
+<td>One boundary may combine <code>storage:dt.security_context MATCH (...)</code>, <code>settings:dt.security_context IN (...)</code> and <code>environment:management-zone IN (...)</code> lines — Dynatrace's own <em>Kubernetes</em> boundary example mixes a management-zone and a Grail condition. <strong>Unverified:</strong> the zone line and the <code>settings:</code> line both apply to <code>settings:objects:*</code>, and Dynatrace does not say whether different condition names on one permission are ANDed — dry-run a pilot user's effective permissions (<code>effectivepermissions:dry-run</code>, listed in the <a href="https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-332">Dynatrace API changelog 1.332 (DT docs)</a> under its Cluster API section) before relying on the combined shape, or use the split-policy option below. Do not attach a second boundary to the same binding: <em>&quot;effective statements are calculated for each boundary separately&quot;</em>, so a domain one boundary does not mention is left unconditional under it. Splitting Gen2 and Gen3 permissions into separate policies, each bound with its own boundary, is also valid and lets MZ retirement remove the Gen2 binding cleanly. Entity reads are the exception to <code>MATCH</code>: the IAM policy reference lists no <code>MATCH</code> for <code>storage:dt.security_context</code> on <code>storage:entities:read</code>, so if the boundary is also bound with <em>Read Entities</em>, sign in as a pilot user and confirm entity access before rollout</td>
 <td><strong>Critical</strong></td>
 <td><strong>Boundaries</strong></td>
 </tr>
@@ -549,7 +549,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries">Policy boundaries (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/platform/upgrade/foundations/tags-difference-classic">Tags difference (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent">OneAgent primary tags (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data">Partition data (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data">How to organize your data stored in Grail (DT docs)</a> — <em>&quot;The default limit per environment is 250 custom buckets.&quot;</em>, <a href="https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/logs-bucket-strategy">Logs bucket strategy best practices (DT docs)</a> — <em>&quot;Design your bucket strategy so that each bucket receives between 1 TB and 3 TB of log data per day.&quot;</em>, <a href="https://docs.dynatrace.com/docs/platform/grail/lookup-data">Lookup data in Grail (DT docs)</a>. <strong>Derived:</strong> #28 &quot;left unconditional&quot; combines the per-boundary evaluation quote with <em>&quot;Only conditions added to service configuration will be applied to relative permissions.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries">Policy boundaries (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/best-practices/foundations/tags-difference-classic">Tags difference (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent">OneAgent primary tags (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/operate/setup/partition-data">Partition data (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/operate/setup">How to organize your data stored in Grail (DT docs)</a> — <em>&quot;The default limit per environment is 250 custom buckets.&quot;</em>, <a href="https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-05-partition-data/logs-bucket-strategy">Logs bucket strategy best practices (DT docs)</a> — <em>&quot;Design your bucket strategy so that each bucket receives between 1 TB and 3 TB of log data per day.&quot;</em>, <a href="https://docs.dynatrace.com/latest/operate/setup/lookup-data">Lookup data in Grail (DT docs)</a>. <strong>Derived:</strong> #28 &quot;left unconditional&quot; combines the per-boundary evaluation quote with <em>&quot;Only conditions added to service configuration will be applied to relative permissions.&quot;</em></sub></p>
 </blockquote>
 <p><a id="user-lifecycle-and-provisioning"></a></p>
 <h2>5. User Lifecycle and Provisioning</h2>
@@ -617,7 +617,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml">SAML (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens">Platform tokens (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/identity-access-management-classic/access-tokens-and-oauth-clients/access-tokens">Access tokens (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/saml">SAML (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens">Platform tokens (DT docs)</a>, <a href="https://docs.dynatrace.com/classic/administer/access-tokens">Access tokens (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="tokens-and-service-accounts"></a></p>
 <h2>6. Tokens and Service Accounts</h2>
@@ -692,7 +692,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/oauth-clients">OAuth clients (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/token-concepts">Token concepts (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-348">Dynatrace API 1.348 (DT docs)</a> — <em>&quot;Rollout start: October 12, 2026&quot;</em>, <em>&quot;The following endpoints are deprecated&quot;</em>, <a href="https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-11-api-tokens/upgrade-api-endpoints">Upgrade API endpoints (DT docs)</a> — <em>&quot;For Phase 3 environments, classic API token creation is disabled&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/oauth-clients">OAuth clients (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients">Token concepts (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-348">Dynatrace API 1.348 (DT docs)</a> — <em>&quot;Rollout start: October 12, 2026&quot;</em>, <em>&quot;The following endpoints are deprecated&quot;</em>, <a href="https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-11-api-tokens/upgrade-api-endpoints">Upgrade API endpoints (DT docs)</a> — <em>&quot;For Phase 3 environments, classic API token creation is disabled&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="audit-and-compliance"></a></p>
 <h2>7. Audit and Compliance</h2>
@@ -767,7 +767,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/data-privacy-and-security/configuration/audit-logs-grail">Audit logs on Grail (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/account-management/audit-logs">Account audit logs (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/data-security/audit-logs-grail">Audit logs on Grail (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/administer/audit-logs">Account audit logs (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="multi-environment-and-governance"></a></p>
 <h2>8. Multi-Environment and Governance</h2>

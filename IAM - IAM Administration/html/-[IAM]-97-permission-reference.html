@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-97: IAM Permission Reference — What Each Permission Actually Does</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Reference:</strong> 97 — IAM Permission Reference | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/04/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Reference:</strong> 97 — IAM Permission Reference | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>The IAM policy reference lists every permission with a one-line description, and most of those lines restate the permission's name. This appendix adds what the reference leaves out: what each permission really grants, its scope, when to grant it and when not to, its risk, and which built-in apps ask for it.</p>
@@ -330,7 +330,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><strong>This reference:</strong> 104 permissions — 65 from the docs <em>Standard User</em> policy (✅) and 39 reader-persona or companion permissions that are not in it (➕). <strong>Basis:</strong> 72 Docs, 24 Tested, 5 Inference, 3 Unknown.
 <a id="generated-stamp-end"></a></p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://developer.dynatrace.com/develop/guides/security/add-permission-scopes-to-use-dynatrace-apis/">Add permission scopes (Dynatrace Developer)</a>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference (DT docs)</a>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies">Default policies (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://developer.dynatrace.com/develop/guides/security/add-permission-scopes-to-use-dynatrace-apis/">Add permission scopes (Dynatrace Developer)</a>; <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>; <a href="https://docs.dynatrace.com/latest/administer/access-management/default-policies">Default policies (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="method"></a></p>
 <h2>2. Finding Out What a Permission Does</h2>
@@ -396,8 +396,8 @@ export default async function () {
 <ul>
 <li><sub><a href="https://developer.dynatrace.com/develop/guides/security/add-permission-scopes-to-use-dynatrace-apis/">Add permission scopes (Dynatrace Developer)</a></sub></li>
 <li><sub><a href="https://developer.dynatrace.com/develop/sdks/client-app-engine-registry/">App Engine registry SDK (Dynatrace Developer)</a></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/manage/account-management/identity-access-management">Manage users, groups, and permissions (DT docs)</a></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/migrate-roles">Upgrade role-based permissions to IAM (DT docs)</a> — effective-permissions API path</sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/administer/identity-access-management">Manage users, groups, and permissions (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/administer/access-management/advanced/migrate-roles">Upgrade role-based permissions to IAM (DT docs)</a> — effective-permissions API path</sub></li>
 <li><sub><a href="https://developer.dynatrace.com/develop/sdks/client-platform-management-service/">Platform management SDK (Dynatrace Developer)</a> — <em>&quot;Get the effective permissions of the calling user&quot;</em></sub></li>
 <li><sub><strong>Derived:</strong> § 2.3 and § 2.4 combine the spec mapping in § 2.2 with standard browser and test-account practice</sub></li>
 </ul>
@@ -597,7 +597,7 @@ export default async function () {
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://developer.dynatrace.com/develop/data/state/">Store app and user states (Dynatrace Developer)</a> — <em>&quot;internal global states or user-specific states&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://developer.dynatrace.com/develop/data/state/">Store app and user states (Dynatrace Developer)</a> — <em>&quot;internal global states or user-specific states&quot;</em>; <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="documents"></a></p>
 <h2>4. Documents</h2>
@@ -882,7 +882,7 @@ export default async function () {
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="apps-and-ui"></a></p>
 <h2>5. Apps, functions and the UI shell</h2>
@@ -1044,7 +1044,7 @@ export default async function () {
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference (DT docs)</a>; <a href="https://developer.dynatrace.com/develop/sdks/client-platform-management-service/">Platform management SDK (Dynatrace Developer)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>; <a href="https://developer.dynatrace.com/develop/sdks/client-platform-management-service/">Platform management SDK (Dynatrace Developer)</a>.</sub></p>
 </blockquote>
 <p><a id="grail-definitions"></a></p>
 <h2>6. Grail definitions and segments</h2>
@@ -1206,7 +1206,7 @@ export default async function () {
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="grail-data"></a></p>
 <h2>7. Grail data (record tables)</h2>
@@ -1490,7 +1490,7 @@ export default async function () {
 <p><strong>Note:</strong> The docs disagree on <code>storage:smartscape:read</code> in <em>Standard User</em>. The Synthetic access-control page says it <em>&quot;is included in all default Dynatrace access policies, including Standard User&quot;</em>; the <em>Standard User</em> policy text on the default-policies page does not list it, so this table follows that page. Check the <em>Standard User</em> policy in your account.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail (DT docs)</a> — <em>&quot;Using =, STARTSWITH or IN when the field holds an array will always return false.&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies">Default policies (DT docs)</a>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference (DT docs)</a>; <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-350">SaaS 1.350 (DT docs)</a> — <em>&quot;The storage:smartscape:read permission now supports storage:type as a condition field&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-access-control">Access control — Synthetic (DT docs)</a> — <em>&quot;is included in all default Dynatrace access policies, including Standard User&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail">Permissions in Grail (DT docs)</a> — <em>&quot;Using =, STARTSWITH or IN when the field holds an array will always return false.&quot;</em>; <a href="https://docs.dynatrace.com/latest/administer/access-management/default-policies">Default policies (DT docs)</a>; <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>; <a href="https://docs.dynatrace.com/latest/news/saas/sprint-350">SaaS 1.350 (DT docs)</a> — <em>&quot;The storage:smartscape:read permission now supports storage:type as a condition field&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/synthetic/synthetic-access-control">Access control — Synthetic (DT docs)</a> — <em>&quot;is included in all default Dynatrace access policies, including Standard User&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="settings"></a></p>
 <h2>8. Settings and app settings</h2>
@@ -1683,7 +1683,7 @@ export default async function () {
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://developer.dynatrace.com/develop/data/app-settings/">Store app settings (Dynatrace Developer)</a> — <em>&quot;By default, only the owner can access these objects&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-scoped-settings-objects">Upgrade security policies for scoped settings (DT docs)</a>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://developer.dynatrace.com/develop/data/app-settings/">Store app settings (Dynatrace Developer)</a> — <em>&quot;By default, only the owner can access these objects&quot;</em>; <a href="https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-scoped-settings-objects">Upgrade security policies for scoped settings (DT docs)</a>; <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="notifications"></a></p>
 <h2>9. Email and notifications</h2>
@@ -1813,7 +1813,7 @@ export default async function () {
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://developer.dynatrace.com/develop/reference/apis/latest-apis/">APIs for latest Dynatrace (Dynatrace Developer)</a> — Notification: <em>&quot;This API was deprecated on 9 Jul 2025&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://developer.dynatrace.com/develop/reference/apis/latest-apis/">APIs for latest Dynatrace (Dynatrace Developer)</a> — Notification: <em>&quot;This API was deprecated on 9 Jul 2025&quot;</em>; <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="workflows"></a></p>
 <h2>10. Workflows (AutomationEngine)</h2>
@@ -1958,7 +1958,7 @@ export default async function () {
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/security">Workflow security (DT docs)</a> — <em>&quot;Transfer ownership to a group&quot;</em>; <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/simple-workflow">Simple workflows (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/security">Workflow security (DT docs)</a> — <em>&quot;Transfer ownership to a group&quot;</em>; <a href="https://docs.dynatrace.com/latest/operate/build/simple-workflow">Simple workflows (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="davis"></a></p>
 <h2>11. Davis analyzers and Copilot</h2>
@@ -2119,7 +2119,7 @@ export default async function () {
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="openpipeline"></a></p>
 <h2>12. OpenPipeline</h2>
@@ -2196,7 +2196,7 @@ export default async function () {
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="synthetic"></a></p>
 <h2>13. Synthetic monitoring</h2>
@@ -2368,7 +2368,7 @@ export default async function () {
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-access-control">Access control — Synthetic (DT docs)</a> — as quoted; <a href="https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-synthetic-v1/locations-location-id-put">PUT synthetic location — platform API (DT docs)</a> — <em>&quot;for public locations you can only change the location status&quot;</em>; <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/synthetic-v2/synthetic-locations-v2/put-a-location">PUT a synthetic location (DT docs)</a>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/synthetic/synthetic-access-control">Access control — Synthetic (DT docs)</a> — as quoted; <a href="https://docs.dynatrace.com/latest/reference/platform-synthetic-v1/location-id-put">PUT synthetic location — platform API (DT docs)</a> — <em>&quot;for public locations you can only change the location status&quot;</em>; <a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/synthetic/synthetic-locations-location-id-put">PUT a synthetic location (DT docs)</a>; <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="credential-vault"></a></p>
 <h2>14. Credential vault</h2>
@@ -2462,7 +2462,7 @@ export default async function () {
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/credential-vault">Credential vault (DT docs)</a>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/credential-vault">Credential vault (DT docs)</a>; <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="security"></a></p>
 <h2>15. Security</h2>
@@ -2555,7 +2555,7 @@ export default async function () {
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="live-debugger"></a></p>
 <h2>16. Live Debugger</h2>
@@ -2632,7 +2632,7 @@ export default async function () {
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/application-observability/live-debugger">Live Debugger (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/live-debugger">Live Debugger (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="classic-roles"></a></p>
 <h2>17. Classic roles</h2>
@@ -2691,13 +2691,13 @@ export default async function () {
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="other-services"></a></p>
 <h2>18. Other services</h2>
 <p><strong>External dashboard sharing has no generated row yet.</strong> The <em>Share a dashboard externally</em> page names three permissions that the policy reference (modified 10/08/2026) does not list — it lists only <code>public-access:shares:admin</code> — so this appendix cannot generate rows for them: <code>public-access:shares:read</code> and <code>public-access:shares:write</code> to create external links, and <code>public-access:shares.ip-allowlist:write</code> to switch the environment IP allowlist off for a single link. None is assigned to users by default. Treat the IP-allowlist permission as high risk: a link with no passcode, embedding on and the allowlist off can be framed by anyone on the internet.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/share-dashboard-externally">Share a dashboard externally (DT docs)</a> — <em>&quot;You need the public-access:shares:read and public-access:shares:write permissions to create external links.&quot;</em>; <em>&quot;External link permissions aren't assigned to users by default.&quot;</em>; <em>&quot;this makes the dashboard embeddable by anyone on the internet.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/share-dashboard-externally">Share a dashboard externally (DT docs)</a> — <em>&quot;You need the public-access:shares:read and public-access:shares:write permissions to create external links.&quot;</em>; <em>&quot;External link permissions aren't assigned to users by default.&quot;</em>; <em>&quot;this makes the dashboard embeddable by anyone on the internet.&quot;</em></sub></p>
 </blockquote>
 <p><a id="generated-group-other-begin"></a></p>
 <table>
@@ -2907,7 +2907,7 @@ export default async function () {
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="persona-matrix"></a></p>
 <h2>19. Persona Matrix</h2>
@@ -4047,18 +4047,18 @@ python3 scripts/generate_iam_permission_reference.py --check
 <p><a id="references"></a></p>
 <h2>22. References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements reference (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies">Default policies (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries">Policy boundaries (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-scoped-settings-objects">Upgrade security policies for scoped settings (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/security">Workflow security (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/simple-workflow">Simple workflows (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/credential-vault">Credential vault (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/observe/application-observability/live-debugger">Live Debugger (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/synthetic-v2/synthetic-locations-v2/put-a-location">PUT a synthetic location (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/account-management/identity-access-management">Manage users, groups, and permissions (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/migrate-roles">Upgrade role-based permissions to IAM (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements reference (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/access-management/default-policies">Default policies (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries">Policy boundaries (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail">Permissions in Grail (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-scoped-settings-objects">Upgrade security policies for scoped settings (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/security">Workflow security (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/build/simple-workflow">Simple workflows (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/credential-vault">Credential vault (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/observe/live-debugger">Live Debugger (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/synthetic/synthetic-locations-location-id-put">PUT a synthetic location (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/identity-access-management">Manage users, groups, and permissions (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/access-management/advanced/migrate-roles">Upgrade role-based permissions to IAM (DT docs)</a></li>
 <li><a href="https://developer.dynatrace.com/develop/data/state/">Store app and user states (Dynatrace Developer)</a></li>
 <li><a href="https://developer.dynatrace.com/develop/data/app-settings/">Store app settings (Dynatrace Developer)</a></li>
 <li><a href="https://developer.dynatrace.com/develop/guides/security/add-permission-scopes-to-use-dynatrace-apis/">Add permission scopes (Dynatrace Developer)</a></li>

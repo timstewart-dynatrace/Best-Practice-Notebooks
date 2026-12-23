@@ -1,6 +1,6 @@
 # AUTOM-07: CI/CD Integration
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 7 of 9 | **Created:** January 2026 | **Last Updated:** 12/19/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 7 of 9 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 CI/CD integration brings software development practices to Dynatrace configuration management. By storing configs in Git and deploying via pipelines, teams gain version control, review processes, and automated deployments.
 
@@ -139,7 +139,7 @@ dynatrace-config/
 └── README.md
 ```
 
-> <sub>**Sources:** [Monaco: manage resources (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/monaco-manage-resources) — *"The deployment manifest file has three top-level keys: manifestVersion, projects, and environmentGroups."*</sub>
+> <sub>**Sources:** [Monaco: manage resources (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/configuration/monaco-manage-resources) — *"The deployment manifest file has three top-level keys: manifestVersion, projects, and environmentGroups."*</sub>
 
 ### Branch Strategy
 
@@ -460,7 +460,7 @@ creates_or_updates(rc) if {
 
 > **Provider version note (v1.98.0, June 2026):** `dynatrace_maintenance` in the allowlist above is **deprecated** in provider v1.98+ in favor of `dynatrace_maintenance_windows`. The allowlist stays valid for older provider pins; on v1.98+ add (or substitute) `"dynatrace_maintenance_windows"` so newly-authored maintenance windows pass the policy.
 
-> **Read the allowlist above as a mechanism demonstration, not a starting allowlist.** Every one of its four entries resolves to a Settings 2.0 schema marked **Blocked at upgrade** in AUTOM-02's catalog and listed on Dynatrace's [Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas):
+> **Read the allowlist above as a mechanism demonstration, not a starting allowlist.** Every one of its four entries resolves to a Settings 2.0 schema marked **Blocked at upgrade** in AUTOM-02's catalog and listed on Dynatrace's [Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/removed-schemas):
 >
 > | Resource | Schema | Upgrade status |
 > |---|---|---|
@@ -1197,7 +1197,7 @@ Bitbucket Pipelines has three variable scopes. Pick the right scope per credenti
 
 **Bitbucket Pipelines supports OIDC** for federating to AWS, GCP, and Vault — see the Atlassian docs on [Integrate Pipelines with resource servers using OIDC](https://support.atlassian.com/bitbucket-cloud/docs/integrate-pipelines-with-resource-servers-using-oidc/). The pattern is to add `oidc: true` at the pipeline step level and configure the resource server (AWS / GCP / Vault) to trust the Bitbucket OIDC issuer.
 
-**Preview — Dynatrace workload identity federation.** Dynatrace now documents [Workload identity federation (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/workload-identity-federation) as a **Preview** feature (*"Workload identity federation is a preview feature."*): *"Workload identity federation (WIF) lets an external workload call the Dynatrace API with a token issued by its own identity provider."* A trust policy (issuer URL + audience) and a service-user mapping are configured through the Account Management API; the identity provider must sign its tokens with ES256 or RS256, and either publish an OpenID Connect discovery document over HTTPS (URL mode) or have its JSON Web Key Set pasted into the trust policy (manual mode). The page names *"a GitHub Actions job"* among suitable workloads; Bitbucket Pipelines is not named — verify that WIF is available in your account and that your Bitbucket OIDC issuer satisfies the prerequisites before relying on it. Until then, the working pattern remains a *secured variable holding a long-lived token*, rotated on a cadence, or the Vault indirection below.
+**Preview — Dynatrace workload identity federation.** Dynatrace now documents [Workload identity federation (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/workload-identity-federation) as a **Preview** feature (*"Workload identity federation is a preview feature."*): *"Workload identity federation (WIF) lets an external workload call the Dynatrace API with a token issued by its own identity provider."* A trust policy (issuer URL + audience) and a service-user mapping are configured through the Account Management API; the identity provider must sign its tokens with ES256 or RS256, and either publish an OpenID Connect discovery document over HTTPS (URL mode) or have its JSON Web Key Set pasted into the trust policy (manual mode). The page names *"a GitHub Actions job"* among suitable workloads; Bitbucket Pipelines is not named — verify that WIF is available in your account and that your Bitbucket OIDC issuer satisfies the prerequisites before relying on it. Until then, the working pattern remains a *secured variable holding a long-lived token*, rotated on a cadence, or the Vault indirection below.
 
 If you want short-lived credentials anyway, the indirection is: Bitbucket OIDC → Vault (or AWS Secrets Manager) → fetches a Dynatrace token at pipeline start. The pipeline still ends up with a token in memory, but the token in storage is in Vault, not in Bitbucket variables.
 
@@ -1210,7 +1210,7 @@ If you want short-lived credentials anyway, the indirection is: Bitbucket OIDC �
 > - <sub>[API tokens (Atlassian)](https://support.atlassian.com/bitbucket-cloud/docs/api-tokens/) — *"They are the long term replacement for App passwords."*</sub>
 > - <sub>[App password deprecation (Atlassian)](https://www.atlassian.com/blog/bitbucket/bitbucket-cloud-transitions-to-api-tokens-enhancing-security-with-app-password-deprecation) — *"Integrations with app passwords will stop working entirely on June 9, 2026."*</sub>
 > - <sub>[Integrate Pipelines with resource servers using OIDC (Atlassian)](https://support.atlassian.com/bitbucket-cloud/docs/integrate-pipelines-with-resource-servers-using-oidc/) — Bitbucket OIDC for AWS/GCP/Vault.</sub>
-> - <sub>[Workload identity federation (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/workload-identity-federation) — Preview; *"An identity provider that issues tokens signed with ES256 or RS256. The provider must either publish an OpenID Connect discovery document over HTTPS (URL mode), or you must paste its JSON Web Key Set directly when you create the trust policy"*</sub>
+> - <sub>[Workload identity federation (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/workload-identity-federation) — Preview; *"An identity provider that issues tokens signed with ES256 or RS256. The provider must either publish an OpenID Connect discovery document over HTTPS (URL mode), or you must paste its JSON Web Key Set directly when you create the trust policy"*</sub>
 
 ---
 
@@ -1862,7 +1862,7 @@ When deploying the Dynatrace Operator via GitOps, follow these patterns for prod
 
 > **Important:** Use `apiVersion: dynatrace.com/v1beta6` for new DynaKubes (`v1beta5` is still served, but flagged deprecated from Operator 1.10.0). Operator 1.9.0 removed `v1beta3` from the CRD and deprecated `v1beta4`, Operator 1.10.0 (July 15, 2026) stopped serving `v1beta4`, and Operator **1.11.0** (released 10/01/2026) removes it from the CRD — *"Applying DynaKube resources that still use v1beta4 will fail."* Audit committed DynaKube manifests for stale API versions before an Operator upgrade rolls through the pipeline.
 >
-> <sub>**Sources:** [Operator 1.11.0 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-0) — *"The v1beta4 version has been removed from the DynaKube CRD."* `served` / `deprecated` per version read from the DynaKube CRD in each release's `kubernetes.yaml` ([Operator releases (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/releases)), 10/02/2026.</sub>
+> <sub>**Sources:** [Operator 1.11.0 release notes (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-11-0) — *"The v1beta4 version has been removed from the DynaKube CRD."* `served` / `deprecated` per version read from the DynaKube CRD in each release's `kubernetes.yaml` ([Operator releases (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/releases)), 10/02/2026.</sub>
 
 ### Multi-Cluster Deployment Pattern
 
@@ -1969,9 +1969,9 @@ spec:
 Keep each team's workloads on its own node pool as well (node affinity or taints), so an injected pod always runs on a node monitored by the same tenant's OneAgent. If teams have to share nodes, this pattern does not apply — one DynaKube must own host monitoring on those nodes.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Migrate to a single DynaKube (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/migration/double-dynakube-to-single) — *"Dynatrace Operator rejects a DynaKube that conflicts with another one over OneAgent node assignment, namespace injection, or telemetry ingest service names."*</sub>
+> - <sub>[Migrate to a single DynaKube (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-guides/migration/double-dynakube-to-single) — *"Dynatrace Operator rejects a DynaKube that conflicts with another one over OneAgent node assignment, namespace injection, or telemetry ingest service names."*</sub>
 > - <sub>[DynaKube validation, Operator v1.11.0 (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/blob/v1.11.0/pkg/api/validation/dynakube/oneagent.go) — *"Only one Agent per node is supported. Use a nodeSelector to avoid this conflict."*</sub>
-> - <sub>[DynaKube parameters (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters) — `nodeSelector`: *"Specify the node selector that controls on which nodes OneAgent will be deployed."* `hostGroup`: *"This method is preferred over the now obsolete --set-host-group argument."*</sub>
+> - <sub>[DynaKube parameters (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-reference/dynakube-parameters) — `nodeSelector`: *"Specify the node selector that controls on which nodes OneAgent will be deployed."* `hostGroup`: *"This method is preferred over the now obsolete --set-host-group argument."*</sub>
 
 ### GitOps Health Checks
 
@@ -2051,7 +2051,7 @@ Applies across every CI platform in §§3–§7 — it's an architectural patter
 
 **Prerequisite — Platform Tokens cannot be minted by Terraform.** The Dynatrace Terraform provider has no `dynatrace_platform_token` resource (verified against provider source 2026-05-22 — see AUTOM-04 §3). This section operates at the layer below Terraform: shell or pipeline orchestration that obtains a Platform Token before `terraform apply` runs, and disposes of it afterward.
 
-> **Preview — workload identity federation.** Dynatrace's [Workload identity federation (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/workload-identity-federation) page says *"Workload identity federation is a preview feature."* Where it is enabled, a workload's own OIDC token is resolved to a Service User, *"so you never store a Dynatrace client secret or platform token alongside your workload"*, and the page names *"a GitHub Actions job"* among suitable workloads. That would remove the persistent OAuth client this pattern starts from. Until WIF is available in your account, the OAuth-client bootstrap below remains the working path.
+> **Preview — workload identity federation.** Dynatrace's [Workload identity federation (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/workload-identity-federation) page says *"Workload identity federation is a preview feature."* Where it is enabled, a workload's own OIDC token is resolved to a Service User, *"so you never store a Dynatrace client secret or platform token alongside your workload"*, and the page names *"a GitHub Actions job"* among suitable workloads. That would remove the persistent OAuth client this pattern starts from. Until WIF is available in your account, the OAuth-client bootstrap below remains the working path.
 >
 > Terraform provider v1.109.0+ can authenticate platform resources through WIF from a GitHub Actions job (`DYNATRACE_WIF_AUDIENCE` or `wif_audience`; the job needs `id-token: write`). It needs WIF, a preview feature, enabled on your account, and it does not cover IAM or classic resources, which still need OAuth credentials and an API token. Until both apply, the pattern below remains the working path. The [Terraform provider docs, v1.109.0 (Dynatrace GitHub)](https://raw.githubusercontent.com/dynatrace-oss/terraform-provider-dynatrace/v1.109.0/docs/index.md) say *"GitHub Actions is the only supported one"* and *"IAM (Account Management) resources still require OAuth credentials, and classic resources still require an API token."*
 
@@ -2076,13 +2076,13 @@ The four layers, reading left-to-right in the diagram:
 
 **Layer 2 — Dynatrace IAM, holding one or more Service Users.** Each Service User (provisioned per AUTOM-95 §4) carries the actual IAM policies for the work the pipeline performs — `settings:objects:write` for the settings pipeline, `synthetic:monitors:write` for synthetic monitors managed through the platform, etc. (The Terraform provider's synthetic resources still need a classic API token — see §11.5.) The Service User is what the per-job Platform Token will be *on behalf of*.
 
-**Layer 3 — Per-Job Platform Token.** At job start, CI calls `POST /iam/v1/accounts/{accountUuid}/platform-tokens` with the OAuth bearer in the `Authorization` header and the Service User's UUID (`dynatrace_iam_service_user.id`) as the `userUuid` body field. Dynatrace returns a `dt0s16.*` Platform Token. **Effective permissions = Service User's IAM policies ∩ scopes requested in the mint body** (the intersection model documented at [Platform tokens (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens)). Always request narrower scopes than the Service User holds — gives per-job blast-radius control on top of identity-level least-privilege.
+**Layer 3 — Per-Job Platform Token.** At job start, CI calls `POST /iam/v1/accounts/{accountUuid}/platform-tokens` with the OAuth bearer in the `Authorization` header and the Service User's UUID (`dynatrace_iam_service_user.id`) as the `userUuid` body field. Dynatrace returns a `dt0s16.*` Platform Token. **Effective permissions = Service User's IAM policies ∩ scopes requested in the mint body** (the intersection model documented at [Platform tokens (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens)). Always request narrower scopes than the Service User holds — gives per-job blast-radius control on top of identity-level least-privilege.
 
 **Layer 4 — Dynatrace platform APIs.** `terraform apply` (or any other API client in the job) uses the Platform Token via `Authorization: Bearer`. Audit log entries are attributed to the Service User, not the OAuth client.
 
 **The load-bearing handoff is the amber arrow** — Platform Token returned from the IAM API to the CI runner. That's where the token crosses a trust boundary as a short-lived secret. Everything else in the diagram is routine API surface.
 
-> <sub>**Sources:** [POST /iam/v1/accounts/{accountUuid}/platform-tokens (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/platform-tokens-api/post-platform-token), [Platform tokens (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens) for the intersection model. [IAM policy statements reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — *"Grants admin-level access to list, update, and delete any platform token within an account regardless of owner."* For synthetics, `synthetic:monitors:write`: *"Grants permission to create synthetic monitors"*. The mint endpoint page states the scope: *"To execute this request, you need an access token with `platform-token:tokens:manage` scope."* (re-read 12/19/2026; on 09/28/2026 the endpoint's `x-token-scopes` in the Account Management API spec at `api.dynatrace.com/spec` agreed). **Derived:** the four-layer composition is a synthesis — Dynatrace docs describe each layer separately but do not endorse this composition as a named pattern.</sub>
+> <sub>**Sources:** [POST /iam/v1/accounts/{accountUuid}/platform-tokens (DT docs)](https://docs.dynatrace.com/latest/reference/account-management-api/platform-tokens/iam-v1-accounts-account-uuid-platform-tokens-post), [Platform tokens (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens) for the intersection model. [IAM policy statements reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — *"Grants admin-level access to list, update, and delete any platform token within an account regardless of owner."* For synthetics, `synthetic:monitors:write`: *"Grants permission to create synthetic monitors"*. The mint endpoint page states the scope: *"To execute this request, you need an access token with `platform-token:tokens:manage` scope."* (re-read 12/19/2026; on 09/28/2026 the endpoint's `x-token-scopes` in the Account Management API spec at `api.dynatrace.com/spec` agreed). **Derived:** the four-layer composition is a synthesis — Dynatrace docs describe each layer separately but do not endorse this composition as a named pattern.</sub>
 
 <a id="eptm-prerequisites"></a>
 ### 11.2 Prerequisites — OAuth Client + Service Users + IAM Policies
@@ -2091,7 +2091,7 @@ Before any CI job can mint a token, the IAM scaffolding must exist:
 
 **1. A dedicated OAuth client for minting only.** Create an OAuth client in `myaccount.dynatrace.com` with **exactly one scope: `platform-token:tokens:manage`**. Do not give this OAuth client other scopes — every additional scope expands its blast radius if compromised. Store the `client_id` + `secret` in your secret manager (Vault, AWS Secrets Manager, Azure Key Vault, GCP Secret Manager).
 
-**Note on scope source-of-truth (corrected 09/28/2026):** the [Platform Token mint endpoint docs page](https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/platform-tokens-api/post-platform-token) and the endpoint's `x-token-scopes` in the Account Management API spec at `api.dynatrace.com/spec` now agree on `platform-token:tokens:manage` — the same scope the list, delete, expiration and status endpoints used in §11.3 declare. Earlier revisions of this section used `platform-token:tokens:write` and noted `account-idm-write`; neither source lists either one for this endpoint any more. The IAM reference defines `platform-token:tokens:write` as access to *the caller's own* platform tokens only, which does not cover minting for a Service User. If your account rejects `platform-token:tokens:manage`, re-read the spec before reaching for a broader scope.
+**Note on scope source-of-truth (corrected 09/28/2026):** the [Platform Token mint endpoint docs page](https://docs.dynatrace.com/latest/reference/account-management-api/platform-tokens/iam-v1-accounts-account-uuid-platform-tokens-post) and the endpoint's `x-token-scopes` in the Account Management API spec at `api.dynatrace.com/spec` now agree on `platform-token:tokens:manage` — the same scope the list, delete, expiration and status endpoints used in §11.3 declare. Earlier revisions of this section used `platform-token:tokens:write` and noted `account-idm-write`; neither source lists either one for this endpoint any more. The IAM reference defines `platform-token:tokens:write` as access to *the caller's own* platform tokens only, which does not cover minting for a Service User. If your account rejects `platform-token:tokens:manage`, re-read the spec before reaching for a broader scope.
 
 **2. Domain-scoped Service Users via Terraform.** Create Service Users by domain, not one mega-user. The pattern in AUTOM-95 §4 (`svc-tf-settings`, `svc-tf-iam`, `svc-tf-synth`, `svc-tf-slo`, optionally `svc-tf-grail` and `svc-tf-workflows`). Each Service User holds **only the IAM policies appropriate to its domain** via group bindings (AUTOM-95 §10). Compromise of a per-job Platform Token gives the attacker exactly that domain's permissions, no more.
 
@@ -2234,17 +2234,17 @@ Key points the script encodes:
 - **Error code for cap-exceeded is undocumented.** The mint endpoint docs document only the 200 response. If the cap is exceeded, the actual HTTP code (likely 400/403/429) is not stated at source. Treat any non-200 from mint as "sweep + retry once" — empirically verify the code against your tenant before adding finer error handling.
 
 > <sub>**Sources:**</sub>
-> - <sub>[POST /iam/v1/accounts/{accountUuid}/platform-tokens (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/platform-tokens-api/post-platform-token) — request-body model marks `name`, `scope`, `resource`, `tags`, `expirationDate` and `userUuid` as Required; response `{ "name", "tokenId", "token" }`.</sub>
-> - <sub>[GET all platform tokens (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/platform-tokens-api/get-all-platform-tokens) — *"Only platform tokens that match values of tokenId, name, createdBy or scope will be returned."* Response `{pageSize, pageNumber, total, results}`.</sub>
-> - <sub>[DELETE a platform token (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/platform-tokens-api/delete-platform-token) — `DELETE …/platform-tokens/{platformTokenId}`.</sub>
-> - <sub>[OAuth clients (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/oauth-clients) — token request parameters including `resource` `urn:dtaccount:{your-account-UUID}`; example response `"expires_in": 300`.</sub>
-> - <sub>[Platform tokens (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens) — *"Platform tokens can be set to expire after a period of time or never expire."* *"A platform token can be further reduced in scope to only target one or many environments within the account the token is being issued against."*</sub>
+> - <sub>[POST /iam/v1/accounts/{accountUuid}/platform-tokens (DT docs)](https://docs.dynatrace.com/latest/reference/account-management-api/platform-tokens/iam-v1-accounts-account-uuid-platform-tokens-post) — request-body model marks `name`, `scope`, `resource`, `tags`, `expirationDate` and `userUuid` as Required; response `{ "name", "tokenId", "token" }`.</sub>
+> - <sub>[GET all platform tokens (DT docs)](https://docs.dynatrace.com/latest/reference/account-management-api/platform-tokens/iam-v1-accounts-account-uuid-platform-tokens-get) — *"Only platform tokens that match values of tokenId, name, createdBy or scope will be returned."* Response `{pageSize, pageNumber, total, results}`.</sub>
+> - <sub>[DELETE a platform token (DT docs)](https://docs.dynatrace.com/latest/reference/account-management-api/platform-tokens/iam-v1-accounts-account-uuid-platform-tokens-platform-token-id-delete) — `DELETE …/platform-tokens/{platformTokenId}`.</sub>
+> - <sub>[OAuth clients (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/oauth-clients) — token request parameters including `resource` `urn:dtaccount:{your-account-UUID}`; example response `"expires_in": 300`.</sub>
+> - <sub>[Platform tokens (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens) — *"Platform tokens can be set to expire after a period of time or never expire."* *"A platform token can be further reduced in scope to only target one or many environments within the account the token is being issued against."*</sub>
 > - <sub>**Derived:** the pre-mint sweep + short-TTL + `trap EXIT` lifecycle combines the mint/list/delete endpoints; Dynatrace docs do not describe it as a named pattern.</sub>
 
 <a id="eptm-capacity"></a>
 ### 11.4 Capacity Planning Under the Per-User Cap
 
-**Verified at source (re-read 09/18/2026):** *"A maximum of 50 platform tokens can be generated by a user per account, or 100 for a service user."* ([Platform tokens (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens)). The cap was 10 per user when this section was first written; it is **per user, per account** — i.e., per `userUuid`, which means **per Service User** (100) in the on-behalf-of model. Multiple OAuth clients minting for the same Service User all count against that user's cap.
+**Verified at source (re-read 09/18/2026):** *"A maximum of 50 platform tokens can be generated by a user per account, or 100 for a service user."* ([Platform tokens (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens)). The cap was 10 per user when this section was first written; it is **per user, per account** — i.e., per `userUuid`, which means **per Service User** (100) in the on-behalf-of model. Multiple OAuth clients minting for the same Service User all count against that user's cap.
 
 The arithmetic: with **N Service Users × 100 tokens** = N×100 capacity. A typical Terraform-driven CI shop with the AUTOM-95 §4 starter set (`svc-tf-settings`, `svc-tf-iam`, `svc-tf-synth`, `svc-tf-slo`) gets 400 token-slots of capacity. With short TTLs and the pre-mint sweep, steady-state utilization should rarely exceed concurrent-job count per domain — at the current cap, capacity is rarely the reason to add Service Users; attribution is.
 
@@ -2285,7 +2285,7 @@ SVC_USER_ID="${SVC_USER_IDS[${INDEX}]}"
 
 **Critical reminder — the cap is on the Service User, not the OAuth client.** Shops with multiple CI systems (one OAuth client per platform — GitHub Actions + Azure DevOps + Bamboo, etc.) all minting for the same Service User share its 100-token cap. Capacity planning must aggregate across all minting sources, not per OAuth client.
 
-> <sub>**Sources:** [Platform tokens (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens) for the cap verbatim. **Derived:** the tier boundaries in the concurrency table follow from the 100-per-service-user cap. Empirically verify the exact HTTP error code for cap-exceeded against your tenant before tuning automated retry logic.</sub>
+> <sub>**Sources:** [Platform tokens (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens) for the cap verbatim. **Derived:** the tier boundaries in the concurrency table follow from the 100-per-service-user cap. Empirically verify the exact HTTP error code for cap-exceeded against your tenant before tuning automated retry logic.</sub>
 
 <a id="eptm-justified"></a>
 ### 11.5 When This Pattern Is Justified
@@ -2321,7 +2321,7 @@ In community practice, the pattern earns its operational overhead in the cases b
 - AUTOM-96 LAB — GitHub Actions worked example using long-lived Platform Tokens (simpler pattern this section upgrades)
 - AUTOM-09 §3 + §8 — secrets handling and state-at-rest encryption (orthogonal but related concerns)
 
-> <sub>**Sources:** [Dynatrace API changelog 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-348), [apitokens/service.go (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/v1.109.0/dynatrace/api/v2/apitokens/service.go), [dynatrace_api_token resource (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/api_token.md) — *"This resource requires the API token scopes"* `apiTokens.read` and `apiTokens.write`: the classic-API-Token exception above.</sub>
+> <sub>**Sources:** [Dynatrace API changelog 1.348 (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-348), [apitokens/service.go (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/v1.109.0/dynatrace/api/v2/apitokens/service.go), [dynatrace_api_token resource (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/api_token.md) — *"This resource requires the API token scopes"* `apiTokens.read` and `apiTokens.write`: the classic-API-Token exception above.</sub>
 
 <a id="best-practices"></a>
 ## 12. Best Practices
@@ -2528,7 +2528,7 @@ No single tool provides complete governance. Enterprise Dynatrace configuration 
 
 When presenting this architecture to security teams or auditors, document the classic-API-token limitation for synthetics as an **accepted constraint of the Terraform path, with compensating controls**. Be precise about its scope: the provider's synthetic resources require a classic API token (`dynatrace_http_monitor`: *"This resource requires the API token scope"* `ExternalSyntheticIntegration`), and a classic token cannot be scoped per team. Dynatrace IAM, however, now lists `synthetic:monitors:write` with a `synthetic:dt.security_context` condition — *"Restricts the permission to synthetic monitors assigned to the matching security context."* — so check whether that scoping covers the API path your pipeline uses before calling the gap a platform limit.
 
-> <sub>**Sources:** [dynatrace_http_monitor (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/http_monitor.md), [IAM policy statements reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements).</sub>
+> <sub>**Sources:** [dynatrace_http_monitor (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/http_monitor.md), [IAM policy statements reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements).</sub>
 
 The compensating controls:
 
@@ -2594,7 +2594,7 @@ Two caveats worth knowing before you build on this. Entity selectors only match 
 
 **For application release identity, prefer the environment-variable path over an API call.** Setting `DT_RELEASE_VERSION`, `DT_RELEASE_PRODUCT`, `DT_RELEASE_STAGE`, and `DT_RELEASE_BUILD_VERSION` on the deployed process lets OneAgent attach release identity at source, so every signal from that process carries it without a pipeline step that can fail silently. FAQ-02 §3 covers these under the four-source hierarchy.
 
-> <sub>**Sources:** [Ingest an event — POST /api/v2/events/ingest (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/events-v2/post-event) — `entitySelector` optional, environment fallback, and the 24-hour-active constraint with its `entityId` exception. **Derived:** "an environment-scoped event cannot appear in an entity-scoped view" follows from the association rule plus entity-scoped filtering; it is not stated as such in the API reference.</sub>
+> <sub>**Sources:** [Ingest an event — POST /api/v2/events/ingest (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/events/events-ingest-post) — `entitySelector` optional, environment fallback, and the 24-hour-active constraint with its `entityId` exception. **Derived:** "an environment-scoped event cannot appear in an entity-scoped view" follows from the association rule plus entity-scoped filtering; it is not stated as such in the API reference.</sub>
 
 #### Latest Dynatrace: SDLC deployment events
 
@@ -2620,7 +2620,7 @@ On the latest Dynatrace, CI/CD deployment activity has a dedicated ingest endpoi
 
 Here `DT_URL` is the environment URL (`https://{environment-id}.live.dynatrace.com`) and the platform token needs `openpipeline:events.sdlc:ingest`. The docs describe the deployment-finished event as *"the event type the Release Monitoring dashboard consumes"*; a `202 Accepted` response means it was received.
 
-> <sub>**Sources:** [Version detection strategies (DT docs)](https://docs.dynatrace.com/docs/deliver/release-monitoring/version-detection-strategies-latest) — *"This is the event type the Release Monitoring dashboard consumes."* [SDLC events (DT docs)](https://docs.dynatrace.com/docs/deliver/pipeline-observability-sdlc-events/sdlc-events) — endpoint `/platform/ingest/v1/events.sdlc`, required scope `openpipeline:events.sdlc:ingest`.</sub>
+> <sub>**Sources:** [Version detection strategies (DT docs)](https://docs.dynatrace.com/latest/operate/version-detection-strategies-latest) — *"This is the event type the Release Monitoring dashboard consumes."* [SDLC events (DT docs)](https://docs.dynatrace.com/latest/operate/pipeline-observability-ingest-sdlc-events) — endpoint `/platform/ingest/v1/events.sdlc`, required scope `openpipeline:events.sdlc:ingest`.</sub>
 
 ### Continue the Series
 
@@ -2634,13 +2634,13 @@ Here `DT_URL` is the environment URL (`https://{environment-id}.live.dynatrace.c
 - [GitLab CI/CD Documentation](https://docs.gitlab.com/ci/)
 - [ArgoCD Documentation](https://argo-cd.readthedocs.io/en/stable/)
 - [FluxCD Documentation](https://fluxcd.io/flux/)
-- [Dynatrace Operator](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s)
+- [Dynatrace Operator](https://docs.dynatrace.com/latest/ingest/setup-on-k8s)
 - [Monaco GitHub Repository](https://github.com/dynatrace/dynatrace-configuration-as-code)
 - [External Secrets Operator](https://external-secrets.io/)
 - [OPA/Conftest](https://www.conftest.dev/)
 - [Sentinel Documentation](https://developer.hashicorp.com/sentinel)
 - [HashiCorp Vault Action](https://github.com/hashicorp/vault-action)
-- [Dynatrace OAuth Client Guide](https://docs.dynatrace.com/docs/deliver/configuration-as-code/terraform/terraform-api-support-access-permission-handling)
+- [Dynatrace OAuth Client Guide](https://docs.dynatrace.com/latest/operate/terraform-api-support-access-permission-handling)
 
 ---
 
@@ -2702,7 +2702,7 @@ All samples ingest SDLC events via OpenPipeline and include pre-built dashboards
 
 | Repository | Description |
 |------------|-------------|
-| [dtctl](https://docs.dynatrace.com/docs/platform/dtctl) (source: [dynatrace-oss/dtctl](https://github.com/dynatrace-oss/dtctl)) | The Dynatrace command-line tool, for Latest Dynatrace on SaaS only — *"dtctl is compatible with Dynatrace SaaS environments only."* In a pipeline job, use a platform token (*"In cases where OAuth isn't possible, such as in headless environments, you can also use platform tokens."*) passed as `DTCTL_TOKEN`; the environment URL always comes from a configured context, which a job selects with `DTCTL_CONTEXT` (*"You can also select a configured context with `DTCTL_CONTEXT` and pass a token with `DTCTL_TOKEN`. The environment URL always comes from the context."*). Preview a declarative change with `dtctl apply -f <file> --dry-run`, and add `--check-scopes` to a command to see the scopes it requires without running it. |
+| [dtctl](https://docs.dynatrace.com/latest/adopt/dtctl) (source: [dynatrace-oss/dtctl](https://github.com/dynatrace-oss/dtctl)) | The Dynatrace command-line tool, for Latest Dynatrace on SaaS only — *"dtctl is compatible with Dynatrace SaaS environments only."* In a pipeline job, use a platform token (*"In cases where OAuth isn't possible, such as in headless environments, you can also use platform tokens."*) passed as `DTCTL_TOKEN`; the environment URL always comes from a configured context, which a job selects with `DTCTL_CONTEXT` (*"You can also select a configured context with `DTCTL_CONTEXT` and pass a token with `DTCTL_TOKEN`. The environment URL always comes from the context."*). Preview a declarative change with `dtctl apply -f <file> --dry-run`, and add `--check-scopes` to a command to see the scopes it requires without running it. |
 | [dynatrace-automation-tools](https://github.com/Dynatrace/dynatrace-automation-tools) | **Archived** — the README states *"This repository has been archived and is no longer maintained."* and points to [dtctl](https://github.com/dynatrace-oss/dtctl) for similar use cases. Previously: CLI for Site Reliability Guardian automation and deployment event ingestion in CI/CD |
 
 ### Platform Engineering References

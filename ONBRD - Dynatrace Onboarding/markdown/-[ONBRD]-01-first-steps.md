@@ -1,6 +1,6 @@
 # ONBRD-01: Getting Started: Your First Steps in Dynatrace
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 1 of 10 | **Created:** December 2025 | **Last Updated:** 12/15/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 1 of 10 | **Created:** December 2025 | **Last Updated:** 12/22/2026
 
 ## Finding Your Way Around
 Welcome to Dynatrace. This notebook helps you get oriented in your new environment—where to find things, how to navigate, and what to do first.
@@ -35,11 +35,11 @@ Three platform changes establish what "new customer onboarding" should default t
 Also: **OneAgent primary fields/tags at the source** (OneAgent 1.333+, Latest Dynatrace) means new customers should be told to design their tag taxonomy with primary tags first-class — set during OneAgent install via `oneagentctl --set-host-tag="primary_tags.<key>=<value>"` — the `primary_tags.` prefix must be written explicitly. Covered in ONBRD-05 (Deploying OneAgent) and ONBRD-06 (Organizing Your Environment).
 
 > <sub>**Sources:**</sub>
-> - <sub>[Upgrade from access tokens classic (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-from-access-tokens-classic) — (latest environment) *"Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available."*</sub>
+> - <sub>[Upgrade from access tokens classic (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-from-access-tokens-classic) — (latest environment) *"Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available."*</sub>
 > - <sub>[SaaS 1.337 release notes (DT docs)](https://docs.dynatrace.com/classic/news/saas/sprint-337) — *"Many Configuration API endpoints are now covered by the Settings endpoints in the Environment API v2."*</sub>
 > - <sub>[End-of-support news (DT docs)](https://docs.dynatrace.com/latest/news/end-of-support-news/oneagent) — *"If you plan to use JMX and PMI EF1.0 extensions further, please contact Dynatrace."* and *"JMX and PMI EF1.0 will reach End of Support on July 1, 2027."*</sub>
-> - <sub>[SaaS 1.347 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-347) — *"A new in-product banner in Settings informs you that JMX/PMI EF1 will be deprecated in SaaS deployments."*</sub>
-> - <sub>[Manage extensions (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extensions/manage-extensions), [Terraform provider resources (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/tree/main/docs/resources), [Primary Grail fields and tags enrichment (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment)</sub>
+> - <sub>[SaaS 1.347 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-347) — *"A new in-product banner in Settings informs you that JMX/PMI EF1 will be deprecated in SaaS deployments."*</sub>
+> - <sub>[Manage extensions (DT docs)](https://docs.dynatrace.com/latest/ingest/extensions/manage-extensions), [Terraform provider resources (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/tree/main/docs/resources), [Primary Grail fields and tags enrichment (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-attribute-enrichment)</sub>
 
 ---
 
@@ -68,7 +68,7 @@ Your tenant ID is the first part of your Dynatrace URL. For example:
 
 > **Note:** If your organization is setting up SAML/SSO, see **ONBRD-02: IAM and Authentication** before inviting additional users.
 
-> **New tenant or trial?** QuickStart → **Add data** opens the **Automatic (CLI)** tab — *"We recommend Automatic (CLI) (the default)"* — where a CLI (`dtwiz`) *"Recommends the optimal ingestion method for your environment (ranked suggestions)"* and deploys it ([QuickStart guide (DT docs)](https://docs.dynatrace.com/docs/discover-dynatrace/get-started/quickstart-guide)). For production rollouts, follow ONBRD-03 to ONBRD-05.
+> **New tenant or trial?** QuickStart → **Add data** opens the **Automatic (CLI)** tab — *"We recommend Automatic (CLI) (the default)"* — where a CLI (`dtwiz`) *"Recommends the optimal ingestion method for your environment (ranked suggestions)"* and deploys it ([QuickStart guide (DT docs)](https://docs.dynatrace.com/latest/adopt/quickstart-guide)). For production rollouts, follow ONBRD-03 to ONBRD-05.
 
 <a id="understanding-the-navigation"></a>
 ## 2. Understanding the Navigation
@@ -136,7 +136,7 @@ Automation and alerting for the modern platform:
 - Configure notifications (Slack, email, PagerDuty, etc.)
 - Build custom automation logic
 
-> <sub>**Sources:** [Infrastructure & Operations (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/infrastructure-and-operations), [Logs app (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-logs-app) — *"The application replaces the Logs and Events screen"*.</sub>
+> <sub>**Sources:** [Infrastructure & Operations (DT docs)](https://docs.dynatrace.com/latest/observe/infrastructure-and-operations), [Logs app (DT docs)](https://docs.dynatrace.com/latest/observe/logs/lma-logs-app) — *"The application replaces the Logs and Events screen"*.</sub>
 
 <a id="your-environment-id-and-urls"></a>
 ## 4. Your Environment ID and URLs
@@ -162,7 +162,7 @@ Workflows don't use a token: each workflow runs as its **actor** (a user or serv
 
 For OneAgent and ActiveGate deployment, installer downloads work with a **platform token** carrying `fleet-management:oneagents:download` (OneAgent) or `fleet-management:activegates:download` (ActiveGate). On classic and hybrid environments, a classic access token with the `InstallerDownload` scope (from the **Access Tokens** app) also works; latest environments have no classic access tokens. Token management depth lives in **ONBRD-02**.
 
-> <sub>**Sources:** [Download latest OneAgent installer (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/deployment/oneagent/download-oneagent-latest) — *"Platform Token / OAuth: Required scope: fleet-management:oneagents:download"*; [Workflow security (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/security) — *"Every execution of a workflow task is performed in the context of a user."*; [Account Management (DT docs)](https://docs.dynatrace.com/docs/manage/account-management).</sub>
+> <sub>**Sources:** [Download latest OneAgent installer (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v1/deployment/deployment-installer-agent-os-type-installer-type-latest-get) — *"Platform Token / OAuth: Required scope: fleet-management:oneagents:download"*; [Workflow security (DT docs)](https://docs.dynatrace.com/latest/operate/security) — *"Every execution of a workflow task is performed in the context of a user."*; [Account Management (DT docs)](https://docs.dynatrace.com/latest/administer/introduction-account-management).</sub>
 
 <a id="checking-whats-already-there"></a>
 ## 5. Checking What's Already There
@@ -291,9 +291,9 @@ In this notebook, you learned:
 
 ## References
 
-- [Get Started with Dynatrace (DT docs)](https://docs.dynatrace.com/docs/discover-dynatrace/get-started)
-- [QuickStart guide (DT docs)](https://docs.dynatrace.com/docs/discover-dynatrace/get-started/quickstart-guide)
-- [Navigate the Dynatrace Platform (DT docs)](https://docs.dynatrace.com/docs/discover-dynatrace/get-started/dynatrace-ui)
+- [Get Started with Dynatrace (DT docs)](https://docs.dynatrace.com/latest/adopt/get-started)
+- [QuickStart guide (DT docs)](https://docs.dynatrace.com/latest/adopt/quickstart-guide)
+- [Navigate the Dynatrace Platform (DT docs)](https://docs.dynatrace.com/latest/adopt/dynatrace-ui/navigate-the-dynatrace-platform)
 
 ---
 

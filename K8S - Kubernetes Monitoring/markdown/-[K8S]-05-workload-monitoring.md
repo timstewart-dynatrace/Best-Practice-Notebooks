@@ -1,6 +1,6 @@
 # K8S-05: Workload Monitoring
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 5 of 14 | **Created:** January 2026 | **Last Updated:** 12/16/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 5 of 14 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Application-Level Observability in Kubernetes
 Workload monitoring focuses on the application layer: deployments, pods, containers, and the services they provide. This notebook covers monitoring Kubernetes workloads from deployment health to service performance.
@@ -325,7 +325,7 @@ fetch spans, from:-1h
 ## 6. Application Logs
 ### Container Log Collection
 
-OneAgent collects container logs from stdout/stderr streams. Per [Kubernetes log monitoring (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/k8s-log-monitoring), the Log module *"only captures logs that are written to the container's stdout/stderr streams."* Logs an application writes to files inside the container need a forwarder or a custom log source (**K8S-07** §3).
+OneAgent collects container logs from stdout/stderr streams. Per [Kubernetes log monitoring (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s/deployment/k8s-log-monitoring), the Log module *"only captures logs that are written to the container's stdout/stderr streams."* Logs an application writes to files inside the container need a forwarder or a custom log source (**K8S-07** §3).
 
 ### Log Attributes
 
@@ -427,13 +427,13 @@ In this notebook, you learned:
 
 ## References
 
-- [Set up Dynatrace on Kubernetes (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s)
-- [Full observability deployment (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/full-stack-observability)
-- [Application observability deployment (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/other/application-observability)
-- [Kubernetes app — workloads view (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/kubernetes-app)
-- [Service monitoring (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services)
-- [Kubernetes log monitoring (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/k8s-log-monitoring)
-- [smartscapeNodes command (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/smartscape-commands)
+- [Set up Dynatrace on Kubernetes (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s)
+- [Full observability deployment (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s/deployment/full-stack-observability)
+- [Application observability deployment (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s/deployment/application-observability)
+- [Kubernetes app — workloads view (DT docs)](https://docs.dynatrace.com/latest/observe/kubernetes-app)
+- [Service monitoring (DT docs)](https://docs.dynatrace.com/latest/observe/services)
+- [Kubernetes log monitoring (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s/deployment/k8s-log-monitoring)
+- [smartscapeNodes command (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/smartscape-commands)
 
 ---
 

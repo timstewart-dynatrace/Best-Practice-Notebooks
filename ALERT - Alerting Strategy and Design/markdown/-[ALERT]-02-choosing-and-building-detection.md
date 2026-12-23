@@ -1,6 +1,6 @@
 # ALERT-02: Choosing and Building Detection
 
-> **Series:** ALERT — Alerting Strategy and Design | **Notebook:** 02 of 05 | **Created:** June 2026 | **Last Updated:** 12/18/2026
+> **Series:** ALERT — Alerting Strategy and Design | **Notebook:** 02 of 05 | **Created:** June 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -26,7 +26,7 @@ Detection is a choice between four mechanisms, and picking the wrong one is the 
 | **Dynatrace Environment** | SaaS Gen3. Custom alerts are created in **Settings** from SaaS 1.344, and in the Anomaly Detection app before that (§ 2) |
 | **Prior reading** | ALERT-01 (the end-to-end picture) |
 | **Build mechanics** | AIOPS-02 (anomaly detector setup), SLO-02/04 (SLIs and burn-rate) |
-| **Permissions** | To run the DQL cell: `storage:events:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
+| **Permissions** | To run the DQL cell: `storage:events:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="mechanisms"></a>
 ## 1. The Four Mechanisms
@@ -54,7 +54,7 @@ The cost — to build and to maintain — rises as you go down. Staying high is 
 
 > **Where a custom detector is created (SaaS 1.344+).** *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings. Because Anomaly Detection is deprecated, we highly recommend that you use Settings to access your existing configurations and create new ones."* SaaS 1.344's staged rollout started 07/29/2026, so Settings is the place to create a custom detector. On a tenant still below 1.344, the **Anomaly Detection** app is where custom alerts are created, and AIOPS-02 § 4 walks that build.
 
-> <sub>**Sources:** [Anomaly Detection (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app) — *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings."*, [SaaS 1.344 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-344) — *"Rollout start: July 29, 2026"*.</sub>
+> <sub>**Sources:** [Anomaly Detection (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app) — *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings."*, [SaaS 1.344 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-344) — *"Rollout start: July 29, 2026"*.</sub>
 
 <a id="antipatterns"></a>
 ## 3. Anti-Patterns
@@ -79,7 +79,7 @@ The cost — to build and to maintain — rises as you go down. Staying high is 
 
 This is **not** a fifth analyzer knob, and it does not replace the sliding-window minimum above. The analyzer parameters decide whether a series is anomalous; Minimum duration decides how long a problem must stay open before the workflow runs. The problem itself opens immediately. They act on different steps, so they compose — and because the delay applies at the workflow trigger, it damps notifications from flapping detectors you do not own, which is exactly the case a template standard cannot reach. Where it is not available yet, the violating-samples / sliding-window minimum remains the control to rely on for transient-spike noise.
 
-> <sub>**Sources:** [SaaS 1.344 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-344), [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger) — *"The Minimum duration option postpones the trigger until the problem has been open for at least the configured duration."* [Avoid overalerting (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/avoid-overalerting) — *"an existing Smartscape entity ID, like a host or service entity ID rather than an arbitrary string"*; it does not describe events without a source, so the environment-only figures are tenant measurements (`dt.davis.events` and `dt.davis.problems`, 7 days, run 10/06/2026; `dt.davis.problems` weekly, 30 days, run 12/05/2026). **Derived:** the "composes rather than substitutes" placement follows from the delay acting on the problem-to-notification step while analyzer parameters act on the series.</sub>
+> <sub>**Sources:** [SaaS 1.344 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-344), [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger) — *"The Minimum duration option postpones the trigger until the problem has been open for at least the configured duration."* [Avoid overalerting (DT docs)](https://docs.dynatrace.com/latest/best-practices/intelligence/avoid-overalerting) — *"an existing Smartscape entity ID, like a host or service entity ID rather than an arbitrary string"*; it does not describe events without a source, so the environment-only figures are tenant measurements (`dt.davis.events` and `dt.davis.problems`, 7 days, run 10/06/2026; `dt.davis.problems` weekly, 30 days, run 12/05/2026). **Derived:** the "composes rather than substitutes" placement follows from the delay acting on the problem-to-notification step while analyzer parameters act on the series.</sub>
 
 <a id="classic-metric-events"></a>
 ## 4. Migrating Classic Metric Events: Measure First
@@ -123,7 +123,7 @@ Compare the two lists. An enabled metric event that does not appear in the histo
 
 For each event you keep, run it through [the decision](#decision) above. A static threshold is where the classic event started, and it is not necessarily where it should end up.
 
-> <sub>**Sources:** [Upgrade Metric Alerting (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/metric-alerting) — both quotes above; [Configure a simple custom alert (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app/configure-a-simple-ad) — *"Management zones aren't supported in Anomaly Detection and will be lost after transforming metric events."*, *"The converted metric event is automatically disabled, and the newly created configuration is active instead."*; [Use segments with Anomaly Detection custom alerts (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/use-segments-anomaly-detection) — *"Segment filters are automatically applied to your query during execution."* **Derived:** a zone-scoped metric event widens to the whole environment on transform unless a segment is set — combines the two custom-alert quotes. **Dictionary:** `dt.settings.schema_id` (`stable`), `dt.settings.object_id` (`stable`), `event.provider` (`stable`), read 12/11/2026 ([Dynatrace settings fields (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/fields/dt-settings)). Tenant counts from `dtctl get settings` and the query above, both run 09/29/2026, with the `builtin:davis.anomaly-detectors` run as the control. Re-run 10/06/2026 as shown: zero rows and no notifications, while the control returned 2,434 events from 8 detectors.</sub>
+> <sub>**Sources:** [Upgrade Metric Alerting (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/metric-alerting) — both quotes above; [Configure a simple custom alert (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app/configure-a-simple-ad) — *"Management zones aren't supported in Anomaly Detection and will be lost after transforming metric events."*, *"The converted metric event is automatically disabled, and the newly created configuration is active instead."*; [Use segments with Anomaly Detection custom alerts (DT docs)](https://docs.dynatrace.com/latest/intelligence/use-segments-anomaly-detection) — *"Segment filters are automatically applied to your query during execution."* **Derived:** a zone-scoped metric event widens to the whole environment on transform unless a segment is set — combines the two custom-alert quotes. **Dictionary:** `dt.settings.schema_id` (`stable`), `dt.settings.object_id` (`stable`), `event.provider` (`stable`), read 12/11/2026 ([Dynatrace settings fields (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/fields/dt-settings)). Tenant counts from `dtctl get settings` and the query above, both run 09/29/2026, with the `builtin:davis.anomaly-detectors` run as the control. Re-run 10/06/2026 as shown: zero rows and no notifications, while the control returned 2,434 events from 8 detectors.</sub>
 
 <a id="prototype"></a>
 ## 5. Prototype Before You Commit
@@ -136,7 +136,7 @@ The asymmetry is the whole argument: under-alerting for a fortnight is recoverab
 
 The rigorous version of this makes the observation window explicit rather than informal: deploy the detector with its event type set to `CUSTOM_INFO`, so it is recorded and queryable but never opens a problem, measure how often it actually fires over two to four weeks, and promote it to `CUSTOM_ALERT` only once that number looks sane. AIOPS-02 §4 covers the mechanics and §8 the measuring query.
 
-> <sub>**Sources:** [Avoid overalerting (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/avoid-overalerting).</sub>
+> <sub>**Sources:** [Avoid overalerting (DT docs)](https://docs.dynatrace.com/latest/best-practices/intelligence/avoid-overalerting).</sub>
 
 <a id="handoff"></a>
 ## 6. Hand-Off
@@ -151,7 +151,7 @@ The rigorous version of this makes the observation window explicit rather than i
 
 Then return to ALERT-03 to route what fires.
 
-> <sub>**Sources:** [Anomaly Detection app (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app). **Derived:** the top-down decision order synthesises OOTB-first guidance with the query-cost economics in OPIPE/FINOPS.</sub>
+> <sub>**Sources:** [Anomaly Detection app (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app). **Derived:** the top-down decision order synthesises OOTB-first guidance with the query-cost economics in OPIPE/FINOPS.</sub>
 
 ---
 

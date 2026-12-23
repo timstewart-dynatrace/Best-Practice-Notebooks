@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OTEL-08: Troubleshooting OTel Pipelines</h1>
 <blockquote>
-<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Debugging OpenTelemetry Data Flows</h2>
 <p>When telemetry data doesn't arrive as expected, systematic troubleshooting is essential. This notebook covers common issues, diagnostic techniques, and resolution steps for OpenTelemetry pipelines.</p>
@@ -184,7 +184,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Grail read permissions</strong></td>
-<td>To run the DQL cells: <code>storage:spans:read</code> and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
+<td>To run the DQL cells: <code>storage:spans:read</code> and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -566,7 +566,7 @@ service:
 </code></pre>
 <h3>pprof Profiling</h3>
 <blockquote>
-<p><strong>Dynatrace OTel Collector:</strong> The <code>pprof</code> extension is not in the Dynatrace distribution (<a href="https://github.com/Dynatrace/dynatrace-otel-collector/blob/v0.61.0/manifest.yaml">manifest (Dynatrace GitHub)</a>, v0.48.0 and v0.61.0). Use it only in a Contrib or custom build; Dynatrace support <em>&quot;covers only the components and their versions that are included in the Dynatrace OTel Collector.&quot;</em> (<a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector">OTel Collector (DT docs)</a>)</p>
+<p><strong>Dynatrace OTel Collector:</strong> The <code>pprof</code> extension is not in the Dynatrace distribution (<a href="https://github.com/Dynatrace/dynatrace-otel-collector/blob/v0.61.0/manifest.yaml">manifest (Dynatrace GitHub)</a>, v0.48.0 and v0.61.0). Use it only in a Contrib or custom build; Dynatrace support <em>&quot;covers only the components and their versions that are included in the Dynatrace OTel Collector.&quot;</em> (<a href="https://docs.dynatrace.com/latest/ingest/opentelemetry/collector">OTel Collector (DT docs)</a>)</p>
 </blockquote>
 <pre><code class="language-yaml">extensions:
   pprof:
@@ -708,7 +708,7 @@ service:
 <ul>
 <li><a href="https://opentelemetry.io/docs/collector/troubleshooting/">Collector Troubleshooting</a></li>
 <li><a href="https://opentelemetry.io/docs/languages/python/">Python instrumentation (opentelemetry.io)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/troubleshooting">Dynatrace OTel Troubleshooting</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/opentelemetry/troubleshooting">Dynatrace OTel Troubleshooting</a></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

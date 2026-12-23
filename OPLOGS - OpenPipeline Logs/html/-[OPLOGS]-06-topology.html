@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-06: Topology &amp; Entity Context</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 6 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/21/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 6 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Leveraging Entity Relationships in Log Analysis</h2>
 <p>This notebook explores how Dynatrace enriches logs with entity context (hosts, processes, services, Kubernetes) for topology-aware analysis.</p>
@@ -171,7 +171,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h2>Prerequisites</h2>
 <ul>
 <li>✅ Access to a Dynatrace environment with log data</li>
-<li>✅ Permissions to run the DQL cells: <code>storage:logs:read</code>, <code>storage:metrics:read</code> (<code>timeseries</code>) and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a>)</li>
+<li>✅ Permissions to run the DQL cells: <code>storage:logs:read</code>, <code>storage:metrics:read</code> (<code>timeseries</code>) and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a>)</li>
 <li>✅ Completed OPLOGS-01 through OPLOGS-05</li>
 <li>✅ Understanding of Dynatrace entity model (helpful)</li>
 </ul>
@@ -555,9 +555,9 @@ timeseries restarts = sum(dt.kubernetes.container.restarts, default: 0), from: n
 <p><a id="references"></a></p>
 <h2>📚 References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/smartscape-on-grail">Smartscape on Grail (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s">Set up Dynatrace on Kubernetes (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-enrichment">Connect log data to traces (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/smartscape-on-grail">Smartscape on Grail (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/setup-on-k8s">Set up Dynatrace on Kubernetes (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/observe/logs/lma-log-enrichment">Connect log data to traces (DT docs)</a></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

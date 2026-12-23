@@ -1,6 +1,6 @@
 # OTEL-08: Troubleshooting OTel Pipelines
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 8 of 8 | **Created:** January 2026 | **Last Updated:** 12/15/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 8 of 8 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Debugging OpenTelemetry Data Flows
 When telemetry data doesn't arrive as expected, systematic troubleshooting is essential. This notebook covers common issues, diagnostic techniques, and resolution steps for OpenTelemetry pipelines.
@@ -26,7 +26,7 @@ When telemetry data doesn't arrive as expected, systematic troubleshooting is es
 |-------------|----------|
 | **Knowledge** | OTEL-01 through OTEL-07 |
 | **Access** | Collector logs, application logs |
-| **Grail read permissions** | To run the DQL cells: `storage:spans:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
+| **Grail read permissions** | To run the DQL cells: `storage:spans:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="troubleshooting-methodology"></a>
 ## 1. Troubleshooting Methodology
@@ -324,7 +324,7 @@ curl http://collector:13133/
 
 ### pprof Profiling
 
-> **Dynatrace OTel Collector:** The `pprof` extension is not in the Dynatrace distribution ([manifest (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-otel-collector/blob/v0.61.0/manifest.yaml), v0.48.0 and v0.61.0). Use it only in a Contrib or custom build; Dynatrace support *"covers only the components and their versions that are included in the Dynatrace OTel Collector."* ([OTel Collector (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector))
+> **Dynatrace OTel Collector:** The `pprof` extension is not in the Dynatrace distribution ([manifest (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-otel-collector/blob/v0.61.0/manifest.yaml), v0.48.0 and v0.61.0). Use it only in a Contrib or custom build; Dynatrace support *"covers only the components and their versions that are included in the Dynatrace OTel Collector."* ([OTel Collector (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/collector))
 
 ```yaml
 extensions:
@@ -454,7 +454,7 @@ In this notebook, you learned:
 
 - [Collector Troubleshooting](https://opentelemetry.io/docs/collector/troubleshooting/)
 - [Python instrumentation (opentelemetry.io)](https://opentelemetry.io/docs/languages/python/)
-- [Dynatrace OTel Troubleshooting](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/troubleshooting)
+- [Dynatrace OTel Troubleshooting](https://docs.dynatrace.com/latest/ingest/opentelemetry/troubleshooting)
 
 ---
 

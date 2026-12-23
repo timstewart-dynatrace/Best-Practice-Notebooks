@@ -1,6 +1,6 @@
 # ADOPT-01: Observability Maturity Model
 
-> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 1 of 6 | **Created:** March 2026 | **Last Updated:** 12/09/2026
+> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 1 of 6 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -332,9 +332,9 @@ Use this table to identify which Dynatrace capabilities to adopt next based on y
 
 ## References
 
-- [Detection of frequent issues (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/root-cause-analysis/detection-of-frequent-issues)
-- [Transition from frequent issue detection (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/frequent-issue-detection) — *"Frequent issue detection is being phased out on the latest Dynatrace platform."*
-- [Primary Grail fields and tags enrichment through OneAgent (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment) — *"OneAgent version 1.333"*
+- [Detection of frequent issues (DT docs)](https://docs.dynatrace.com/latest/intelligence/detection-of-frequent-issues)
+- [Transition from frequent issue detection (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/frequent-issue-detection) — *"Frequent issue detection is being phased out on the latest Dynatrace platform."*
+- [Primary Grail fields and tags enrichment through OneAgent (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-attribute-enrichment) — *"OneAgent version 1.333"*
 - [End of support announcements (DT docs)](https://docs.dynatrace.com/latest/news/end-of-support-news/extensions) — *"EF1 JMX and PMI extensions reach end of support on July 1, 2027."*
 - [OneAgent end-of-support announcements (DT docs)](https://docs.dynatrace.com/latest/news/end-of-support-news/oneagent) — *"Note that JMX and PMI Extensions Framework 1.0 are supported past March 2025 but are deprecated."*
 

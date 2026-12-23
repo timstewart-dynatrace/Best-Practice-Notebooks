@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DASH-04: Operations Dashboards</h1>
 <blockquote>
-<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 4 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
+<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 4 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Operations dashboards serve as the real-time control panel for SREs, platform engineers, and NOC teams. Unlike executive dashboards that summarize weekly trends, operations dashboards focus on what is happening right now — service response times, error rates, log volume anomalies, active problems, and infrastructure health. This notebook covers tile selection, query patterns for real-time monitoring, and layout strategies for operations-tier dashboards.</p>
@@ -221,7 +221,7 @@ fetch spans, from:-1h
 <h2>2. Error Rate by Service</h2>
 <p>Error rate as a percentage shows which services are degraded. Display as a categorical chart sorted by error rate descending.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar-categorical">Categorical chart (DT docs)</a> — <em>&quot;compare their aggregated values rather than see them over time&quot;</em>; <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar">Bar chart (DT docs)</a> — <em>&quot;When you want to show the frequency of a single or a few (2-3) different categories over time.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar-categorical">Categorical chart (DT docs)</a> — <em>&quot;compare their aggregated values rather than see them over time&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar">Bar chart (DT docs)</a> — <em>&quot;When you want to show the frequency of a single or a few (2-3) different categories over time.&quot;</em></sub></p>
 </blockquote>
 <h3>Current Error Rate Table</h3>
 <pre><code class="language-dql">// Error rate by service — operations categorical chart
@@ -315,7 +315,7 @@ timeseries avg_mem = avg(dt.host.memory.usage), from:-2h, by:{dt.entity.host}
 <h3>Recent Deployment Events</h3>
 <p>Deployment events arrive in two shapes: classic Events-API deployments (<code>event.type == &quot;CUSTOM_DEPLOYMENT&quot;</code>) and SDLC deployment task events, where <code>event.kind</code> is always <code>SDLC_EVENT</code>, <code>event.category</code> is <code>task</code> and <code>event.type</code> is <code>deployment</code>. The query below catches both. The SDLC branch follows the semantic dictionary's model; it executes, but the validation tenant (09/28/2026) held no deployment events of either shape over 365 days, so it has not been checked against live SDLC data — confirm it returns your pipeline's deployments before putting it on a dashboard.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/sdlc-events">SDLC events (DT docs)</a> — <code>event.kind</code>: <em>&quot;Automatically and unconditionally set to value <code>SDLC_EVENT</code>.&quot;</em> <strong>Dictionary:</strong> models <code>sdlc.task.deployment.started.event</code> and <code>sdlc.task.deployment.finished.event</code> (<code>data_object</code> <code>events</code>), read 09/28/2026; no model uses the kind <code>DEPLOYMENT_EVENT</code> that an earlier version of this cell filtered on.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/sdlc-events">SDLC events (DT docs)</a> — <code>event.kind</code>: <em>&quot;Automatically and unconditionally set to value <code>SDLC_EVENT</code>.&quot;</em> <strong>Dictionary:</strong> models <code>sdlc.task.deployment.started.event</code> and <code>sdlc.task.deployment.finished.event</code> (<code>data_object</code> <code>events</code>), read 09/28/2026; no model uses the kind <code>DEPLOYMENT_EVENT</code> that an earlier version of this cell filtered on.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Recent deployment events — classic (Events API) and SDLC deployment events
 fetch events, from:-6h

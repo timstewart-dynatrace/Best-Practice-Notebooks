@@ -1,6 +1,6 @@
 # CLOUD-04: AWS Lambda & Serverless Monitoring
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 4 of 8 | **Created:** March 2026 | **Last Updated:** 12/15/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 4 of 8 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -40,7 +40,7 @@ timeseries invocations = sum(dt.service.faas_invoke.count), from:-1h, by:{faas.t
 
 SDv2 changes service identity: *"Because SDv2 assigns new service IDs, update any alerts and dashboards that reference your existing SDv1 services."*
 
-> <sub>**Sources:** [SaaS 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-337) — the Early Access introduction and the three metric functions, [Configure SDv2 for OneAgent (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/service-detection/service-detection-v2/configure-sdv2-for-oneagent) — the GA status, the FaaS-name-rule prerequisite and the new-service-ID warning.</sub>
+> <sub>**Sources:** [SaaS 1.337 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-337) — the Early Access introduction and the three metric functions, [Configure SDv2 for OneAgent (DT docs)](https://docs.dynatrace.com/latest/observe/services/service-detection-v2/configure-sdv2-for-oneagent) — the GA status, the FaaS-name-rule prerequisite and the new-service-ID warning.</sub>
 
 ---
 
@@ -122,7 +122,7 @@ picking the wrong scheme, and worth separating before you debug either.
 
 ### List Monitored Lambda Functions
 
-> <sub>**Sources:** [Built-in metrics on Grail (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/built-in-metrics-on-grail) — the `builtin:` → `dt.` transformation behind the classic key scheme, [Upgrade from classic to new cloud connections (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-infra-observability-and-security/cloud-connections) — *"Metric keys are unified to cloud.aws.<Service>.<Metric>.By.<Dimension> with a metric dimension dt.da.source == "aws-metric-poller" when using the new AWS connection."*, [AWS metric and entity mapping file (DT docs)](https://docs.dynatrace.com/latest/public/metric-and-entity-mapping/aws.json) — classic `builtin:cloud.aws.lambda.invocations` → new `cloud.aws.lambda.Invocations.By.FunctionName`, [CloudWatch Metric Streams (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/aws-metrics-ingest/cloudwatch-metric-streams) — the classic streaming path's `cloud.aws.<service>` prefix. Key presence measured on the validation tenant 09/24/2026: 5 distinct new-connection keys, 0 classic keys; `dt.da.source` re-checked 11/11/2026.</sub>
+> <sub>**Sources:** [Built-in metrics on Grail (DT docs)](https://docs.dynatrace.com/latest/observe/metrics/built-in-metrics-on-grail) — the `builtin:` → `dt.` transformation behind the classic key scheme, [Upgrade from classic to new cloud connections (DT docs)](https://docs.dynatrace.com/latest/best-practices/upgrade-infra-observability-and-security/cloud-connections) — *"Metric keys are unified to cloud.aws.<Service>.<Metric>.By.<Dimension> with a metric dimension dt.da.source == "aws-metric-poller" when using the new AWS connection."*, [AWS metric and entity mapping file (DT docs)](https://docs.dynatrace.com/latest/public/metric-and-entity-mapping/aws.json) — classic `builtin:cloud.aws.lambda.invocations` → new `cloud.aws.lambda.Invocations.By.FunctionName`, [CloudWatch Metric Streams (DT docs)](https://docs.dynatrace.com/classic/ingest/amazon-web-services-classic/aws-metrics-ingest/cloudwatch-metric-streams) — the classic streaming path's `cloud.aws.<service>` prefix. Key presence measured on the validation tenant 09/24/2026: 5 distinct new-connection keys, 0 classic keys; `dt.da.source` re-checked 11/11/2026.</sub>
 
 ```dql
 // List all monitored Lambda functions with runtime and code size
@@ -172,7 +172,7 @@ The variable tags the spans, metrics and logs OneAgent emits from the function. 
 - **Account and region are not detected.** *"On serverless platforms, OneAgent can't auto-detect certain primary fields."* Pass `aws.account.id` and `aws.region` in `DT_TAGS` too.
 - **The function's Smartscape node is tagged elsewhere.** It comes from the AWS connection, so the CLOUD-02 AWS-tag rule and OpenPipeline promotion tag it — and the `isNull(primary_tags.<key>)` condition there is what keeps that rule from overwriting the `DT_TAGS` value on the function's own telemetry.
 
-> <sub>**Sources:** [Apply primary Grail tags across an example AWS estate (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-example-end-to-end-aws) — *"A Lambda function doesn't load the ingest enrichment configuration, so its tags come from the DT_TAGS environment variable that you set in the function configuration"*, [Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent) — *"On serverless platforms, OneAgent can't auto-detect certain primary fields."*</sub>
+> <sub>**Sources:** [Apply primary Grail tags across an example AWS estate (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-example-end-to-end-aws) — *"A Lambda function doesn't load the ingest enrichment configuration, so its tags come from the DT_TAGS environment variable that you set in the function configuration"*, [Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent) — *"On serverless platforms, OneAgent can't auto-detect certain primary fields."*</sub>
 
 <a id="cold-starts"></a>
 
@@ -198,7 +198,7 @@ Init duration is not a CloudWatch metric: AWS's Lambda metric list has none. Lam
 
 > **Services app view for functions (SaaS 1.352).** *"**Services** now adapts to serverless functions, such as AWS Lambda functions, instead of showing them in an HTTP-only view."* For functions, *"Cold start rate, duration, and failures appear alongside them."* SaaS 1.352 rolls out in stages from December 1, 2026. Verify it has reached your tenant; until then, the DQL in this notebook remains the working path.
 >
-> <sub>**Sources:** [SaaS 1.352 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-352) — *"Rollout start: December 1, 2026"*, *"now adapts to serverless functions, such as AWS Lambda functions, instead of showing them in an HTTP-only view"* and *"Cold start rate, duration, and failures appear alongside them."*</sub>
+> <sub>**Sources:** [SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352) — *"Rollout start: December 1, 2026"*, *"now adapts to serverless functions, such as AWS Lambda functions, instead of showing them in an HTTP-only view"* and *"Cold start rate, duration, and failures appear alongside them."*</sub>
 
 ```dql
 // Detect Lambda cold starts from spans (init phase)
@@ -270,7 +270,7 @@ Other invocation errors, such as permission or invalid-payload errors, appear in
 >
 > This applies to the metric-based error analysis below and to trace-based failure analysis alike, and it is a cross-cloud change — Azure Functions and GCP Cloud Functions are named alongside Lambda, so the same re-baselining applies in CLOUD-05 and CLOUD-06.
 
-> <sub>**Sources:** [SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346), [SaaS 1.346 on Classic docs (DT docs)](https://docs.dynatrace.com/classic/news/saas/sprint-346).</sub>
+> <sub>**Sources:** [SaaS 1.346 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-346), [SaaS 1.346 on Classic docs (DT docs)](https://docs.dynatrace.com/classic/news/saas/sprint-346).</sub>
 
 ### Error Rate by Function
 
@@ -405,7 +405,7 @@ With the Dynatrace Lambda Layer, traces propagate through API Gateway into Lambd
 For environments where SVG doesn't render
 -->
 
-> <sub>**Sources:** [Trace Lambda functions (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-lambda-integration/trace-lambda-functions).</sub>
+> <sub>**Sources:** [Trace Lambda functions (DT docs)](https://docs.dynatrace.com/latest/ingest/amazon-web-services/aws-lambda-integration/trace-lambda-functions).</sub>
 
 ```dql
 // Trace spans from API Gateway and Lambda in the last hour
@@ -426,7 +426,7 @@ fetch spans, from:-1h
 
 AWS Step Functions orchestrate Lambda functions into workflows. Step Functions is not among the invocation types whose Lambda invocations Dynatrace connects to a parent trace (SDK Invoke from an instrumented client, API Gateway, function URL, SQS, SNS, ALB, EventBridge), so expect each task's Lambda invocation as its own trace. Use Step Functions execution logs or metrics for the workflow-level view.
 
-> <sub>**Sources:** [Trace Lambda functions (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-lambda-integration/trace-lambda-functions) — *"For other invocation types, OneAgent can't capture any specific information or connect the trace to any parent."*</sub>
+> <sub>**Sources:** [Trace Lambda functions (DT docs)](https://docs.dynatrace.com/latest/ingest/amazon-web-services/aws-lambda-integration/trace-lambda-functions) — *"For other invocation types, OneAgent can't capture any specific information or connect the trace to any parent."*</sub>
 
 ### Step Functions Monitoring
 

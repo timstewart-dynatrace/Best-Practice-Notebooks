@@ -289,7 +289,7 @@ For environments where SVG doesn't render
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/events-v2/post-event">Ingest an event (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/events/events-ingest-post">Ingest an event (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="basic-alerting-workflow-structure"></a></p>
 <h2>Basic Alerting Workflow Structure</h2>
@@ -467,7 +467,7 @@ fetch logs, from:now()-24h
 <p>Skip the rows that stay null rather than sending an unattributed event for them. An event you cannot attribute is worse than no event: it lands on the environment entity, and on the validation tenant above, problems attached to the environment alone averaged 14.7 events each and named nothing actionable. No tuning will stop it. If a workload you care about lands in that group, the fix is upstream — get the workload properly monitored — not in the alerting template.</p>
 <p>To find detectors already failing this way in your tenant, AIOPS-02 §8 ranks them by firing count and shows which are unattributed; AIOPS-03 §1 covers the correlation rules themselves, and ALERT-99 §3 explains which Davis data object to count when you audit.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/avoid-overalerting">Avoid overalerting (DT docs)</a> — &quot;The same Smartscape entity rule groups all events that share the same <code>dt.smartscape_source.id</code> field value.&quot;, <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/events-v2/post-event">Ingest an event — POST /api/v2/events/ingest (DT docs)</a> — <code>entitySelector</code> is optional, and &quot;If not set, the event is associated with the environment (<code>dt.entity.environment</code>) entity.&quot; <strong>Derived:</strong> the skip-unresolvable-rows rule combines that documented environment fallback and same-entity grouping rule with the measured resolution gap in the table above.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/best-practices/intelligence/avoid-overalerting">Avoid overalerting (DT docs)</a> — &quot;The same Smartscape entity rule groups all events that share the same <code>dt.smartscape_source.id</code> field value.&quot;, <a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/events/events-ingest-post">Ingest an event — POST /api/v2/events/ingest (DT docs)</a> — <code>entitySelector</code> is optional, and &quot;If not set, the event is associated with the environment (<code>dt.entity.environment</code>) entity.&quot; <strong>Derived:</strong> the skip-unresolvable-rows rule combines that documented environment fallback and same-entity grouping rule with the measured resolution gap in the table above.</sub></p>
 </blockquote>
 <p><a id="schedule-configuration"></a></p>
 <h2>Schedule Configuration</h2>
@@ -521,7 +521,7 @@ fetch logs, from:-24h
 </code></pre>
 <blockquote>
 <p><strong>Turn off the missing-data alert for this query.</strong> Off-hours minutes have no matching records, so <code>makeTimeseries</code> leaves them null: on a test tenant (11/29/2026) the preview above returned 840 null points out of 1,441 over 24 hours. With the missing-data alert on, Dynatrace <em>&quot;regularly checks whether the sliding window of the anomaly detection configuration contains any measurements&quot;</em>, and the docs <em>&quot;recommend disabling missing data alerts for sparse data streams, where measurements are not expected in regular intervals, as it will result in alert storms.&quot;</em></p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-configuration">Anomaly detection configuration (DT docs)</a> — <em>&quot;If the alert is active, Dynatrace regularly checks whether the sliding window of the anomaly detection configuration contains any measurements.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/intelligence/anomaly-detection-configuration">Anomaly detection configuration (DT docs)</a> — <em>&quot;If the alert is active, Dynatrace regularly checks whether the sliding window of the anomaly detection configuration contains any measurements.&quot;</em></sub></p>
 </blockquote>
 <h3>Option B: Workflow to Enable/Disable Detector</h3>
 <p>Create a workflow that enables/disables the anomaly detector on schedule:</p>
@@ -544,7 +544,7 @@ fetch logs, from:-24h
 <p><strong>Event lifetime is set by the timeout</strong>: the event closes when its timeout expires unless the workflow resends the same payload</p>
 <ul>
 <li><em>&quot;Problem-opening events can be refreshed and therefore kept open by sending the same payload again.&quot;</em></li>
-<li>Timeout: <em>&quot;If not set, 15 is used.&quot;</em> It is <em>&quot;capped to a maximum of 360 minutes (6 hours)&quot;</em> (<a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/events-v2/post-event">Ingest an event (DT docs)</a>)</li>
+<li>Timeout: <em>&quot;If not set, 15 is used.&quot;</em> It is <em>&quot;capped to a maximum of 360 minutes (6 hours)&quot;</em> (<a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/events/events-ingest-post">Ingest an event (DT docs)</a>)</li>
 </ul>
 </li>
 <li>
@@ -552,7 +552,7 @@ fetch logs, from:-24h
 <ul>
 <li>Every standard workflow is billed per hour it exists, regardless of how often it runs: <em>&quot;Workflow hours are the number of hours that a workflow has existed in your environment, measured since the point of its creation.&quot;</em></li>
 <li>The DQL the workflow runs is billed separately as query consumption</li>
-<li>Each run also consumes Standard Function Calls: <em>&quot;Each workflow execution triggers Standard Function Calls that execute tasks—each execution is an invocation.&quot;</em> (<a href="https://docs.dynatrace.com/docs/license/capabilities/automation/automation">Automation (DT docs)</a>)</li>
+<li>Each run also consumes Standard Function Calls: <em>&quot;Each workflow execution triggers Standard Function Calls that execute tasks—each execution is an invocation.&quot;</em> (<a href="https://docs.dynatrace.com/latest/administer/license/automation/automation-consumption">Automation (DT docs)</a>)</li>
 <li>See <a href="https://docs.dynatrace.com/docs/shortlink/dps-automation-consumption">Workflow consumption documentation</a></li>
 </ul>
 </li>
@@ -607,8 +607,8 @@ fetch logs, from:-24h
 <li><a href="https://docs.dynatrace.com/docs/shortlink/workflows">Dynatrace Workflows</a></li>
 <li><a href="https://docs.dynatrace.com/docs/shortlink/workflows-schedules">Workflow Schedules</a></li>
 <li><a href="https://docs.dynatrace.com/docs/shortlink/dps-automation-consumption">Workflow Consumption</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/run-javascript-workflow-action">Run JavaScript action (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions">Workflow actions (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action">Run JavaScript action (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/connectors-overview">Workflow actions (DT docs)</a></li>
 <li><a href="https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/#createevent">Event Ingest API</a></li>
 </ul>
 <hr />

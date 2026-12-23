@@ -1,6 +1,6 @@
 # NRLC-05: Synthetic Monitor Migration
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 5 of 9 | **Created:** April 2026 | **Last Updated:** 12/16/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 5 of 9 | **Created:** April 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -52,9 +52,9 @@ The transformer assigns every monitor one default public location (`GEOLOCATION-
 
 > **Platform alternative (early adopter):** `GET https://<tenant>.apps.dynatrace.com/platform/synthetic/v1/locations?type=PUBLIC` with a platform token holding `synthetic:locations:read` — Dynatrace recommends migrating to it, and documents all of its endpoints as Early Adopter — they *"can change in non-compatible ways"*. The classic call keeps working.
 >
-> <sub>**Sources:** [GET locations — platform API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-synthetic-v1/locations-get) — *"The response includes all matching public and private locations available for your environment."*; [Access control — Synthetic (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-access-control) — *"Dynatrace recommends migrating to the Synthetic platform permissions and the Synthetic Platform API"*; *"All Synthetic Platform API endpoints are currently in Early Adopter maturity."*; *"can change in non-compatible ways"*</sub>
+> <sub>**Sources:** [GET locations — platform API (DT docs)](https://docs.dynatrace.com/latest/reference/platform-synthetic-v1/locations-get) — *"The response includes all matching public and private locations available for your environment."*; [Access control — Synthetic (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-access-control) — *"Dynatrace recommends migrating to the Synthetic platform permissions and the Synthetic Platform API"*; *"All Synthetic Platform API endpoints are currently in Early Adopter maturity."*; *"can change in non-compatible ways"*</sub>
 
-> <sub>**Sources:** [GET all locations (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/synthetic-v2/synthetic-locations-v2/get-all-locations) — *"To execute this request, you need an access token with `syntheticLocations.read` scope."*</sub>
+> <sub>**Sources:** [GET all locations (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/synthetic/synthetic-locations-get) — *"To execute this request, you need an access token with `syntheticLocations.read` scope."*</sub>
 
 ### Credential migration checklist
 
@@ -98,7 +98,7 @@ Ping, Simple Browser, Certificate Check and Broken Links are transformed (Certif
 
 **Output:** a single-request HTTP monitor that runs from the locations you set on the mapped frequency.
 
-> <sub>**Sources:** [newrelic_synthetics_monitor (New Relic GitHub)](https://github.com/newrelic/terraform-provider-newrelic/blob/main/website/docs/r/synthetics_monitor.html.markdown) — *"Valid values are EVERY_MINUTE, EVERY_5_MINUTES, EVERY_10_MINUTES, EVERY_15_MINUTES, EVERY_30_MINUTES, EVERY_HOUR, EVERY_6_HOURS, EVERY_12_HOURS, or EVERY_DAY."*; [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-and-configure-an-http-monitor) — *"You can choose a frequency of every 5, 10, 15, or 30 minutes; or 1, 2, or 4 hours."*; [Configure HTTP monitors (DT docs, Classic)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/synthetic-monitoring-classic/http-monitors-classic/configure-http-monitors-classic) — *"every 1, 2, 5, 10, 15, 30, or 60 minutes"*; [Add Monitor — Synthetic API v1 (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v1/synthetic/synthetic-monitors-post) — *"You can use one of the following values: 5, 10, 15, 30, and 60."*; [Create Monitor — v2 (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/synthetic/synthetic-monitors-post) — *"Default value depends on the monitor type (1 minute for MULTI_PROTOCOL and HTTP, 15 minutes for BROWSER)."*; [transformers/synthetic_transformer.py @ 78cbfce (tool repo, GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/transformers/synthetic_transformer.py)</sub>
+> <sub>**Sources:** [newrelic_synthetics_monitor (New Relic GitHub)](https://github.com/newrelic/terraform-provider-newrelic/blob/main/website/docs/r/synthetics_monitor.html.markdown) — *"Valid values are EVERY_MINUTE, EVERY_5_MINUTES, EVERY_10_MINUTES, EVERY_15_MINUTES, EVERY_30_MINUTES, EVERY_HOUR, EVERY_6_HOURS, EVERY_12_HOURS, or EVERY_DAY."*; [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/create-and-configure-an-http-monitor) — *"You can choose a frequency of every 5, 10, 15, or 30 minutes; or 1, 2, or 4 hours."*; [Configure HTTP monitors (DT docs, Classic)](https://docs.dynatrace.com/classic/observe/synthetic/http-monitors/configure-http-monitors-classic) — *"every 1, 2, 5, 10, 15, 30, or 60 minutes"*; [Add Monitor — Synthetic API v1 (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v1/synthetic/synthetic-monitors-post) — *"You can use one of the following values: 5, 10, 15, 30, and 60."*; [Create Monitor — v2 (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/synthetic/synthetic-monitors-post) — *"Default value depends on the monitor type (1 minute for MULTI_PROTOCOL and HTTP, 15 minutes for BROWSER)."*; [transformers/synthetic_transformer.py @ 78cbfce (tool repo, GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/transformers/synthetic_transformer.py)</sub>
 
 <a id="browser"></a>
 ## 3. Simple Browser → Browser Monitor
@@ -124,7 +124,7 @@ NR API monitors are JS scripts with multiple `$http.get/post/...` calls and chai
 2. Rebuild each `$http.*` call as a DT request step
 3. Rebuild response parsing and chained variables (e.g., `var token = response.body.token; ...next request uses token`) with pre- and post-execution scripts, which allow *"parsing the response, modifying the request URL, or skipping requests under certain conditions"*
 
-> <sub>**Sources:** [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-and-configure-an-http-monitor).</sub>
+> <sub>**Sources:** [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/create-and-configure-an-http-monitor).</sub>
 
 <a id="step"></a>
 ## 5. Scripted Browser → Browser Monitor

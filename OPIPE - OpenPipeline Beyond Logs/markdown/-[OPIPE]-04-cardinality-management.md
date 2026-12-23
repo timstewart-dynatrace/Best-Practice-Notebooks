@@ -1,6 +1,6 @@
 # OPIPE-04: Cardinality Management
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 12/08/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Controlling Dimension Explosion Across All Scopes
 
@@ -69,7 +69,7 @@ That is far past the 1 million per-metric dimension limit Metrics Classic enforc
 |------|--------|
 | **Metric storage** | Each unique dimension combination is a separate time series. Millions of series consume significant storage. |
 | **Query performance** | Queries against high-cardinality data scan more rows, hit scan limits faster, and return slowly. |
-| **Metric ingestion** | Metrics Classic enforces a 1 million per-metric dimension limit; on Grail, *"Dynatrace therefore may restrict or reject metric configurations"* built on volatile dimensions such as timestamps or unique IDs ([Metric limits (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/limits)). |
+| **Metric ingestion** | Metrics Classic enforces a 1 million per-metric dimension limit; on Grail, *"Dynatrace therefore may restrict or reject metric configurations"* built on volatile dimensions such as timestamps or unique IDs ([Metric limits (DT docs)](https://docs.dynatrace.com/latest/observe/metrics/limits)). |
 | **Cost** | More stored data = higher DPS consumption. High-cardinality dimensions multiply cost multiplicatively, not additively. |
 
 <a id="high-cardinality-fields"></a>
@@ -289,7 +289,7 @@ Assign a cardinality budget to each extracted metric. These targets are communit
 
 ### Breaking (SaaS 1.346): a per-record size limit on sorting and grouping keys
 
-Cardinality has always been about the *number* of distinct values. [SaaS 1.346](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346) adds a constraint on their *size*. Verbatim: *"We now enforce a per-record size limit on field values used as sorting or grouping keys in DQL queries (such as `sort`, `summarize`, and `makeTimeseries` with `by:`)."* and *"Queries where sorting/grouping key values exceed the limit on one or more records will return a client-side error. Queries with appropriately-sized keys are unaffected and benefit from improved performance."*
+Cardinality has always been about the *number* of distinct values. [SaaS 1.346](https://docs.dynatrace.com/latest/news/saas/sprint-346) adds a constraint on their *size*. Verbatim: *"We now enforce a per-record size limit on field values used as sorting or grouping keys in DQL queries (such as `sort`, `summarize`, and `makeTimeseries` with `by:`)."* and *"Queries where sorting/grouping key values exceed the limit on one or more records will return a client-side error. Queries with appropriately-sized keys are unaffected and benefit from improved performance."*
 
 This is a **query-time** limit, distinct from every ingest-time guardrail above, and it fails in a way worth anticipating:
 
@@ -337,11 +337,11 @@ Continue to **OPIPE-05: Business & Security Event Pipelines** to configure OpenP
 <a id="references"></a>
 ## References
 
-- [Metric ingestion protocol (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extend-dynatrace/extend-metrics/reference/metric-ingestion-protocol)
-- [OpenPipeline processing (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing)
-- [Metric limits (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/limits)
-- [What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346) — the sorting/grouping key size limit quoted in §8
-- [Grail data model (DT docs)](https://docs.dynatrace.com/docs/platform/grail)
+- [Metric ingestion protocol (DT docs)](https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-metrics/metric-ingestion-protocol)
+- [OpenPipeline processing (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors)
+- [Metric limits (DT docs)](https://docs.dynatrace.com/latest/observe/metrics/limits)
+- [What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-346) — the sorting/grouping key size limit quoted in §8
+- [Grail data model (DT docs)](https://docs.dynatrace.com/latest/operate/dynatrace-grail)
 
 ---
 

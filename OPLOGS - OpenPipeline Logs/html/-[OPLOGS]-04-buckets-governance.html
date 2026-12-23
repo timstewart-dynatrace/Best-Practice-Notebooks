@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-04: Buckets &amp; Data Governance</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/21/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Strategic Storage Management for OpenPipeline Logs</h2>
 <p>This notebook covers Grail bucket architecture, retention policies, routing configuration, access control, and cost optimization strategies.</p>
@@ -171,7 +171,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h2>Prerequisites</h2>
 <ul>
 <li>✅ Access to a Dynatrace environment with log data</li>
-<li>✅ Permissions to run the DQL cells: <code>storage:logs:read</code>, <code>storage:system:read</code> (<code>dt.system.events</code>) and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a>)</li>
+<li>✅ Permissions to run the DQL cells: <code>storage:logs:read</code>, <code>storage:system:read</code> (<code>dt.system.events</code>) and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a>)</li>
 <li>✅ Understanding of OpenPipeline basics (OPLOGS-01 to OPLOGS-03)</li>
 <li>✅ Admin access for bucket configuration (optional)</li>
 </ul>
@@ -462,7 +462,7 @@ fetch logs, from: now() - 24h
 <li>A last processor with condition <code>true</code> makes the fallback explicit; in community practice, records that match none land in the default bucket</li>
 </ol>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a> — Bucket assignment stage: <em>&quot;Assign records to the best-fit bucket.&quot;</em>, executed <em>first match only</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Processing in OpenPipeline (DT docs)</a> — Bucket assignment stage: <em>&quot;Assign records to the best-fit bucket.&quot;</em>, executed <em>first match only</em>.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Preview routing decision logic over the whole hour (the summarize bounds the output;
 // a limit before it lets the first records decide the mix and hides whole branches)
@@ -539,7 +539,7 @@ fetch logs, from: now() - 24h
 ALLOW storage:logs:read WHERE storage:bucket-name=&quot;audit_logs&quot;;
 </code></pre>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail (DT docs)</a> — <em>&quot;All bucket permissions need to start with storage:buckets:read&quot;</em>, <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-mgt">Manage IAM policies (DT docs)</a> — <em>&quot;Go to Account Management &gt; Identity &amp; access management &gt; Policy management.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail">Permissions in Grail (DT docs)</a> — <em>&quot;All bucket permissions need to start with storage:buckets:read&quot;</em>, <a href="https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-mgt">Manage IAM policies (DT docs)</a> — <em>&quot;Go to Account Management &gt; Identity &amp; access management &gt; Policy management.&quot;</em></sub></p>
 </blockquote>
 <pre><code class="language-dql">// Identify sensitive data patterns for access control planning
 fetch logs, from: now() - 24h
@@ -573,7 +573,7 @@ fetch logs, from: now() - 24h
 </ul>
 <p>Measure on your own data. The <code>scannedBytes</code> value in the query metadata is the number to compare.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app/anomaly-detection-dql-optimization">Anomaly Detection DQL optimization guide (DT docs)</a> — <em>&quot;By applying a bucket filter, you can direct Grail to analyze only the specific storage locations where the relevant data is expected, instead of scanning the entire storage.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/best-practices/intelligence/anomaly-detection-dql-optimization">Anomaly Detection DQL optimization guide (DT docs)</a> — <em>&quot;By applying a bucket filter, you can direct Grail to analyze only the specific storage locations where the relevant data is expected, instead of scanning the entire storage.&quot;</em></sub></p>
 </blockquote>
 <p><strong>✅ Efficient - targets specific bucket:</strong></p>
 <pre><code>fetch logs, bucket: {&quot;error_logs&quot;}, from: now() - 7d
@@ -703,7 +703,7 @@ fetch logs, from: now() - 24h
 <li><strong>Don't skip access controls</strong> - security risk</li>
 </ol>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data">partition-data (DT docs)</a> — <em>&quot;you can configure up to 250 custom buckets by default&quot;</em>, <em>&quot;default buckets don't count against this limit&quot;</em>, <em>&quot;you can request additional capacity&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/setup/partition-data">partition-data (DT docs)</a> — <em>&quot;you can configure up to 250 custom buckets by default&quot;</em>, <em>&quot;default buckets don't count against this limit&quot;</em>, <em>&quot;you can request additional capacity&quot;</em></sub></p>
 </blockquote>
 <pre><code class="language-dql">// Weekly bucket health check query
 // error_pct uses status == &quot;ERROR&quot;, which includes SEVERE, CRITICAL, FATAL, …
@@ -745,11 +745,11 @@ fetch logs, from: now() - 24h
 <p><a id="references"></a></p>
 <h2>📚 References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data">Use Grail buckets to partition data (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-bucket-assignment">Configure data storage and retention for logs (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/data-retention-periods">Data retention periods (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies">Working with policies (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/setup/partition-data">Use Grail buckets to partition data (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/logs/lma-bucket-assignment">Configure data storage and retention for logs (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/data-privacy/data-retention-periods">Data retention periods (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/access-management/working-with-policies">Working with policies (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail">Permissions in Grail (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/latest/administer/license/log-analytics">Log Analytics overview (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption">Log Management &amp; Analytics consumption (DT docs)</a></li>
 </ul>

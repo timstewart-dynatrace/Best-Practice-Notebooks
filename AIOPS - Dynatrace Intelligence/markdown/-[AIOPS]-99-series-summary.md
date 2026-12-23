@@ -1,6 +1,6 @@
 # AIOPS-99: Series Summary
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 8 of 8 | **Created:** May 2026 | **Last Updated:** 12/19/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 8 of 8 | **Created:** May 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -77,7 +77,7 @@ SaaS 1.348 (rollout start 10/12/2026, staged tenant rollout) also changes the va
 an unset severity is null — the query below tests for it first and labels it `not set`, rather than
 letting it fall through to `5 - informational`.
 
-> <sub>**Sources:** [What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348), [Standardized event severity (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications/standardized-event-severity) — *"If an event source doesn't set severity, the field is empty."* **Dictionary:** `event.severity` (`stable`), read 12/01/2026.</sub>
+> <sub>**Sources:** [What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-348), [Standardized event severity (DT docs)](https://docs.dynatrace.com/latest/operate/standardized-event-severity) — *"If an event source doesn't set severity, the field is empty."* **Dictionary:** `event.severity` (`stable`), read 12/01/2026.</sub>
 
 ```dql
 fetch dt.davis.problems, from:-7d
@@ -169,7 +169,7 @@ Three high-value next initiatives most teams should consider:
 
 > **Custom alerts move to Settings (SaaS 1.344).** *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings. Because Anomaly Detection is deprecated, we highly recommend that you use Settings to access your existing configurations and create new ones."* SaaS 1.344 rolls out to tenants in stages — check your tenant's version before following either path. On earlier versions the **Anomaly Detection** app is where custom alerts are created, and initiative 2 refers to that app.
 
-> <sub>**Sources:** [Anomaly Detection (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app) — *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings."*</sub>
+> <sub>**Sources:** [Anomaly Detection (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app) — *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings."*</sub>
 
 <a id="sources"></a>
 ## 5. Source Currency

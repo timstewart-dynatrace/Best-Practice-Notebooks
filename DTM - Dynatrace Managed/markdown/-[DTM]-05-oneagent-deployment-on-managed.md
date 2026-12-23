@@ -1,6 +1,6 @@
 # DTM-05: OneAgent Deployment on Managed
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 05 — OneAgent Deployment on Managed | **Created:** October 2026 | **Last Updated:** 12/14/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 05 — OneAgent Deployment on Managed | **Created:** October 2026 | **Last Updated:** 12/22/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -57,7 +57,7 @@ Give OneAgents an **Environment ActiveGate** in every segment, so they never fal
 
 **Open the firewall to the addresses the cluster gives you.** *"The remote Dynatrace addresses to add to the allow list are given on the installation page for OneAgent."* And *"All hosts that are to be monitored need to be able to send data to the Dynatrace cluster."*, either directly or through an ActiveGate.
 
-> <sub>**Sources:** [Reverse proxy or load balancer for OneAgent (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/configuration/set-up-reverse-proxy-for-oneagent), [OneAgent connectivity in network zones (DT docs)](https://docs.dynatrace.com/managed/manage/network-zones-classic/oneagent-connectivity), [Install OneAgent on Linux (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-oneagent/installation-and-operation/linux/installation/install-oneagent-on-linux).</sub>
+> <sub>**Sources:** [Reverse proxy or load balancer for OneAgent (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/configuration/set-up-reverse-proxy-for-oneagent), [OneAgent connectivity in network zones (DT docs)](https://docs.dynatrace.com/managed/administer/network-zones-classic/oneagent-connectivity), [Install OneAgent on Linux (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-oneagent/linux-installation/install-oneagent-on-linux).</sub>
 
 <a id="install-decisions"></a>
 ## 3. Decide Before the First Installation
@@ -70,7 +70,7 @@ Three things are set on the installation command line and are disruptive to chan
 
 **Privileges.** *"You only need root rights to start OneAgent installation."* OneAgent then runs in non-privileged mode where the system supports it; the documented opt-out is the `NON_ROOT_MODE=0` parameter. Installers are downloaded with a PaaS token, and the installing user needs the environment's *Download & install OneAgent* permission.
 
-> <sub>**Sources:** [Organize your environment using host groups (DT docs)](https://docs.dynatrace.com/managed/observe/infrastructure-observability/hosts/configuration/organize-your-environment-using-host-groups) — *"You can define alerting thresholds and OneAgent update settings on a per-host-group basis."*, [Install OneAgent on Linux (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-oneagent/installation-and-operation/linux/installation/install-oneagent-on-linux) — *"You need Download/install OneAgent permissions to download and install OneAgent."*</sub>
+> <sub>**Sources:** [Organize your environment using host groups (DT docs)](https://docs.dynatrace.com/managed/observe/hosts-configuration/organize-your-environment-using-host-groups) — *"You can define alerting thresholds and OneAgent update settings on a per-host-group basis."*, [Install OneAgent on Linux (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-oneagent/linux-installation/install-oneagent-on-linux) — *"You need Download/install OneAgent permissions to download and install OneAgent."*</sub>
 
 <a id="zone-fallback"></a>
 ## 4. Network-Zone Fallback
@@ -89,7 +89,7 @@ The docs map them to the priority groups: *"Any ActiveGate (default) corresponds
 
 A multi-environment ActiveGate has one zone for all its environments: *"Multi-environment ActiveGate can have only one zone that is valid across all connected environments."*
 
-> <sub>**Sources:** [OneAgent connectivity in network zones (DT docs)](https://docs.dynatrace.com/managed/manage/network-zones-classic/oneagent-connectivity) — *"Only DefaultZone corresponds to priority groups 1, 2, and 3."*, [Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/multi-data-centers).</sub>
+> <sub>**Sources:** [OneAgent connectivity in network zones (DT docs)](https://docs.dynatrace.com/managed/administer/network-zones-classic/oneagent-connectivity) — *"Only DefaultZone corresponds to priority groups 1, 2, and 3."*, [Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/multi-data-centers).</sub>
 
 <a id="update-policy"></a>
 ## 5. Update Policy
@@ -107,7 +107,7 @@ Points that shape the policy:
 
 **Best practice:** use host groups as update rings. In community practice, a small non-production group updates at earliest convenience and production follows in update windows a few days later — verify the gap against your own change process.
 
-> <sub>**Sources:** [OneAgent update (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-oneagent/oneagent-update) — *"By default, global automatic OneAgent updates are turned on, but this is configurable at the global, host group, and host level."*, [Managed 1.348 release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-348)</sub>
+> <sub>**Sources:** [OneAgent update (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-oneagent/oneagent-update) — *"By default, global automatic OneAgent updates are turned on, but this is configurable at the global, host group, and host level."*, [Managed 1.348 release notes (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-348)</sub>
 
 <a id="cpu-baseline"></a>
 ## 6. Check the CPU Baseline
@@ -118,7 +118,7 @@ The docs name the first generations that qualify: *"Intel Nehalem was the first 
 
 **Best practice:** find hosts and VM templates below x86-64-v2 now, before OneAgent 1.357 reaches them. On-premises estates that run Managed are more likely than cloud estates to have old hardware or VMs with restricted CPU features. For a host you cannot move in time, the page's own advice: *"If a host's CPU doesn't support the x86-64-v2 microarchitecture level, prevent OneAgent from updating to OneAgent version 1.357+ so monitoring continues."* That works only while older versions stay installable: *"If your environment no longer offers OneAgent version 1.356 or lower for installation, hosts with unsupported CPUs can't be monitored."*
 
-> <sub>**Sources:** [OneAgent requirements (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-oneagent/oa-requirements) — *"x86-64-v2 is a baseline that includes support for SSE3, SSSE3, SSE4.1, SSE4.2, POPCNT, and CMPXCHG16B instructions."*. **Derived:** "more likely to have old hardware" is the notebook's reasoning about on-premises estates, not a documented statement.</sub>
+> <sub>**Sources:** [OneAgent requirements (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-oneagent/oa-requirements) — *"x86-64-v2 is a baseline that includes support for SSE3, SSSE3, SSE4.1, SSE4.2, POPCNT, and CMPXCHG16B instructions."*. **Derived:** "more likely to have old hardware" is the notebook's reasoning about on-premises estates, not a documented statement.</sub>
 
 <a id="doc-gaps"></a>
 ## 7. What the Documentation Does Not Say
@@ -132,7 +132,7 @@ The docs name the first generations that qualify: *"Intel Nehalem was the first 
 
 **An old install example.** The host-group page was updated 12/09/2026, but its install example still uses OneAgent 1.177. The mechanics it describes are what this notebook relies on; check the installer options on your cluster's own installation page.
 
-> <sub>**Sources:** [Update ActiveGate (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/operation/update-activegate) — *"The newest stable ActiveGate version available on the cluster."*, [Organize your environment using host groups (DT docs)](https://docs.dynatrace.com/managed/observe/infrastructure-observability/hosts/configuration/organize-your-environment-using-host-groups).</sub>
+> <sub>**Sources:** [Update ActiveGate (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/operation/update-activegate) — *"The newest stable ActiveGate version available on the cluster."*, [Organize your environment using host groups (DT docs)](https://docs.dynatrace.com/managed/observe/hosts-configuration/organize-your-environment-using-host-groups).</sub>
 
 <a id="recommendation"></a>
 ## 8. Recommended Approach

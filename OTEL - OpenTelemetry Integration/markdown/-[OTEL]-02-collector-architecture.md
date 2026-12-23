@@ -1,6 +1,6 @@
 # OTEL-02: OpenTelemetry Collector Architecture
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 2 of 8 | **Created:** January 2026 | **Last Updated:** 12/14/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 2 of 8 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Understanding the OTel Collector Pipeline
 The OpenTelemetry Collector is the backbone of OTel deployments—a vendor-agnostic service for receiving, processing, and exporting telemetry data. This notebook covers its architecture, components, and configuration.
@@ -159,7 +159,7 @@ processors:
 
 > **Collector core v0.167.0+ (Dynatrace Collector 0.63.0+):** the `batch` processor is deprecated: *"Existing pipelines continue to work and log a migration warning at startup."* Upstream points to exporter-level batching (`sending_queue.batch`) instead, and the Dynatrace batching page configures batching under each `otlp_http` exporter's `sending_queue`. On the versions this series pins, the `batch` processor above remains the working path.
 >
-> <sub>**Sources:** [batchprocessor README (OpenTelemetry GitHub)](https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector/main/processor/batchprocessor/README.md) — *"The `batch` processor is deprecated for traces, metrics, and logs."*; [Dynatrace OTel Collector CHANGELOG (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/dynatrace-otel-collector/main/CHANGELOG.md) — 0.63.0: *"This release includes version v0.167.0 of the upstream Collector components."*, *"Deprecate the batch processor for traces, metrics, and logs. Existing pipelines continue to work and log a migration warning at startup."*; [Batch OTLP requests with the OTel Collector (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector-use-cases/batch) — *"we recommend you adjust the batching configuration in all setups similar to what is below"*.</sub>
+> <sub>**Sources:** [batchprocessor README (OpenTelemetry GitHub)](https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector/main/processor/batchprocessor/README.md) — *"The `batch` processor is deprecated for traces, metrics, and logs."*; [Dynatrace OTel Collector CHANGELOG (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/dynatrace-otel-collector/main/CHANGELOG.md) — 0.63.0: *"This release includes version v0.167.0 of the upstream Collector components."*, *"Deprecate the batch processor for traces, metrics, and logs. Existing pipelines continue to work and log a migration warning at startup."*; [Batch OTLP requests with the OTel Collector (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/collector-use-cases/batch) — *"we recommend you adjust the batching configuration in all setups similar to what is below"*.</sub>
 
 ### Memory Limiter (Critical)
 
@@ -235,7 +235,7 @@ Two rules that bite:
 
 This is the collector-side complement to OpenPipeline ingest-time masking (OPLOGS / OPIPE): use collector redaction when data must be scrubbed **before it leaves your network**, OpenPipeline masking when it is scrubbed at ingest.
 
-> <sub>**Sources:** [Mask sensitive data with the OTel Collector (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector-use-cases/redact) — `redaction` (`blocked_values`/`allow_all_keys`/`summary`) and `transform` (`replace_all_patterns`, per-signal statements); processor-order and span-name caveats. [API authentication (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/basics/dynatrace-api-authentication) — *"dt0s16 Platform Token enabling programmatic access to Dynatrace platform services."* **Derived:** the redact page's pattern (`dt0[a-z]0[1-9]…`) does not match the `dt0s16` prefix, so this example widens the prefix to `dt0[a-z][0-9]{2}`; the 24- and 64-character portions follow the token-format table on the authentication page.</sub>
+> <sub>**Sources:** [Mask sensitive data with the OTel Collector (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/collector-use-cases/redact) — `redaction` (`blocked_values`/`allow_all_keys`/`summary`) and `transform` (`replace_all_patterns`, per-signal statements); processor-order and span-name caveats. [API authentication (DT docs)](https://docs.dynatrace.com/latest/reference/api-basics/api-authentication) — *"dt0s16 Platform Token enabling programmatic access to Dynatrace platform services."* **Derived:** the redact page's pattern (`dt0[a-z]0[1-9]…`) does not match the `dt0s16` prefix, so this example widens the prefix to `dt0[a-z][0-9]{2}`; the 24- and 64-character portions follow the token-format table on the authentication page.</sub>
 
 <a id="exporters"></a>
 ## 5. Exporters
@@ -251,7 +251,7 @@ Exporters send processed telemetry to backends.
 | `prometheus` | Prometheus endpoint | Metrics | Pull model |
 | `file` | Local files | All | Debugging |
 
-> **Dynatrace OTel Collector:** The `prometheus` and `file` exporters are not in the Dynatrace distribution ([manifest (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-otel-collector/blob/v0.61.0/manifest.yaml), v0.48.0 and v0.61.0). Use them only in a Contrib or custom build; Dynatrace support *"covers only the components and their versions that are included in the Dynatrace OTel Collector."* ([OTel Collector (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector))
+> **Dynatrace OTel Collector:** The `prometheus` and `file` exporters are not in the Dynatrace distribution ([manifest (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-otel-collector/blob/v0.61.0/manifest.yaml), v0.48.0 and v0.61.0). Use them only in a Contrib or custom build; Dynatrace support *"covers only the components and their versions that are included in the Dynatrace OTel Collector."* ([OTel Collector (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/collector))
 
 ### OTLP HTTP Exporter (Dynatrace)
 
@@ -304,7 +304,7 @@ Extensions provide operational capabilities for the Collector itself.
 | `pprof` | Go profiling data |
 | `zpages` | Debug pages for pipelines |
 
-> **Dynatrace OTel Collector:** The `pprof` extension is not in the Dynatrace distribution ([manifest (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-otel-collector/blob/v0.61.0/manifest.yaml), v0.48.0 and v0.61.0). Use it only in a Contrib or custom build; Dynatrace support *"covers only the components and their versions that are included in the Dynatrace OTel Collector."* ([OTel Collector (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector))
+> **Dynatrace OTel Collector:** The `pprof` extension is not in the Dynatrace distribution ([manifest (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-otel-collector/blob/v0.61.0/manifest.yaml), v0.48.0 and v0.61.0). Use it only in a Contrib or custom build; Dynatrace support *"covers only the components and their versions that are included in the Dynatrace OTel Collector."* ([OTel Collector (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/collector))
 
 > **Note:** The `memory_ballast` extension was deprecated, then **removed** from the Collector in v0.109.0 ([Collector changelog](https://github.com/open-telemetry/opentelemetry-collector/blob/main/CHANGELOG.md): *"`ballastextension`: Removes the deprecated ballastextension (#10671)"*). Use the `GOMEMLIMIT` environment variable instead (set to ~80% of the container memory limit). See [Collector discussion #9264](https://github.com/open-telemetry/opentelemetry-collector/discussions/9264).
 
@@ -335,7 +335,7 @@ Connectors link pipelines, acting as both exporter and receiver.
 | `servicegraph` | Build service dependency graph |
 | `count` | Count data points |
 
-> **Dynatrace OTel Collector:** The `servicegraph` and `count` connectors are not in the Dynatrace distribution ([manifest (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-otel-collector/blob/v0.61.0/manifest.yaml), v0.48.0 and v0.61.0). Use them only in a Contrib or custom build; Dynatrace support *"covers only the components and their versions that are included in the Dynatrace OTel Collector."* ([OTel Collector (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector))
+> **Dynatrace OTel Collector:** The `servicegraph` and `count` connectors are not in the Dynatrace distribution ([manifest (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-otel-collector/blob/v0.61.0/manifest.yaml), v0.48.0 and v0.61.0). Use them only in a Contrib or custom build; Dynatrace support *"covers only the components and their versions that are included in the Dynatrace OTel Collector."* ([OTel Collector (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/collector))
 
 ### Span Metrics Connector
 
@@ -360,7 +360,7 @@ service:
       exporters: [otlphttp]
 ```
 
-> <sub>**Sources:** [spanmetrics connector README (OpenTelemetry Collector Contrib GitHub)](https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector-contrib/main/connector/spanmetricsconnector/README.md) — *"`aggregation_temporality` (default: `AGGREGATION_TEMPORALITY_CUMULATIVE`)"*; [About OTLP metrics ingest (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/about-metrics-ingest) — *"Cumulative histograms aren't ingested (similarly to cumulative counters)."*</sub>
+> <sub>**Sources:** [spanmetrics connector README (OpenTelemetry Collector Contrib GitHub)](https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector-contrib/main/connector/spanmetricsconnector/README.md) — *"`aggregation_temporality` (default: `AGGREGATION_TEMPORALITY_CUMULATIVE`)"*; [About OTLP metrics ingest (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/about-metrics-ingest) — *"Cumulative histograms aren't ingested (similarly to cumulative counters)."*</sub>
 
 <a id="configuration-basics"></a>
 ## 8. Configuration Basics

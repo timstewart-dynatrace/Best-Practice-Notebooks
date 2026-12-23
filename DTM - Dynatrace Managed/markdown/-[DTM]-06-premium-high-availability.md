@@ -55,7 +55,7 @@ It costs a matched second site. You need at least three nodes in each data cente
 
 Grow it in **matched steps of three nodes per data center** (3, 6, 9 … 21 in each). Add nodes one at a time across the whole cluster, using the PHA installer flags.
 
-> <sub>**Sources:** [Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/multi-data-centers) — *"You cannot reverse a migration to PHA."*, [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements), [PHA with rack awareness (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/pha-rack-aware).</sub>
+> <sub>**Sources:** [Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/multi-data-centers) — *"You cannot reverse a migration to PHA."*, [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements), [PHA with rack awareness (DT docs)](https://docs.dynatrace.com/managed/cluster/rack-awareness/pha-rack-aware).</sub>
 
 <a id="when-pha"></a>
 ## 2. When PHA Is the Right Answer
@@ -74,7 +74,7 @@ PHA is the only documented mechanism that keeps a cluster running when a site is
 
 **A second, independent cluster is not PHA.** The documentation describes no standby arrangement between independent clusters. DTM-16 §8.1 covers what such a cluster can and can't do, and DTM-16 §8.2 sizes one to carry production.
 
-> <sub>**Sources:** [Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/multi-data-centers), [Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/single-cluster-high-availability), [Rack awareness (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/rack-awareness).</sub>
+> <sub>**Sources:** [Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/multi-data-centers), [Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/single-cluster-high-availability), [Rack awareness (DT docs)](https://docs.dynatrace.com/managed/cluster/rack-awareness/overview).</sub>
 
 <a id="requirements"></a>
 ## 3. Requirements
@@ -98,11 +98,11 @@ PHA is the only documented mechanism that keeps a cluster running when a site is
 **Encryption is yours to arrange.** Dynatrace doesn't create the certificates, so put the certificate work on the project plan, with an owner and lead time.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/multi-data-centers)</sub>
-> - <sub>[Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements)</sub>
-> - <sub>[Add a data center (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/add-data-center)</sub>
-> - <sub>[Multi-data center failover (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/failover)</sub>
-> - <sub>[Managed 1.348 (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-348) — *"Previously, a Managed Cluster was limited to 30 nodes (15 nodes per data center with Premium High Availability)."*</sub>
+> - <sub>[Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/multi-data-centers)</sub>
+> - <sub>[Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements)</sub>
+> - <sub>[Add a data center (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/add-data-center)</sub>
+> - <sub>[Multi-data center failover (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/failover)</sub>
+> - <sub>[Managed 1.348 (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-348) — *"Previously, a Managed Cluster was limited to 30 nodes (15 nodes per data center with Premium High Availability)."*</sub>
 
 <a id="sizing"></a>
 ## 4. Sizing Both Data Centers
@@ -120,7 +120,7 @@ PHA is the only documented mechanism that keeps a cluster running when a site is
 
 DTM-15 §2 sets these figures beside the single-site table, and DTM-15 §3 covers the levers for growing.
 
-> <sub>**Sources:** [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements), [Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/multi-data-centers). **Derived:** the 7,500 ÷ 1,250 division restates the page's example against its own XLarge row.</sub>
+> <sub>**Sources:** [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements), [Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/multi-data-centers). **Derived:** the 7,500 ÷ 1,250 division restates the page's example against its own XLarge row.</sub>
 
 <a id="data-layout"></a>
 ## 5. Where the Data Lives
@@ -138,7 +138,7 @@ DTM-15 §2 sets these figures beside the single-site table, and DTM-15 §3 cover
 
 **The pages disagree on copy counts.** §11 records the conflict, and DTM-10 §8 records it for the architecture view.
 
-> <sub>**Sources:** [Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/multi-data-centers), [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements). **Derived:** "a lost site takes its share of raw transaction data with it" combines the distribution sentence with the transaction-storage sentence.</sub>
+> <sub>**Sources:** [Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/multi-data-centers), [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements). **Derived:** "a lost site takes its share of raw transaction data with it" combines the distribution sentence with the transaction-storage sentence.</sub>
 
 <a id="migration"></a>
 ## 6. Migrating to PHA
@@ -172,7 +172,7 @@ The *Add a data center* page is the procedure, and its commands are not repeated
 
 **Plan the window around step 5.** Cassandra replication is the long pole, and backup stays off until step 8. Keep the gap between the fresh backup and re-enabling backup as short as the replication allows.
 
-> <sub>**Sources:** [Add a data center (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/add-data-center), [Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/multi-data-centers), [PHA with rack awareness (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/pha-rack-aware). **Derived:** "plan the window around step 5" combines the replication durations with backup being off from the start to step 8.</sub>
+> <sub>**Sources:** [Add a data center (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/add-data-center), [Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/multi-data-centers), [PHA with rack awareness (DT docs)](https://docs.dynatrace.com/managed/cluster/rack-awareness/pha-rack-aware). **Derived:** "plan the window around step 5" combines the replication durations with backup being off from the start to step 8.</sub>
 
 <a id="zones-activegates"></a>
 ## 7. Network Zones and ActiveGates Across Two Sites
@@ -197,11 +197,11 @@ The *Add a data center* page is the procedure, and its commands are not repeated
 **Put a load balancer in front of the web UI.** *"For Managed Clusters deployed in two data centers (using the Premium High Availability feature), Dynatrace recommends adding a load balancer that can optimize user access and handle failover across data centers."* Its target list must follow every node change: *"This list needs to be updated after node join or removal"* (DTM-14 §4).
 
 > <sub>**Sources:**</sub>
-> - <sub>[Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/multi-data-centers)</sub>
-> - <sub>[Network zones basic info (DT docs)](https://docs.dynatrace.com/managed/manage/network-zones-classic/network-zones-basic-info)</sub>
-> - <sub>[Add a data center (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/add-data-center)</sub>
-> - <sub>[Load balancing explained (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/managed-load-balancing-explained)</sub>
-> - <sub>[Set up a load balancer (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/set-up-load-balancer)</sub>
+> - <sub>[Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/multi-data-centers)</sub>
+> - <sub>[Network zones basic info (DT docs)](https://docs.dynatrace.com/managed/administer/network-zones-classic/network-zones-basic-info)</sub>
+> - <sub>[Add a data center (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/add-data-center)</sub>
+> - <sub>[Load balancing explained (DT docs)](https://docs.dynatrace.com/managed/cluster/network-and-endpoints/managed-load-balancing-explained)</sub>
+> - <sub>[Set up a load balancer (DT docs)](https://docs.dynatrace.com/managed/cluster/network-and-endpoints/set-up-load-balancer)</sub>
 > - <sub>**Derived:** "two of each job per site" applies DTM-04 §4's rule to each data center.</sub>
 
 <a id="failover"></a>
@@ -231,10 +231,10 @@ The *Add a data center* page is the procedure, and its commands are not repeated
 DTM-16 §7 covers the failover sequence from the backup and disaster-recovery side.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Multi-data center failover (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/failover)</sub>
-> - <sub>[Recover from another data center (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/recover-from-data-center)</sub>
-> - <sub>[Rebuild data center (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/rebuild-data-center)</sub>
-> - <sub>[Recover from a backup (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/recover-from-backup)</sub>
+> - <sub>[Multi-data center failover (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/failover)</sub>
+> - <sub>[Recover from another data center (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/recover-from-data-center)</sub>
+> - <sub>[Rebuild data center (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/rebuild-data-center)</sub>
+> - <sub>[Recover from a backup (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/recover-from-backup)</sub>
 > - <sub>**Derived:** "a full outage" follows from the backup path's uninstalling the nodes that still run.</sub>
 
 <a id="day-2"></a>
@@ -270,14 +270,14 @@ The rules for a single site apply across both: *"Remove no more than one node at
 *"web UI traffic is by default turned off when installing the thirteenth and subsequent nodes (or the seventh and subsequent nodes in a data center for Premium High Availability)."* From a step to nine nodes per site onward, decide which nodes serve the UI, and update the load balancer to match (DTM-14 §4).
 
 > <sub>**Sources:**</sub>
-> - <sub>[PHA with rack awareness (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/pha-rack-aware)</sub>
-> - <sub>[Add a cluster node (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/add-cluster-node)</sub>
-> - <sub>[Managed 1.350 (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-350)</sub>
-> - <sub>[Remove a cluster node (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/remove-a-cluster-node)</sub>
-> - <sub>[Update a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/update-cluster)</sub>
-> - <sub>[Back up and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster)</sub>
-> - <sub>[Rebuild data center (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/rebuild-data-center)</sub>
-> - <sub>[Configure cluster capabilities (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-capabilities)</sub>
+> - <sub>[PHA with rack awareness (DT docs)](https://docs.dynatrace.com/managed/cluster/rack-awareness/pha-rack-aware)</sub>
+> - <sub>[Add a cluster node (DT docs)](https://docs.dynatrace.com/managed/cluster/installation/add-cluster-node)</sub>
+> - <sub>[Managed 1.350 (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-350)</sub>
+> - <sub>[Remove a cluster node (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-nodes/remove-a-cluster-node)</sub>
+> - <sub>[Update a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/updates/update-cluster)</sub>
+> - <sub>[Back up and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster)</sub>
+> - <sub>[Rebuild data center (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/rebuild-data-center)</sub>
+> - <sub>[Configure cluster capabilities (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/configure-cluster-capabilities)</sub>
 > - <sub>**Derived:** "shrink in matched steps" applies the symmetry rule (§3) to removals.</sub>
 
 <a id="readiness"></a>
@@ -304,7 +304,7 @@ Work through rows 1–8 before the migration, rows 9–11 as acceptance after it
 
 **Failover can't be triggered on demand.** There is no manual failover, so a failover rehearsal means creating the real trigger: two or more Cassandra or Elasticsearch nodes in one site down for 15 minutes. In community practice, teams rehearse this on a non-production PHA cluster, or plan it with Dynatrace support. Confirm with support before you take nodes down on purpose in production.
 
-> <sub>**Sources:** [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements), [Cluster node ports (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/cluster-node-ports), [Add a data center (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/add-data-center), [Multi-data center failover (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/failover). **Derived:** rows 1, 3, 4 and 6–13 restate the sections named in the last column. Row 14 and the rehearsal paragraph are community practice, not documented steps.</sub>
+> <sub>**Sources:** [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements), [Cluster node ports (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/cluster-node-ports), [Add a data center (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/add-data-center), [Multi-data center failover (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/failover). **Derived:** rows 1, 3, 4 and 6–13 restate the sections named in the last column. Row 14 and the rehearsal paragraph are community practice, not documented steps.</sub>
 
 <a id="doc-gaps"></a>
 ## 11. What the Documentation Does Not Say
@@ -328,11 +328,11 @@ Read 12/08/2026. Treat each item as a question for Dynatrace support before you 
 - Whether the migration in §6 needs downtime.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/multi-data-centers)</sub>
-> - <sub>[Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/single-cluster-high-availability)</sub>
-> - <sub>[Multi-data center failover (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/failover) — *"If Cassandra was down for three hours or more, Nodekeepers also run Cassandra repairs, one by one, on all nodes in the unhealthy DC."*</sub>
-> - <sub>[Add a cluster node (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/add-cluster-node)</sub>
-> - <sub>[PHA with rack awareness (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/pha-rack-aware)</sub>
+> - <sub>[Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/multi-data-centers)</sub>
+> - <sub>[Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/single-cluster-high-availability)</sub>
+> - <sub>[Multi-data center failover (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/failover) — *"If Cassandra was down for three hours or more, Nodekeepers also run Cassandra repairs, one by one, on all nodes in the unhealthy DC."*</sub>
+> - <sub>[Add a cluster node (DT docs)](https://docs.dynatrace.com/managed/cluster/installation/add-cluster-node)</sub>
+> - <sub>[PHA with rack awareness (DT docs)](https://docs.dynatrace.com/managed/cluster/rack-awareness/pha-rack-aware)</sub>
 
 <a id="recommendation"></a>
 ## 12. Recommended Approach

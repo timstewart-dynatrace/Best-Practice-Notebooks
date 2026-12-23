@@ -71,10 +71,10 @@ That one design decision — *aggregate once at write time, read the aggregate f
 If you remember one thing: **metrics are shaped at ingest, not at query time.** Dimensions, units, temporality, and cardinality are all decisions the *producer* makes; the query side can only slice what was stored. The rest of this FAQ walks each layer in depth.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Metric ingestion protocol (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extend-dynatrace/extend-metrics/reference/metric-ingestion-protocol)</sub>
-> - <sub>[Metric API FAQ (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/metric-v2/metric-faq) — "The finest granularity of a time slot is one minute."</sub>
-> - <sub>[Metrics FAQ (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/faq)</sub>
-> - <sub>[Metrics consumption (DPS) (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/telemetry/dps-metrics) — *"Querying metrics with the DQL timeseries command is included with Metrics - Ingest & Process, regardless of where the query originates"*</sub>
+> - <sub>[Metric ingestion protocol (DT docs)](https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-metrics/metric-ingestion-protocol)</sub>
+> - <sub>[Metric API FAQ (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/metrics/metric-faq) — "The finest granularity of a time slot is one minute."</sub>
+> - <sub>[Metrics FAQ (DT docs)](https://docs.dynatrace.com/latest/observe/metrics/faq)</sub>
+> - <sub>[Metrics consumption (DPS) (DT docs)](https://docs.dynatrace.com/latest/administer/license/telemetry/metrics) — *"Querying metrics with the DQL timeseries command is included with Metrics - Ingest & Process, regardless of where the query originates"*</sub>
 > - <sub>**Derived:** the five-layer framing is an authoring synthesis of the cited pages; the docs describe each layer separately</sub>
 
 <a id="data-model"></a>
@@ -132,11 +132,11 @@ Metadata makes a metric render meaningfully (a chart labeled "MilliSecond" inste
 One documented limitation to plan around: *"You cannot provide metadata for built-in or calculated metrics; metadata is supported only for custom ingested metrics"* — built-in metadata is registered by Dynatrace itself.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Metric ingestion protocol (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extend-dynatrace/extend-metrics/reference/metric-ingestion-protocol) — key/dimension rules, gauge summary expansion, count deltas, timestamp window, and the Classic-only `.count` / `.gauge` suffixing (*"Grail metrics do not apply the .count and .gauge suffixes."*)</sub>
-> - <sub>[Metric limits (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/limits) — `dt.` prefix reserved for Dynatrace</sub>
-> - <sub>[Built-in metrics on Grail (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/built-in-metrics-on-grail)</sub>
-> - <sub>[Built-in classic metrics (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics-classic/built-in-metrics) — `builtin:` / `ext:` / `calc:` prefix semantics</sub>
-> - <sub>[Custom metric metadata (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extend-dynatrace/extend-metrics/reference/custom-metric-metadata) — metadata mechanisms and the built-in/calculated limitation</sub>
+> - <sub>[Metric ingestion protocol (DT docs)](https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-metrics/metric-ingestion-protocol) — key/dimension rules, gauge summary expansion, count deltas, timestamp window, and the Classic-only `.count` / `.gauge` suffixing (*"Grail metrics do not apply the .count and .gauge suffixes."*)</sub>
+> - <sub>[Metric limits (DT docs)](https://docs.dynatrace.com/latest/observe/metrics/limits) — `dt.` prefix reserved for Dynatrace</sub>
+> - <sub>[Built-in metrics on Grail (DT docs)](https://docs.dynatrace.com/latest/observe/metrics/built-in-metrics-on-grail)</sub>
+> - <sub>[Built-in classic metrics (DT docs)](https://docs.dynatrace.com/classic/observe/metrics-classic/built-in-metrics) — `builtin:` / `ext:` / `calc:` prefix semantics</sub>
+> - <sub>[Custom metric metadata (DT docs)](https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-metrics/custom-metric-metadata) — metadata mechanisms and the built-in/calculated limitation</sub>
 
 <a id="two-backends"></a>
 ## 3. Two Backends: Metrics Classic vs Metrics Powered by Grail
@@ -184,13 +184,13 @@ The migration state, per the docs: *"most but not all metrics are already suppor
 **Practical rule:** author every *new* chart, alert, and automation in DQL against `dt.*` keys; treat metric selectors as the maintenance language for existing Classic assets until you migrate them (§8.4).
 
 > <sub>**Sources:**</sub>
-> - <sub>[Metrics FAQ (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/faq) — separate databases, dual-write, tool-to-backend mapping</sub>
-> - <sub>[Metrics on Grail upgrade guide (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/preserve-metrics-and-service-visibility/metrics) — migration state, service-metric consolidation</sub>
-> - <sub>[Built-in metrics on Grail (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/built-in-metrics-on-grail) — `builtin:` ↔ `dt.` key mapping tables</sub>
-> - <sub>[Metric limits (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/limits)</sub>
-> - <sub>[Metric selector conversion (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/preserve-metrics-and-service-visibility/metrics/metric-selector-conversion)</sub>
-> - <sub>[Data Explorer (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/explorer-classic)</sub>
-> - <sub>[What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349) — *"Metrics now supports custom buckets."* (rollout from 10/27/2026, read 10/27/2026)</sub>
+> - <sub>[Metrics FAQ (DT docs)](https://docs.dynatrace.com/latest/observe/metrics/faq) — separate databases, dual-write, tool-to-backend mapping</sub>
+> - <sub>[Metrics on Grail upgrade guide (DT docs)](https://docs.dynatrace.com/latest/best-practices/preserve-metrics-and-service-visibility/metrics) — migration state, service-metric consolidation</sub>
+> - <sub>[Built-in metrics on Grail (DT docs)](https://docs.dynatrace.com/latest/observe/metrics/built-in-metrics-on-grail) — `builtin:` ↔ `dt.` key mapping tables</sub>
+> - <sub>[Metric limits (DT docs)](https://docs.dynatrace.com/latest/observe/metrics/limits)</sub>
+> - <sub>[Metric selector conversion (DT docs)](https://docs.dynatrace.com/latest/best-practices/preserve-metrics-and-service-visibility/metrics/metric-selector-conversion)</sub>
+> - <sub>[Data Explorer (DT docs)](https://docs.dynatrace.com/classic/observe/explorer)</sub>
+> - <sub>[What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-349) — *"Metrics now supports custom buckets."* (rollout from 10/27/2026, read 10/27/2026)</sub>
 > - <sub>[Assign metrics to a custom bucket (DT docs)](https://docs.dynatrace.com/latest/observe/metrics/metrics-bucket-assignment) — *"You can create custom metrics buckets with different retention periods and route specific metrics to them using OpenPipeline."* (published 11/23/2026, read 12/15/2026)</sub>
 
 <a id="ingest-paths"></a>
@@ -249,22 +249,22 @@ Attribute mapping: data-point attributes become dimensions by default; resource 
 For technology you cannot instrument directly, an extension is a **declarative YAML** (`extension.yaml` in a signed ZIP) that tells the Extensions Execution Controller what to poll: SNMP, WMI, JMX, Prometheus endpoints, SQL queries, or custom Python. It queries *"local data sources when it runs on OneAgent, and remote data sources when it runs on an ActiveGate"* and emits through the same ingestion protocol as everything else. See the ONBRD and K8S series for deployment patterns.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Metrics Classic (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics-classic) — 10-second capture, 1-minute aggregates, service-metric derivation</sub>
-> - <sub>[POST ingest data points (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/metric-v2/post-ingest-metrics) — endpoint, partial-failure semantics; auth: *"Platform Token / OAuth: One of the following scopes is required: openpipeline:metrics:ingest"*, or an `Api-Token` with `metrics.ingest`</sub>
+> - <sub>[Metrics Classic (DT docs)](https://docs.dynatrace.com/classic/observe/metrics-classic) — 10-second capture, 1-minute aggregates, service-metric derivation</sub>
+> - <sub>[POST ingest data points (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/metrics/metrics-ingest-post) — endpoint, partial-failure semantics; auth: *"Platform Token / OAuth: One of the following scopes is required: openpipeline:metrics:ingest"*, or an `Api-Token` with `metrics.ingest`</sub>
 > - <sub>[Access limit (DT docs)](https://docs.dynatrace.com/latest/reference/api-basics/access-limit) — *"The payload size is limited to 1 MB."*</sub>
-> - <sub>[Metric ingestion protocol (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extend-dynatrace/extend-metrics/reference/metric-ingestion-protocol)</sub>
-> - <sub>[OneAgent metric API (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extend-dynatrace/extend-metrics/ingestion-methods/oneagent-metric-api) — port 14499, local-only, 1,000 lines, host enrichment; *"You only need to enable the OneAgent metric API at the environment or host level."*</sub>
-> - <sub>[Scripting integration `dynatrace_ingest` (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extend-dynatrace/extend-metrics/ingestion-methods/oneagent-pipe)</sub>
-> - <sub>[Telegraf (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extend-dynatrace/extend-metrics/ingestion-methods/telegraf)</sub>
-> - <sub>[StatsD (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extend-dynatrace/extend-metrics/ingestion-methods/statsd) — ports 18125/18126; *"OneAgent deployed on Kubernetes, for example using Dynatrace Operator, isn't supported."*</sub>
-> - <sub>[OTLP API (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api) — endpoints, HTTP/protobuf-only; *"To authenticate, use a platform token with Bearer in the Authorization HTTP header."*</sub>
-> - <sub>[OTLP metrics ingest concepts (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/about-metrics-ingest) — delta temporality, histogram type mapping (explicit-bucket histogram → Histogram with Advanced OTLP metric dimensions, Counter without; read 10/02/2026); instrument mapping table rows Counter Cumulative → N/A and UpDownCounter Cumulative → Gauge, and *"Cumulative histograms aren't ingested (similarly to cumulative counters)."* (re-read 10/15/2026)</sub>
+> - <sub>[Metric ingestion protocol (DT docs)](https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-metrics/metric-ingestion-protocol)</sub>
+> - <sub>[OneAgent metric API (DT docs)](https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-metrics/oneagent-metric-api) — port 14499, local-only, 1,000 lines, host enrichment; *"You only need to enable the OneAgent metric API at the environment or host level."*</sub>
+> - <sub>[Scripting integration `dynatrace_ingest` (DT docs)](https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-metrics/oneagent-pipe)</sub>
+> - <sub>[Telegraf (DT docs)](https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-metrics/telegraf)</sub>
+> - <sub>[StatsD (DT docs)](https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-metrics/statsd) — ports 18125/18126; *"OneAgent deployed on Kubernetes, for example using Dynatrace Operator, isn't supported."*</sub>
+> - <sub>[OTLP API (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api) — endpoints, HTTP/protobuf-only; *"To authenticate, use a platform token with Bearer in the Authorization HTTP header."*</sub>
+> - <sub>[OTLP metrics ingest concepts (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/about-metrics-ingest) — delta temporality, histogram type mapping (explicit-bucket histogram → Histogram with Advanced OTLP metric dimensions, Counter without; read 10/02/2026); instrument mapping table rows Counter Cumulative → N/A and UpDownCounter Cumulative → Gauge, and *"Cumulative histograms aren't ingested (similarly to cumulative counters)."* (re-read 10/15/2026)</sub>
 > - <sub>**Code read (10/29/2026):** at tag `v1.2.0` of `dynatrace-bindplane-otel-contrib`, [`metricstatsprocessor/processor.go`](https://github.com/dynatrace/dynatrace-bindplane-otel-contrib/blob/v1.2.0/processor/metricstatsprocessor/processor.go) sets `AggregationTemporalityCumulative` on its sums (line 283); [`metricextractprocessor/processor_ottl.go`](https://github.com/dynatrace/dynatrace-bindplane-otel-contrib/blob/v1.2.0/processor/metricextractprocessor/processor_ottl.go) creates `counter_*` sums with `SetEmptySum()` and sets no temporality (line 111). Both are in the [full Dynatrace Bindplane OTel Collector manifest](https://github.com/Dynatrace/dynatrace-bindplane-otel-collector/blob/v1.2.0/manifests/dynatrace-bindplane-otel-collector/manifest.yaml); `cumulativetodeltaprocessor` is in the [Dynatrace OTel Collector manifest](https://github.com/Dynatrace/dynatrace-otel-collector/blob/v0.59.0/manifest.yaml)</sub>
-> - <sub>[OTLP metrics configuration (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/configure-otlp-metrics) — *"However, you can opt in to also ingest the buckets from explicit histograms."* (read 12/06/2026)</sub>
-> - <sub>[OTLP metrics limitations (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/about-metrics-ingest) — size/length limits, 63-character unit cap</sub>
-> - <sub>[Collector configuration (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector/configuration) — `cumulativetodelta` + `max_staleness` guidance</sub>
+> - <sub>[OTLP metrics configuration (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/configure-otlp-metrics) — *"However, you can opt in to also ingest the buckets from explicit histograms."* (read 12/06/2026)</sub>
+> - <sub>[OTLP metrics limitations (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/about-metrics-ingest) — size/length limits, 63-character unit cap</sub>
+> - <sub>[Collector configuration (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/collector/configuration) — `cumulativetodelta` + `max_staleness` guidance</sub>
 > - <sub>[Extensions (DT docs)](https://docs.dynatrace.com/latest/ingest/extensions) — *"The EEC queries local data sources when it runs on OneAgent, and remote data sources when it runs on an ActiveGate."*</sub>
-> - <sub>[Extension data sources (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extensions/supported-extensions/data-sources)</sub>
+> - <sub>[Extension data sources (DT docs)](https://docs.dynatrace.com/latest/ingest/extensions/data-sources)</sub>
 
 <a id="record-extraction"></a>
 ## 5. Deriving Metrics from Records: OpenPipeline and Classic Extraction
@@ -293,12 +293,12 @@ Calculated service metrics are the classic way to derive request-scoped metrics 
 > **Histogram extraction (SaaS 1.343, rollout from 07/14/2026):** *"You can now extract histogram metrics from logs or spans using OpenPipeline."* That gives percentile-capable series from record data without shipping raw histograms through OTLP. A tenant still on an earlier version has the counter and value processors only.
 
 > <sub>**Sources:**</sub>
-> - <sub>[OpenPipeline processing (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — counter/value/histogram processors, supported scopes</sub>
-> - <sub>[Extract metrics from spans (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/tutorial-extract-metrics-from-spans)</sub>
-> - <sub>[Log metrics (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-processing/lma-log-metrics) — counter/value/histogram log metrics, the `log.` prefix, and Grail storage (page updated 08/20/2026, read 10/02/2026; Grail-storage quote re-read 12/03/2026)</sub>
-> - <sub>[SaaS 1.343 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-343) — histogram metric extraction; *"Rollout start: July 14, 2026"*</sub>
-> - <sub>[Calculated metrics for services (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/calculated-service-metric) — replacement by OpenPipeline, existing vs new customers</sub>
-> - <sub>[Upgrade from calculated service metrics to Grail (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/preserve-metrics-and-service-visibility/metrics/calculated-service-metrics-upgrade) — cardinality-based conversion, billing, top-100 vs full cardinality</sub>
+> - <sub>[OpenPipeline processing (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — counter/value/histogram processors, supported scopes</sub>
+> - <sub>[Extract metrics from spans (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/use-cases/tutorial-extract-metrics-from-spans)</sub>
+> - <sub>[Log metrics (DT docs)](https://docs.dynatrace.com/latest/observe/logs/lma-log-processing/lma-log-metrics) — counter/value/histogram log metrics, the `log.` prefix, and Grail storage (page updated 08/20/2026, read 10/02/2026; Grail-storage quote re-read 12/03/2026)</sub>
+> - <sub>[SaaS 1.343 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-343) — histogram metric extraction; *"Rollout start: July 14, 2026"*</sub>
+> - <sub>[Calculated metrics for services (DT docs)](https://docs.dynatrace.com/latest/observe/services/calculated-service-metric) — replacement by OpenPipeline, existing vs new customers</sub>
+> - <sub>[Upgrade from calculated service metrics to Grail (DT docs)](https://docs.dynatrace.com/latest/best-practices/preserve-metrics-and-service-visibility/metrics/calculated-service-metrics-upgrade) — cardinality-based conversion, billing, top-100 vs full cardinality</sub>
 
 <a id="storage"></a>
 ## 6. Storage: Resolution, Rollups, and Retention
@@ -327,14 +327,14 @@ Grail metrics keep **"1 minute over entire history."** Included retention is *"1
 The Grail design also removed a classic artifact: Classic kept separate pre-aggregated and full-cardinality "detail" variants of some built-ins for performance; Grail *"is already optimized for such high cardinality queries"*, so only the detailed form exists.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Metric API FAQ (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/metric-v2/metric-faq) — one-minute finest slot</sub>
-> - <sub>[Data retention periods (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/data-retention-periods) — classic downsampling tiers, Grail 15-month default</sub>
-> - <sub>[Metric limits (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/limits)</sub>
-> - <sub>[Metrics consumption (DPS) (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/telemetry/dps-metrics#retain) — 462 days included</sub>
-> - <sub>[Metrics FAQ (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/faq) — 10-year ceiling; still lists custom metric buckets as planned (re-read 12/15/2026)</sub>
+> - <sub>[Metric API FAQ (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/metrics/metric-faq) — one-minute finest slot</sub>
+> - <sub>[Data retention periods (DT docs)](https://docs.dynatrace.com/latest/administer/data-privacy/data-retention-periods) — classic downsampling tiers, Grail 15-month default</sub>
+> - <sub>[Metric limits (DT docs)](https://docs.dynatrace.com/latest/observe/metrics/limits)</sub>
+> - <sub>[Metrics consumption (DPS) (DT docs)](https://docs.dynatrace.com/latest/administer/license/telemetry/metrics#retain) — 462 days included</sub>
+> - <sub>[Metrics FAQ (DT docs)](https://docs.dynatrace.com/latest/observe/metrics/faq) — 10-year ceiling; still lists custom metric buckets as planned (re-read 12/15/2026)</sub>
 > - <sub>[Assign metrics to a custom bucket (DT docs)](https://docs.dynatrace.com/latest/observe/metrics/metrics-bucket-assignment) — *"You can create custom metrics buckets with different retention periods and route specific metrics to them using OpenPipeline."* (published 11/23/2026, read 12/15/2026)</sub>
-> - <sub>[What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349)</sub>
-> - <sub>[Built-in metrics on Grail (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/built-in-metrics-on-grail) — *"Since the pre-aggregated metric builtin:host.net.bytesRx is no longer necessary, only builtin:host.net.nic.bytesRx is supported by metrics on Grail"*</sub>
+> - <sub>[What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-349)</sub>
+> - <sub>[Built-in metrics on Grail (DT docs)](https://docs.dynatrace.com/latest/observe/metrics/built-in-metrics-on-grail) — *"Since the pre-aggregated metric builtin:host.net.bytesRx is no longer necessary, only builtin:host.net.nic.bytesRx is supported by metrics on Grail"*</sub>
 
 <a id="cardinality"></a>
 ## 7. Dimensions and Cardinality
@@ -346,7 +346,7 @@ Cardinality is the count of **unique dimension-value tuples** per metric key —
 Classic enforces hard limits, measured over *"the dimension tuples of the last 30 days (a 30-day sliding window)"*:
 
 - **Per metric:** 1 million dimension tuples.
-- **Per tenant:** pool limits across all custom metrics (50 million tuples) and across all built-in metrics — check the [metric limits page](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/limits) for the current pool values on your tenant generation.
+- **Per tenant:** pool limits across all custom metrics (50 million tuples) and across all built-in metrics — check the [metric limits page](https://docs.dynatrace.com/latest/observe/metrics/limits) for the current pool values on your tenant generation.
 
 Exceeding a limit does not stop the metric — it stops *growth*: *"data points having new and as yet unseen dimension tuples are rejected"* while existing series keep flowing. This makes the failure mode subtle: dashboards keep rendering, but new hosts/pods/endpoints never appear.
 
@@ -364,7 +364,7 @@ Metrics powered by Grail advertises *"limitless dimensions (excluding highly vol
 
 Dimensions do not bill directly — per the DPS docs, *"Adding additional metric dimensions does not inherently generate consumption. Consumption is generated only when additional metric data points are stored in Dynatrace."* The catch is the second sentence: every new tuple is a new series, and every series emits data points per interval. Splitting one metric into 1,000 series multiplies ingested data points by up to 1,000. Cardinality discipline is therefore simultaneously a reliability practice (Classic limits) and a cost practice (DPS ingest) — OPIPE-04 and FINOPS-03 §9 cover remediation patterns.
 
-> <sub>**Sources:** [Metrics API best practices (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/metric-v2/best-practices) — limits, sliding window, rejection behavior, volatile-dimension math, self-monitoring dashboard, [Metric limits (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/limits) — Grail limitless-dimensions posture, 100,000 custom keys, [Metrics consumption (DPS) (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/telemetry/dps-metrics#dimensions-consumption) — dimensions-vs-data-points billing rule, [What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349) — *"Rollout start: October 27, 2026"*; [What's new in Dynatrace Classic SaaS 1.349 (DT docs)](https://docs.dynatrace.com/classic/news/saas/sprint-349) — the `builtin:internal.metric.limits-alerts` deactivation and action plan quoted above.</sub>
+> <sub>**Sources:** [Metrics API best practices (DT docs)](https://docs.dynatrace.com/classic/best-practices/reference/metrics-api-v2-best-practices) — limits, sliding window, rejection behavior, volatile-dimension math, self-monitoring dashboard, [Metric limits (DT docs)](https://docs.dynatrace.com/latest/observe/metrics/limits) — Grail limitless-dimensions posture, 100,000 custom keys, [Metrics consumption (DPS) (DT docs)](https://docs.dynatrace.com/latest/administer/license/telemetry/metrics#dimensions-and-consumption) — dimensions-vs-data-points billing rule, [What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-349) — *"Rollout start: October 27, 2026"*; [What's new in Dynatrace Classic SaaS 1.349 (DT docs)](https://docs.dynatrace.com/classic/news/saas/sprint-349) — the `builtin:internal.metric.limits-alerts` deactivation and action plan quoted above.</sub>
 
 <a id="querying"></a>
 ## 8. Querying Metrics
@@ -427,20 +427,20 @@ Query-size ceilings differ by an order of magnitude and change what is *feasible
 > *(Executed 09/28/2026: returned rows with `metric.key`, `name`, `description`, `kind`, `unit` and `dimensions`.)*
 
 > <sub>**Sources:**</sub>
-> - <sub>[Metric commands — timeseries, metrics (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/metric-commands) — *"The resulting number of time slots does not exceed the maximum number of elements per series (1,500)."*; *"Two metrics support timeseries percentile without a rollup parameter"*. The binning, `rollup:` warning and percentile examples executed 10/02/2026</sub>
-> - <sub>[Aggregation commands — makeTimeseries (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/aggregation-commands)</sub>
-> - <sub>[Metric selector (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/metric-v2/metric-selector) — transformations, 10-metric cap</sub>
-> - <sub>[Metrics API v2 (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/metric-v2)</sub>
-> - <sub>[Metric selector conversion (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/preserve-metrics-and-service-visibility/metrics/metric-selector-conversion)</sub>
-> - <sub>[Metric limits (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/limits) — 20M vs 500M query ceilings</sub>
-> - <sub>[SaaS 1.343 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-343) — *"You can now query metric metadata via DQL with load"* (rollout from Jul 14, 2026)</sub>
-> - <sub>[Metrics consumption (DPS) (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/telemetry/dps-metrics) — timeseries queries always included</sub>
+> - <sub>[Metric commands — timeseries, metrics (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/metric-commands) — *"The resulting number of time slots does not exceed the maximum number of elements per series (1,500)."*; *"Two metrics support timeseries percentile without a rollup parameter"*. The binning, `rollup:` warning and percentile examples executed 10/02/2026</sub>
+> - <sub>[Aggregation commands — makeTimeseries (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/aggregation-commands)</sub>
+> - <sub>[Metric selector (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/metrics/metric-selector) — transformations, 10-metric cap</sub>
+> - <sub>[Metrics API v2 (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/metrics)</sub>
+> - <sub>[Metric selector conversion (DT docs)](https://docs.dynatrace.com/latest/best-practices/preserve-metrics-and-service-visibility/metrics/metric-selector-conversion)</sub>
+> - <sub>[Metric limits (DT docs)](https://docs.dynatrace.com/latest/observe/metrics/limits) — 20M vs 500M query ceilings</sub>
+> - <sub>[SaaS 1.343 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-343) — *"You can now query metric metadata via DQL with load"* (rollout from Jul 14, 2026)</sub>
+> - <sub>[Metrics consumption (DPS) (DT docs)](https://docs.dynatrace.com/latest/administer/license/telemetry/metrics) — timeseries queries always included</sub>
 
 > **New in the classic Metrics API (Dynatrace API 1.346, released 08/25/2026): `asHistogram` in the metric descriptor.** The API changelog adds an `asHistogram` enum value to the `transformations` property of the metric descriptor returned by `GET /metrics` and `GET /metrics/{metricKey}` (Environment API v2), and to `metricsMetadata` on the Early-Access `POST /ua/entity` and `POST /ua/list` — so a descriptor can now list `asHistogram` among the transformations a metric supports.
 >
 > Two things to keep straight. The metric-selector reference does not document an `asHistogram` selector syntax (it documents `:histogram`, which *"Exposes the buckets of a histogram metric as dimensions."*), so verify the syntax before building selector automation on it. And it is a classic-surface change — nothing in the `timeseries` syntax above changes, and DQL still reads Grail only (§3).
 
-> <sub>**Sources:** [Dynatrace API changelog version 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-346) — the `asHistogram` transformations enum addition, re-read 10/02/2026; [Metric selector (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/metric-v2/metric-selector) — documents `:histogram`, no `asHistogram`.</sub>
+> <sub>**Sources:** [Dynatrace API changelog version 1.346 (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-346) — the `asHistogram` transformations enum addition, re-read 10/02/2026; [Metric selector (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/metrics/metric-selector) — documents `:histogram`, no `asHistogram`.</sub>
 
 <a id="cost"></a>
 ## 9. What Metrics Cost Under DPS
@@ -462,8 +462,8 @@ Scale intuition from the docs' own example: *"a gauge or counter timeseries that
 
 - *"The following metric keys are non-billable: `dt.*`"* — but the exceptions are broad, and they run the other way. **All** `dt.cloud.aws.*`, `dt.cloud.azure.*` and `dt.osservice.*` metrics are billable apart from a short named list (for example `dt.cloud.aws.az.running` and the Azure `vms.*` counts); eight named NAM metrics are billable (`dt.synthetic.multi_protocol.request.availability`, `.request.executions`, the four `.icmp.*` success-rate, packet and round-trip metrics, `.tcp.connection_time` and `.dns.resolution_time`); and `dt.service.*` consume the included Full-Stack volume when the spans come from Full-Stack OneAgents, the included Container Application Monitoring volume when they come from opted-in containers (OneAgent or OpenTelemetry), and are billed as Metrics – Ingest & Process otherwise. In short: the host-monitoring catalog is generally free, cloud-integration and OS-service metrics are not; *"Built-in metrics are included for both Full-Stack and Infrastructure Monitoring."*
 - Three `legacy.*` families — `legacy.containers.*`, `legacy.dotnet.perform.*` and `legacy.tomcat.*` — and everything in the `dt_system_metrics` bucket are non-billable.
-- Custom metrics draw first on an included allotment that depends on the OneAgent mode: in Full-Stack, *"Every contributing GiB of host or application memory adds 900 custom metric data points in each 15-minute interval."* ([Full-Stack Monitoring (DT docs)](https://docs.dynatrace.com/latest/administer/license/app-infra-observability/full-stack-monitoring)); in Infrastructure Monitoring, *"Data points beyond the 1,500 per host per 15-minute interval are billed as Metrics powered by Grail"* ([Infrastructure Monitoring (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/app-infra-observability/infrastructure-monitoring)).
-- During a licensing transition there is no double-billing: *"Only the consumption related to your active license applies, whether it's DDUs, DPS Custom Metrics Classic, or DPS Metrics powered by Grail."* ([Metrics FAQ (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/faq))
+- Custom metrics draw first on an included allotment that depends on the OneAgent mode: in Full-Stack, *"Every contributing GiB of host or application memory adds 900 custom metric data points in each 15-minute interval."* ([Full-Stack Monitoring (DT docs)](https://docs.dynatrace.com/latest/administer/license/app-infra-observability/full-stack-monitoring)); in Infrastructure Monitoring, *"Data points beyond the 1,500 per host per 15-minute interval are billed as Metrics powered by Grail"* ([Infrastructure Monitoring (DT docs)](https://docs.dynatrace.com/latest/administer/license/app-infra-observability/infrastructure-monitoring)).
+- During a licensing transition there is no double-billing: *"Only the consumption related to your active license applies, whether it's DDUs, DPS Custom Metrics Classic, or DPS Metrics powered by Grail."* ([Metrics FAQ (DT docs)](https://docs.dynatrace.com/latest/observe/metrics/faq))
 
 ### 9.3 Retain — billed in GiB-days above the included window
 
@@ -471,7 +471,7 @@ Retain's unit is the GiB-day — *"One GiB-day is equal to one GiB of metrics re
 
 For querying your *own* tenant's metric consumption, FINOPS-01 documents the `dt.system.events` billing-event schema; FINOPS-02/03 cover forecasting and optimization levers.
 
-> <sub>**Sources:** [Metrics consumption (DPS) (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/telemetry/dps-metrics) — data-point definition, counting rules, non-billable keys and the billable exceptions (*"The following metric keys are billable unless they are explicitly included by another rule"*, read 11/09/2026; the page lists `legacy.containers.*`, `legacy.dotnet.perform.*` and `legacy.tomcat.*`, and states *"Metrics stored in the dt_system_metrics bucket are also non-billable."*), GiB-day unit, worked Retain example, query always included, [Metrics FAQ (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/faq) — no double-billing during a licensing transition, [Full-Stack Monitoring (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/app-infra-observability/full-stack-monitoring) and [Infrastructure Monitoring (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/app-infra-observability/infrastructure-monitoring) — included custom metric allotments.</sub>
+> <sub>**Sources:** [Metrics consumption (DPS) (DT docs)](https://docs.dynatrace.com/latest/administer/license/telemetry/metrics) — data-point definition, counting rules, non-billable keys and the billable exceptions (*"The following metric keys are billable unless they are explicitly included by another rule"*, read 11/09/2026; the page lists `legacy.containers.*`, `legacy.dotnet.perform.*` and `legacy.tomcat.*`, and states *"Metrics stored in the dt_system_metrics bucket are also non-billable."*), GiB-day unit, worked Retain example, query always included, [Metrics FAQ (DT docs)](https://docs.dynatrace.com/latest/observe/metrics/faq) — no double-billing during a licensing transition, [Full-Stack Monitoring (DT docs)](https://docs.dynatrace.com/latest/administer/license/app-infra-observability/full-stack-monitoring) and [Infrastructure Monitoring (DT docs)](https://docs.dynatrace.com/latest/administer/license/app-infra-observability/infrastructure-monitoring) — included custom metric allotments.</sub>
 
 <a id="recommended-approach"></a>
 ## 10. Recommended Approach

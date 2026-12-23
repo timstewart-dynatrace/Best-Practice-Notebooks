@@ -1,12 +1,12 @@
 # ORGNZ-05: Bucket-Level Access Control
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 5 of 10 | **Created:** January 2026 | **Last Updated:** 12/21/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 5 of 10 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
 Bucket-level access control provides a straightforward way to isolate data by team, application, or business unit. By granting permissions to specific buckets, you can ensure teams only access data relevant to their responsibilities.
 
-> **Canonical pattern (when bucket-level access fits):** Bucket-level access works well in specific scenarios — **compliance separation** (PCI/HIPAA), **retention isolation** (different retention requirements naturally produce distinct buckets), **retention-cost allocation** (billing a cost center for the data it retains — Dynatrace: *"You can use buckets to help allocate retention costs, so that the appropriate cost center is billed for their retained telemetry data."* [Partition data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data); other costs are allocated with `dt.cost.*` fields), or **hostile multi-tenancy** (strict cross-tenant isolation). For general team-scoped data access without one of those scenarios, **`dt.security_context` + record-level permissions** (covered in **ORGNZ-06**) is usually the simpler choice — it scales beyond the custom-bucket limit and is mutable without re-routing ingest. See **IAM-04: Policy Authoring and Management** § 5 *Choosing Between Patterns* (Patterns 3 and 9 cover the bucket-based scenarios) for the canonical scenario gating. The patterns below teach bucket-level mechanics for when the scenario fits.
+> **Canonical pattern (when bucket-level access fits):** Bucket-level access works well in specific scenarios — **compliance separation** (PCI/HIPAA), **retention isolation** (different retention requirements naturally produce distinct buckets), **retention-cost allocation** (billing a cost center for the data it retains — Dynatrace: *"You can use buckets to help allocate retention costs, so that the appropriate cost center is billed for their retained telemetry data."* [Partition data (DT docs)](https://docs.dynatrace.com/latest/operate/setup/partition-data); other costs are allocated with `dt.cost.*` fields), or **hostile multi-tenancy** (strict cross-tenant isolation). For general team-scoped data access without one of those scenarios, **`dt.security_context` + record-level permissions** (covered in **ORGNZ-06**) is usually the simpler choice — it scales beyond the custom-bucket limit and is mutable without re-routing ingest. See **IAM-04: Policy Authoring and Management** § 5 *Choosing Between Patterns* (Patterns 3 and 9 cover the bucket-based scenarios) for the canonical scenario gating. The patterns below teach bucket-level mechanics for when the scenario fits.
 
 ## Prerequisites
 
@@ -231,7 +231,7 @@ Bucket-level access has limitations:
 | Dynamic team membership | Use security context mapped to tags |
 | Hiding sensitive fields | Use fieldsets (`storage:fieldsets:read`) — see ORGNZ-07 |
 
-> **Bucket limit (SaaS 1.346):** the default custom-bucket limit per environment is **250** (previously 80). SaaS 1.346 began its staged tenant rollout on 08/25/2026; a tenant still below 1.346 keeps the 80 default. The increase-on-request path is unchanged: roughly one additional bucket per 10 GB of daily ingest, with requests above 1,000 buckets reviewed by Dynatrace support. Not every page has caught up: the upgrade best-practice pages (published 08/24/2026) still state 80, while [Use Grail buckets to partition data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data) now states *"you can configure up to 250 custom buckets by default"* (re-read 10/25/2026) and the newer [How to organize your data stored in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data) (updated 09/22/2026) states *"The default limit per environment is 250 custom buckets."* (read 10/14/2026).
+> **Bucket limit (SaaS 1.346):** the default custom-bucket limit per environment is **250** (previously 80). SaaS 1.346 began its staged tenant rollout on 08/25/2026; a tenant still below 1.346 keeps the 80 default. The increase-on-request path is unchanged: roughly one additional bucket per 10 GB of daily ingest, with requests above 1,000 buckets reviewed by Dynatrace support. Not every page has caught up: the upgrade best-practice pages (published 08/24/2026) still state 80, while [Use Grail buckets to partition data (DT docs)](https://docs.dynatrace.com/latest/operate/setup/partition-data) now states *"you can configure up to 250 custom buckets by default"* (re-read 10/25/2026) and the newer [How to organize your data stored in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup) (updated 09/22/2026) states *"The default limit per environment is 250 custom buckets."* (read 10/14/2026).
 
 See **ORGNZ-06** and **ORGNZ-07** for advanced permission patterns.
 
@@ -242,8 +242,8 @@ Continue with the ORGNZ series:
 
 ## References
 
-- [Permissions in Grail](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail)
-- [IAM policy reference](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)
+- [Permissions in Grail](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail)
+- [IAM policy reference](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)
 
 ---
 

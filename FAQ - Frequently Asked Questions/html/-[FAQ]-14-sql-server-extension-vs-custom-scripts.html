@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-14: Should I Replace My Custom SQL Server Monitoring Scripts with the Dynatrace Extension?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 14 — Custom SQL Server Scripts vs. the Dynatrace Extension | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 14 — Custom SQL Server Scripts vs. the Dynatrace Extension | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS</strong> with Grail.</p>
@@ -208,7 +208,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a> — <em>&quot;Grants permission to read records from Grail buckets. Required additionally to a table permission.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a> — <em>&quot;Grants permission to read records from Grail buckets. Required additionally to a table permission.&quot;</em></sub></p>
 </blockquote>
 <p><a id="short-answer"></a></p>
 <h2>1. Short Answer</h2>
@@ -223,7 +223,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 | Keep Telegraf → Dynatrace metrics API | Queries unchanged | No topology, no Smartscape entities, no entity-aware Davis correlation (baselines still possible); second agent to operate |
 -->
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases/extensions/microsoft-sql-server-2">Microsoft SQL Server extension (DT docs)</a>, <a href="https://www.dynatrace.com/hub/detail/microsoft-sql-server-2/">SQL Server Monitoring (Dynatrace Hub)</a>, <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection-classic/metric-events">Metric events — Dynatrace Classic (DT docs)</a> — baselines for custom metrics, detailed in § 5.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/databases/extensions/microsoft-sql-server-2">Microsoft SQL Server extension (DT docs)</a>, <a href="https://www.dynatrace.com/hub/detail/microsoft-sql-server-2/">SQL Server Monitoring (Dynatrace Hub)</a>, <a href="https://docs.dynatrace.com/classic/intelligence/metric-events">Metric events — Dynatrace Classic (DT docs)</a> — baselines for custom metrics, detailed in § 5.</sub></p>
 </blockquote>
 <p><a id="two-views"></a></p>
 <h2>2. Two Views of a Database: Caller-Side vs Server-Side</h2>
@@ -261,7 +261,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </table>
 <p>Homegrown script estates exist because teams historically only had the server-side view to build on. The caller-side view (covered in the DBMON series) comes free with OneAgent instrumentation of your applications; the extension completes the picture on the server side. <strong>The two are complements, not alternatives</strong> — the migration decision is only about who produces the server-side signals: your scripts, or the extension.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases/extensions/microsoft-sql-server-2">Microsoft SQL Server extension (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases/extensions/microsoft-sql-server-local">Microsoft SQL Server local extension (DT docs)</a>. <strong>Derived:</strong> the caller-side/server-side framing is a synthesis of the extension docs and Dynatrace's span-based database monitoring model.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/databases/extensions/microsoft-sql-server-2">Microsoft SQL Server extension (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/observe/databases/extensions/microsoft-sql-server-local">Microsoft SQL Server local extension (DT docs)</a>. <strong>Derived:</strong> the caller-side/server-side framing is a synthesis of the extension docs and Dynatrace's span-based database monitoring model.</sub></p>
 </blockquote>
 <p><a id="what-it-collects"></a></p>
 <h2>3. What the Extension Collects Out of the Box</h2>
@@ -314,7 +314,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><strong>Job outcomes arrive as log streams, not metrics.</strong> That is an upgrade: the failure message text lands in Grail and is queryable with DQL, which polling <code>sysjobhistory</code> into a numeric metric never gave you.</li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases/extensions/microsoft-sql-server-2">Microsoft SQL Server extension (DT docs)</a> — feature sets, metric keys, and log-stream attributes are documented on this page; <em>&quot;are only reported for the database the extension is currently connected to&quot;</em>; <em>&quot;The extension fetches current jobs every five minutes.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/databases/extensions/microsoft-sql-server-2">Microsoft SQL Server extension (DT docs)</a> — feature sets, metric keys, and log-stream attributes are documented on this page; <em>&quot;are only reported for the database the extension is currently connected to&quot;</em>; <em>&quot;The extension fetches current jobs every five minutes.&quot;</em></sub></p>
 </blockquote>
 <p><a id="mapping"></a></p>
 <h2>4. Mapping a Typical Homegrown Monitor Set</h2>
@@ -381,7 +381,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases/extensions/microsoft-sql-server-2">Microsoft SQL Server extension (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/databases/extensions/microsoft-sql-server-2">Microsoft SQL Server extension (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="beyond-the-numbers"></a></p>
 <h2>5. What You Gain Beyond the Numbers</h2>
@@ -394,7 +394,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </ol>
 <p>In community practice, the maintenance point is the one that lands hardest with DBA teams: the scripts are rarely the problem — the person who wrote them leaving is.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases/extensions/microsoft-sql-server-2">Microsoft SQL Server extension (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/smartscape/db/mssql">Smartscape SQL Server entities — semantic dictionary (DT docs)</a> — five SQL Server node types: <code>DB_AVAILABILITY_DATABASE_MSSQL</code>, <code>DB_AVAILABILITY_GROUP_MSSQL</code>, <code>DB_AVAILABILITY_REPLICA_MSSQL</code>, <code>DB_DATABASE_MSSQL</code>, <code>DB_INSTANCE_MSSQL</code>; <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection-classic/metric-events">Metric events — Dynatrace Classic (DT docs)</a> — <em>&quot;Auto-adaptive thresholds and seasonal baselining are available only for metric selector events.&quot;</em> The page is labeled Dynatrace Classic and says <em>&quot;We encourage you to try Anomaly Detection for more advanced configuration options&quot;</em> (re-read 10/15/2026); <a href="https://docs.dynatrace.com/docs/ingest-from/extend-dynatrace/extend-metrics">Extend metrics (DT docs)</a> — custom metrics are <em>&quot;assigned to a host either automatically or by adding the dt.entity.host dimension&quot;</em>, and <em>&quot;You can also create custom alerts based on the ingested metrics.&quot;</em> <strong>Derived:</strong> the four-point value framing combines the cited sources with the DPS alerting model.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/databases/extensions/microsoft-sql-server-2">Microsoft SQL Server extension (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/smartscape/db/mssql">Smartscape SQL Server entities — semantic dictionary (DT docs)</a> — five SQL Server node types: <code>DB_AVAILABILITY_DATABASE_MSSQL</code>, <code>DB_AVAILABILITY_GROUP_MSSQL</code>, <code>DB_AVAILABILITY_REPLICA_MSSQL</code>, <code>DB_DATABASE_MSSQL</code>, <code>DB_INSTANCE_MSSQL</code>; <a href="https://docs.dynatrace.com/classic/intelligence/metric-events">Metric events — Dynatrace Classic (DT docs)</a> — <em>&quot;Auto-adaptive thresholds and seasonal baselining are available only for metric selector events.&quot;</em> The page is labeled Dynatrace Classic and says <em>&quot;We encourage you to try Anomaly Detection for more advanced configuration options&quot;</em> (re-read 10/15/2026); <a href="https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-metrics">Extend metrics (DT docs)</a> — custom metrics are <em>&quot;assigned to a host either automatically or by adding the dt.entity.host dimension&quot;</em>, and <em>&quot;You can also create custom alerts based on the ingested metrics.&quot;</em> <strong>Derived:</strong> the four-point value framing combines the cited sources with the DPS alerting model.</sub></p>
 </blockquote>
 <p><a id="gaps-and-constraints"></a></p>
 <h2>6. Honest Gaps and Constraints</h2>
@@ -403,12 +403,12 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><strong>No tempdb / version-store metrics.</strong> Nothing in any feature set covers <code>version_store_reserved_page_count</code> or the longest-running-transaction counter. If you run read-committed snapshot isolation at scale, this check matters and stays custom.</li>
 <li><strong>No filegroup dimension.</strong> File metrics are per-database and per-file. A filegroup %-of-maxsize rollup cannot be reconstructed from the documented dimensions.</li>
 <li><strong>Jobs bill as log ingest,</strong> not metrics (as do the largest-files and top-queries streams). Factor it into DPS planning — volumes are usually small (failed jobs and largest files are capped at 100 records per 5 minutes), but current jobs scale with your job count, and the <em>Locks and waits</em> <code>all_requests</code> stream emits every active request each minute — size it before enabling. It is also a different meter.</li>
-<li><strong>Always On needs deliberate config.</strong> Two monitoring configurations: Always On feature set → primary replicas only; everything else → all instances. Connecting primaries <em>and</em> secondaries with Always On enabled produces duplicate metrics — <a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases/extensions/microsoft-sql-server-2">Microsoft SQL Server extension (DT docs)</a>: <em>&quot;Don't enable the &quot;Always On&quot; feature set on both the primary and the secondary replica in the same cluster.&quot;</em></li>
+<li><strong>Always On needs deliberate config.</strong> Two monitoring configurations: Always On feature set → primary replicas only; everything else → all instances. Connecting primaries <em>and</em> secondaries with Always On enabled produces duplicate metrics — <a href="https://docs.dynatrace.com/latest/observe/databases/extensions/microsoft-sql-server-2">Microsoft SQL Server extension (DT docs)</a>: <em>&quot;Don't enable the &quot;Always On&quot; feature set on both the primary and the secondary replica in the same cluster.&quot;</em></li>
 <li><strong>Blocked-process semantics</strong> differ from typical scripts (blocked vs blocking counts) — revalidate thresholds during the parallel run.</li>
 <li><strong>The extension accepts no user-defined SQL.</strong> Custom checks don't bolt onto it; they live in a separate small extension (next section).</li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases/extensions/microsoft-sql-server-2">Microsoft SQL Server extension (DT docs)</a> — feature-set catalog, dimension lists, Always On configuration guidance, and DDU/DPS notes, incl. <em>&quot;top 100 failed jobs * 12 * avg log size&quot;</em>, <em>&quot;Number of currently enabled jobs * 12 * avg log size&quot;</em> and <em>&quot;avg Number of active requests * 60 * avg log size&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/databases/extensions/microsoft-sql-server-2">Microsoft SQL Server extension (DT docs)</a> — feature-set catalog, dimension lists, Always On configuration guidance, and DDU/DPS notes, incl. <em>&quot;top 100 failed jobs * 12 * avg log size&quot;</em>, <em>&quot;Number of currently enabled jobs * 12 * avg log size&quot;</em> and <em>&quot;avg Number of active requests * 60 * avg log size&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="custom-extension"></a></p>
 <h2>7. Closing Real Gaps with a Small Custom Extension</h2>
@@ -420,9 +420,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li>Default 10-second query timeout, and <em>&quot;Only one query can be executed at a time&quot;</em> — another reason a multi-statement script has to collapse into one SELECT.</li>
 </ul>
 <p>In community practice, the design rule worth adopting during the rewrite is <strong>emit raw values, not verdicts.</strong> A script that returns <code>1</code> when version store exceeds 30% of tempdb bakes the threshold into the collector. Emit the percentage as a gauge and put the <code>&gt; 30</code> in a Dynatrace metric event — thresholds become tunable, and Davis can baseline the raw signal.</p>
-<p>The DBMON series carries the mechanics of the server-side view; the <a href="https://docs.dynatrace.com/docs/ingest-from/extensions/develop-your-extensions/data-sources/sql/sql-reference">SQL data source reference (DT docs)</a> documents the YAML shape, scheduling (per-minute to cron), and dimension model.</p>
+<p>The DBMON series carries the mechanics of the server-side view; the <a href="https://docs.dynatrace.com/latest/ingest/extension-data-sources/sql/sql-reference">SQL data source reference (DT docs)</a> documents the YAML shape, scheduling (per-minute to cron), and dimension model.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/extensions/develop-your-extensions/data-sources/sql/sql-reference">SQL data source reference (DT docs)</a> — <em>&quot;Only one query can be executed at a time&quot;</em>, <em>&quot;Queries containing comments are rejected&quot;</em>, <em>&quot;Timeouts are specified in seconds; the default value is 10.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/extension-data-sources/sql/sql-reference">SQL data source reference (DT docs)</a> — <em>&quot;Only one query can be executed at a time&quot;</em>, <em>&quot;Queries containing comments are rejected&quot;</em>, <em>&quot;Timeouts are specified in seconds; the default value is 10.&quot;</em></sub></p>
 </blockquote>
 <p><a id="keep-telegraf"></a></p>
 <h2>8. The Keep-Telegraf Fallback</h2>
@@ -466,7 +466,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </table>
 <p>If you skip the extension entirely and bring everything in through Telegraf, you are running Dynatrace as a metrics bucket — forfeiting the topology, entity model, and entity-aware Davis correlation that differentiate it, and handicapping the platform's ability to deliver the visibility and predictability you adopted it for. The fallback earns its keep as a <strong>transition state</strong> (parallel-run during migration) or for the rare check that resists a single-SELECT rewrite — not as the destination.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases/extensions/microsoft-sql-server-2">Microsoft SQL Server extension (DT docs)</a>. <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection-classic/metric-events">Metric events — Dynatrace Classic (DT docs)</a> — auto-adaptive and seasonal baselines for metric selector events. <strong>Derived:</strong> the trade-off table combines the extension's documented entity model with the plain-custom-metric behavior of API-ingested series.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/databases/extensions/microsoft-sql-server-2">Microsoft SQL Server extension (DT docs)</a>. <a href="https://docs.dynatrace.com/classic/intelligence/metric-events">Metric events — Dynatrace Classic (DT docs)</a> — auto-adaptive and seasonal baselines for metric selector events. <strong>Derived:</strong> the trade-off table combines the extension's documented entity model with the plain-custom-metric behavior of API-ingested series.</sub></p>
 </blockquote>
 <p><a id="setup-and-cost"></a></p>
 <h2>9. Setup Essentials and Cost</h2>
@@ -480,7 +480,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </ol>
 <p>Verification once data flows — blocked processes from the Default feature set:</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases/extensions/microsoft-sql-server-2">Microsoft SQL Server extension (DT docs)</a> — Hub install, ActiveGate-group placement and failover, monitoring-user grants, and the feature-set list, <a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases/extensions/microsoft-sql-server-local">Microsoft SQL Server local extension (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/extensions/develop-your-extensions/data-sources/sql/sql-reference">SQL data source reference (DT docs)</a> — the SQL data source executes queries only. The sizing figure is published: <em>&quot;Each monitoring configuration can handle hundreds of active endpoints simultaneously on a single ActiveGate with 2vCPU and 4GiB RAM.&quot;</em>; the failed-jobs query below uses the documented <code>failed_jobs</code> fields (<em>&quot;job_name, step_name, outcome, content, duration, instance, server, sql_severity, retries_attempted, start_execution_date, stop_execution_date&quot;</em>) and <em>&quot;The extension fetches failed jobs every five minutes.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/databases/extensions/microsoft-sql-server-2">Microsoft SQL Server extension (DT docs)</a> — Hub install, ActiveGate-group placement and failover, monitoring-user grants, and the feature-set list, <a href="https://docs.dynatrace.com/latest/observe/databases/extensions/microsoft-sql-server-local">Microsoft SQL Server local extension (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/extension-data-sources/sql/sql-reference">SQL data source reference (DT docs)</a> — the SQL data source executes queries only. The sizing figure is published: <em>&quot;Each monitoring configuration can handle hundreds of active endpoints simultaneously on a single ActiveGate with 2vCPU and 4GiB RAM.&quot;</em>; the failed-jobs query below uses the documented <code>failed_jobs</code> fields (<em>&quot;job_name, step_name, outcome, content, duration, instance, server, sql_severity, retries_attempted, start_execution_date, stop_execution_date&quot;</em>) and <em>&quot;The extension fetches failed jobs every five minutes.&quot;</em></sub></p>
 </blockquote>
 <pre><code class="language-dql">// Blocked processes from the SQL Server extension (Default feature set)
 // max, not avg: an average across instances hides one blocked instance. To name the instance, add by:{&lt;instance dimension&gt;} — read it from the metric in your environment.
@@ -507,7 +507,7 @@ fetch logs, from:-24h
 <li>Reserve keep-Telegraf for transition or for checks that genuinely resist rewrite — not as the standing architecture.</li>
 </ol>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases/extensions/microsoft-sql-server-2">Microsoft SQL Server extension (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/extensions/develop-your-extensions/data-sources/sql/sql-reference">SQL data source reference (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/databases/extensions/microsoft-sql-server-2">Microsoft SQL Server extension (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/extension-data-sources/sql/sql-reference">SQL data source reference (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="objections"></a></p>
 <h2>11. Common Objections</h2>
@@ -546,7 +546,7 @@ fetch logs, from:-24h
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases/extensions/microsoft-sql-server-2">Microsoft SQL Server extension (DT docs)</a> — the remote-collection model behind the <em>no agent on the DB host</em> answer, and the covered feature sets, <a href="https://www.dynatrace.com/hub/detail/microsoft-sql-server-2/">SQL Server Monitoring (Dynatrace Hub)</a> — publisher and support route. <strong>Derived:</strong> the objection/response pairings are this entry's framing of the trade-offs; no source argues them.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/databases/extensions/microsoft-sql-server-2">Microsoft SQL Server extension (DT docs)</a> — the remote-collection model behind the <em>no agent on the DB host</em> answer, and the covered feature sets, <a href="https://www.dynatrace.com/hub/detail/microsoft-sql-server-2/">SQL Server Monitoring (Dynatrace Hub)</a> — publisher and support route. <strong>Derived:</strong> the objection/response pairings are this entry's framing of the trade-offs; no source argues them.</sub></p>
 </blockquote>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official <a href="https://docs.dynatrace.com/docs">Dynatrace documentation</a>.</em></sub></p>

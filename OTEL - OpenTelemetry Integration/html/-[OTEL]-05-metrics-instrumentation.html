@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OTEL-05: Metrics Instrumentation</h1>
 <blockquote>
-<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 5 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
+<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 5 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Creating Custom Metrics with OpenTelemetry</h2>
 <p>OpenTelemetry metrics provide quantitative measurements of your application's behavior over time. This notebook covers metric types, instrumentation patterns, and integration with Dynatrace.</p>
@@ -183,7 +183,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Grail read permissions</strong></td>
-<td>To run the DQL cells: <code>storage:metrics:read</code> (<code>timeseries</code>), <code>storage:spans:read</code> and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
+<td>To run the DQL cells: <code>storage:metrics:read</code> (<code>timeseries</code>), <code>storage:spans:read</code> and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -369,7 +369,7 @@ active_requests = meter.create_up_down_counter(
 </code></pre>
 <blockquote>
 <p><strong>Send delta temporality.</strong> The OTLP metric exporter defaults to cumulative temporality, and Dynatrace does not ingest cumulative counters or histograms. The <code>preferred_temporality</code> map above is the one Dynatrace's Python walkthrough uses. Alternatively, set the <code>OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE</code> environment variable to <code>DELTA</code>.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/about-metrics-ingest">About OTLP metrics ingest (DT docs)</a> — <em>&quot;Cumulative histograms aren't ingested (similarly to cumulative counters).&quot;</em>, <a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/walkthroughs/python-manual">Python manual instrumentation (DT docs)</a>, <a href="https://opentelemetry.io/docs/specs/otel/metrics/sdk_exporters/otlp/">OTLP metrics exporter (opentelemetry.io)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/about-metrics-ingest">About OTLP metrics ingest (DT docs)</a> — <em>&quot;Cumulative histograms aren't ingested (similarly to cumulative counters).&quot;</em>, <a href="https://docs.dynatrace.com/latest/ingest/opentelemetry/walkthroughs/python-manual">Python manual instrumentation (DT docs)</a>, <a href="https://opentelemetry.io/docs/specs/otel/metrics/sdk_exporters/otlp/">OTLP metrics exporter (opentelemetry.io)</a>.</sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Keep the semantic-convention unit.</strong> <code>http.server.request.duration</code> is defined as a <strong>Histogram in seconds (<code>s</code>)</strong>. Auto-instrumentation libraries emit it in seconds; a hand-written instrument with the same name in milliseconds puts two units under one metric key, and every average or percentile across services becomes meaningless. Use your own metric name if you need different units.</p>
@@ -525,7 +525,7 @@ request_counter.add(1, {
 <li><strong>Turn it on deliberately, and early, if you are heading to the latest Dynatrace.</strong> The ready-made <em>Check your upgrade readiness</em> dashboard lists this setting as a pre-upgrade opt-in, so that nothing built on today's dimension set changes unnoticed at upgrade time. Enable it, then check the dashboards and alerts that group or filter by OTLP dimensions, and look especially for keys whose case changed.</li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/configure-otlp-metrics">Configure OTLP metrics ingestion (DT docs)</a> — the Advanced OTLP metric dimensions quotes, <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-opentelemetry-metrics">OpenTelemetry metrics settings schema (DT docs)</a> — <em>&quot;For metrics powered by Grail, all attributes (resource, scope, and metric) are accepted by default.&quot;</em> and <em>&quot;Settings marked with (Metrics Classic) have no effect in metrics powered by Grail.&quot;</em>; the allow list is the property <em>&quot;Add the resource and scope attributes configured below as dimensions (Metrics Classic)&quot;</em>. The pre-upgrade opt-in comes from the ready-made <em>Check your upgrade readiness</em> dashboard (OpenTelemetry metrics section, read 09/29/2026), which has no public URL.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/configure-otlp-metrics">Configure OTLP metrics ingestion (DT docs)</a> — the Advanced OTLP metric dimensions quotes, <a href="https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-opentelemetry-metrics">OpenTelemetry metrics settings schema (DT docs)</a> — <em>&quot;For metrics powered by Grail, all attributes (resource, scope, and metric) are accepted by default.&quot;</em> and <em>&quot;Settings marked with (Metrics Classic) have no effect in metrics powered by Grail.&quot;</em>; the allow list is the property <em>&quot;Add the resource and scope attributes configured below as dimensions (Metrics Classic)&quot;</em>. The pre-upgrade opt-in comes from the ready-made <em>Check your upgrade readiness</em> dashboard (OpenTelemetry metrics section, read 09/29/2026), which has no public URL.</sub></p>
 </blockquote>
 <p><a id="aggregation-and-views"></a></p>
 <h2>5. Aggregation and Views</h2>
@@ -549,7 +549,7 @@ provider = MeterProvider(
 </code></pre>
 <blockquote>
 <p><strong>On Dynatrace, these buckets are stored only when two settings allow it.</strong> The instrument mapping maps an explicit-bucket histogram (delta temporality) to a Dynatrace <strong>Histogram</strong> <em>&quot;when Advanced OTLP metric dimensions is enabled&quot;</em> and to a <strong>Counter</strong> <em>&quot;when Advanced OTLP metric dimensions is not enabled&quot;</em>. Bucket ingestion is a separate opt-in: <em>&quot;By default, Dynatrace ingests the histogram's min|max|sum|count values and drops the buckets.&quot;</em> <em>&quot;To turn on bucket ingestion, use the builtin:histogram-metrics schema through the Settings API.&quot;</em> <em>&quot;The setting applies to all explicit bucket histogram metrics in your environment.&quot;</em></p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/about-metrics-ingest">about-metrics-ingest (DT docs)</a> — instrument mapping table; <a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/configure-otlp-metrics">configure-otlp-metrics (DT docs)</a> — the bucket-ingestion quotes (read 12/06/2026).</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/about-metrics-ingest">about-metrics-ingest (DT docs)</a> — instrument mapping table; <a href="https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/configure-otlp-metrics">configure-otlp-metrics (DT docs)</a> — the bucket-ingestion quotes (read 12/06/2026).</sub></p>
 </blockquote>
 <h3>Choosing Bucket Boundaries</h3>
 <p>The bucket boundaries decide what shape of latency distribution your histogram can describe. Pick them once — changing them later forces a metric reset and breaks dashboards built on the old layout.</p>
@@ -864,8 +864,8 @@ provider = MeterProvider(metric_readers=[reader])
 <li><sub><a href="https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/k8sattributesprocessor">k8sattributes processor (OpenTelemetry Collector Contrib GitHub)</a></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/ingest/opentelemetry/collector-use-cases/k8s-enrich">k8s-enrich (DT docs)</a></sub></li>
 <li><sub><a href="https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/cumulativetodeltaprocessor">Cumulative to Delta processor (OpenTelemetry Collector Contrib GitHub)</a></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/about-metrics-ingest">Ingest OTLP metrics (DT docs)</a></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/about-metrics-ingest">About OTLP metrics ingest (DT docs)</a> — <em>&quot;The Dynatrace backend exclusively works with delta values and requires the respective aggregation temporality.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/about-metrics-ingest">Ingest OTLP metrics (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/about-metrics-ingest">About OTLP metrics ingest (DT docs)</a> — <em>&quot;The Dynatrace backend exclusively works with delta values and requires the respective aggregation temporality.&quot;</em></sub></li>
 <li><sub><a href="https://github.com/open-telemetry/opentelemetry-operator/blob/main/docs/api/opentelemetrycollectors.md">OpenTelemetryCollector CRD reference (opentelemetry-operator GitHub)</a> — <em>&quot;When set, the operator will not automatically create a ServiceAccount for the collector.&quot;</em></sub></li>
 </ul>
 </blockquote>
@@ -984,9 +984,9 @@ fetch spans, from:-1h
 <ul>
 <li><a href="https://opentelemetry.io/docs/specs/otel/metrics/">OTel Metrics Specification</a></li>
 <li><a href="https://opentelemetry.io/docs/languages/python/instrumentation/">OTel Python Metrics</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/about-metrics-ingest">Dynatrace OTLP Metrics Ingest</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/configure-otlp-metrics">Configure OTLP Metrics</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/about-metrics-ingest">About OTLP metrics ingest (DT docs)</a> — instrument-to-metric-type mapping</li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/about-metrics-ingest">Dynatrace OTLP Metrics Ingest</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/configure-otlp-metrics">Configure OTLP Metrics</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/about-metrics-ingest">About OTLP metrics ingest (DT docs)</a> — instrument-to-metric-type mapping</li>
 <li><a href="https://opentelemetry.io/docs/specs/semconv/http/http-metrics/">HTTP metrics semantic conventions (opentelemetry.io)</a></li>
 </ul>
 <hr />

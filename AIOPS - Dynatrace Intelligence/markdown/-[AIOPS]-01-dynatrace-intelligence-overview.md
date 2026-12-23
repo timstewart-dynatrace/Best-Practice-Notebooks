@@ -1,6 +1,6 @@
 # AIOPS-01: Dynatrace Intelligence Overview
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 1 of 8 | **Created:** May 2026 | **Last Updated:** 12/15/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 1 of 8 | **Created:** May 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -85,7 +85,7 @@ Most surfaces compose categories. The Problems app is the clearest example — C
 
 > **Custom alerts move to Settings (SaaS 1.344).** *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings. Because Anomaly Detection is deprecated, we highly recommend that you use Settings to access your existing configurations and create new ones."* SaaS 1.344 rolls out to tenants in stages — check your tenant's version before following either path. On earlier versions the **Anomaly Detection** app is where custom alerts are created, and the *Anomaly Detection app* row above describes that path.
 
-> <sub>**Sources:** [Anomaly Detection (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app) — *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings."*, [AI Observability (DT docs)](https://docs.dynatrace.com/docs/observe/dynatrace-for-ai-observability) — *"dt-evals and the Evaluations tab in the AI Observability app are being retired."*; *"To run and analyze evaluations of your LLM applications and agents, use Arize AX"* (read 11/11/2026)</sub>
+> <sub>**Sources:** [Anomaly Detection (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app) — *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings."*, [AI Observability (DT docs)](https://docs.dynatrace.com/latest/observe/ai-observability-for-generative-ai) — *"dt-evals and the Evaluations tab in the AI Observability app are being retired."*; *"To run and analyze evaluations of your LLM applications and agents, use Arize AX"* (read 11/11/2026)</sub>
 
 <a id="foundation"></a>
 ## 3. The Data Foundation: Smartscape + Grail

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2D-06: ArrayMovingSum for Extended Timeframes</h1>
 <blockquote>
-<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 6 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
+<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 6 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Anomaly Detectors have a maximum sliding window of 60 minutes. The <code>arrayMovingSum</code> function gives a rolling sum <em>within</em> that window for an anomaly detector, and over longer windows on dashboards and reports. It does not extend a detector past 60 minutes: for an alert over a longer lookback, use a records-based custom alert (S2D-04) or Workflows (S2D-05).</p>
@@ -372,7 +372,7 @@ fetch logs, from:-24h
 <p><strong>Not tested on a live custom alert.</strong> These settings are derived from the two quoted pages and the measurements, not from a configured detector. Confirm them on a non-production custom alert before relying on them. A 60-minute sliding window is also the most a detector can evaluate, so this recipe cannot cover a longer lookback; for that, use a records-based custom alert (S2D-04) or Workflows (S2D-05).</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-configuration">Anomaly detection configuration (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app/anomaly-detection-dql-best-practice">Anomaly Detection DQL writing guide (DT docs)</a>. <strong>Derived:</strong> the 60-minute sliding window combines the sliding-window definition and the data-retrieval sentence with the measured partial sums.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/intelligence/anomaly-detection-configuration">Anomaly detection configuration (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/best-practices/intelligence/anomaly-detection-dql-best-practice">Anomaly Detection DQL writing guide (DT docs)</a>. <strong>Derived:</strong> the 60-minute sliding window combines the sliding-window definition and the data-retrieval sentence with the measured partial sums.</sub></p>
 </blockquote>
 <p><a id="dashboardreport-example-longer-timeframes"></a></p>
 <h2>Dashboard/Report Example (Longer Timeframes)</h2>
@@ -500,8 +500,8 @@ fetch logs, from:-24h
 <h2>References</h2>
 <ul>
 <li><a href="https://docs.dynatrace.com/docs/shortlink/array-functions#array-moving-sum">ArrayMovingSum Documentation</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/functions/array-functions">Array functions (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection">anomaly-detection (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language/functions/array-functions">Array functions (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/intelligence/anomaly-detection-overview">anomaly-detection (DT docs)</a></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

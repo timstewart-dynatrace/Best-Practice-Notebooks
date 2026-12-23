@@ -1,6 +1,6 @@
 # WFLOW-09: Security, Governance & Monitoring
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 9 of 10 | **Created:** January 2026 | **Last Updated:** 12/19/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 9 of 10 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Production Best Practices
 This last core notebook covers workflow security, governance, observability, and operational best practices for running workflows in production.
@@ -148,7 +148,7 @@ input:
 2. Test workflow execution
 3. Revoke the old token at its source
 
-> <sub>**Sources:** [Run JavaScript action (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/run-javascript-workflow-action) — `credentialVaultClient` and the required credential settings. [HTTP request action (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/http-request-workflow-action), [Jinja expressions for Workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/reference).</sub>
+> <sub>**Sources:** [Run JavaScript action (DT docs)](https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action) — `credentialVaultClient` and the required credential settings. [HTTP request action (DT docs)](https://docs.dynatrace.com/latest/operate/default-workflow-actions/http-request-workflow-action), [Jinja expressions for Workflows (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-reference).</sub>
 
 <a id="setting-up-third-party-connections"></a>
 ## 3. Setting Up Third-Party Connections
@@ -169,7 +169,7 @@ The Dynatrace Slack action authenticates as a Slack app (bot token), not as a us
 3. **Install to workspace** — the same page. Slack issues a **Bot User OAuth Token** (the workspace-scoped token a workflow uses). Bot tokens conventionally begin with `xoxb-`; verify the prefix on issue and store the literal value, not the prefix family.
 4. **Create the Dynatrace Connection** — **Settings → Connections → Slack → Connection**, give it a descriptive name (e.g. `slack-prod-alerts`) and paste the token into **Bot token**.
 
-> <sub>**Sources:** [Slack Connector actions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/slack/automation-workflows-slack-actions) — *"channels:read Looking up public channels by name for the channel selection. Required"*; [Set up Slack Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/slack/automation-workflows-slack-setup) — *"Return to Dynatrace, go to Settings , and select Connections > Slack ."*</sub>
+> <sub>**Sources:** [Slack Connector actions (DT docs)](https://docs.dynatrace.com/latest/operate/slack/automation-workflows-slack-actions) — *"channels:read Looking up public channels by name for the channel selection. Required"*; [Set up Slack Connector (DT docs)](https://docs.dynatrace.com/latest/operate/slack/automation-workflows-slack-setup) — *"Return to Dynatrace, go to Settings , and select Connections > Slack ."*</sub>
 
 > <sub>**Slack docs:** [chat.write scope (docs.slack.dev)](https://docs.slack.dev/reference/scopes/chat.write/) — *"Send messages as your Slack app"*; [chat.write.public scope (docs.slack.dev)](https://docs.slack.dev/reference/scopes/chat.write.public/) — allows posting to channels the app isn't a member of, requires `chat:write` too.</sub>
 
@@ -212,7 +212,7 @@ Grant these through a narrow custom role and *avoid `admin`*. The setup page add
 
 **Dynatrace side.** Create the connection under **Settings → Connections → ServiceNow**, on the **Tables API** tab (one per ServiceNow environment), and grant `app-settings:objects:read` in **Workflows → Settings → Authorization settings**.
 
-> <sub>**Sources:** [Set up ServiceNow Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/service-now/set-up-servicenow-connector) — *"Go to Settings > Connections > ServiceNow. Select the Tables API tab."*, *"Either use basic authentication or OAuth client credentials. For Basic Authentication, provide your username and password."*, *"Enter the OAuth Client ID."*, *"Enter the OAuth Client Secret."* and *"Search, create, and update incidents (table incident)"*.</sub>
+> <sub>**Sources:** [Set up ServiceNow Connector (DT docs)](https://docs.dynatrace.com/latest/operate/service-now/set-up-servicenow-connector) — *"Go to Settings > Connections > ServiceNow. Select the Tables API tab."*, *"Either use basic authentication or OAuth client credentials. For Basic Authentication, provide your username and password."*, *"Enter the OAuth Client ID."*, *"Enter the OAuth Client Secret."* and *"Search, create, and update incidents (table incident)"*.</sub>
 
 ### 3.4 Rotation Patterns Without Breaking In-Flight Workflows
 
@@ -375,7 +375,7 @@ workflow:
   actor: <service-user-id>     # service user, not a person
 ```
 
-> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — *"automation : workflows:write Grants permission to write workflows conditions: automation:workflow-type - A string that identifies a workflow type either SIMPLE or STANDARD operators: IN , ="*; [Workflow security (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/security) — *"automation:workflows:write Write workflows. It includes creating, updating, and deleting a workflow."*, *"We highly recommend using service users as actors for all workflows that are worked on collaboratively and serve a production grade use case."*, *"A user who updates a workflow is set as the actor automatically."* and *"Right after a workflow is created, only the owner can view, manage, and execute the workflow."*; [PagerDuty Connector setup (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/pagerduty/pagerduty-workflows-setup) — *"ALLOW settings:objects:read, settings:objects:write, settings:schemas:read WHERE settings:schemaId = "app:dynatrace.pagerduty:connection""*; [client-automation SDK reference (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-automation/) — workflow fields `actor`, `owner`, `ownerType`, `isPrivate`.</sub>
+> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — *"automation : workflows:write Grants permission to write workflows conditions: automation:workflow-type - A string that identifies a workflow type either SIMPLE or STANDARD operators: IN , ="*; [Workflow security (DT docs)](https://docs.dynatrace.com/latest/operate/security) — *"automation:workflows:write Write workflows. It includes creating, updating, and deleting a workflow."*, *"We highly recommend using service users as actors for all workflows that are worked on collaboratively and serve a production grade use case."*, *"A user who updates a workflow is set as the actor automatically."* and *"Right after a workflow is created, only the owner can view, manage, and execute the workflow."*; [PagerDuty Connector setup (DT docs)](https://docs.dynatrace.com/latest/operate/pagerduty/pagerduty-workflows-setup) — *"ALLOW settings:objects:read, settings:objects:write, settings:schemas:read WHERE settings:schemaId = "app:dynatrace.pagerduty:connection""*; [client-automation SDK reference (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-automation/) — workflow fields `actor`, `owner`, `ownerType`, `isPrivate`.</sub>
 
 <a id="workflow-observability"></a>
 ## 5. Workflow Observability
@@ -549,7 +549,7 @@ Workflow executions are recorded in `dt.system.events` with `event.kind == "WORK
 
 `dt.automation_engine.workflow_execution.id` is the **correlation key** that joins task and action records to their parent workflow run. (The `automation.workflow.execution` / `automation.task.execution` event types named in earlier revisions do not exist.)
 
-> <sub>**Sources:** [Workflows umbrella (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows), [Workflow reference (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/reference), [Dynatrace Query Language reference (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language).</sub>
+> <sub>**Sources:** [Workflows umbrella (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-overview), [Workflow reference (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-reference), [Dynatrace Query Language reference (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language).</sub>
 
 ### 5.2 Failed executions with task-level detail
 
@@ -781,7 +781,7 @@ tasks:
 
 The workflow's actor needs the `storage:*` permissions from the Prerequisites, or the check query reads nothing.
 
-> <sub>**Sources:** [Jinja expressions for Workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/reference) — *"connection() Get a single connection by schema ID and connection name."*; [Slack Connector actions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/slack/automation-workflows-slack-actions) — *"Connection Connection ID. Required"*; [threat-detection-notification-sender.yaml (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/security/threat%20detection/threat-detection-notification-sender.yaml) — task shape with `conditions: states / custom / else`.</sub>
+> <sub>**Sources:** [Jinja expressions for Workflows (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-reference) — *"connection() Get a single connection by schema ID and connection name."*; [Slack Connector actions (DT docs)](https://docs.dynatrace.com/latest/operate/slack/automation-workflows-slack-actions) — *"Connection Connection ID. Required"*; [threat-detection-notification-sender.yaml (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/security/threat%20detection/threat-detection-notification-sender.yaml) — task shape with `conditions: states / custom / else`.</sub>
 
 <a id="change-management"></a>
 ## 7. Change Management
@@ -796,7 +796,7 @@ curl -X GET "https://<env>/platform/automation/v1/workflows/<id>/export" \
   -o workflow-export.json
 ```
 
-The platform token needs the `automation:workflows:read` scope. Platform tokens are sent as `Bearer`, not `Api-Token` ([Platform tokens (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens)).
+The platform token needs the `automation:workflows:read` scope. Platform tokens are sent as `Bearer`, not `Api-Token` ([Platform tokens (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens)).
 
 ### Workflow Naming Convention
 
@@ -832,7 +832,7 @@ Deleting a workflow moves it to the trash rather than removing it. A trashed wor
 
 The workflow's ID stays reserved while it is in the trash: *"If you create a workflow with the same ID as a trashed workflow, Dynatrace rejects it."* Automation that recreates workflows under fixed IDs needs the trashed copy restored or permanently deleted first.
 
-> <sub>**Sources:** [Delete and restore workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/manage-workflows/workflows-delete) — *"Trashed workflows are kept for 30 days."*, *"You cannot reuse the ID of a workflow that is in the trash."*</sub>
+> <sub>**Sources:** [Delete and restore workflows (DT docs)](https://docs.dynatrace.com/latest/operate/manage-workflows/workflows-delete) — *"Trashed workflows are kept for 30 days."*, *"You cannot reuse the ID of a workflow that is in the trash."*</sub>
 
 <a id="operational-runbook"></a>
 ## 8. Operational Runbook
@@ -876,7 +876,7 @@ Level 4: Contact Dynatrace support
 
 Concurrency and tasks-per-workflow caps are not published; see WFLOW-01 § 5. An earlier revision listed 100 concurrent executions, 15 minutes and 50 tasks with no source.
 
-> <sub>**Sources:** [Build workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build) — *"The default timeout is 60 minutes, up to seven days."* [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — *"Execution rate: 1,000 event-triggered executions per hour, per workflow."* and *"Environment limits are 10,000 workflows per customer environment and 100 per trial environment."* [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger) — the 1,000-character filter limit.</sub>
+> <sub>**Sources:** [Build workflows (DT docs)](https://docs.dynatrace.com/latest/operate/build) — *"The default timeout is 60 minutes, up to seven days."* [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — *"Execution rate: 1,000 event-triggered executions per hour, per workflow."* and *"Environment limits are 10,000 workflows per customer environment and 100 per trial environment."* [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger) — the 1,000-character filter limit.</sub>
 
 <a id="series-summary"></a>
 ## 9. Series Summary
@@ -935,11 +935,11 @@ You've completed the core WFLOW series — WFLOW-99 consolidates its best practi
 
 ## References
 
-- [Workflows umbrella (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows)
-- [Workflow actions umbrella (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions)
-- [Workflow reference / Jinja expressions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/reference)
-- [Identity and Access Management umbrella (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management)
-- [Manage user permissions / boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies)
+- [Workflows umbrella (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-overview)
+- [Workflow actions umbrella (DT docs)](https://docs.dynatrace.com/latest/operate/default-workflow-actions)
+- [Workflow reference / Jinja expressions (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-reference)
+- [Identity and Access Management umbrella (DT docs)](https://docs.dynatrace.com/latest/administer/iam-overview)
+- [Manage user permissions / boundaries (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies)
 - [Dynatrace Developer Portal (Dynatrace)](https://developer.dynatrace.com/develop/)
 - [Slack chat.write scope (docs.slack.dev)](https://docs.slack.dev/reference/scopes/chat.write/)
 - [Slack chat.write.public scope (docs.slack.dev)](https://docs.slack.dev/reference/scopes/chat.write.public/)

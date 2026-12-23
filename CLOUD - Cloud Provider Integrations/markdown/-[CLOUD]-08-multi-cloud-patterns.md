@@ -84,7 +84,7 @@ Some entities are provider-specific and require separate queries:
 | `dt.entity.aws_lambda_function` | `dt.entity.azure_web_app` | `dt.entity.cloud:gcp:cloud_function` (Cloud Run: `dt.entity.cloud:gcp:cloud_run_revision`) |
 | `dt.entity.relational_database_service` | `dt.entity.azure_sql_database` | `dt.entity.cloud:gcp:cloudsql_database` |
 
-> <sub>**Sources:** [AWS integration (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services), [Azure integration (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services), [Google Cloud integration (DT docs)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform) — the provider-specific entity coverage behind both tables. Every entity type in this section was confirmed present in `dt.semantic_dictionary.models` on 08/27/2026 (the two GCP compute/database types re-checked 09/24/2026; `dt.entity.cloud:gcp:cloud_function` and `…:cloud_run_revision` read 11/27/2026). `dt.entity.cloud_application` is not a GCP serverless type: its dictionary description reads *"Kubernetes workloads (e.g., Deployments, Statefulsets, Daemonsets, Jobs, Cronjobs, ...) are modeled as cloud applications."* ([Azure, Bosh, Browser and more — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/dt-entities/azure-storage); re-read in `dt.semantic_dictionary.models` 12/11/2026.) **Dictionary:** note the grain distinction — `dt.entity.kubernetes_node` (worker nodes, 30 on the validation tenant) is **not** interchangeable with `dt.entity.cloud_application_instance` (pods, 2,611 over the same window); substituting one for the other over-counts by roughly 87×.</sub>
+> <sub>**Sources:** [AWS integration (DT docs)](https://docs.dynatrace.com/latest/ingest/amazon-web-services), [Azure integration (DT docs)](https://docs.dynatrace.com/latest/ingest/microsoft-azure-services), [Google Cloud integration (DT docs)](https://docs.dynatrace.com/latest/ingest/google-cloud-platform) — the provider-specific entity coverage behind both tables. Every entity type in this section was confirmed present in `dt.semantic_dictionary.models` on 08/27/2026 (the two GCP compute/database types re-checked 09/24/2026; `dt.entity.cloud:gcp:cloud_function` and `…:cloud_run_revision` read 11/27/2026). `dt.entity.cloud_application` is not a GCP serverless type: its dictionary description reads *"Kubernetes workloads (e.g., Deployments, Statefulsets, Daemonsets, Jobs, Cronjobs, ...) are modeled as cloud applications."* ([Azure, Bosh, Browser and more — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/dt-entities/azure-storage); re-read in `dt.semantic_dictionary.models` 12/11/2026.) **Dictionary:** note the grain distinction — `dt.entity.kubernetes_node` (worker nodes, 30 on the validation tenant) is **not** interchangeable with `dt.entity.cloud_application_instance` (pods, 2,611 over the same window); substituting one for the other over-counts by roughly 87×.</sub>
 
 <a id="cross-cloud-queries"></a>
 
@@ -195,7 +195,7 @@ Cloud providers use different region naming:
 
 Use a normalized `region` tag in Dynatrace to enable cross-cloud region-based queries.
 
-> <sub>**Sources:** [Tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags) — the tagging model these conventions target, [Central enrichment rules (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-central-enrichment) — normalizing provider tags into common dimensions centrally, which is the mechanism that makes a cross-cloud schema enforceable. **Derived:** the specific tag keys and the region-normalization map are this entry's convention, not a Dynatrace or cloud-provider standard — adopt or replace them wholesale, but do it once.</sub>
+> <sub>**Sources:** [Tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags) — the tagging model these conventions target, [Central enrichment rules (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-central-enrichment) — normalizing provider tags into common dimensions centrally, which is the mechanism that makes a cross-cloud schema enforceable. **Derived:** the specific tag keys and the region-normalization map are this entry's convention, not a Dynatrace or cloud-provider standard — adopt or replace them wholesale, but do it once.</sub>
 
 <a id="health-dashboards"></a>
 
@@ -277,7 +277,7 @@ fetch spans, from:-1h
 
 From SaaS 1.352 (staged rollout from 12/01/2026; verify it has reached your tenant), *"Cost & Carbon Optimization now supports ingesting and exploring AWS and Azure costs. Its Cost Explorer feature lets you report on cloud billing costs."* Independently of that, you can use monitoring data to inform cost decisions.
 
-> <sub>**Sources:** [What's new in Dynatrace SaaS 1.352 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-352) — *"Cost & Carbon Optimization now supports ingesting and exploring AWS and Azure costs."*</sub>
+> <sub>**Sources:** [What's new in Dynatrace SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352) — *"Cost & Carbon Optimization now supports ingesting and exploring AWS and Azure costs."*</sub>
 
 ### Resource Utilization Comparison
 
@@ -322,7 +322,7 @@ timeseries nsCpu = sum(dt.kubernetes.container.cpu_usage, rollup: avg), from:-24
 | **Security posture** | Runtime vulnerability analysis across all monitored hosts |
 | **Change tracking** | detected events for configuration changes across providers |
 
-> <sub>**Sources:** [Segment visibility (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-visibility) — *"Regardless of configured visibility, any segment can be accessed with storage:filter-segments:read permission."*, [Cost allocation (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-cost-allocation) — *"These attributes enable precise attribution of Dynatrace consumption (DPS) to organizational units, applications, or cost centers."*</sub>
+> <sub>**Sources:** [Segment visibility (DT docs)](https://docs.dynatrace.com/latest/administer/segments/concepts/segments-concepts-visibility) — *"Regardless of configured visibility, any segment can be accessed with storage:filter-segments:read permission."*, [Cost allocation (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-cost-allocation) — *"These attributes enable precise attribution of Dynatrace consumption (DPS) to organizational units, applications, or cost centers."*</sub>
 
 ### Tagging Compliance Check
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ADOPT-02: Platform Health Assessment</h1>
 <blockquote>
-<p><strong>Series:</strong> ADOPT — Observability Adoption &amp; Maturity | <strong>Notebook:</strong> 2 of 6 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
+<p><strong>Series:</strong> ADOPT — Observability Adoption &amp; Maturity | <strong>Notebook:</strong> 2 of 6 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>A healthy observability platform is the foundation for everything else — alerting, troubleshooting, capacity planning, and automation all depend on complete and accurate data. This notebook provides a structured approach to assessing Dynatrace platform health: OneAgent deployment coverage, data ingestion rates, entity monitoring completeness, ActiveGate status, and license consumption. The result is a platform health scorecard you can review regularly.</p>
@@ -212,7 +212,7 @@ fetch dt.entity.host, from:-24h
 <p>Dynatrace supports multiple monitoring modes. Full-Stack provides the deepest visibility; Infrastructure and Foundation &amp; Discovery collect progressively less.</p>
 <p><strong>Read the mode from billing, not from the host entity.</strong> The classic <code>monitoringMode</code> property on <code>dt.entity.host</code> is not populated for every host. On the validation tenant (10/01/2026), 29 of the 36 hosts billed as Full-Stack in the last 24 hours had <code>monitoringMode</code> empty, so a <code>by:{monitoringMode}</code> breakdown put four in five Full-Stack hosts in a null bucket. On DPS, each monitored host emits billing usage events that name the capability it was charged under — that is the mode that counts.</p>
 <blockquote>
-<p><strong>SaaS 1.347 — staged tenant rollout from 09/16/2026:</strong> billing usage events are moving their host ID from <code>dt.entity.host</code> to <code>dt.smartscape.host</code>. Verbatim: <em>&quot;If you use custom DQL queries that reference entity ID attributes in billing usage events, review and update them to the new Smartscape attribute names.&quot;</em> The query below reads <code>coalesce(toString(dt.smartscape.host), dt.entity.host)</code>, so it returns the same hosts before and after the change reaches your tenant (on the validation tenant both fields were written, with identical values, on 10/05/2026). <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-347">What's new in SaaS 1.347 (DT docs)</a>.</p>
+<p><strong>SaaS 1.347 — staged tenant rollout from 09/16/2026:</strong> billing usage events are moving their host ID from <code>dt.entity.host</code> to <code>dt.smartscape.host</code>. Verbatim: <em>&quot;If you use custom DQL queries that reference entity ID attributes in billing usage events, review and update them to the new Smartscape attribute names.&quot;</em> The query below reads <code>coalesce(toString(dt.smartscape.host), dt.entity.host)</code>, so it returns the same hosts before and after the change reaches your tenant (on the validation tenant both fields were written, with identical values, on 10/05/2026). <a href="https://docs.dynatrace.com/latest/news/saas/sprint-347">What's new in SaaS 1.347 (DT docs)</a>.</p>
 </blockquote>
 <pre><code class="language-dql">// Hosts by the capability they were billed under (DPS), last 24 hours.
 // A host can appear in more than one row — on the validation tenant 19 of 39 hosts did,
@@ -480,10 +480,10 @@ fetch dt.system.events, from:now()@d - 7d, to:now()@d
 </ul>
 <h2>References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/license/capabilities/app-infra-observability/full-stack-monitoring">Full-Stack Monitoring (DT docs)</a> — <em>&quot;Dynatrace uses GiB-hours (referred to as &quot;memory-gibibyte-hours&quot; in your rate card) as the unit of measure&quot;</em></li>
-<li><a href="https://docs.dynatrace.com/docs/license/capabilities/app-infra-observability/infrastructure-monitoring">Infrastructure Monitoring (DT docs)</a> — <em>&quot;Infrastructure Monitoring consumption is measured in host hours&quot;</em></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/license/app-infra-observability/full-stack-monitoring">Full-Stack Monitoring (DT docs)</a> — <em>&quot;Dynatrace uses GiB-hours (referred to as &quot;memory-gibibyte-hours&quot; in your rate card) as the unit of measure&quot;</em></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/license/app-infra-observability/infrastructure-monitoring">Infrastructure Monitoring (DT docs)</a> — <em>&quot;Infrastructure Monitoring consumption is measured in host hours&quot;</em></li>
 <li><a href="https://www.dynatrace.com/company/trust-center/support-policy/">Support policy (Dynatrace)</a> — OneAgent and ActiveGate releases: 9 months Standard Support, 12 months Enterprise Support, from the release date</li>
-<li><a href="https://docs.dynatrace.com/docs/whats-new/activegate/sprint-343">ActiveGate 1.343 release notes (DT docs)</a> — <em>&quot;These are replaced by the ACTIVEGATE Smartscape node.&quot;</em></li>
+<li><a href="https://docs.dynatrace.com/latest/news/activegate/sprint-343">ActiveGate 1.343 release notes (DT docs)</a> — <em>&quot;These are replaced by the ACTIVEGATE Smartscape node.&quot;</em></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

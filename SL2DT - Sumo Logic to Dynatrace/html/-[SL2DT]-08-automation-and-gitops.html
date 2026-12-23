@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-08: Automation &amp; GitOps</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 8 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 8 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> automate the promotion path for dashboards, monitors, workflows, IAM, OpenPipeline, and bucket configs. Migration is only sustainable if post-cutover changes go through the same CI/CD discipline — not via UI clickops that drift out of source control.</p>
@@ -402,7 +402,7 @@ monaco deploy monaco/manifest.yaml --group production
 </code></pre>
 <p>The template references <code>{{ .name }}</code> and <code>{{ .prod_bucket }}</code>. Values that differ per environment are set with overrides — see <strong>AUTOM-03</strong> for the full configuration format.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/reference/commands-saas">Monaco commands (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/monaco-manage-resources">Manage resources with Monaco (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/monaco/monaco-reference/commands-saas">Monaco commands (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/operate/monaco/configuration/monaco-manage-resources">Manage resources with Monaco (DT docs)</a>.</sub></p>
 </blockquote>
 <h3>Migration Use Case — Bulk Dashboard Import</h3>
 <p>If you have 2,000 translated dashboards, iterating via Terraform's <code>dynatrace_document</code> is slow (one API call per resource, sequential apply). Monaco batches and deploys in parallel, which in community practice is noticeably faster for bulk work. Time a sample batch in your own pipeline.</p>
@@ -515,13 +515,13 @@ jobs:
 <li><sub><a href="https://developer.hashicorp.com/terraform/language/values/variables">Input variables (HashiCorp)</a> — <em>&quot;You can set environment variables using the TF_VAR_ prefix to a variable name&quot;</em></sub></li>
 <li><sub><a href="https://developer.hashicorp.com/terraform/language/backend/s3">S3 backend (HashiCorp)</a> — <em>&quot;This can also be sourced from the AWS_ACCESS_KEY_ID environment variable&quot;</em></sub></li>
 <li><sub><a href="https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.31.0/pkg/manifest/loader/manifest_loader.go">manifest_loader.go, Monaco v2.31.0 (Dynatrace GitHub)</a> — <em>&quot;environment variable %q could not be found&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/reference/commands-saas">Monaco commands (DT docs)</a> — <em>&quot;If neither --group nor --environment is present, all environments are used.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/operate/monaco/monaco-reference/commands-saas">Monaco commands (DT docs)</a> — <em>&quot;If neither --group nor --environment is present, all environments are used.&quot;</em></sub></li>
 <li><sub><a href="https://docs.github.com/en/actions/reference/workflows-and-actions/contexts">Contexts reference (GitHub Docs)</a></sub></li>
 </ul>
 </blockquote>
 <p><strong>Workload identity federation (SaaS 1.348 (rollout start 10/12/2026, staged tenant rollout)).</strong> A CI job or other workload that already has its own identity — a GitHub Actions job, an Azure VM with a managed identity, a Kubernetes pod with a projected service account token — can call the Dynatrace API with a short-lived token from its own identity provider, which Dynatrace maps to a service user through a trust policy. That removes the stored Dynatrace secret altogether. The feature page carries a <em>Preview</em> label and says <em>&quot;Workload identity federation is a preview feature.&quot;</em> The preview page adds that <em>&quot;All preview slots are currently taken, and the preview isn't accepting new participants.&quot;</em> Check that 1.348 has reached your tenant and that your account is already enrolled in the preview; until then, the CI secret stores above remain the working path.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">What's new in Dynatrace SaaS 1.348 (DT docs)</a> — <em>&quot;so no Dynatrace client secret or platform token is ever stored alongside your workload, baked into an image, or saved in a CI secret.&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/workload-identity-federation">Workload identity federation (DT docs)</a> — <em>&quot;Workload identity federation is a preview feature.&quot;</em>; <a href="https://docs.dynatrace.com/latest/news/preview-releases/workload-identity-federation">Workload identity federation preview (DT docs)</a> — <em>&quot;All preview slots are currently taken, and the preview isn't accepting new participants.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-348">What's new in Dynatrace SaaS 1.348 (DT docs)</a> — <em>&quot;so no Dynatrace client secret or platform token is ever stored alongside your workload, baked into an image, or saved in a CI secret.&quot;</em>; <a href="https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/workload-identity-federation">Workload identity federation (DT docs)</a> — <em>&quot;Workload identity federation is a preview feature.&quot;</em>; <a href="https://docs.dynatrace.com/latest/news/preview-releases/workload-identity-federation">Workload identity federation preview (DT docs)</a> — <em>&quot;All preview slots are currently taken, and the preview isn't accepting new participants.&quot;</em></sub></p>
 </blockquote>
 <p><a id="import-pipeline"></a></p>
 <h2>6. Automating the Sumo Extract → DT Import Flow</h2>
@@ -689,7 +689,7 @@ def preflight():
 </table>
 <p><code>dt0s01.</code> is not an OAuth token: it is the account SCIM token — <em>&quot;This is an API token. It's used as an authorization method: a valid token allows the user to make changes within the Dynatrace account through SCIM.&quot;</em> The OAuth prefix is <code>dt0s02</code>: <em>&quot;OAuth2 Clients created by users through Account Management to be used with Dynatrace Apps and Account Management API.&quot;</em></p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/reference/api-basics/api-authentication">Dynatrace API authentication (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/document-api/document-structure-dashboards">Dashboard document structure (DT docs)</a> — <em>&quot;Schema version. Use 21 for new dashboards.&quot;</em>, <em>&quot;A markdown tile displays static text content formatted with Markdown.&quot;</em>, <em>&quot;A data tile runs a DQL query and displays the results as a visualization.&quot;</em>, <em>&quot;Supported values are <code>data</code>, <code>code</code>, <code>markdown</code>, and <code>slo</code>.&quot;</em>, <a href="https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-document-v1/documents-post">Create a document (DT docs)</a> — <em>&quot;The document's <code>name</code> and <code>type</code> must be provided.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/reference/api-basics/api-authentication">Dynatrace API authentication (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/document-api/document-structure-dashboards">Dashboard document structure (DT docs)</a> — <em>&quot;Schema version. Use 21 for new dashboards.&quot;</em>, <em>&quot;A markdown tile displays static text content formatted with Markdown.&quot;</em>, <em>&quot;A data tile runs a DQL query and displays the results as a visualization.&quot;</em>, <em>&quot;Supported values are <code>data</code>, <code>code</code>, <code>markdown</code>, and <code>slo</code>.&quot;</em>, <a href="https://docs.dynatrace.com/latest/reference/platform-document-v1/document-post">Create a document (DT docs)</a> — <em>&quot;The document's <code>name</code> and <code>type</code> must be provided.&quot;</em></sub></p>
 </blockquote>
 <p>Wrong scheme → <code>401 Unsupported authorization scheme</code>, even with every scope.</p>
 <h3>What the Local Gate Does and Does Not Cover</h3>
@@ -701,7 +701,7 @@ def preflight():
 </ul>
 <p>So keep the ladder: local preflight on every document → open a <strong>sample</strong> in the Dashboards app on a non-production tenant → then bulk-apply. The sample is what closes the gap, and on a bulk run it is the only thing that catches a systematic translator defect before it multiplies across the whole wave.</p>
 <blockquote>
-<p><strong>SaaS 1.346: a dashboard that fails validation will no longer load.</strong> Staged tenant rollout from 08/25/2026 (<a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-346">What's new in Dynatrace SaaS 1.346 (DT docs)</a>) — verify whether it has reached your tenant. Before 1.346 a failing dashboard still loaded and surfaced validation warnings; after, it does not load at all, and Dynatrace names <strong>API- and AI-authored</strong> dashboards as the most affected population — which is exactly what this pipeline emits. This raises the stakes on a bulk loop specifically: a translator defect that used to ship N dashboards with a warning banner now ships N dashboards that do not open. Treat the warning state as a grace period, not a supported state. Full gate: <strong>DASH-07 §5</strong>.</p>
+<p><strong>SaaS 1.346: a dashboard that fails validation will no longer load.</strong> Staged tenant rollout from 08/25/2026 (<a href="https://docs.dynatrace.com/latest/news/saas/sprint-346">What's new in Dynatrace SaaS 1.346 (DT docs)</a>) — verify whether it has reached your tenant. Before 1.346 a failing dashboard still loaded and surfaced validation warnings; after, it does not load at all, and Dynatrace names <strong>API- and AI-authored</strong> dashboards as the most affected population — which is exactly what this pipeline emits. This raises the stakes on a bulk loop specifically: a translator defect that used to ship N dashboards with a warning banner now ships N dashboards that do not open. Treat the warning state as a grace period, not a supported state. Full gate: <strong>DASH-07 §5</strong>.</p>
 </blockquote>
 <p>Keep the dry-run default. <code>--apply</code> should be an explicit, deliberate act on a wave that has already passed preflight and had a sample opened.</p>
 <p><a id="cloud-integration"></a></p>
@@ -726,7 +726,7 @@ def preflight():
 <h3>CloudFormation / AWS</h3>
 <p>Use the Dynatrace AWS Clouds app (native integration) rather than custom lambdas. Per the AWS ingest overview, the new AWS Cloud Platform Monitoring is <em>&quot;fully managed by Dynatrace SaaS—no need to deploy ActiveGate compute resources for metric polling within your AWS environment.&quot;</em></p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services">Amazon Web Services (DT docs)</a> — <em>&quot;The new AWS Cloud Platform Monitoring is fully managed by Dynatrace SaaS—no need to deploy ActiveGate compute resources for metric polling within your AWS environment.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/amazon-web-services">Amazon Web Services (DT docs)</a> — <em>&quot;The new AWS Cloud Platform Monitoring is fully managed by Dynatrace SaaS—no need to deploy ActiveGate compute resources for metric polling within your AWS environment.&quot;</em></sub></p>
 </blockquote>
 <p>Terraform for AWS role creation. Per the AWS connection guide, the monitoring role trusts the Dynatrace account <code>314146291599</code>, and its external ID is the <code>objectId</code> of the AWS connection you created in Dynatrace:</p>
 <pre><code class="language-hcl">resource &quot;aws_iam_role&quot; &quot;dynatrace_monitoring&quot; {
@@ -743,7 +743,7 @@ def preflight():
 }
 </code></pre>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/create-your-first-connection/via-api">Create an AWS connection via API (DT docs)</a> — <em>&quot;In the Account ID (the originating account, which is the Dynatrace account), set the ID to: 314146291599.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/amazon-web-services/create-your-first-connection/via-api">Create an AWS connection via API (DT docs)</a> — <em>&quot;In the Account ID (the originating account, which is the Dynatrace account), set the ID to: 314146291599.&quot;</em></sub></p>
 </blockquote>
 <h3>Azure / GCP</h3>
 <p>Native cloud integrations via Dynatrace tenant UI or API. Avoid custom exporters unless absolutely needed.</p>
@@ -867,9 +867,9 @@ jobs:
 <h2>10. References</h2>
 <h3>Dynatrace automation and configuration-as-code</h3>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code">Configuration as code (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/terraform">Terraform configuration (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco">Monaco configuration (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/configuration-as-code-overview">Configuration as code (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/terraform-overview">Terraform configuration (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/monaco">Monaco configuration (DT docs)</a></li>
 <li><a href="https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs">Dynatrace Terraform provider (Terraform Registry)</a></li>
 <li><a href="https://github.com/Dynatrace/dynatrace-configuration-as-code">Monaco (Dynatrace GitHub)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/shortlink/api-authentication">API authentication (DT docs)</a></li>

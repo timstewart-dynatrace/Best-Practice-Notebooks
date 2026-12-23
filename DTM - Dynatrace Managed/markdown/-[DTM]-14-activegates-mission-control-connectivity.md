@@ -1,6 +1,6 @@
 # DTM-14: Cluster ActiveGates and Mission Control Connectivity
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 14 — Cluster ActiveGates and Mission Control Connectivity | **Created:** September 2026 | **Last Updated:** 12/14/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 14 — Cluster ActiveGates and Mission Control Connectivity | **Created:** September 2026 | **Last Updated:** 12/22/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -55,7 +55,7 @@ A Managed cluster can be healthy inside and still be failing, if data can't get 
 - **The Mission Control link is outbound only**, over 443. When it drops, monitoring continues, but after 14 days a cluster on classic licensing can no longer exceed its license limit. That drop *is* emailed.
 - **Watch Cluster ActiveGate status in the CMC.** An ActiveGate losing its connection is not emailed; running an unsupported ActiveGate version is.
 
-> <sub>**Sources:** [Managed deployments (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/managed-deployments), [Supported connectivity schemes for ActiveGates (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/supported-connectivity-schemes-for-activegates), [Set up load balancer (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/set-up-load-balancer), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference), [Mission Control proactive support (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/mission-control-proactive-support).</sub>
+> <sub>**Sources:** [Managed deployments (DT docs)](https://docs.dynatrace.com/managed/cluster/managed-deployments), [Supported connectivity schemes for ActiveGates (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/supported-connectivity-schemes-for-activegates), [Set up load balancer (DT docs)](https://docs.dynatrace.com/managed/cluster/network-and-endpoints/set-up-load-balancer), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/cluster-event-notifications-reference), [Mission Control proactive support (DT docs)](https://docs.dynatrace.com/managed/cluster/data-privacy/mission-control-proactive-support).</sub>
 
 <a id="traffic-path"></a>
 ## 2. The Agent Traffic Path
@@ -93,7 +93,7 @@ A basic deployment is one where the *"Managed Cluster is only accessible interna
 
 A Cluster ActiveGate installed with the *Route traffic* purpose *"routes OneAgent, public synthetic, mobile, Real User Monitoring, and REST API traffic"*. Once it's in place, it is added as an endpoint: *"After the Cluster ActiveGate connects to Dynatrace, installation is complete, and every OneAgent that can reach Dynatrace receives the Cluster ActiveGate as an endpoint."*
 
-> <sub>**Sources:** [Supported connectivity schemes for ActiveGates (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/supported-connectivity-schemes-for-activegates), [Managed deployments (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/managed-deployments), [Install a Cluster ActiveGate (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/install-cluster-activegate).</sub>
+> <sub>**Sources:** [Supported connectivity schemes for ActiveGates (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/supported-connectivity-schemes-for-activegates), [Managed deployments (DT docs)](https://docs.dynatrace.com/managed/cluster/managed-deployments), [Install a Cluster ActiveGate (DT docs)](https://docs.dynatrace.com/managed/cluster/installation/install-cluster-activegate).</sub>
 
 <a id="load-balancers"></a>
 ## 3. NGINX and Load Balancers
@@ -114,7 +114,7 @@ A Cluster ActiveGate installed with the *Route traffic* purpose *"routes OneAgen
 
 The last rule is the one most easily forgotten: adding or removing a node (DTM-11 §5, DTM-15) is also a load-balancer change.
 
-> <sub>**Sources:** [Load balancing in Dynatrace Managed (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/managed-load-balancing-explained), [Set up load balancer (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/set-up-load-balancer).</sub>
+> <sub>**Sources:** [Load balancing in Dynatrace Managed (DT docs)](https://docs.dynatrace.com/managed/cluster/network-and-endpoints/managed-load-balancing-explained), [Set up load balancer (DT docs)](https://docs.dynatrace.com/managed/cluster/network-and-endpoints/set-up-load-balancer).</sub>
 
 <a id="endpoints"></a>
 ## 4. Endpoints, DNS and Node Roles
@@ -123,7 +123,7 @@ The last rule is the one most easily forgotten: adding or removing a node (DTM-1
 
 **Node roles.** Each node can take web UI traffic, OneAgent traffic, or both (DTM-11 §2.2). Large clusters change the default: *"web UI traffic is by default turned off when installing the thirteenth and subsequent nodes (or the seventh and subsequent nodes in a data center for Premium High Availability)."* A load balancer or DNS name for the web UI should therefore list only nodes that actually serve it.
 
-> <sub>**Sources:** [Configure cluster DNS entries (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-dns-entries), [Configure cluster capabilities (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-capabilities), [Set up load balancer (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/set-up-load-balancer). **Derived:** "list only nodes that serve the web UI" combines the web UI default with the load-balancer rule that its target list must track the cluster's nodes.</sub>
+> <sub>**Sources:** [Configure cluster DNS entries (DT docs)](https://docs.dynatrace.com/managed/cluster/network-and-endpoints/configure-cluster-dns-entries), [Configure cluster capabilities (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/configure-cluster-capabilities), [Set up load balancer (DT docs)](https://docs.dynatrace.com/managed/cluster/network-and-endpoints/set-up-load-balancer). **Derived:** "list only nodes that serve the web UI" combines the web UI default with the load-balancer rule that its target list must track the cluster's nodes.</sub>
 
 <a id="certificates"></a>
 ## 5. Certificates
@@ -149,7 +149,7 @@ The docs don't say what stops working when the certificate expires (§10). Two D
 
 The docs don't settle it either way. Beacon traffic needs a valid certificate on the Cluster ActiveGate (§2.3), so in community practice certificate expiry dates are tracked outside the cluster, in whatever system already watches your other certificates — verify the expiry dates your cluster presents against that system.
 
-> <sub>**Sources:** [SSL certificate for the Managed Cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/ssl-certificate-managed-cluster), [SSL certificate for a Cluster ActiveGate (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/ssl-certificate-cluster-activegate), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference), [Managed deployments (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/managed-deployments).</sub>
+> <sub>**Sources:** [SSL certificate for the Managed Cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/installation/ssl-certificate-managed-cluster), [SSL certificate for a Cluster ActiveGate (DT docs)](https://docs.dynatrace.com/managed/cluster/installation/ssl-certificate-cluster-activegate), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/cluster-event-notifications-reference), [Managed deployments (DT docs)](https://docs.dynatrace.com/managed/cluster/managed-deployments).</sub>
 
 <a id="mission-control"></a>
 ## 6. The Mission Control Link
@@ -175,9 +175,9 @@ The health check includes Cluster ActiveGates: *"Per Cluster ActiveGate: ActiveG
 **Checking it.** *"To verify your connection to Mission Control , select > Check Mission Control connection ."* The link is also watched for you: *"There is lack of connection to Dynatrace Mission Control."* is a WARNING that **is emailed**, and *"Connection to Dynatrace Mission Control is back again."* follows when it recovers.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Mission Control data exchange (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/mission-control-data-exchange), [Cluster node ports (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/cluster-node-ports)</sub>
-> - <sub>[Configure internet proxy (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-internet-proxy), [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console)</sub>
-> - <sub>[Managed 1.318 release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-318), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference)</sub>
+> - <sub>[Mission Control data exchange (DT docs)](https://docs.dynatrace.com/managed/cluster/data-privacy/mission-control-data-exchange), [Cluster node ports (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/cluster-node-ports)</sub>
+> - <sub>[Configure internet proxy (DT docs)](https://docs.dynatrace.com/managed/cluster/network-and-endpoints/configure-internet-proxy), [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-management-console)</sub>
+> - <sub>[Managed 1.318 release notes (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-318), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/cluster-event-notifications-reference)</sub>
 
 <a id="mc-unreachable"></a>
 ## 7. When Mission Control Is Unreachable — and Offline Clusters
@@ -210,7 +210,7 @@ An offline cluster makes the outage permanent by design. It uses an offline lice
 /bin/sh /opt/dynatrace-managed/installer/convert-to-online.sh --api-token <api-token-value> --online-license <online-license-key>
 ```
 
-> <sub>**Sources:** [Mission Control proactive support (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/mission-control-proactive-support), [Update a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/update-cluster), [Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/multi-data-centers), [Dynatrace Managed offline (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/dynatrace-managed-offline), [Convert an offline cluster to online (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/cluster-offline-to-online).</sub>
+> <sub>**Sources:** [Mission Control proactive support (DT docs)](https://docs.dynatrace.com/managed/cluster/data-privacy/mission-control-proactive-support), [Update a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/updates/update-cluster), [Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/multi-data-centers), [Dynatrace Managed offline (DT docs)](https://docs.dynatrace.com/managed/cluster/offline-mode/dynatrace-managed-offline), [Convert an offline cluster to online (DT docs)](https://docs.dynatrace.com/managed/cluster/offline-mode/cluster-offline-to-online).</sub>
 
 <a id="remote-access"></a>
 ## 8. Remote Access for Dynatrace Support
@@ -224,7 +224,7 @@ What it can and can't do:
 
 Decide the scope deliberately rather than inheriting the default. The docs don't spell out a revoke procedure (§10); the settings page is where the scope is changed.
 
-> <sub>**Sources:** [Managed deployments (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/managed-deployments), [Configure cluster remote access (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-remote-access).</sub>
+> <sub>**Sources:** [Managed deployments (DT docs)](https://docs.dynatrace.com/managed/cluster/managed-deployments), [Configure cluster remote access (DT docs)](https://docs.dynatrace.com/managed/cluster/access-and-security/configure-cluster-remote-access).</sub>
 
 <a id="activegate-health"></a>
 ## 9. Cluster ActiveGate Health and Agent-Side Events
@@ -281,13 +281,13 @@ Release changes that affect Cluster ActiveGates and the agents behind them:
 The release-notes page (read 11/10/2026) lists 1.346, 1.348 and 1.350 as currently supported, 1.344 as supported *"Only with Enterprise Success and Support"*, and 1.342 as out of support. Each cutoff applies once the cluster reaches that release: every cluster in standard support (1.346 or later) already rejects OneAgent 1.215 and earlier, while the 1.241 cutoff applies only from Managed 1.348 — a cluster still on 1.346 does not yet apply it. An agent that stops connecting right after a cluster update may simply be too old.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console), [Update Cluster ActiveGate (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/update-dynatrace-managed-activegate)</sub>
-> - <sub>[Event notification reference (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference)</sub>
-> - <sub>[Tenant token (DT docs)](https://docs.dynatrace.com/managed/manage/identity-access-management/access-tokens-and-oauth-clients/access-tokens/rotate-tenant-token), [Managed 1.346 (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-346) release notes</sub>
-> - <sub>[ActiveGate self-monitoring metrics (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/activegate-sfm-metrics)</sub>
-> - <sub>[ActiveGate hardware and system requirements (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/installation/linux/linux-activegate-hardware-and-system-requirements)</sub>
-> - <sub>[Managed 1.332 (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-332), [Managed 1.344 (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-344) release notes, [Install a Cluster ActiveGate (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/install-cluster-activegate)</sub>
-> - <sub>[Managed 1.342 (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-342), [Managed 1.346 (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-346), [Managed 1.348 (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-348) release notes, [Dynatrace Managed release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed) (read 11/10/2026)</sub>
+> - <sub>[Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-management-console), [Update Cluster ActiveGate (DT docs)](https://docs.dynatrace.com/managed/cluster/updates/update-dynatrace-managed-activegate)</sub>
+> - <sub>[Event notification reference (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/cluster-event-notifications-reference)</sub>
+> - <sub>[Tenant token (DT docs)](https://docs.dynatrace.com/managed/administer/access-tokens/rotate-tenant-token), [Managed 1.346 (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-346) release notes</sub>
+> - <sub>[ActiveGate self-monitoring metrics (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/activegate-sfm-metrics)</sub>
+> - <sub>[ActiveGate hardware and system requirements (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/linux/linux-activegate-hardware-and-system-requirements)</sub>
+> - <sub>[Managed 1.332 (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-332), [Managed 1.344 (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-344) release notes, [Install a Cluster ActiveGate (DT docs)](https://docs.dynatrace.com/managed/cluster/installation/install-cluster-activegate)</sub>
+> - <sub>[Managed 1.342 (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-342), [Managed 1.346 (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-346), [Managed 1.348 (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-348) release notes, [Dynatrace Managed release notes (DT docs)](https://docs.dynatrace.com/managed/news/managed) (read 11/10/2026)</sub>
 
 <a id="doc-gaps"></a>
 ## 10. What the Documentation Does Not Say
@@ -306,7 +306,7 @@ The release-notes page (read 11/10/2026) lists 1.346, 1.348 and 1.350 as current
 - **Health-check interval.** The data-exchange table says *"Once every 2 minutes"*; the offline-vs-online comparison table says *"Health-check is updated every 5 minutes"*. This notebook follows the data-exchange page.
 - **Where the certificate toggle lives.** The cluster certificate page puts it under **Settings > Preferences**; the Cluster ActiveGate certificate page under **Settings > Public endpoints**.
 
-> <sub>**Sources:** [Self-monitoring metrics (DT docs)](https://docs.dynatrace.com/managed/analyze-explore-automate/metrics-classic/self-monitoring-metrics), [Supported connectivity schemes for ActiveGates (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/supported-connectivity-schemes-for-activegates), [Managed deployments (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/managed-deployments), [Mission Control data exchange (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/mission-control-data-exchange), [Offline and online mode differences (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/offline-and-online-mode-differences), [SSL certificate for the Managed Cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/ssl-certificate-managed-cluster), [SSL certificate for a Cluster ActiveGate (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/ssl-certificate-cluster-activegate). **Observed 09/29/2026:** the four gaps then listed were searched for across the Managed cluster, ActiveGate and release-note pages (115 pages crawled); none was filled at the time. One (the `dsfm:` gap) was filled on 10/02/2026, so three remain.</sub>
+> <sub>**Sources:** [Self-monitoring metrics (DT docs)](https://docs.dynatrace.com/managed/observe/metrics-classic/self-monitoring-metrics), [Supported connectivity schemes for ActiveGates (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/supported-connectivity-schemes-for-activegates), [Managed deployments (DT docs)](https://docs.dynatrace.com/managed/cluster/managed-deployments), [Mission Control data exchange (DT docs)](https://docs.dynatrace.com/managed/cluster/data-privacy/mission-control-data-exchange), [Offline and online mode differences (DT docs)](https://docs.dynatrace.com/managed/cluster/offline-mode/offline-and-online-mode-differences), [SSL certificate for the Managed Cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/installation/ssl-certificate-managed-cluster), [SSL certificate for a Cluster ActiveGate (DT docs)](https://docs.dynatrace.com/managed/cluster/installation/ssl-certificate-cluster-activegate). **Observed 09/29/2026:** the four gaps then listed were searched for across the Managed cluster, ActiveGate and release-note pages (115 pages crawled); none was filled at the time. One (the `dsfm:` gap) was filled on 10/02/2026, so three remain.</sub>
 
 <a id="recommendation"></a>
 ## 11. Recommended Approach

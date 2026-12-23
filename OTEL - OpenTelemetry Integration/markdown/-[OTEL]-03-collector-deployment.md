@@ -1,6 +1,6 @@
 # OTEL-03: Collector Deployment Patterns
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 3 of 8 | **Created:** January 2026 | **Last Updated:** 12/18/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 3 of 8 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Deploying the OpenTelemetry Collector
 The OTel Collector can be deployed in various patterns depending on your infrastructure. This notebook covers deployment modes, Kubernetes configurations, and best practices for production.
@@ -700,10 +700,10 @@ Once these land in Dynatrace you can chart them with `timeseries` like any other
 Complete, runnable configs (Helm values for all three tiers, RBAC, self-monitoring) live in the Dynatrace OTel Collector repo under `config_examples/prometheus-large-scale/`.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Prometheus standard use case (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector-use-cases/prometheus/standard) — *"The metric_start_time and cumulative_to_delta processors are stateful and must see every consecutive sample of a series in one place to compute deltas correctly."*</sub>
+> - <sub>[Prometheus standard use case (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/collector-use-cases/standard) — *"The metric_start_time and cumulative_to_delta processors are stateful and must see every consecutive sample of a series in one place to compute deltas correctly."*</sub>
 > - <sub>[prometheus-large-scale config examples (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-otel-collector/tree/main/config_examples/prometheus-large-scale) — tier-1 scraper / tier-2 gateway / allocator Helm values, adapted to the v0.151.0 pin (`cumulativetodelta`; the repo now spells it `cumulative_to_delta`)</sub>
 > - <sub>[OpenTelemetry Operator (opentelemetry-operator GitHub)](https://github.com/open-telemetry/opentelemetry-operator) — Target Allocator component</sub>
-> - <sub>[About OTLP metrics ingest (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/about-metrics-ingest) — *"The Dynatrace backend exclusively works with delta values and requires the respective aggregation temporality."*</sub>
+> - <sub>[About OTLP metrics ingest (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/about-metrics-ingest) — *"The Dynatrace backend exclusively works with delta values and requires the respective aggregation temporality."*</sub>
 
 <a id="docker-compose"></a>
 ## 6. Docker Compose
@@ -838,7 +838,7 @@ spec:
 
 > **Workload Identity Federation — credential-free auth (SaaS 1.346 — staged rollout from 08/25/2026).** Verbatim: *"Workload Identity Federation (WIF) enables secure, credential-free authentication when exporting telemetry to external services and APIs. It removes the need for long-lived credentials in Dynatrace OpenTelemetry Collector deployments, following modern cloud-native security practices."* Where it applies, this removes the long-lived API token from the Collector's configuration and secret store entirely — the failure mode this section otherwise has to mitigate with rotation and secret management. Treat the token-based patterns shown here as the working path until WIF reaches your tenant and you have confirmed your export targets support it.
 >
-> <sub>Source: [What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346)</sub>
+> <sub>Source: [What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-346)</sub>
 ### Token Management
 
 Store Dynatrace API tokens in Kubernetes Secrets:
@@ -938,7 +938,7 @@ In this notebook, you learned:
 - [Collector Deployment](https://opentelemetry.io/docs/collector/deploy/)
 - [Helm Chart](https://github.com/open-telemetry/opentelemetry-helm-charts)
 - [Docker Images](https://hub.docker.com/r/otel/opentelemetry-collector-contrib)
-- [Dynatrace OTel Collector (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector) — *"Dynatrace recommends using the Contrib distribution only for testing purposes."*, *"Each minor version is supported for three months."*
+- [Dynatrace OTel Collector (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/collector) — *"Dynatrace recommends using the Contrib distribution only for testing purposes."*, *"Each minor version is supported for three months."*
 
 ---
 

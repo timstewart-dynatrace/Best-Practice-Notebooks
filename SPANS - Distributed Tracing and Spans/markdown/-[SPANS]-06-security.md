@@ -1,6 +1,6 @@
 # SPANS-06: Security Analysis with Spans
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 6 of 8 | **Created:** December 2025 | **Last Updated:** 12/15/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 6 of 8 | **Created:** December 2025 | **Last Updated:** 12/22/2026
 
 ## Protecting Distributed Traces and Ensuring Compliance
 This notebook demonstrates how to use span data for security analysis, audit for sensitive data exposure, and ensure compliance with regulations.
@@ -64,7 +64,7 @@ PII audit query: fetch spans, from:-1h | filter contains(url.query, "email", cas
 
 Exceptions are recorded as **span events**, not span fields: on the validation tenant 6,004 spans in an hour carried an `exception` event with `exception.message` and `exception.stack_trace` inside `span.events`, while a top-level `exception.stacktrace` field has no dictionary row and was set on none.
 
-> <sub>**Dictionary:** `url.path`, `url.query`, `url.full`, `db.query.text`, `exception.message`, `http.request.header.__key__` (all `stable`); no row for `exception.stacktrace` or `messaging.payload`, read 10/02/2026 (control: `exception.message` returned a row); `client.ip` (`experimental`, tagged `sensitive-spans`), read 12/04/2026. [Personal data captured by Dynatrace (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/personal-data-captured-by-dynatrace) lists client IP addresses as captured and masked by default; [Configure global privacy settings (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/configuration/configure-global-privacy-settings) — *"With the Mask end-user IP addresses and GPS coordinates option turned on, Dynatrace masks end-user IP addresses and GPS coordinates captured by Real User Monitoring and server-side monitoring."*; [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"You can use field permissions to hide fields that might contain sensitive data. For this purpose, we provide fieldsets."*</sub>
+> <sub>**Dictionary:** `url.path`, `url.query`, `url.full`, `db.query.text`, `exception.message`, `http.request.header.__key__` (all `stable`); no row for `exception.stacktrace` or `messaging.payload`, read 10/02/2026 (control: `exception.message` returned a row); `client.ip` (`experimental`, tagged `sensitive-spans`), read 12/04/2026. [Personal data captured by Dynatrace (DT docs)](https://docs.dynatrace.com/latest/administer/data-privacy/personal-data-captured-by-dynatrace) lists client IP addresses as captured and masked by default; [Configure global privacy settings (DT docs)](https://docs.dynatrace.com/latest/administer/data-privacy/configure-global-privacy-settings) — *"With the Mask end-user IP addresses and GPS coordinates option turned on, Dynatrace masks end-user IP addresses and GPS coordinates captured by Real User Monitoring and server-side monitoring."*; [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"You can use field permissions to hide fields that might contain sensitive data. For this purpose, we provide fieldsets."*</sub>
 
 ---
 
@@ -679,10 +679,10 @@ Continue to **SPANS-07: Grail Buckets & OpenPipeline** to learn:
 
 ## References
 
-- [Trace semantic conventions (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/trace)
-- [Processing stage (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing-stage)
-- [DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/dql-matcher-in-openpipeline)
-- [Dynatrace Pattern Language (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language)
+- [Trace semantic conventions (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/trace)
+- [Processing stage (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/processing-stage)
+- [DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/dql-matcher-in-openpipeline)
+- [Dynatrace Pattern Language (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language)
 
 ---
 

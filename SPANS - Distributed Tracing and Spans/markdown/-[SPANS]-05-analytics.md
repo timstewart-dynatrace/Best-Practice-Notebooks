@@ -1,6 +1,6 @@
 # SPANS-05: Advanced Span Analytics
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 5 of 8 | **Created:** December 2025 | **Last Updated:** 12/19/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 5 of 8 | **Created:** December 2025 | **Last Updated:** 12/22/2026
 
 ## Time-Series Analysis and Complex Aggregations
 This notebook covers advanced analytical techniques for span data, including time-series analysis, trend detection, and complex aggregations for building dashboards and reports.
@@ -53,7 +53,7 @@ Use `makeTimeseries` to create time-series data for visualization and trend anal
 >
 > `percentile()` itself is supported (verified 10/02/2026). Ratios such as an error rate need the counts first: produce both series, then compute the ratio element-wise with a later `fieldsAdd`, or use a time-bucketed `summarize`. A bin with no matching records is `null`, not `0`, unless the aggregation sets `default:` — so give counts `default: 0`: `errors = countIf(span.status_code == "error", default: 0)`. Without it, an error series is null in every error-free bin, and an error rate computed from it is null exactly where it should be 0.
 
-> <sub>**Sources:** [Aggregation commands (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/aggregation-commands) — `makeTimeseries`: *"If data is missing for a particular time slot, it is filled with `null`. Specifying a `default` parameter fills empty time slots with the `default` parameter value instead of `null`."*</sub>
+> <sub>**Sources:** [Aggregation commands (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/aggregation-commands) — `makeTimeseries`: *"If data is missing for a particular time slot, it is filled with `null`. Specifying a `default` parameter fills empty time slots with the `default` parameter value instead of `null`."*</sub>
 
 ```dql
 // Request volume over time by service
@@ -318,9 +318,9 @@ Continue to **SPANS-06: Security Analysis with Spans** to learn:
 
 ## References
 
-- [makeTimeseries command (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/aggregation-commands#makeTimeseries)
-- [Aggregation functions (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/functions/aggregation-functions)
-- [Trace semantic conventions (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/trace)
+- [makeTimeseries command (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/aggregation-commands#maketimeseries)
+- [Aggregation functions (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/functions/aggregation-functions)
+- [Trace semantic conventions (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/trace)
 
 ---
 

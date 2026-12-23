@@ -1,6 +1,6 @@
 # NR2DT-07: Step 7 — Migrate Logs, Tags & Drop Rules
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 7 of 10 | **Created:** April 2026 | **Last Updated:** 12/19/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 7 of 10 | **Created:** April 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -28,7 +28,7 @@ Procedural — see **NRLC-07** (Logs, Tags & Drop Rules) for component depth.
 | **Completed** | NR2DT-06 — Migrate Synthetics, SLOs, Workloads |
 | **Format** | Procedural step — use as a runbook; defer to NRLC for depth |
 | **NRLC deep dives** | NRLC-07 (Logs, Tags & Drops) |
-| **Permissions** | To run the § 3 and § 4 queries: `storage:logs:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
+| **Permissions** | To run the § 3 and § 4 queries: `storage:logs:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="openpipeline"></a>
 ## 1. Apply OpenPipeline Configuration
@@ -49,7 +49,7 @@ This step applies:
 - Parsing rules (Grok → DPL parsers)
 - Tag rules (NR entity tags → OpenPipeline enrichment rules emitting attributes on ingested data)
 
-> <sub>**Sources:** [Processing (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — *"Drops a record. The record isn't processed further and isn't stored."*, read 11/03/2026.</sub>
+> <sub>**Sources:** [Processing (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — *"Drops a record. The record isn't processed further and isn't stored."*, read 11/03/2026.</sub>
 
 <a id="forwarders"></a>
 ## 2. Reconfigure Log Forwarders
@@ -66,7 +66,7 @@ Reconfigure each log shipper to point at DT instead of (or in addition to) NR:
 
 Syslog is not received by OpenPipeline directly: *"Syslog ingestion is performed by an ActiveGate"*, and *"Multi-environment ActiveGates do not support syslog ingestion"* — plan an Environment ActiveGate with syslog enabled for each receiving environment.
 
-> <sub>**Sources:** [Syslog ingestion with ActiveGate (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-syslog), read 10/05/2026.</sub>
+> <sub>**Sources:** [Syslog ingestion with ActiveGate (DT docs)](https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-logs/lma-log-ingestion-syslog), read 10/05/2026.</sub>
 
 **Run dual-shipping** (both NR and DT receive) for 1–2 weeks. NR is silenced after volume validation.
 

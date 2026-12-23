@@ -1,6 +1,6 @@
 # IAM-10: Templated Policy-Group Assignments
 
-> **Series:** IAM — IAM Administration | **Notebook:** 10 of 12 | **Created:** February 2026 | **Last Updated:** 12/17/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 10 of 12 | **Created:** February 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -32,7 +32,7 @@ This notebook walks you through the complete lifecycle: template syntax, UI crea
 | **API Access** | OAuth client (bearer token) with IAM management scopes — the Account Management API is secured by OAuth 2.0 tokens |
 | **Prior Knowledge** | **IAM-04: Policy Authoring and Management** (policy syntax, conditions) |
 | **Optional** | Monaco CLI installed (for policy-as-code section) |
-| **Grail read permissions** | To run the DQL cells: `storage:logs:read`, `storage:spans:read`, `storage:events:read`, `storage:bizevents:read`, `storage:system:read` (`dt.system.events`), `storage:entities:read` (`dt.entity.service`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
+| **Grail read permissions** | To run the DQL cells: `storage:logs:read`, `storage:spans:read`, `storage:events:read`, `storage:bizevents:read`, `storage:system:read` (`dt.system.events`), `storage:entities:read` (`dt.entity.service`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="why-policy-templates"></a>
 ## 1. Why Policy Templates?
@@ -127,7 +127,7 @@ The templating page does not publish a per-field support list. It says a paramet
 | `settings:schemaId` | Settings schema | |
 | `environment:management-zone` | Classic entity access | |
 
-> <sub>**Sources:** [Policy templating (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policy-templating) — *"Parameters can be used in a policy similarly to how regular condition values are used."*, [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `storage:buckets:read`: *"Required additionally to a table permission."*, [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"Using `=`, `STARTSWITH` or `IN` when the field holds an array will always return `false`."*</sub>
+> <sub>**Sources:** [Policy templating (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/advanced/iam-policy-templating) — *"Parameters can be used in a policy similarly to how regular condition values are used."*, [IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `storage:buckets:read`: *"Required additionally to a table permission."*, [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"Using `=`, `STARTSWITH` or `IN` when the field holds an array will always return `false`."*</sub>
 
 <a id="creating-via-ui"></a>
 ## 3. Creating a Parameterized Policy via UI
@@ -157,7 +157,7 @@ Dynatrace recognizes the bind parameters in the saved policy, but parameter **va
 
 After saving, the policy should appear in the policy list. Bind it with the API calls in Section 4 — group management in the UI cannot bind a parameterized policy.
 
-> <sub>**Sources:** [Policy templating (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policy-templating) — *"Currently, group management does not support binding policies with parameters."*</sub>
+> <sub>**Sources:** [Policy templating (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/advanced/iam-policy-templating) — *"Currently, group management does not support binding policies with parameters."*</sub>
 
 <a id="binding-via-api"></a>
 ## 4. Binding with Parameters via IAM API
@@ -283,7 +283,7 @@ policies:
 
 The bindings that give `team` its value — `checkout` for one group, `payments` for another — are then created with the IAM API calls in Section 4 or the `dynatrace_iam_policy_bindings_v2` resource in **IAM-95**, both of which accept `parameters`.
 
-> <sub>**Sources:** [Monaco account configuration (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/account-configuration) — *"Using Monaco, you can define users, service users, groups, policies, and boundaries as dedicated types in YAML configuration files."* and *"existing commands like `monaco deploy` ignore any account configuration that may be defined in a manifest file."*, [Monaco commands (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/reference/commands-saas) — `account` with `deploy`: *"Deploy Account Management resources."*</sub>
+> <sub>**Sources:** [Monaco account configuration (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/configuration/account-configuration) — *"Using Monaco, you can define users, service users, groups, policies, and boundaries as dedicated types in YAML configuration files."* and *"existing commands like `monaco deploy` ignore any account configuration that may be defined in a manifest file."*, [Monaco commands (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/monaco-reference/commands-saas) — `account` with `deploy`: *"Deploy Account Management resources."*</sub>
 
 ### GitOps Workflow
 
@@ -326,7 +326,7 @@ ALLOW storage:events:read
 ALLOW settings:objects:read WHERE settings:dt.security_context = "${bindParam:environment}";
 ```
 
-> ⚠️ **Events need `MATCH`, and `MATCH` with a parameter is not documented — test before rollout.** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail): *"Using `=`, `STARTSWITH` or `IN` when the field holds an array will always return `false`."* Event records hold `dt.security_context` as an array, so events get their own `MATCH` statement. Bind the template to a test group and confirm a member can `fetch events` for the bound value before rolling it out.
+> ⚠️ **Events need `MATCH`, and `MATCH` with a parameter is not documented — test before rollout.** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail): *"Using `=`, `STARTSWITH` or `IN` when the field holds an array will always return `false`."* Event records hold `dt.security_context` as an array, so events get their own `MATCH` statement. Bind the template to a test group and confirm a member can `fetch events` for the bound value before rolling it out.
 
 **Binding:** `{"parameters": {"environment": "prod"}}` or `{"parameters": {"environment": "staging"}}`
 
@@ -360,7 +360,7 @@ ALLOW storage:events:read
   AND storage:bucket-name = "${bindParam:bucket}";
 ```
 
-> ⚠️ **Events need `MATCH`, and `MATCH` with a parameter is not documented — test before rollout.** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail): *"Using `=`, `STARTSWITH` or `IN` when the field holds an array will always return `false`."* Event records hold `dt.security_context` as an array, so events get their own `MATCH` statement. Bind the template to a test group and confirm a member can `fetch events` for the bound value before rolling it out.
+> ⚠️ **Events need `MATCH`, and `MATCH` with a parameter is not documented — test before rollout.** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail): *"Using `=`, `STARTSWITH` or `IN` when the field holds an array will always return `false`."* Event records hold `dt.security_context` as an array, so events get their own `MATCH` statement. Bind the template to a test group and confirm a member can `fetch events` for the bound value before rolling it out.
 
 **Binding:** `{"parameters": {"team": "checkout", "bucket": "prod_checkout_logs"}}`
 
@@ -377,7 +377,7 @@ ALLOW settings:objects:read, settings:objects:write
 
 `{"parameters": {"schema-prefix": "builtin:alerting"}}` works only on **Dynatrace Classic**: alerting profiles, maintenance windows and problem notifications are not visible in Latest Dynatrace. There, an alerting team needs `automation:workflows:*` for notifications and `builtin:davis.anomaly-detectors` for custom alerts (IAM-04 Pattern 6).
 
-> <sub>**Sources:** [Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas) — *"None of the schemas on this page are visible in Latest Dynatrace."*</sub>
+> <sub>**Sources:** [Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/removed-schemas) — *"None of the schemas on this page are visible in Latest Dynatrace."*</sub>
 
 ### Pattern 6: Full Three-Domain (MZ Replacement)
 
@@ -395,7 +395,7 @@ ALLOW settings:objects:read, settings:objects:write
   WHERE settings:dt.security_context = "${bindParam:scope}";
 ```
 
-> ⚠️ **Events need `MATCH`, and `MATCH` with a parameter is not documented — test before rollout.** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail): *"Using `=`, `STARTSWITH` or `IN` when the field holds an array will always return `false`."* Event records hold `dt.security_context` as an array, so events get their own `MATCH` statement. Bind the template to a test group and confirm a member can `fetch events` for the bound value before rolling it out.
+> ⚠️ **Events need `MATCH`, and `MATCH` with a parameter is not documented — test before rollout.** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail): *"Using `=`, `STARTSWITH` or `IN` when the field holds an array will always return `false`."* Event records hold `dt.security_context` as an array, so events get their own `MATCH` statement. Bind the template to a test group and confirm a member can `fetch events` for the bound value before rolling it out.
 
 > **Record writes (logs, metrics, events) cannot be condition-scoped (live-verified 07/2026)** — `storage:*` wildcards are rejected, and `storage:logs:write WHERE ...` fails with `Invalid condition name`. Grant `storage:logs:write, storage:metrics:write, storage:events:write` unscoped in a separate policy only where genuinely needed.
 
@@ -403,7 +403,7 @@ ALLOW settings:objects:read, settings:objects:write
 
 For classic entity-level restriction through management zones, combine it with a **boundary** using the same scope.
 
-> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements), [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"In contrast to monitoring data, entity permissions only allow filtering for the `dt.security_context` field."* and *"Using `=`, `STARTSWITH` or `IN` when the field holds an array will always return `false`."*</sub>
+> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements), [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"In contrast to monitoring data, entity permissions only allow filtering for the `dt.security_context` field."* and *"Using `=`, `STARTSWITH` or `IN` when the field holds an array will always return `false`."*</sub>
 
 **Binding:** `{"parameters": {"scope": "LOB5"}}` or `{"parameters": {"scope": "team-frontend"}}`
 
@@ -420,7 +420,7 @@ For classic entity-level restriction through management zones, combine it with a
 | Settings Schema | `schema-prefix` | Capability-based settings access |
 | Three-Domain | `scope` | Full MZ replacement |
 
-> <sub>**Sources:** [Partition data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data) — *"They are not intended as the primary mechanism for securing or segmenting data access."*</sub>
+> <sub>**Sources:** [Partition data (DT docs)](https://docs.dynatrace.com/latest/operate/setup/partition-data) — *"They are not intended as the primary mechanism for securing or segmenting data access."*</sub>
 
 <a id="dql-audit-queries"></a>
 ## 7. DQL Audit Queries
@@ -429,7 +429,7 @@ Use these queries to verify that templated policy bindings are working correctly
 
 > **Group, policy, boundary and binding changes are account-level, and this environment's audit events are not their change log.** *"Dynatrace provides audit logs of changes to your account-level identity and access (IAM) management settings"* — *"Administrators can view these logs in Account Management > Settings > Audit log"*, where they are kept for up to ten years (also queryable through the Account Audits API). The same page says *"The Account Management audit log doesn't yet cover every account-level change. Some IAM configuration and login events aren't recorded."* The query below shows IAM API calls made **through this environment** — useful for spotting automation, not a change log. These events show IAM API calls made through this environment, including environment-level policy-binding changes; scheduled `/lookups/iam_*` file uploads and read-only user and group list calls (POST to `…/organizational-levels/…`, which the IAM API documents as *"Get active users from organizational level Required scope: iam:users:read"*) are excluded by the query. Account-level group and policy changes are recorded in the account audit log.
 >
-> <sub>**Sources:** [Account Management audit logs (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/audit-logs), [client-iam SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-iam/).</sub>
+> <sub>**Sources:** [Account Management audit logs (DT docs)](https://docs.dynatrace.com/latest/administer/audit-logs), [client-iam SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-iam/).</sub>
 
 ```dql
 // IAM API activity in this environment (binding changes made in Account Management: account audit log)
@@ -530,7 +530,7 @@ fetch dt.entity.service, from:-30d
 6. **Test with admin account** to confirm the data exists
 7. **Check audit logs** for denied events (use DQL queries above)
 
-> <sub>**Sources:** [Policy templating (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policy-templating) — *"Modification of bound policies is allowed only if the parameter set doesn't change"*; list values are assigned by *"providing a comma-separated list within a single string value."*</sub>
+> <sub>**Sources:** [Policy templating (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/advanced/iam-policy-templating) — *"Modification of bound policies is allowed only if the parameter set doesn't change"*; list values are assigned by *"providing a comma-separated list within a single string value."*</sub>
 
 > **Tip:** Use the GET bindings endpoint to dump all bindings for a policy and programmatically compare parameter values against expected values. This catches typos and mismatches quickly.
 
@@ -563,10 +563,10 @@ In this notebook, you learned:
 
 ## References
 
-- [Policy Templating](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policy-templating)
-- [Policy Management API](https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/policy-management-api)
-- [Working with Policies](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies)
-- [IAM Policy Statement Syntax](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)
+- [Policy Templating](https://docs.dynatrace.com/latest/administer/access-management/advanced/iam-policy-templating)
+- [Policy Management API](https://docs.dynatrace.com/latest/reference/account-management-api/policy-management)
+- [Working with Policies](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies)
+- [IAM Policy Statement Syntax](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)
 
 ---
 

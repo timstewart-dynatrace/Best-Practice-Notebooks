@@ -1,6 +1,6 @@
 # MOBL-08: Session Replay for Mobile
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 8 of 12 | **Created:** February 2026 | **Last Updated:** 12/16/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 8 of 12 | **Created:** February 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -54,11 +54,11 @@ Two capture modes exist:
 
 > **Note:** Session Replay Classic is available only for native iOS and Android apps. On Latest Dynatrace with DPS licensing, Session Replay for **Flutter** and **React Native** is available as a preview (pages published 09/30/2026 and 09/28/2026; register for the preview program; not available for RUM Classic or Dynatrace Managed). The older Session Replay overview still says it *"is not supported on Cordova, React Native, Flutter, Xamarin, and .NET MAUI"* — the newer preview pages are the current statement. Cordova, Xamarin and .NET MAUI are not supported; for hybrid apps, only the native part is replayed.
 
-> <sub>**Sources:** [Session Replay for Flutter (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/session-replay-latest/configure-session-replay-mobile/latest-session-replay-flutter) — *"Session Replay for Flutter is available as a preview."*, *"The preview is available to customers with latest and DPS licensing."*; [Session Replay for React Native (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/session-replay-latest/configure-session-replay-mobile/latest-session-replay-react-native) — *"Session Replay for React Native is available as a preview."*</sub>
+> <sub>**Sources:** [Session Replay for Flutter (DT docs)](https://docs.dynatrace.com/latest/observe/session-replay/latest-session-replay-flutter) — *"Session Replay for Flutter is available as a preview."*, *"The preview is available to customers with latest and DPS licensing."*; [Session Replay for React Native (DT docs)](https://docs.dynatrace.com/latest/observe/session-replay/latest-session-replay-react-native) — *"Session Replay for React Native is available as a preview."*</sub>
 
 > **Correction (09/28/2026).** Earlier revisions said Session Replay "is **not** a video recording", captures "UI state rather than pixels", and typically adds "< 50 KB per session". None of this is supported by the Session Replay documentation, which describes screenshots and a video-like reconstruction.
 
-> <sub>**Sources:** [Session Replay Classic for iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/session-replay-ios) — *"Session Replay is a video-like reconstruction of the user interactions with mobile applications that use captured events and data."*, [Session Replay Classic for Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/session-replay-android) — *"Session Replay is not available for cross-platform frameworks such as Cordova, React Native, Flutter, Xamarin, and more"*</sub>
+> <sub>**Sources:** [Session Replay Classic for iOS (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay/session-replay-ios) — *"Session Replay is a video-like reconstruction of the user interactions with mobile applications that use captured events and data."*, [Session Replay Classic for Android (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay/session-replay-android) — *"Session Replay is not available for cross-platform frameworks such as Cordova, React Native, Flutter, Xamarin, and more"*</sub>
 
 <a id="enabling-session-replay"></a>
 
@@ -81,7 +81,7 @@ Then complete the Session Replay steps of the instrumentation wizard for your pl
 
 > **Correction (09/28/2026).** Earlier revisions configured Session Replay with Info.plist keys (`DTXSessionReplayEnabled`, `DTXSessionReplayPrivacyMode`, `DTXSessionReplaySampleRate`, `DTXSessionReplayOnCrash`) and Gradle properties (`sessionReplay`, `sessionReplayPrivacyMode`, `sessionReplaySampleRate`, `sessionReplayOnCrash`), and described an SDK sample rate that combines with the server rate. None of these exists on the Session Replay pages.
 
-> <sub>**Sources:** [Session Replay Classic for Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/session-replay-android) — *"From the application settings, select General > Enablement and cost control . Turn on Enable Full Session Replay or Enable Session Replay on crashes ."*, [Session Replay Classic for iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/session-replay-ios), [latest-session-replay-android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/session-replay-latest/configure-session-replay-mobile/latest-session-replay-android) — *"Go to Experience Vitals > Overview . Select Mobile to view all mobile frontends."*, *"enter the new Capture rate of session replay value"*, [latest-session-replay-ios (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/session-replay-latest/configure-session-replay-mobile/latest-session-replay-ios) — *"To capture all sessions with a crash regardless of the capture rate, select Session Replay for crashes Classic or both Session Replay for crashes Classic and Session Replay for crashes ."*</sub>
+> <sub>**Sources:** [Session Replay Classic for Android (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay/session-replay-android) — *"From the application settings, select General > Enablement and cost control . Turn on Enable Full Session Replay or Enable Session Replay on crashes ."*, [Session Replay Classic for iOS (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay/session-replay-ios), [latest-session-replay-android (DT docs)](https://docs.dynatrace.com/latest/observe/session-replay/latest-session-replay-android) — *"Go to Experience Vitals > Overview . Select Mobile to view all mobile frontends."*, *"enter the new Capture rate of session replay value"*, [latest-session-replay-ios (DT docs)](https://docs.dynatrace.com/latest/observe/session-replay/latest-session-replay-ios) — *"To capture all sessions with a crash regardless of the capture rate, select Session Replay for crashes Classic or both Session Replay for crashes Classic and Session Replay for crashes ."*</sub>
 
 <a id="privacy-masking-levels"></a>
 
@@ -167,7 +167,7 @@ On both platforms, a view whose `accessibilityIdentifier` (iOS) or `android:tag`
 
 > **Tip:** Start with the default **Safest** level or with **Safe**, and move to **Custom** only when specific elements need to be unmasked for debugging. This keeps privacy by default.
 
-> <sub>**Sources:** [Session Replay Classic for iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/session-replay-ios) — *"Safest —all the editable text fields, images, labels, web views, and switches are masked. Safe —all the editable text fields are masked."*, *"Custom —by default, masks the same elements as Safest"*, [Session Replay Classic for Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/session-replay-android).</sub>
+> <sub>**Sources:** [Session Replay Classic for iOS (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay/session-replay-ios) — *"Safest —all the editable text fields, images, labels, web views, and switches are masked. Safe —all the editable text fields are masked."*, *"Custom —by default, masks the same elements as Safest"*, [Session Replay Classic for Android (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay/session-replay-android).</sub>
 
 <a id="sampling-cost-control"></a>
 
@@ -231,7 +231,7 @@ With **Enable Session Replay on crashes** turned on, every session that ends in 
 
 Crash replay is the **Enable Session Replay on crashes** toggle in the app settings (**General > Enablement and cost control**, Section 2); on Latest Dynatrace it is **Session Replay for crashes** under the frontend's **Settings > Enablement and cost control**. There is no `Info.plist` or Gradle key for it. Separately, the user's privacy choice must allow it: the OneAgent SDK privacy options carry a `crashReplayOptedIn` flag (MOBL-09 §3).
 
-> <sub>**Sources:** [Session Replay Classic for Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/session-replay-android) — *"Enabling Session Replay on Crashes means guarantees that, regardless of the Enable Full Session Replay setting and its const and traffic control value, all sessions with crash are will be captured."* (sic)</sub>
+> <sub>**Sources:** [Session Replay Classic for Android (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay/session-replay-android) — *"Enabling Session Replay on Crashes means guarantees that, regardless of the Enable Full Session Replay setting and its const and traffic control value, all sessions with crash are will be captured."* (sic)</sub>
 
 <a id="platform-configuration"></a>
 
@@ -256,7 +256,7 @@ Enablement and the capture percentage live in the app settings (Section 2), and 
 | **Xamarin / .NET MAUI** | Not available | Both named as unsupported on the Session Replay overview |
 | **Cordova / Ionic** | Not available | For hybrid apps, only the native part is replayed |
 
-> <sub>**Sources:** [Session Replay for Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/session-replay-android) — *"Kotlin Gradle plugin version 2.2.10+ is supported"*; [OneAgent for Mobile 8.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-351) — *"OneAgent for Android requires the Kotlin Gradle plugin minimum version 2.2. Projects using older Kotlin compiler versions must update their Kotlin Gradle plugin to 2.2 or higher."*</sub>
+> <sub>**Sources:** [Session Replay for Android (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay/session-replay-android) — *"Kotlin Gradle plugin version 2.2.10+ is supported"*; [OneAgent for Mobile 8.351 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-351) — *"OneAgent for Android requires the Kotlin Gradle plugin minimum version 2.2. Projects using older Kotlin compiler versions must update their Kotlin Gradle plugin to 2.2 or higher."*</sub>
 
 <a id="querying-session-data"></a>
 
@@ -295,7 +295,7 @@ Track session volume over the past 7 days, and how many sessions carry a replay 
 
 > **OneAgent for Mobile 8.351 (rollout from 11/18/2026).** *"For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions"*. Session counts shift as users move to app builds on 8.351. Compare app versions before and after the agent upgrade rather than reading the change as a change in usage. MOBL-01 lists the new rules.
 >
-> <sub>**Sources:** [What's new in OneAgent for Mobile 8.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-351) — *"For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions"* **Derived:** values computed over sessions shift when the session start and end rules change.</sub>
+> <sub>**Sources:** [What's new in OneAgent for Mobile 8.351 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-351) — *"For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions"* **Derived:** values computed over sessions shift when the session start and end rules change.</sub>
 
 ```dql
 // Daily session volume trends, and how many carry a replay
@@ -338,11 +338,11 @@ Continue to **MOBL-09: Session Properties & Data Privacy** to explore session pr
 
 ## References
 
-- [Session Replay for Mobile](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic)
-- [Session Replay Classic for Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/session-replay-android)
-- [Session Replay Classic for iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/session-replay-ios)
-- [Mobile SDK Privacy Settings](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/additional-configuration/configure-rum-privacy-mobile)
-- [Dynatrace Platform Subscription (DT docs)](https://docs.dynatrace.com/docs/license)
+- [Session Replay for Mobile](https://docs.dynatrace.com/classic/observe/session-replay)
+- [Session Replay Classic for Android (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay/session-replay-android)
+- [Session Replay Classic for iOS (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay/session-replay-ios)
+- [Mobile SDK Privacy Settings](https://docs.dynatrace.com/classic/observe/mobile/configure/configure-rum-privacy-mobile)
+- [Dynatrace Platform Subscription (DT docs)](https://docs.dynatrace.com/latest/administer/license/concepts)
 
 ---
 

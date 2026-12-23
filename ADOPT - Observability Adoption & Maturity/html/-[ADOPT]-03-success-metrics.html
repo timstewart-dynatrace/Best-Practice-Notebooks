@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ADOPT-03: Success Metrics</h1>
 <blockquote>
-<p><strong>Series:</strong> ADOPT — Observability Adoption &amp; Maturity | <strong>Notebook:</strong> 3 of 6 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
+<p><strong>Series:</strong> ADOPT — Observability Adoption &amp; Maturity | <strong>Notebook:</strong> 3 of 6 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>What gets measured gets improved. This notebook defines the key success metrics for an observability practice: Mean Time to Detect (MTTD), Mean Time to Resolve (MTTR), change failure rate, problem count trends, and alert-quality signals (short-lived and in-maintenance problem shares). For each metric, we provide a baseline DQL query, explain how to interpret results, and describe how to track improvement over time. These metrics translate observability investment into language that leadership understands.</p>
@@ -529,8 +529,8 @@ fetch events, from:-7d
 </ul>
 <h2>References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/root-cause-analysis/concepts">Root cause analysis concepts (DT docs)</a> — <em>&quot;A problem is closed when all Davis events in the problem are closed, or when you close the problem manually.&quot;</em></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/upgrade/foundations/frequent-issue-detection">Transition from frequent issue detection (DT docs)</a> — <em>&quot;Frequent issue detection is being phased out on the latest Dynatrace platform.&quot;</em></li>
+<li><a href="https://docs.dynatrace.com/latest/intelligence/root-cause-analysis-concepts">Root cause analysis concepts (DT docs)</a> — <em>&quot;A problem is closed when all Davis events in the problem are closed, or when you close the problem manually.&quot;</em></li>
+<li><a href="https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/frequent-issue-detection">Transition from frequent issue detection (DT docs)</a> — <em>&quot;Frequent issue detection is being phased out on the latest Dynatrace platform.&quot;</em></li>
 <li><a href="https://dora.dev/guides/dora-metrics/">DORA's software delivery performance metrics (dora.dev)</a> — <em>&quot;The ratio of deployments that require immediate intervention following a deployment.&quot;</em></li>
 <li><a href="https://dora.dev/insights/dora-metrics-history/">A history of DORA's software delivery metrics (dora.dev)</a> — <em>&quot;was renamed and redefined as failed deployment recovery time&quot;</em></li>
 </ul>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPIPE-04: Cardinality Management</h1>
 <blockquote>
-<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 4 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 4 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Controlling Dimension Explosion Across All Scopes</h2>
 <p>Cardinality — the number of unique combinations of dimension values in your data — is the single biggest cost and performance driver in observability. High cardinality slows queries, inflates storage, and can cause metric data to be dropped entirely. OpenPipeline is the first line of defense: it lets you normalize, reduce, and manage cardinality <strong>before</strong> data reaches Grail.</p>
@@ -226,7 +226,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Metric ingestion</strong></td>
-<td>Metrics Classic enforces a 1 million per-metric dimension limit; on Grail, <em>&quot;Dynatrace therefore may restrict or reject metric configurations&quot;</em> built on volatile dimensions such as timestamps or unique IDs (<a href="https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/limits">Metric limits (DT docs)</a>).</td>
+<td>Metrics Classic enforces a 1 million per-metric dimension limit; on Grail, <em>&quot;Dynatrace therefore may restrict or reject metric configurations&quot;</em> built on volatile dimensions such as timestamps or unique IDs (<a href="https://docs.dynatrace.com/latest/observe/metrics/limits">Metric limits (DT docs)</a>).</td>
 </tr>
 <tr>
 <td><strong>Cost</strong></td>
@@ -627,7 +627,7 @@ fetch logs, from:-1h
 </tbody>
 </table>
 <h3>Breaking (SaaS 1.346): a per-record size limit on sorting and grouping keys</h3>
-<p>Cardinality has always been about the <em>number</em> of distinct values. <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-346">SaaS 1.346</a> adds a constraint on their <em>size</em>. Verbatim: <em>&quot;We now enforce a per-record size limit on field values used as sorting or grouping keys in DQL queries (such as <code>sort</code>, <code>summarize</code>, and <code>makeTimeseries</code> with <code>by:</code>).&quot;</em> and <em>&quot;Queries where sorting/grouping key values exceed the limit on one or more records will return a client-side error. Queries with appropriately-sized keys are unaffected and benefit from improved performance.&quot;</em></p>
+<p>Cardinality has always been about the <em>number</em> of distinct values. <a href="https://docs.dynatrace.com/latest/news/saas/sprint-346">SaaS 1.346</a> adds a constraint on their <em>size</em>. Verbatim: <em>&quot;We now enforce a per-record size limit on field values used as sorting or grouping keys in DQL queries (such as <code>sort</code>, <code>summarize</code>, and <code>makeTimeseries</code> with <code>by:</code>).&quot;</em> and <em>&quot;Queries where sorting/grouping key values exceed the limit on one or more records will return a client-side error. Queries with appropriately-sized keys are unaffected and benefit from improved performance.&quot;</em></p>
 <p>This is a <strong>query-time</strong> limit, distinct from every ingest-time guardrail above, and it fails in a way worth anticipating:</p>
 <ul>
 <li><strong>One oversized record fails the whole query.</strong> The limit is per record, so a single outlier — a full stack trace, a serialized payload, a giant URL — is enough to error a query that ran yesterday. The data is not rejected; the <em>query</em> is.</li>
@@ -665,11 +665,11 @@ fetch spans, from:-1h
 <p><a id="references"></a></p>
 <h2>References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/extend-dynatrace/extend-metrics/reference/metric-ingestion-protocol">Metric ingestion protocol (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">OpenPipeline processing (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/limits">Metric limits (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-346">What's new in Dynatrace SaaS 1.346 (DT docs)</a> — the sorting/grouping key size limit quoted in §8</li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail">Grail data model (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-metrics/metric-ingestion-protocol">Metric ingestion protocol (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">OpenPipeline processing (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/observe/metrics/limits">Metric limits (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/news/saas/sprint-346">What's new in Dynatrace SaaS 1.346 (DT docs)</a> — the sorting/grouping key size limit quoted in §8</li>
+<li><a href="https://docs.dynatrace.com/latest/operate/dynatrace-grail">Grail data model (DT docs)</a></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

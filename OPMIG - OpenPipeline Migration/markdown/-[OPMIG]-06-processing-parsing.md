@@ -1,6 +1,6 @@
 # OPMIG-06: Processing, Parsing & Transformation
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 6 of 10 | **Created:** December 2025 | **Last Updated:** 12/18/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 6 of 10 | **Created:** December 2025 | **Last Updated:** 12/22/2026
 
 ---
 
@@ -46,7 +46,7 @@ By completing this notebook, you will:
 | **DPL Architect** | Access to `https://{env}.apps.dynatrace.com/ui/apps/dynatrace.dpl.architect` |
 | **Knowledge** | OPMIG-01 through OPMIG-05; basic regex or pattern matching familiarity |
 
-> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"Besides granting access to buckets, you also need to configure table permissions."*; table row *"logs storage:logs:read fetch"*.</sub>
+> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"Besides granting access to buckets, you also need to configure table permissions."*; table row *"logs storage:logs:read fetch"*.</sub>
 
 ---
 
@@ -60,7 +60,7 @@ Within the Processing stage, processors execute in the order they're defined, an
 
 > 💡 **Best Practice:** Order processors logically — mask first, drop second, then parse, then enrich with computed fields based on parsed values.
 
-> <sub>**Sources:** [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines) — *"The sequence of stages is fixed for all pipelines and cannot be modified."*; [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"The Davis stage is now called Alerts stage"*; *"The Davis events processor is now called Alerts processor"*; *"The change affects names in the UI only"*.</sub>
+> <sub>**Sources:** [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines) — *"The sequence of stages is fixed for all pipelines and cannot be modified."*; [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-351) — *"The Davis stage is now called Alerts stage"*; *"The Davis events processor is now called Alerts processor"*; *"The change affects names in the UI only"*.</sub>
 
 ---
 
@@ -80,7 +80,7 @@ The DQL processor supports a subset of DQL commands for data transformation.
 | `fieldsFlatten` | Flatten a nested record into fields | after `parse … "JSON:x"` |
 | `fields` / `fieldsKeep` | Keep only the listed fields | |
 
-> <sub>**Sources:** [DQL commands in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/openpipeline-dql-commands) — *"jsonExtract Parses a JSON string and extracts the root-level keys of the JSON object to root-level record fields."*</sub>
+> <sub>**Sources:** [DQL commands in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/openpipeline-dql-commands) — *"jsonExtract Parses a JSON string and extracts the root-level keys of the JSON object to root-level record fields."*</sub>
 
 ### fieldsAdd Examples
 
@@ -623,7 +623,7 @@ The **Technology bundle** processor applies a library of predefined processors f
 
 There is no generic "JSON" bundle — for JSON logs use `jsonExtract` or `parse … "JSON:x"` in a DQL processor. The fields a bundle adds are defined by the bundle; check its output on a sample record before you rely on a field name.
 
-> <sub>**Sources:** [Technology bundle processors for logs (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-processing/lma-tech-bundles-processors) — *"The following table lists the technology bundles available in OpenPipeline."* (library read 10/02/2026).</sub>
+> <sub>**Sources:** [Technology bundle processors for logs (DT docs)](https://docs.dynatrace.com/latest/ingest/logs/lma-tech-bundles-processors) — *"The following table lists the technology bundles available in OpenPipeline."* (library read 10/02/2026).</sub>
 
 ### When to Use Technology Parsers
 
@@ -699,7 +699,7 @@ parse content, "'[' TIMESTAMP('yyyy-MM-dd HH:mm:ss'):parsed_timestamp ']'"
 
 Parse into a **new** field (`parsed_timestamp`, `log_time`). Overwriting `timestamp` risks the record failing log schema validation — a stored log must have a `timestamp` *"Within the ingestion range"*, and one that is not is dropped. Set `timestamp` deliberately and only from a parsed `TIMESTAMP` value.
 
-> <sub>**Sources:** [OpenPipeline limits (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits) — *Schema validation for logs*: *"A processed log record is persisted only if all the following field conditions are satisfied. If the schema is not valid, the log is dropped."*</sub>
+> <sub>**Sources:** [OpenPipeline limits (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/limits) — *Schema validation for logs*: *"A processed log record is persisted only if all the following field conditions are satisfied. If the schema is not valid, the log is dropped."*</sub>
 
 ### Pattern 2: Fix Missing Log Level
 
@@ -716,7 +716,7 @@ fieldsAdd loglevel = if(contains(content, "[ERROR]") OR contains(content, "ERROR
 
 > **SaaS 1.348 (rollout start 10/12/2026, staged tenant rollout): more severity keys.** Log ingest APIs that parse structured logs *"now recognize `log.level`, `log_level`, `lvl`, and `levelname` as severity attribute keys in addition to the previously supported keys."* *"Log records carrying any of these attributes are now interpreted as log severity and mapped to the loglevel field."* *"Plain text ingest is not affected"*, so the pattern above still applies to levels inside unparsed text. Check that the release has reached your tenant; until it has, the pattern above remains the working path for those keys too.
 >
-> <sub>**Sources:** [SaaS 1.348 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"Rollout start: October 12, 2026"*.</sub>
+> <sub>**Sources:** [SaaS 1.348 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-348) — *"Rollout start: October 12, 2026"*.</sub>
 
 > **SaaS 1.352 (rollout start 12/01/2026, staged tenant rollout): two more severity keys.** *"All log ingest APIs that parse structured logs (generic JSON, OTLP logs, AWS Firehose) now recognize `@l` (Serilog CLEF) and `SeverityText` (OpenTelemetry log data model) as severity keys."* Check that the release has reached your tenant; until it has, the pattern above remains the working path for those keys.
 >
@@ -902,11 +902,11 @@ Now that you can transform data, continue with:
 
 ## References
 
-- [OpenPipeline Processing](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing)
+- [OpenPipeline Processing](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors)
 - [Processing Examples](https://docs.dynatrace.com/latest/ingest/openpipeline/use-cases/processing-examples)
-- [Dynatrace Pattern Language](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language)
-- [DPL Architect Tool](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/dpl-architect)
-- [DQL Functions in OpenPipeline](https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/openpipeline-dql-functions)
+- [Dynatrace Pattern Language](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language)
+- [DPL Architect Tool](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/dpl-architect)
+- [DQL Functions in OpenPipeline](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/openpipeline-dql-functions)
 
 ---
 

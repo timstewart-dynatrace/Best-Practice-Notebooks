@@ -1,6 +1,6 @@
 # IAM-02: SSO and Authentication Configuration
 
-> **Series:** IAM — IAM Administration | **Notebook:** 2 of 12 | **Created:** January 2026 | **Last Updated:** 12/17/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 2 of 12 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Setting Up Enterprise Authentication
 Single Sign-On (SSO) is the foundation of enterprise IAM. Configure SSO before setting up groups, policies, or user provisioning. This notebook covers SAML configuration, IdP integration, and authentication best practices.
@@ -27,7 +27,7 @@ Single Sign-On (SSO) is the foundation of enterprise IAM. Configure SSO before s
 | **Dynatrace Environment** | SaaS with Gen3 IAM enabled |
 | **Permissions** | Account administrator |
 | **IdP Access** | Admin access to enterprise IdP (Okta, Azure AD, etc.) |
-| **Grail read permissions** | To run the DQL cells: `storage:system:read` (`dt.system.events`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
+| **Grail read permissions** | To run the DQL cells: `storage:system:read` (`dt.system.events`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="why-sso-first"></a>
 ## 1. Why SSO First?
@@ -92,7 +92,7 @@ Dynatrace uses SAML 2.0 for SSO authentication.
 | **FirstName** | Optional (attribute mapping) | Display name | `John` |
 | **LastName** | Optional (attribute mapping) | Display name | `Smith` |
 
-> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"The NameID format is urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress."*; for the groups attribute, *"You need this value if you want to use SAML authorization."* The page marks the attribute-mapping step optional.</sub>
+> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/latest/administer/saml) — *"The NameID format is urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress."*; for the groups attribute, *"You need this value if you want to use SAML authorization."* The page marks the attribute-mapping step optional.</sub>
 
 <a id="idp-configuration"></a>
 ## 3. IdP Configuration
@@ -111,7 +111,7 @@ Configure your Identity Provider to work with Dynatrace.
 
 Dynatrace's SCIM page documents setup procedures for Azure and Okta only. In community practice, other IdPs with a generic SCIM 2.0 client are configured against the same endpoint — verify with your IdP vendor and test before relying on it; otherwise provision those users through SAML just-in-time creation.
 
-> <sub>**Sources:** [SCIM (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-scim) — *"To continue integrating Dynatrace SCIM with your IdP, select the procedure appropriate for your IdP:"* (Azure, Okta); [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"Just-in-Time provisioning is supported."*</sub>
+> <sub>**Sources:** [SCIM (DT docs)](https://docs.dynatrace.com/latest/administer/identity-management/scim) — *"To continue integrating Dynatrace SCIM with your IdP, select the procedure appropriate for your IdP:"* (Azure, Okta); [SAML (DT docs)](https://docs.dynatrace.com/latest/administer/saml) — *"Just-in-Time provisioning is supported."*</sub>
 
 ### IdP Setup Steps (Generic)
 
@@ -135,7 +135,7 @@ Dynatrace's SCIM page documents setup procedures for Azure and Okta only. In com
    - Assign IdP groups that should access Dynatrace
    - Or assign all users and control access via Dynatrace groups
 
-> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"https://sso.dynatrace.com:443/saml2/login for Entity ID (Audience Restriction)."*, *"https://sso.dynatrace.com:443/saml2/sp/consumer for Single Sign On URL, Destination URL, Recipient URL."*</sub>
+> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/latest/administer/saml) — *"https://sso.dynatrace.com:443/saml2/login for Entity ID (Audience Restriction)."*, *"https://sso.dynatrace.com:443/saml2/sp/consumer for Single Sign On URL, Destination URL, Recipient URL."*</sub>
 
 ### Okta Configuration Example
 
@@ -222,7 +222,7 @@ Configure Dynatrace to accept SAML assertions from your IdP.
 
 9. **Activate** — turn on **Enable SSO** and select **Complete configuration**
 
-> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"Before you can configure the domain for which you want to set up SAML, you need to prove ownership of the domain."*, *"go to Identity & access management > SAML configuration and select New configuration"*, *"Select Choose file to specify the metadata file you received from your IdP."*, *"Federated — The groups/roles of a user from your IdP. You need this value if you want to use SAML authorization."*, *"Validate your configuration and then select Next."*, *"Assign scopes and then select Next."*, *"Activate your configuration: turn on Enable SSO and select Complete configuration."*</sub>
+> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/latest/administer/saml) — *"Before you can configure the domain for which you want to set up SAML, you need to prove ownership of the domain."*, *"go to Identity & access management > SAML configuration and select New configuration"*, *"Select Choose file to specify the metadata file you received from your IdP."*, *"Federated — The groups/roles of a user from your IdP. You need this value if you want to use SAML authorization."*, *"Validate your configuration and then select Next."*, *"Assign scopes and then select Next."*, *"Activate your configuration: turn on Enable SSO and select Complete configuration."*</sub>
 
 ### Configuration Options
 
@@ -233,7 +233,7 @@ Configure Dynatrace to accept SAML assertions from your IdP.
 | **Sign requests** | Optional | With Microsoft Entra ID, if *Signature Verification* is enabled on the Dynatrace application, IdP-initiated sign-in (for example from the M365 app launcher) fails; users sign in from the Dynatrace environment URL, or Signature Verification is disabled |
 | **Allow IdP-initiated** | Optional | Supported, with RelayState |
 
-> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"The entire SAML message must be signed"*, *"No assertion encryption."*, *"Yes, both IdP-initiated sign-in and RelayState are supported."*, *"the user tried to sign in to Dynatrace by IdP-initiated login (via M365 app launcher) while the Azure application had Signature Verification enabled"*, *"Users need to use the Dynatrace environment URL to sign in to Dynatrace"*, *"Signature Verification needs to be disabled"*</sub>
+> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/latest/administer/saml) — *"The entire SAML message must be signed"*, *"No assertion encryption."*, *"Yes, both IdP-initiated sign-in and RelayState are supported."*, *"the user tried to sign in to Dynatrace by IdP-initiated login (via M365 app launcher) while the Azure application had Signature Verification enabled"*, *"Users need to use the Dynatrace environment URL to sign in to Dynatrace"*, *"Signature Verification needs to be disabled"*</sub>
 
 <a id="attribute-mapping"></a>
 ## 5. Attribute Mapping
@@ -268,7 +268,7 @@ The groups attribute's *name* is set once, as **Federated** in the SAML configur
 
 > **⚠️ Converting an existing group wipes its members.** Adding SAML Group Attribute Values to a LOCAL group turns it into a SAML group and removes every user currently assigned to it. Plan the switch for each group, and make sure the users' IdP groups are sending the right values first.
 
-> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"To create a mapping, you need to specify the SAML Group Attribute Value in the attribute mapping configuration that contains the groups/roles of a user from your IdP"*, *"This typically isn't a group display name."*, *"Switching a LOCAL group to SAML removes all user assignments to that group."*</sub>
+> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/latest/administer/saml) — *"To create a mapping, you need to specify the SAML Group Attribute Value in the attribute mapping configuration that contains the groups/roles of a user from your IdP"*, *"This typically isn't a group display name."*, *"Switching a LOCAL group to SAML removes all user assignments to that group."*</sub>
 
 ### Group Naming Strategy
 
@@ -329,7 +329,7 @@ Verify SSO works correctly before rolling out.
 ## 7. Multi-Factor Authentication
 MFA must be enforced at the IdP for Dynatrace access — Dynatrace does not support configuring MFA itself.
 
-> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"Configuring multi-factor authentication (MFA) is not supported by Dynatrace."*</sub>
+> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/latest/administer/saml) — *"Configuring multi-factor authentication (MFA) is not supported by Dynatrace."*</sub>
 
 ### MFA Strategy
 
@@ -475,10 +475,10 @@ In this notebook, you learned:
 
 ## References
 
-- [Single Sign-On](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml)
-- [SAML 2.0 Configuration](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml/saml-configurations)
-- [Okta Integration](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml/idp-specific/saml-okta)
-- [Azure AD Integration](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml/idp-specific/saml-azure)
+- [Single Sign-On](https://docs.dynatrace.com/latest/administer/saml)
+- [SAML 2.0 Configuration](https://docs.dynatrace.com/latest/administer/saml/configurations)
+- [Okta Integration](https://docs.dynatrace.com/latest/administer/saml/idp-specific/okta)
+- [Azure AD Integration](https://docs.dynatrace.com/latest/administer/saml/idp-specific/azure)
 
 ---
 

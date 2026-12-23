@@ -1,6 +1,6 @@
 # S2D-01: Splunk to Dynatrace Migration - Getting Started
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 1 of 9 | **Created:** January 2026 | **Last Updated:** 12/21/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 1 of 9 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -47,7 +47,7 @@ Three 1.337 release items touch the Splunk → Dynatrace migration:
 
 These changes reinforce the Gen3-first migration baseline.
 
-> <sub>**Sources:** [OneAgent 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-337), [SaaS 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-337), [SaaS 1.337 on Classic docs (DT docs)](https://docs.dynatrace.com/classic/news/saas/sprint-337), [Tokens and authentication (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/basics/dynatrace-api-authentication).</sub>
+> <sub>**Sources:** [OneAgent 1.337 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-337), [SaaS 1.337 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-337), [SaaS 1.337 on Classic docs (DT docs)](https://docs.dynatrace.com/classic/news/saas/sprint-337), [Tokens and authentication (DT docs)](https://docs.dynatrace.com/latest/reference/api-basics/api-authentication).</sub>
 
 ---
 
@@ -85,7 +85,7 @@ Understanding the fundamental differences between Splunk and Dynatrace is critic
 | **Schema** | Schema-on-read | Schema-on-read with semantic model |
 | **Retention** | Index-based | Bucket-based; retention is set per bucket |
 
-> <sub>**Sources:** [organize-data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data) — Retention row: *"creates a new user-defined bucket with a specified name, table type (for example, logs, events, bizevents, spans, or metrics), and retention period"*.</sub>
+> <sub>**Sources:** [organize-data (DT docs)](https://docs.dynatrace.com/latest/operate/setup) — Retention row: *"creates a new user-defined bucket with a specified name, table type (for example, logs, events, bizevents, spans, or metrics), and retention period"*.</sub>
 
 ### Alerting Model
 
@@ -148,7 +148,7 @@ The `splunksearchapireceiver` Collector component, which ships in the Dynatrace 
 
 > <sub>**Sources:**</sub>
 > - <sub>[Log Management and Analytics default limits (DT docs)](https://docs.dynatrace.com/docs/shortlink/lma-limits)</sub>
-> - <sub>[SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"Rollout start: October 12, 2026"*; *"You can now read and analyze data stored in the cloud directly with DQL, providing access to historical data and archives in common formats such as JSON, NDJSON, CSV, XML, or plain text."*</sub>
+> - <sub>[SaaS 1.348 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-348) — *"Rollout start: October 12, 2026"*; *"You can now read and analyze data stored in the cloud directly with DQL, providing access to historical data and archives in common formats such as JSON, NDJSON, CSV, XML, or plain text."*</sub>
 > - <sub>[SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352) — *"Import NDJSON archives from an external datastore into a dedicated bucket, preserving the original record timestamps."*; *"Log archive import is available as a preview."*</sub>
 > - <sub>[Query and import archived data with DQL preview (DT docs)](https://docs.dynatrace.com/latest/news/preview-releases/query-archived-data-with-dql) — *"The computation runs in Grail while the data stays in S3, with no re-ingest and no rehydration."*; *"The preview covers Amazon S3 only, with text-based data formats."*; *"Import archived logs from S3 into Grail once, with their original timestamps, so they become normal Grail records."*; *"To join, request access to the archived data preview"*</sub>
 > - <sub>[splunksearchapireceiver at v1.2.0 (Dynatrace GitHub)](https://github.com/dynatrace/dynatrace-bindplane-otel-contrib/tree/v1.2.0/receiver/splunksearchapireceiver). **Code read (10/29/2026):** `model.go` maps the search result's `_time` to `Time`; `receiver.go` parses it and passes it to `log.SetTimestamp`; `metadata.yaml` lists `distributions: [Dynatrace-Bindplane]`.</sub>
@@ -207,9 +207,9 @@ Continue to **S2D-02: Locating Logs in Dynatrace** to learn the complete process
 ## References
 
 - [Dynatrace DQL Reference](https://docs.dynatrace.com/docs/shortlink/dql-reference)
-- [anomaly-detection (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection)
+- [anomaly-detection (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-overview)
 - [Dynatrace Workflows](https://docs.dynatrace.com/docs/shortlink/workflows)
-- [Logs (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs)
+- [Logs (DT docs)](https://docs.dynatrace.com/latest/observe/logs)
 
 ---
 

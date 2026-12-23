@@ -1,6 +1,6 @@
 # AUTOM-02: Settings API
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 2 of 9 | **Created:** January 2026 | **Last Updated:** 12/19/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 2 of 9 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 The Settings API (also called Settings 2.0) is Dynatrace's modern REST API for configuration management. It provides a unified way to manage all Dynatrace settings through JSON objects with schema validation.
 
@@ -68,13 +68,13 @@ By the end of this notebook, you will:
 
 **Extensions Action endpoint signature change.** `PUT /extensions/{extensionName}/monitoringConfigurations/{configurationId}/actions` now returns `agIds` (plural array) and deprecates the singular `agId` and `agName` properties. Update any code parsing the response to handle the array form.
 
-> **Tokens:** Plan Extensions automation around **platform tokens (`dt0s16`)** with `Authorization: Bearer …` rather than the classic `dt0c01` access token (`Authorization: Api-Token …`): classic access tokens don't exist once the environment is on Latest Dynatrace. (`dt0s01` is a different token — the account SCIM API token — not a platform token.) For the migration steps, see [Upgrade from classic access tokens to platform tokens (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-from-access-tokens-classic).
+> **Tokens:** Plan Extensions automation around **platform tokens (`dt0s16`)** with `Authorization: Bearer …` rather than the classic `dt0c01` access token (`Authorization: Api-Token …`): classic access tokens don't exist once the environment is on Latest Dynatrace. (`dt0s01` is a different token — the account SCIM API token — not a platform token.) For the migration steps, see [Upgrade from classic access tokens to platform tokens (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-from-access-tokens-classic).
 
 > <sub>**Sources:**</sub>
-> - <sub>[Dynatrace API changelog 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-337) — `/credentials` *"Added enum value: EXTENSION_AUTHENTICATION"*; `/extensions` *"Added properties: agIds"*</sub>
-> - <sub>[Credential vault (DT docs)](https://docs.dynatrace.com/docs/manage/credential-vault) — *"Credentials used by extensions data sources to authenticate to a resource and retrieve data"*</sub>
-> - <sub>[Dynatrace API authentication — token prefixes (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/basics/dynatrace-api-authentication) — *"dt0s16 Platform Token enabling programmatic access to Dynatrace platform services."*; `dt0s01`: *"API token used as an authorization method. A valid token allows the user to make changes within the Dynatrace account through SCIM."*</sub>
-> - <sub>[Upgrade from classic access tokens to platform tokens (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-from-access-tokens-classic) — *"Replace Authorization: Api-Token <your-classic-access-token> with Authorization: Bearer <your-platform-token> in every upgraded integration."*</sub>
+> - <sub>[Dynatrace API changelog 1.337 (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-337) — `/credentials` *"Added enum value: EXTENSION_AUTHENTICATION"*; `/extensions` *"Added properties: agIds"*</sub>
+> - <sub>[Credential vault (DT docs)](https://docs.dynatrace.com/latest/administer/credential-vault) — *"Credentials used by extensions data sources to authenticate to a resource and retrieve data"*</sub>
+> - <sub>[Dynatrace API authentication — token prefixes (DT docs)](https://docs.dynatrace.com/latest/reference/api-basics/api-authentication) — *"dt0s16 Platform Token enabling programmatic access to Dynatrace platform services."*; `dt0s01`: *"API token used as an authorization method. A valid token allows the user to make changes within the Dynatrace account through SCIM."*</sub>
+> - <sub>[Upgrade from classic access tokens to platform tokens (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-from-access-tokens-classic) — *"Replace Authorization: Api-Token <your-classic-access-token> with Authorization: Bearer <your-platform-token> in every upgraded integration."*</sub>
 
 ---
 
@@ -112,10 +112,10 @@ curl "https://{tenant}.live.dynatrace.com/api/v2/settings/schemas" \
 ```
 
 > <sub>**Sources:**</sub>
-> - <sub>[Settings API - List objects (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/objects/get-objects) — *"Platform Token / OAuth: Required scope: settings:objects:read"*</sub>
-> - <sub>[Settings API - POST an object (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/objects/post-object) — *"Platform Token / OAuth: Required scope: settings:objects:write"*</sub>
-> - <sub>[Dynatrace API authentication (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/basics/dynatrace-api-authentication) — *"Platform tokens use the Bearer realm in the Authorization HTTP header."*</sub>
-> - <sub>[Upgrade from classic access tokens to platform tokens (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-from-access-tokens-classic) — *"platform tokens are available alongside classic access tokens"* (hybrid); (latest environment) *"Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available."*</sub>
+> - <sub>[Settings API - List objects (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-get) — *"Platform Token / OAuth: Required scope: settings:objects:read"*</sub>
+> - <sub>[Settings API - POST an object (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-post) — *"Platform Token / OAuth: Required scope: settings:objects:write"*</sub>
+> - <sub>[Dynatrace API authentication (DT docs)](https://docs.dynatrace.com/latest/reference/api-basics/api-authentication) — *"Platform tokens use the Bearer realm in the Authorization HTTP header."*</sub>
+> - <sub>[Upgrade from classic access tokens to platform tokens (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-from-access-tokens-classic) — *"platform tokens are available alongside classic access tokens"* (hybrid); (latest environment) *"Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available."*</sub>
 
 ### The Platform Settings API
 
@@ -123,7 +123,7 @@ Dynatrace also documents a Settings API on the platform API surface, at `https:/
 
 It is not a drop-in replacement for the `/api/v2/settings` calls in this notebook. `POST /platform/settings/v1/objects` takes **one** object per request, not a list, and its dry-run parameter is spelled `validate-only=true` rather than `validateOnly=true`. The examples here stay on the environment API v2 paths: their reference pages carry no deprecation notice (checked 11/11/2026), so moving existing automation is a choice rather than a deadline. A Dynatrace app should call the `@dynatrace-sdk/client-settings` SDK client rather than either REST API; the platform reference says *"This REST reference is for external and automation use."*
 
-> <sub>**Sources:** [Settings API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-settings-v1), [Create a settings object (DT docs)](https://docs.dynatrace.com/latest/reference/platform-services/platform-settings-v1/objects-post) — *"To execute this request, you need a platform token or OAuth access token with settings:objects:write scope."*</sub>
+> <sub>**Sources:** [Settings API (DT docs)](https://docs.dynatrace.com/latest/reference/platform-services/platform-settings-v1), [Create a settings object (DT docs)](https://docs.dynatrace.com/latest/reference/platform-services/platform-settings-v1/objects-post) — *"To execute this request, you need a platform token or OAuth access token with settings:objects:write scope."*</sub>
 
 ### Core Endpoints
 
@@ -162,7 +162,7 @@ A schema being **available today** and a schema **surviving your upgrade to the 
 | Is it deprecated? | Dynatrace has named a successor. An end-of-life date may or may not be published, and the schema keeps working meanwhile. | Product documentation, release notes |
 | Is it blocked at upgrade? | The schema stops answering once the tenant moves to the latest Dynatrace. | The ready-made *Check your upgrade readiness* dashboard |
 
-The `Upgrade status` values below are read from that dashboard, observed **07/31/2026**, and cross-checked **09/18/2026** against the list Dynatrace now publishes: [Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas) — *"None of the schemas on this page are visible in Latest Dynatrace."* and *"If you use configuration-as-code or other automations that reference these schemas by ID, you need to update these automations before the schemas are removed from your environment."* The published page is the authoritative list; the readiness dashboard remains the tenant-specific check. Blocking is triggered by **your tenant's own upgrade** rather than a calendar date, so the timing is yours; the scope is not. Re-check against the dashboard in your tenant before planning around any single row.
+The `Upgrade status` values below are read from that dashboard, observed **07/31/2026**, and cross-checked **09/18/2026** against the list Dynatrace now publishes: [Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/removed-schemas) — *"None of the schemas on this page are visible in Latest Dynatrace."* and *"If you use configuration-as-code or other automations that reference these schemas by ID, you need to update these automations before the schemas are removed from your environment."* The published page is the authoritative list; the readiness dashboard remains the tenant-specific check. Blocking is triggered by **your tenant's own upgrade** rather than a calendar date, so the timing is yours; the scope is not. Re-check against the dashboard in your tenant before planning around any single row.
 
 **This matters most for config-as-code.** Each Monaco settings config names its schema by ID (`type: settings: schema:`), and the Terraform provider maps its resources onto the same schemas — so a `Blocked` row takes its Monaco config type and its Terraform resource with it. `/api/v2/settings/objects` itself is unaffected; it is the individual schema that goes away, not the endpoint.
 
@@ -196,12 +196,12 @@ The `Upgrade status` values below are read from that dashboard, observed **07/31
 **Not everything is a Settings 2.0 object.** **FINOPS** has no row above because no Settings 2.0 schema exists for it — budgets and cost monitors are configured in Account Management (Subscription → Cost management), the Dynatrace Platform Subscription API reads cost and usage, and budgets have their own Account Management **Cost Management API** (`/dps/config/v1/budgets`); neither API lists a cost-monitor configuration endpoint. **ONBRD** is split: OneAgent/ActiveGate *installer download* is driven by the Deployment API's installer endpoints, not a Settings object, but update policy, update windows and the default monitoring mode *are* Settings 2.0 schemas — `builtin:deployment.oneagent.updates`, `builtin:deployment.activegate.updates`, `builtin:deployment.management.update-windows` and `builtin:deployment.oneagent.default-mode`. For installers, go to the Deployment API directly (see ONBRD REFERENCE.md for the specific endpoints).
 
 > <sub>**Sources:**</sub>
-> - <sub>[Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas) — *"None of the schemas on this page are visible in Latest Dynatrace."* Lists `builtin:issue-tracking.integration`, `builtin:cloud.azure` and `builtin:networkzones`; no entry for `builtin:networkzones.zones` (checked 11/11/2026)</sub>
-> - <sub>[Dynatrace API changelog 1.339 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-339) — *"The /networkZones endpoints are deprecated. Use the Settings API endpoint /api/v2/settings/objects with schema builtin:networkzones.zones to list network zones."*; [1.340 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-340) deprecates `PUT` / `DELETE /networkZones/{id}`</sub>
-> - <sub>[Budget alerts (DT docs)](https://docs.dynatrace.com/docs/manage-your-costs/control/budgets) — *"To access Budgets, go to Account Management > Subscription > Cost management and select the Budgets tab."*; [Cost monitors (DT docs)](https://docs.dynatrace.com/docs/manage-your-costs/control/cost-monitors) — *"To configure cost monitor notifications, go to Account Management > Subscription > Cost management > Cost monitors."*; [Dynatrace Platform Subscription API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/dynatrace-platform-subscription-api) lists subscription, usage, cost, cost-forecast and cost-allocation endpoints; [Cost Management API (DT docs)](https://docs.dynatrace.com/latest/reference/account-management-api/cost-management) — *"Use the Cost Management API to manage budgets of your Dynatrace Platform Subscription (DPS) at scale."*, *"The API covers the same budgets you manage on the Budgets tab of Account Management"*</sub>
-> - <sub>[Monaco type fields (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/yaml-configuration-saas-type-fields) — *"The Settings API are defined by their schema, scope, and an optional schemaVersion."*</sub>
-> - <sub>[Enhanced endpoints for SDv1 (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/service-detection/service-detection-v1/enhanced-endpoints-sdv1) — feature-availability table by environment creation version</sub>
-> - <sub>Deployment schemas (DT docs): [OneAgent updates](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-deployment-oneagent-updates), [ActiveGate updates](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-deployment-activegate-updates), [Update windows](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-deployment-management-update-windows), [OneAgent default mode](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-deployment-oneagent-default-mode)</sub>
+> - <sub>[Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/removed-schemas) — *"None of the schemas on this page are visible in Latest Dynatrace."* Lists `builtin:issue-tracking.integration`, `builtin:cloud.azure` and `builtin:networkzones`; no entry for `builtin:networkzones.zones` (checked 11/11/2026)</sub>
+> - <sub>[Dynatrace API changelog 1.339 (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-339) — *"The /networkZones endpoints are deprecated. Use the Settings API endpoint /api/v2/settings/objects with schema builtin:networkzones.zones to list network zones."*; [1.340 (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-340) deprecates `PUT` / `DELETE /networkZones/{id}`</sub>
+> - <sub>[Budget alerts (DT docs)](https://docs.dynatrace.com/latest/administer/manage-your-costs/control/budgets) — *"To access Budgets, go to Account Management > Subscription > Cost management and select the Budgets tab."*; [Cost monitors (DT docs)](https://docs.dynatrace.com/latest/administer/manage-your-costs/control/cost-monitors) — *"To configure cost monitor notifications, go to Account Management > Subscription > Cost management > Cost monitors."*; [Dynatrace Platform Subscription API (DT docs)](https://docs.dynatrace.com/latest/reference/account-management-api/dynatrace-platform-subscription) lists subscription, usage, cost, cost-forecast and cost-allocation endpoints; [Cost Management API (DT docs)](https://docs.dynatrace.com/latest/reference/account-management-api/cost-management) — *"Use the Cost Management API to manage budgets of your Dynatrace Platform Subscription (DPS) at scale."*, *"The API covers the same budgets you manage on the Budgets tab of Account Management"*</sub>
+> - <sub>[Monaco type fields (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/configuration/yaml-configuration-saas-type-fields) — *"The Settings API are defined by their schema, scope, and an optional schemaVersion."*</sub>
+> - <sub>[Enhanced endpoints for SDv1 (DT docs)](https://docs.dynatrace.com/latest/observe/services/service-detection-v1/enhanced-endpoints-sdv1) — feature-availability table by environment creation version</sub>
+> - <sub>Deployment schemas (DT docs): [OneAgent updates](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-deployment-oneagent-updates), [ActiveGate updates](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-deployment-activegate-updates), [Update windows](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-deployment-management-update-windows), [OneAgent default mode](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-deployment-oneagent-default-mode)</sub>
 
 ---
 
@@ -238,7 +238,7 @@ Every settings object follows this structure:
 | Service | `SERVICE-{id}` | `SERVICE-DEF456ABC` |
 | Application | `APPLICATION-{id}` | `APPLICATION-123ABC` |
 
-> **SaaS 1.349 (staged tenant rollout from 10/27/2026), Group 3 (Enhanced) environments only:** *"This update affects only environments belonging to Group 3 (Enhanced). Environments in Group 1 and Group 2 (Standard and New environment baseline, respectively) are not affected."* In Group 3, host groups *"must be addressed by their string-based identifier"* (for example `mygroup`) instead of their `HOST_GROUP-…` entity ID, *"on both the environment API and in IAM policies"* ([What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349)). Verify it has reached your tenant; until then the current guidance remains the working path.
+> **SaaS 1.349 (staged tenant rollout from 10/27/2026), Group 3 (Enhanced) environments only:** *"This update affects only environments belonging to Group 3 (Enhanced). Environments in Group 1 and Group 2 (Standard and New environment baseline, respectively) are not affected."* In Group 3, host groups *"must be addressed by their string-based identifier"* (for example `mygroup`) instead of their `HOST_GROUP-…` entity ID, *"on both the environment API and in IAM policies"* ([What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-349)). Verify it has reached your tenant; until then the current guidance remains the working path.
 
 ---
 
@@ -341,10 +341,10 @@ curl -X POST "https://{tenant}.live.dynatrace.com/api/v2/settings/objects?valida
 The request shape is identical for any schema that carries forward — swap the `schemaId` and the `value` block. `builtin:davis.anomaly-detectors` and the `builtin:openpipeline.<scope>.*` family are good next examples to try, and both survive the upgrade.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Management zones schema table (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-management-zones) — rule `type` enum *"`ME` Monitored entity, `DIMENSION` Dimensional data, `SELECTOR` Entity selector"*</sub>
-> - <sub>[Auto-tagging schema table (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-tags-auto-tagging) — rule `type` enum *"`ME` Monitored entity, `SELECTOR` Entity selector"*</sub>
+> - <sub>[Management zones schema table (DT docs)](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-management-zones) — rule `type` enum *"`ME` Monitored entity, `DIMENSION` Dimensional data, `SELECTOR` Entity selector"*</sub>
+> - <sub>[Auto-tagging schema table (DT docs)](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-tags-auto-tagging) — rule `type` enum *"`ME` Monitored entity, `SELECTOR` Entity selector"*</sub>
 > - <sub>Schema definitions vendored in the Terraform provider (Dynatrace GitHub): [`builtin:management-zones`](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/dynatrace/api/builtin/managementzones/schema.json), [`builtin:tags.auto-tagging`](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/dynatrace/api/builtin/tags/autotagging/schema.json) — `conditions` `minObjects` 1 / `maxObjects` 30; per-field preconditions on `key`, `operator` and `entityType`; [auto-tagging acceptance test](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/dynatrace/api/builtin/tags/autotagging/testcases/update-rules-set/create.tf) uses `TAG_KEY_EQUALS` with a bare tag key, read 10/02/2026</sub>
-> - <sub>[Settings API key concepts (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/key-concepts) — *"Setting validateOnly=true runs the full server-side validation of the submitted objects without persisting anything."*</sub>
+> - <sub>[Settings API key concepts (DT docs)](https://docs.dynatrace.com/classic/reference/api-environment-v2/settings/key-concepts) — *"Setting validateOnly=true runs the full server-side validation of the submitted objects without persisting anything."*</sub>
 
 ---
 
@@ -389,7 +389,7 @@ curl -X POST "https://{tenant}.live.dynatrace.com/api/v2/settings/objects" \
 
 Each object in the batch is processed independently and gets its own status `code` in the response array — check every item rather than the top-level status. **A partially failed batch is not rolled back:** the items that succeeded stay created.
 
-> <sub>**Sources:** [Settings API key concepts (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/key-concepts) — *"Including it on a subsequent update or delete means the operation only proceeds if the object hasn't changed since you last fetched it"*; *"A partially failed batch does not roll back successful items."* [Settings API - PUT an object (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-object-id-put) — *"To execute this request, you need an access token with `settings.write` scope."* [Settings API - GET an object (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-object-id-get) — *"To execute this request, you need an access token with `settings.read` scope."*</sub>
+> <sub>**Sources:** [Settings API key concepts (DT docs)](https://docs.dynatrace.com/classic/reference/api-environment-v2/settings/key-concepts) — *"Including it on a subsequent update or delete means the operation only proceeds if the object hasn't changed since you last fetched it"*; *"A partially failed batch does not roll back successful items."* [Settings API - PUT an object (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-object-id-put) — *"To execute this request, you need an access token with `settings.write` scope."* [Settings API - GET an object (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-object-id-get) — *"To execute this request, you need an access token with `settings.read` scope."*</sub>
 
 ---
 
@@ -432,7 +432,7 @@ The response is an **array** with one entry per submitted object, so errors are 
 ]
 ```
 
-> <sub>**Sources:** [Settings API - POST an object (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/objects/post-object) — *"207 Settings Object Response [] Multi-status: different objects in the payload resulted in different statuses."*; *"409 Settings Object Response [] Failed. Conflicting resource."*; response elements `code`, `error`, `constraintViolations`, `parameterLocation`. [Access limits (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/basics/access-limit) — *"When you reach the limit, your requests return the response code 429."*</sub>
+> <sub>**Sources:** [Settings API - POST an object (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-post) — *"207 Settings Object Response [] Multi-status: different objects in the payload resulted in different statuses."*; *"409 Settings Object Response [] Failed. Conflicting resource."*; response elements `code`, `error`, `constraintViolations`, `parameterLocation`. [Access limits (DT docs)](https://docs.dynatrace.com/latest/reference/api-basics/access-limit) — *"When you reach the limit, your requests return the response code 429."*</sub>
 
 ---
 
@@ -464,7 +464,7 @@ The response is an **array** with one entry per submitted object, so errors are 
 | `updateToken` on update/delete | Send the token from your last read so a concurrent change is rejected rather than overwritten |
 | Track object IDs | Store the returned `objectId` (or look objects up later with the `externalIds` parameter) |
 
-> <sub>**Sources:** [Access limits (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/basics/access-limit) — *"Every environment has a limited thread pool (with a queue) for request processing."*; *"The payload size is limited to 1 MB."* [Settings API key concepts (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/key-concepts) — *"if an object with the given externalId already exists on the target scope, the request replaces it rather than creating a duplicate."*</sub>
+> <sub>**Sources:** [Access limits (DT docs)](https://docs.dynatrace.com/latest/reference/api-basics/access-limit) — *"Every environment has a limited thread pool (with a queue) for request processing."*; *"The payload size is limited to 1 MB."* [Settings API key concepts (DT docs)](https://docs.dynatrace.com/classic/reference/api-environment-v2/settings/key-concepts) — *"if an object with the given externalId already exists on the target scope, the request replaces it rather than creating a duplicate."*</sub>
 
 ---
 
@@ -521,11 +521,11 @@ Consider moving to higher-level tools when:
 
 ### Additional Resources
 
-- [Settings API Documentation](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings)
-- [Settings API key concepts](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/key-concepts)
-- [Upgrade from classic access tokens to platform tokens](https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-from-access-tokens-classic)
-- [API Token Management](https://docs.dynatrace.com/docs/manage/identity-access-management-classic/access-tokens-and-oauth-clients/access-tokens)
-- [Schema Reference](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas)
+- [Settings API Documentation](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings)
+- [Settings API key concepts](https://docs.dynatrace.com/classic/reference/api-environment-v2/settings/key-concepts)
+- [Upgrade from classic access tokens to platform tokens](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-from-access-tokens-classic)
+- [API Token Management](https://docs.dynatrace.com/classic/administer/access-tokens)
+- [Schema Reference](https://docs.dynatrace.com/latest/reference/settings-api/available-schemas)
 
 ---
 

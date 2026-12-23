@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <p>An actionable reference of every best practice extracted from the M2S Managed-to-SaaS Migration series (notebooks 01–09). Each practice names a concrete setting or action, its priority, and its step. Treat them as recommended starting settings and adjust them to your environment.</p>
 <h2>The 9-Step Migration Framework</h2>
@@ -210,7 +210,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><strong>OneAgent Attribute Enrichment (1.333+):</strong> OneAgent can enrich all telemetry (metrics, spans, logs, events) with primary fields (<code>dt.security_context</code>, <code>dt.cost.costcenter</code>) and primary tags (<code>primary_tags.environment</code>, <code>primary_tags.team</code>) at the source. Enriching at the source needs no additional configuration in Dynatrace, and primary tags and fields are the foundation for OpenPipeline routing, bucket assignment, and Grail permissions. Configure via the installer's <code>--set-host-tag</code> parameter at install time, or <code>oneagentctl --set-host-tag</code> on existing installations. See <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment">docs</a>.</p>
+<p><strong>OneAgent Attribute Enrichment (1.333+):</strong> OneAgent can enrich all telemetry (metrics, spans, logs, events) with primary fields (<code>dt.security_context</code>, <code>dt.cost.costcenter</code>) and primary tags (<code>primary_tags.environment</code>, <code>primary_tags.team</code>) at the source. Enriching at the source needs no additional configuration in Dynatrace, and primary tags and fields are the foundation for OpenPipeline routing, bucket assignment, and Grail permissions. Configure via the installer's <code>--set-host-tag</code> parameter at install time, or <code>oneagentctl --set-host-tag</code> on existing installations. See <a href="https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-attribute-enrichment">docs</a>.</p>
 </blockquote>
 <h2>The 11-Step Order of Operations (Upgrade Phase)</h2>
 <p>Within the upgrade phase, follow this precise execution order:</p>
@@ -332,7 +332,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Check the tool before consolidating tenants</td>
-<td>The <a href="https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant">SaaS Upgrade Assistant (DT docs)</a> pages describe importing one Managed environment's configuration and say nothing about consolidating several, or about <strong>identical configuration names</strong> across them. In community practice, teams consolidating environments whose configurations share names prefer a tool where they control the names (Monaco or Terraform, M2S-95); if you use the Upgrade Assistant, check the failed-row list in its deploy results before committing to it.</td>
+<td>The <a href="https://docs.dynatrace.com/managed/best-practices/saas-upgrade-assistant/overview">SaaS Upgrade Assistant (DT docs)</a> pages describe importing one Managed environment's configuration and say nothing about consolidating several, or about <strong>identical configuration names</strong> across them. In community practice, teams consolidating environments whose configurations share names prefer a tool where they control the names (Monaco or Terraform, M2S-95); if you use the Upgrade Assistant, check the failed-row list in its deploy results before committing to it.</td>
 <td>Recommended</td>
 </tr>
 </tbody>

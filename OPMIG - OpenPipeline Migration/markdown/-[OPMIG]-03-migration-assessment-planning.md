@@ -1,6 +1,6 @@
 # OPMIG-03: OpenPipeline Migration Guide: Part 3
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 3 of 10 | **Created:** December 2025 | **Last Updated:** 12/10/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 3 of 10 | **Created:** December 2025 | **Last Updated:** 12/22/2026
 
 ## Migration Assessment & Planning
 ---
@@ -46,7 +46,7 @@ By the end of this notebook, you will:
 | **Existing Logs** | At least 7 days of classic log data for assessment queries |
 | **Knowledge** | OPMIG-01 and OPMIG-02 concepts |
 
-> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"Besides granting access to buckets, you also need to configure table permissions."*; table rows *"logs storage:logs:read fetch"*, *"spans storage:spans:read fetch"* and *"metrics storage:metrics:read timeseries"*.</sub>
+> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"Besides granting access to buckets, you also need to configure table permissions."*; table rows *"logs storage:logs:read fetch"*, *"spans storage:spans:read fetch"* and *"metrics storage:metrics:read timeseries"*.</sub>
 
 ---
 
@@ -54,7 +54,7 @@ By the end of this notebook, you will:
 ## Discovery: Current Data Landscape
 Start by understanding what data you're currently ingesting and how it's being processed.
 
-> **Scan limit on 7-day `fetch logs` queries.** `fetch` stops reading at a scan limit on uncompressed data: *"The optional scanLimitGBytes parameter controls the amount of uncompressed data to be read by the fetch stage."* and *"The default value is 500GB unless specified otherwise."* ([Data source commands (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/data-source-commands)). Scanned bytes are not ingested bytes: on the validation tenant (12/08/2026) one 7-day `fetch logs` cell scanned about 377 GB, and the same query over 24 hours about 54 GB. To check your tenant, run a cell over `from: now() - 24h` and read its scanned bytes. Above roughly 70 GB (500 GB ÷ 7), the 7-day cells in this notebook (and their `daily_avg` figures) undercount. There, run each cell over `from: now() - 24h` and drop any `/ 7` divisor (the 24-hour count is already the daily figure). For total volume, read the OpenPipeline routing metric (`dt.sfm.openpipeline.routing.records`), which scans no raw logs but has no `log.source`, host or log-level dimension.
+> **Scan limit on 7-day `fetch logs` queries.** `fetch` stops reading at a scan limit on uncompressed data: *"The optional scanLimitGBytes parameter controls the amount of uncompressed data to be read by the fetch stage."* and *"The default value is 500GB unless specified otherwise."* ([Data source commands (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/data-source-commands)). Scanned bytes are not ingested bytes: on the validation tenant (12/08/2026) one 7-day `fetch logs` cell scanned about 377 GB, and the same query over 24 hours about 54 GB. To check your tenant, run a cell over `from: now() - 24h` and read its scanned bytes. Above roughly 70 GB (500 GB ÷ 7), the 7-day cells in this notebook (and their `daily_avg` figures) undercount. There, run each cell over `from: now() - 24h` and drop any `/ 7` divisor (the 24-hour count is already the daily figure). For total volume, read the OpenPipeline routing metric (`dt.sfm.openpipeline.routing.records`), which scans no raw logs but has no `log.source`, host or log-level dimension.
 
 ---
 
@@ -826,9 +826,9 @@ With your assessment complete, continue with:
 
 ## References
 
-- [OpenPipeline Configuration Tutorial](https://docs.dynatrace.com/docs/platform/openpipeline/get-started/tutorial-configure-processing)
-- [Log Management Limits](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-limits)
-- [organize-data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data)
+- [OpenPipeline Configuration Tutorial](https://docs.dynatrace.com/latest/ingest/openpipeline/get-started/configure-pipeline)
+- [Log Management Limits](https://docs.dynatrace.com/latest/ingest/logs/lma-limits)
+- [organize-data (DT docs)](https://docs.dynatrace.com/latest/operate/setup)
 
 ---
 

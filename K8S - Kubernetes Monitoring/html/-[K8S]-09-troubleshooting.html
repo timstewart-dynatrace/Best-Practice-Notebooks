@@ -194,7 +194,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Grail read permissions</strong></td>
-<td>To run the DQL cells: <code>storage:metrics:read</code> (<code>timeseries</code>), <code>storage:events:read</code>, <code>storage:logs:read</code>, <code>storage:smartscape:read</code> (Smartscape nodes), <code>storage:entities:read</code> (<code>entityName()</code>) and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
+<td>To run the DQL cells: <code>storage:metrics:read</code> (<code>timeseries</code>), <code>storage:events:read</code>, <code>storage:logs:read</code>, <code>storage:smartscape:read</code> (Smartscape nodes), <code>storage:entities:read</code> (<code>entityName()</code>) and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -358,12 +358,12 @@ kubectl -n dynatrace get dynakube -o jsonpath='{.items[*].status.conditions}' | 
 <tr>
 <td>Not stated in the release notes</td>
 <td><strong>1.11.1</strong>, <strong>1.10.4</strong> and <strong>1.9.2</strong> (released October 22, 2026), <strong>1.8.2</strong> (October 28, 2026) and <strong>1.7.4</strong> (November 3, 2026)</td>
-<td><strong>Security vulnerability CVE-2026-111943.</strong> The <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-1">Operator 1.11.1 release notes (DT docs)</a> say: <em>&quot;Fixed a security vulnerability (CVE-2026-111943) by updating the Go version used to build Dynatrace Operator to 1.27.3.&quot;</em> The <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-4">1.10.4 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-9-2">1.9.2 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-8-2">1.8.2 (DT docs)</a> and <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-7-4">1.7.4 (DT docs)</a> release notes carry the same fix, and each says <em>&quot;We recommend that you upgrade to this version.&quot;</em> 1.10.4, 1.9.2, 1.8.2 and 1.7.4 are not published to OperatorHub or cloud marketplaces; if you installed from one of those, the 1.10.4 notes say to <em>&quot;upgrade to version 1.11.1 to get this fix.&quot;</em></td>
+<td><strong>Security vulnerability CVE-2026-111943.</strong> The <a href="https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-11-1">Operator 1.11.1 release notes (DT docs)</a> say: <em>&quot;Fixed a security vulnerability (CVE-2026-111943) by updating the Go version used to build Dynatrace Operator to 1.27.3.&quot;</em> The <a href="https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-10-4">1.10.4 (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-9-2">1.9.2 (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-8-2">1.8.2 (DT docs)</a> and <a href="https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-7-4">1.7.4 (DT docs)</a> release notes carry the same fix, and each says <em>&quot;We recommend that you upgrade to this version.&quot;</em> 1.10.4, 1.9.2, 1.8.2 and 1.7.4 are not published to OperatorHub or cloud marketplaces; if you installed from one of those, the 1.10.4 notes say to <em>&quot;upgrade to version 1.11.1 to get this fix.&quot;</em></td>
 </tr>
 <tr>
 <td>Not stated in the release notes</td>
 <td><strong>1.9.1</strong> and <strong>1.10.3</strong> (both released October 15, 2026 — adopt on your own schedule), and <strong>1.11.0</strong></td>
-<td><strong>CSI driver cleanup removes code modules still in use.</strong> The <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-3">Operator 1.10.3 release notes (DT docs)</a> say: <em>&quot;Fixed an issue where the CSI driver cleanup could delete OneAgent code module binaries still in use by running pods. Without this fix, a container restart (for example, after an out-of-memory termination) could leave the application without its OneAgent files, so the application would no longer be monitored.&quot;</em> The <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-9-1">1.9.1 (DT docs)</a> and <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-0">1.11.0 (DT docs)</a> release notes carry the same fix. Until you can upgrade, the <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-2">Operator 1.10.2 release notes (DT docs)</a> give an interim mitigation: <em>&quot;Until you upgrade, pin codeModulesImage to a specific version to avoid triggering the cleanup.&quot;</em></td>
+<td><strong>CSI driver cleanup removes code modules still in use.</strong> The <a href="https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-10-3">Operator 1.10.3 release notes (DT docs)</a> say: <em>&quot;Fixed an issue where the CSI driver cleanup could delete OneAgent code module binaries still in use by running pods. Without this fix, a container restart (for example, after an out-of-memory termination) could leave the application without its OneAgent files, so the application would no longer be monitored.&quot;</em> The <a href="https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-9-1">1.9.1 (DT docs)</a> and <a href="https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-11-0">1.11.0 (DT docs)</a> release notes carry the same fix. Until you can upgrade, the <a href="https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-10-2">Operator 1.10.2 release notes (DT docs)</a> give an interim mitigation: <em>&quot;Until you upgrade, pin codeModulesImage to a specific version to avoid triggering the cleanup.&quot;</em></td>
 </tr>
 <tr>
 <td>1.9.0</td>
@@ -372,7 +372,7 @@ kubectl -n dynatrace get dynakube -o jsonpath='{.items[*].status.conditions}' | 
 </tr>
 <tr>
 <td>1.11.0</td>
-<td><strong>Still open at 1.11.1</strong> — listed under <em>Known issues</em> in the <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-1">1.11.1 release notes (DT docs)</a>; workaround: <em>&quot;Configure Kubernetes monitoring with the kubernetes-monitoring capability in spec.activeGate instead of spec.kubernetesMonitoring.&quot;</em></td>
+<td><strong>Still open at 1.11.1</strong> — listed under <em>Known issues</em> in the <a href="https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-11-1">1.11.1 release notes (DT docs)</a>; workaround: <em>&quot;Configure Kubernetes monitoring with the kubernetes-monitoring capability in spec.activeGate instead of spec.kubernetesMonitoring.&quot;</em></td>
 <td><strong><code>spec.kubernetesMonitoring</code> with <code>spec.trustedCAs</code>.</strong> <em>&quot;If your DynaKube configures both spec.kubernetesMonitoring and spec.trustedCAs, Kubernetes monitoring doesn't use the custom CA certificates from spec.trustedCAs. As a result, the ActiveGate may not be able to connect to your Dynatrace environment, and Kubernetes monitoring data may not be reported.&quot;</em></td>
 </tr>
 <tr>
@@ -393,12 +393,12 @@ kubectl -n dynatrace get dynakube -o jsonpath='{.items[*].status.conditions}' | 
 <tr>
 <td>1.10.0</td>
 <td>1.10.1</td>
-<td><strong><code>classicFullstack</code> only</strong> — OneAgent fails TLS certificate verification when connecting through an <strong>in-cluster ActiveGate</strong>. <strong>Fix:</strong> upgrade to 1.10.1. TLS certificate verification then works by default; the <code>feature.dynatrace.com/automatic-tls-certificate</code> flag only disables it (<a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-1">Operator 1.10.1 (DT docs)</a>: <em>&quot;TLS certificate verification is enabled by default and can be disabled via the feature.dynatrace.com/automatic-tls-certificate feature flag.&quot;</em>). Do <strong>not</strong> confuse this with the 1.1.0 → 1.5.1 row below — see the note after the table.</td>
+<td><strong><code>classicFullstack</code> only</strong> — OneAgent fails TLS certificate verification when connecting through an <strong>in-cluster ActiveGate</strong>. <strong>Fix:</strong> upgrade to 1.10.1. TLS certificate verification then works by default; the <code>feature.dynatrace.com/automatic-tls-certificate</code> flag only disables it (<a href="https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-10-1">Operator 1.10.1 (DT docs)</a>: <em>&quot;TLS certificate verification is enabled by default and can be disabled via the feature.dynatrace.com/automatic-tls-certificate feature flag.&quot;</em>). Do <strong>not</strong> confuse this with the 1.1.0 → 1.5.1 row below — see the note after the table.</td>
 </tr>
 <tr>
 <td>1.8.0</td>
 <td>1.8.1 (Operator in the <code>dynatrace</code> namespace only); 1.9.0 (any namespace)</td>
-<td>OpenShift OperatorHub-based install — Kubernetes API monitoring missing (1.8.1 shipped as a hotfix 13 days after 1.8.0). The <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-8-1">Operator 1.8.1 release notes (DT docs)</a>: <em>&quot;If you deploy the Dynatrace Operator in a different namespace, the required permissions for Kubernetes monitoring are not granted, resulting in the same behavior as version 1.8.0.&quot;</em> The <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-9-0">Operator 1.9.0 release notes (DT docs)</a>: <em>&quot;Aggregated ClusterRoles are no longer used. This resolves a known incompatibility with OperatorHub&quot;</em></td>
+<td>OpenShift OperatorHub-based install — Kubernetes API monitoring missing (1.8.1 shipped as a hotfix 13 days after 1.8.0). The <a href="https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-8-1">Operator 1.8.1 release notes (DT docs)</a>: <em>&quot;If you deploy the Dynatrace Operator in a different namespace, the required permissions for Kubernetes monitoring are not granted, resulting in the same behavior as version 1.8.0.&quot;</em> The <a href="https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-9-0">Operator 1.9.0 release notes (DT docs)</a>: <em>&quot;Aggregated ClusterRoles are no longer used. This resolves a known incompatibility with OperatorHub&quot;</em></td>
 </tr>
 <tr>
 <td>1.3.0</td>
@@ -661,7 +661,7 @@ kubectl -n dynatrace get dynakube -o jsonpath='{.items[*].spec.oneAgent.applicat
 # Label a namespace with whatever key/value that selector matches
 kubectl label namespace &lt;namespace&gt; &lt;key&gt;=&lt;value&gt;
 </code></pre>
-<p>An empty result from both means no selector is set, and every namespace is in scope except the ones the Operator never injects by default: <code>kube-*</code>, <code>openshift-*</code>, <code>gke-*</code>, <code>gmp-*</code> and the Operator's own namespace. <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/deployment-and-configuration/monitoring-and-instrumentation/annotate">Annotate (DT docs)</a>: <em>&quot;By default, Dynatrace Operator injects into all namespaces, except for:&quot;</em> … <em>&quot;The namespace where Dynatrace Operator was installed.&quot;</em></p>
+<p>An empty result from both means no selector is set, and every namespace is in scope except the ones the Operator never injects by default: <code>kube-*</code>, <code>openshift-*</code>, <code>gke-*</code>, <code>gmp-*</code> and the Operator's own namespace. <a href="https://docs.dynatrace.com/latest/ingest/k8s-guides/configure-monitoring/annotate">Annotate (DT docs)</a>: <em>&quot;By default, Dynatrace Operator injects into all namespaces, except for:&quot;</em> … <em>&quot;The namespace where Dynatrace Operator was installed.&quot;</em></p>
 <h3>Documented Injection-Skip Reason Annotations</h3>
 <p>When the webhook skips injection it stamps the pod with <code>oneagent.dynatrace.com/injected: &quot;false&quot;</code> (likewise <code>metadata-enrichment.dynatrace.com/injected</code> and <code>otlp-exporter-configuration.dynatrace.com/injected</code>) plus a companion <code>reason</code> annotation. Read them with <code>kubectl describe pod &lt;pod&gt; -n &lt;namespace&gt;</code>:</p>
 <table>
@@ -716,7 +716,7 @@ kubectl label namespace &lt;namespace&gt; &lt;key&gt;=&lt;value&gt;
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/troubleshooting">Troubleshooting (DT docs)</a> — <em>&quot;The webhook determines that the pod doesn't require injection. This typically occurs when injection is disabled via annotations.&quot;</em>; <em>&quot;The webhook can't find or create an ActiveGate certificate Secret in the pod's namespace at injection time.&quot;</em>; <em>&quot;This secret is required only when the OTLP exporter communicates with ActiveGate over TLS.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/k8s-troubleshooting">Troubleshooting (DT docs)</a> — <em>&quot;The webhook determines that the pod doesn't require injection. This typically occurs when injection is disabled via annotations.&quot;</em>; <em>&quot;The webhook can't find or create an ActiveGate certificate Secret in the pod's namespace at injection time.&quot;</em>; <em>&quot;This secret is required only when the OTLP exporter communicates with ActiveGate over TLS.&quot;</em></sub></p>
 </blockquote>
 <p><a id="data-collection-issues"></a></p>
 <h2>6. Data Collection Issues</h2>
@@ -784,7 +784,7 @@ kubectl -n dynatrace exec &lt;oneagent-pod&gt; -c dynatrace-oneagent -- ls -la /
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/troubleshooting">Troubleshooting (DT docs)</a> — <em>&quot;By default, OneAgent logs are located in /var/log/dynatrace/oneagent.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/k8s-troubleshooting">Troubleshooting (DT docs)</a> — <em>&quot;By default, OneAgent logs are located in /var/log/dynatrace/oneagent.&quot;</em></sub></p>
 </blockquote>
 <p><a id="connectivity-issues"></a></p>
 <h2>7. Connectivity Issues</h2>
@@ -882,7 +882,7 @@ kubectl delete pod -n dynatrace support-archive
   dynatrace-operator support-archive --stdout &gt; operator-support-archive.zip
 </code></pre>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/troubleshooting">Troubleshoot Dynatrace Operator (DT docs)</a> — <em>&quot;If creating a standalone pod is not possible due to cluster restrictions, you can run the support-archive command directly inside the operator pod as a last resort.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/k8s-troubleshooting">Troubleshoot Dynatrace Operator (DT docs)</a> — <em>&quot;If creating a standalone pod is not possible due to cluster restrictions, you can run the support-archive command directly inside the operator pod as a last resort.&quot;</em></sub></p>
 </blockquote>
 <h3>Collect Support Bundle (Manual Fallback)</h3>
 <pre><code class="language-bash"># Create support bundle
@@ -1068,7 +1068,7 @@ timeseries hostCpu = avg(dt.host.cpu.usage), from:-6h, by:{dt.entity.host}
 </tr>
 <tr>
 <td><code>ImagePullBackOff</code> on OneAgent / ActiveGate pods</td>
-<td><a href="https://community.dynatrace.com/t/imagepullbackoff-error-on-oneagent-and-activegate-pods/42906">ImagePullBackoff (Dynatrace community)</a>; on Kubernetes 1.35+ with a private registry, <em>&quot;the kubelet verifies pull credentials per pod, even for images already cached on the node&quot;</em>, so injected pods without their own pull secret fail with <code>ImagePullBackOff</code> — see <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/container-registries/use-private-registry">Use a private registry (DT docs)</a> and ONBRD-05 §5</td>
+<td><a href="https://community.dynatrace.com/t/imagepullbackoff-error-on-oneagent-and-activegate-pods/42906">ImagePullBackoff (Dynatrace community)</a>; on Kubernetes 1.35+ with a private registry, <em>&quot;the kubelet verifies pull credentials per pod, even for images already cached on the node&quot;</em>, so injected pods without their own pull secret fail with <code>ImagePullBackOff</code> — see <a href="https://docs.dynatrace.com/latest/ingest/k8s-guides/container-registries/use-private-registry">Use a private registry (DT docs)</a> and ONBRD-05 §5</td>
 </tr>
 <tr>
 <td><code>CannotPullContainerError</code></td>
@@ -1240,14 +1240,14 @@ timeseries hostCpu = avg(dt.host.cpu.usage), from:-6h, by:{dt.entity.host}
 <hr />
 <h2>References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/troubleshooting">Operator + DynaKube troubleshooting (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s">Set up Dynatrace on Kubernetes (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/how-it-works">How K8s monitoring works (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters">DynaKube parameters (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app">Davis Problems app (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/k8s-troubleshooting">Operator + DynaKube troubleshooting (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/setup-on-k8s">Set up Dynatrace on Kubernetes (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/setup-on-k8s/how-it-works">How K8s monitoring works (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/k8s-reference/dynakube-parameters">DynaKube parameters (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/intelligence/introduction-problems-app">Davis Problems app (DT docs)</a></li>
 <li><a href="https://community.dynatrace.com/t/kubernetes-openshift-troubleshooting-map/49142">Kubernetes/OpenShift troubleshooting map (Dynatrace community)</a></li>
 <li><a href="https://github.com/Dynatrace/dynatrace-operator/releases">Dynatrace Operator releases (Dynatrace GitHub)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-2">Operator 1.10.2 release notes (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-10-2">Operator 1.10.2 release notes (DT docs)</a></li>
 <li><a href="https://community.dynatrace.com/t/kubernetes-operator-csi-driver-crashes-frequently/50639">Kubernetes Operator CSI driver crashes frequently (Dynatrace community)</a></li>
 <li><a href="https://community.dynatrace.com/t/dynatrace-operator-cloud-native-full-stack-pod-injection-validation-and-troubleshooting/49248">Cloud Native Full-Stack pod injection validation (Dynatrace community)</a></li>
 </ul>

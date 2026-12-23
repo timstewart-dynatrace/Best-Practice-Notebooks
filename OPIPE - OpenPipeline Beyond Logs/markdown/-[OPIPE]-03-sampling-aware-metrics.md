@@ -1,6 +1,6 @@
 # OPIPE-03: Sampling-Aware Metrics
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 3 of 7 | **Created:** March 2026 | **Last Updated:** 12/19/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 3 of 7 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Extracting Accurate Metrics from Sampled Trace Data
 
@@ -121,7 +121,7 @@ Each sampled span carries metadata about the sampling decision — typically a s
 
 > **OpenTelemetry caveat.** The method depends on that metadata being present. Per the Metric extraction stage docs, *"Note that OpenTelemetry spans don't typically expose sampling rate metadata, making extrapolation less effective."* Check whether your OTel spans carry `sampling.threshold` (cells above) before trusting extrapolated counts from them.
 >
-> <sub>**Sources:** [Metric extraction stage (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/extraction/metric-extraction).</sub>
+> <sub>**Sources:** [Metric extraction stage (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/metric-extraction).</sub>
 
 | Metric Type | Standard Extraction | Sampling-Aware Extraction |
 |-------------|--------------------|--------------------------|
@@ -158,7 +158,7 @@ Measures how many requests a service handles per unit of time.
 
 > **Count requests, not server spans.** One request can produce several server spans, so `span.kind == "server"` alone over-counts. The extract-metrics tutorial filters `span.kind == "server" and isNotNull(endpoint.name)`, which *"ensures the span represents a request to an endpoint that Dynatrace considers in its endpoint detection rules"*. On the validation tenant (10/15/2026, 1 h) that reduced 131,455 server spans to 122,517 request roots, against 123,161 requests in `dt.service.request.count`; one service recorded exactly two server spans per request.
 >
-> <sub>**Sources:** [Extract metrics from spans and distributed traces (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/tutorial-extract-metrics-from-spans). **Dictionary:** `endpoint.name` (`stable`), read 10/15/2026.</sub>
+> <sub>**Sources:** [Extract metrics from spans and distributed traces (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/use-cases/tutorial-extract-metrics-from-spans). **Dictionary:** `endpoint.name` (`stable`), read 10/15/2026.</sub>
 
 ### Errors (Failure Rate)
 
@@ -240,7 +240,7 @@ Metric extraction from spans is configured in the **Spans scope** of OpenPipelin
 
 Selecting **Duration** as the measurement turns on the sampling options for you: per the docs, *"Duration pre-sets field extraction to the span duration and enables all sampling options automatically."* Percentiles from sampled spans stay representative either way; what the sampling-aware variant adds is correct extrapolated counts and sums.
 
-> <sub>**Sources:** [Metric extraction stage (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/extraction/metric-extraction).</sub>
+> <sub>**Sources:** [Metric extraction stage (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/metric-extraction).</sub>
 
 ### Dimension Selection: Less Is More
 
@@ -307,7 +307,7 @@ In community practice, these bands are a useful rule of thumb — verify against
 
 The documented limits are different in kind: Metrics Classic enforces a 1 million per-metric dimension limit, and for Grail the docs state that *"Dynatrace therefore may restrict or reject metric configurations"* that use volatile dimensions such as timestamps or unique IDs.
 
-> <sub>**Sources:** [Metric limits (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/limits).</sub>
+> <sub>**Sources:** [Metric limits (DT docs)](https://docs.dynatrace.com/latest/observe/metrics/limits).</sub>
 
 ### Reducing Cardinality Before Extraction
 
@@ -344,12 +344,12 @@ Continue to **OPIPE-04: Cardinality Management** for strategies to control dimen
 <a id="references"></a>
 ## References
 
-- [Extract metrics from spans and distributed traces (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/tutorial-extract-metrics-from-spans)
-- [Adaptive Traffic Management with DPS (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/adaptive-traffic-management/adaptive-traffic-management-saas-dps) — *"Yes, in a few cases, as service monitoring metrics are based on captured traces."*
-- [Advanced Tracing Analytics powered by Grail (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/distributed-tracing/advanced-tracing-analytics) — the multiplicity formula used in cells 3 and 11
-- [Metric extraction stage (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/extraction/metric-extraction)
+- [Extract metrics from spans and distributed traces (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/use-cases/tutorial-extract-metrics-from-spans)
+- [Adaptive Traffic Management with DPS (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/adaptive-traffic-management/adaptive-traffic-management-saas-dps) — *"Yes, in a few cases, as service monitoring metrics are based on captured traces."*
+- [Advanced Tracing Analytics powered by Grail (DT docs)](https://docs.dynatrace.com/latest/observe/distributed-tracing/use-cases/advanced-tracing-analytics) — the multiplicity formula used in cells 3 and 11
+- [Metric extraction stage (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/metric-extraction)
 - [The RED Method (Grafana)](https://grafana.com/blog/the-red-method-how-to-instrument-your-services/)
-- [Metric limits and cardinality (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/limits)
+- [Metric limits and cardinality (DT docs)](https://docs.dynatrace.com/latest/observe/metrics/limits)
 
 ---
 

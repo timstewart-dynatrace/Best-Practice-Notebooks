@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DASH-02: Dashboard Hierarchy</h1>
 <blockquote>
-<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
+<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Not every stakeholder needs the same view. A well-designed dashboard strategy uses a three-tier hierarchy — Executive, Operations, and Engineering — where each tier serves a different audience with appropriate information density. This notebook defines each tier, explains how to select metrics and refresh cadence for each, and provides sample DQL queries representative of each level.</p>
@@ -349,7 +349,7 @@ fetch dt.davis.problems, from:-24h
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar-categorical">Categorical chart (DT docs)</a> — <em>&quot;compare their aggregated values rather than see them over time&quot;</em>; <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar">Bar chart (DT docs)</a> — <em>&quot;When you want to show the frequency of a single or a few (2-3) different categories over time.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar-categorical">Categorical chart (DT docs)</a> — <em>&quot;compare their aggregated values rather than see them over time&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar">Bar chart (DT docs)</a> — <em>&quot;When you want to show the frequency of a single or a few (2-3) different categories over time.&quot;</em></sub></p>
 </blockquote>
 <h3>Example: Service Error Rate</h3>
 <pre><code class="language-dql">// Error rate by service — operations categorical chart

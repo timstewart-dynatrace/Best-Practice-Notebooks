@@ -1,6 +1,6 @@
 # K8S-01: Kubernetes Monitoring Fundamentals
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 1 of 14 | **Created:** January 2026 | **Last Updated:** 12/16/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 1 of 14 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Introduction to Kubernetes Observability with Dynatrace
 Kubernetes introduces unique observability challenges: ephemeral workloads, dynamic scaling, complex networking, and multi-layer abstractions. Dynatrace provides comprehensive Kubernetes monitoring through the DynaKube operator, which deploys and manages monitoring components automatically.
@@ -25,7 +25,7 @@ Kubernetes introduces unique observability challenges: ephemeral workloads, dyna
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Kubernetes monitoring enabled |
 | **Kubernetes Cluster** | Any distribution (EKS, AKS, GKE, OpenShift, etc.) |
-| **Permissions** | To run the queries: `storage:metrics:read`, `storage:events:read`, `storage:smartscape:read` (Smartscape nodes) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
+| **Permissions** | To run the queries: `storage:metrics:read`, `storage:events:read`, `storage:smartscape:read` (Smartscape nodes) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 | **Knowledge** | Basic Kubernetes concepts (pods, deployments, services) |
 
 <a id="kubernetes-observability-challenges"></a>
@@ -72,9 +72,9 @@ Dynatrace monitors Kubernetes through multiple components:
 | **applicationMonitoring** | App-only, no infra | None | Injected via webhook |
 | **hostMonitoring** | Infra-only | DaemonSet | None |
 
-> **Don't mix hostMonitoring and applicationMonitoring in one cluster:** [Application observability on Kubernetes (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s/deployment/application-observability): *"Don't combine `hostMonitoring` and `applicationMonitoring` in the same cluster."* Application-only monitoring is licensed through [Container Application Monitoring (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/app-infra-observability/container-application-monitoring), *"a DPS capability that provides complete application performance monitoring for containerized workloads, including distributed tracing."*
+> **Don't mix hostMonitoring and applicationMonitoring in one cluster:** [Application observability on Kubernetes (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s/deployment/application-observability): *"Don't combine `hostMonitoring` and `applicationMonitoring` in the same cluster."* Application-only monitoring is licensed through [Container Application Monitoring (DT docs)](https://docs.dynatrace.com/latest/administer/license/app-infra-observability/container-application-monitoring), *"a DPS capability that provides complete application performance monitoring for containerized workloads, including distributed tracing."*
 
-> **classicFullStack and platform tokens:** [DynaKube parameters (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters): *"Classic Full-Stack mode is not supported when using a platform token as well as in Latest Dynatrace environments."*
+> **classicFullStack and platform tokens:** [DynaKube parameters (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-reference/dynakube-parameters): *"Classic Full-Stack mode is not supported when using a platform token as well as in Latest Dynatrace environments."*
 
 ### Data Flow
 
@@ -138,7 +138,7 @@ For environments where SVG doesn't render
 | Pod | `pod-name` (ephemeral, tied to PGI) |
 | Service | Auto-detected from traffic patterns |
 
-> <sub>**Sources:** [DynaKube feature flags (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-feature-flags) — `automatic-kubernetes-api-monitoring-cluster-name`, default `<your-dynakube>`, *"Specifies the name the Kubernetes cluster is identified by in Dynatrace."*; [DynaKube parameters (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters) — `registration.clusterName`: *"Display name used during registration. When empty, falls back to the automatic-kubernetes-api-monitoring-cluster-name feature flag, then the DynaKube name."*</sub>
+> <sub>**Sources:** [DynaKube feature flags (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-reference/dynakube-feature-flags) — `automatic-kubernetes-api-monitoring-cluster-name`, default `<your-dynakube>`, *"Specifies the name the Kubernetes cluster is identified by in Dynatrace."*; [DynaKube parameters (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-reference/dynakube-parameters) — `registration.clusterName`: *"Display name used during registration. When empty, falls back to the automatic-kubernetes-api-monitoring-cluster-name feature flag, then the DynaKube name."*</sub>
 
 <a id="data-sources-and-signals"></a>
 ## 4. Data Sources and Signals
@@ -160,7 +160,7 @@ Dynatrace collects multiple signal types from Kubernetes:
 | **Kubernetes events** | ActiveGate, from the Kubernetes API — stored as **events** (`event.provider == "KUBERNETES_EVENT"`), not logs | Scheduling, scaling, errors |
 | **Node / system logs** | OneAgent log module | Infrastructure issues |
 
-> <sub>**Sources:** [Kubernetes platform monitoring (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/how-it-works/kubernetes-monitoring) — *"Uses the Kubernetes API and cAdvisor to get node- and container-level metrics and Kubernetes events"*; [Kubernetes log monitoring (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/k8s-log-monitoring).</sub>
+> <sub>**Sources:** [Kubernetes platform monitoring (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s/how-it-works) — *"Uses the Kubernetes API and cAdvisor to get node- and container-level metrics and Kubernetes events"*; [Kubernetes log monitoring (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s/deployment/k8s-log-monitoring).</sub>
 
 ### Traces
 
@@ -351,12 +351,12 @@ In this notebook, you learned:
 
 ## References
 
-- [Setup on Kubernetes (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s) — top-level entry point for all K8s monitoring docs
-- [How it works (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/how-it-works) — architecture, components, and data flow
-- [Quickstart (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/quickstart) — minimum viable deployment
-- [Reference (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference) — DynaKube parameters, feature flags, network, security, storage, workload mutation
+- [Setup on Kubernetes (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s) — top-level entry point for all K8s monitoring docs
+- [How it works (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s/how-it-works) — architecture, components, and data flow
+- [Quickstart (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s) — minimum viable deployment
+- [Reference (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-reference/dynakube-parameters) — DynaKube parameters, feature flags, network, security, storage, workload mutation
 - [Dynatrace Operator (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator) — source, releases, and Helm chart
-- [Effective pod resources (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/kubernetes-app/reference/effective-pod-resources) — how request/limit metrics represent the enforced pod value
+- [Effective pod resources (DT docs)](https://docs.dynatrace.com/latest/observe/kubernetes-app/reference/effective-pod-resources) — how request/limit metrics represent the enforced pod value
 
 ---
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-11: Multi-Tool Coexistence &amp; Advanced Configuration</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 11 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 11 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Running Dynatrace Alongside Other Monitoring Tools</h2>
 <p>Many organizations run multiple monitoring tools during migrations or for specialized use cases. This notebook covers patterns for running Dynatrace alongside tools like New Relic, Datadog, or Prometheus without conflicts.</p>
@@ -378,7 +378,7 @@ spec:
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-feature-flags">DynaKube feature flags (DT docs)</a> — <em>&quot;Pods that should be injected have to be annotated with oneagent.dynatrace.com/inject: &quot;true&quot;&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/k8s-reference/dynakube-feature-flags">DynaKube feature flags (DT docs)</a> — <em>&quot;Pods that should be injected have to be annotated with oneagent.dynatrace.com/inject: &quot;true&quot;&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="oneagent-otel-injector-coexistence"></a></p>
 <h2>2a. OneAgent + OpenTelemetry Auto-Instrumentation Coexistence</h2>
@@ -411,7 +411,7 @@ spec:
 <tr>
 <td><strong>Trace context conflicts</strong></td>
 <td>Spans appear in both backends but parent-child links are broken</td>
-<td>Ensure both agents emit W3C trace context (<code>traceparent</code>). OTel SDKs read <code>OTEL_PROPAGATORS</code>, whose documented default is <code>tracecontext,baggage</code> (<a href="https://opentelemetry.io/docs/languages/sdk-configuration/general/">SDK configuration (opentelemetry.io)</a>). For OneAgent, go to <strong>Settings &gt; Collect and capture &gt; General monitoring settings &gt; OneAgent features</strong> and, in the docs' words, <em>&quot;Turn on Send W3C Trace Context HTTP headers and Send W3C Trace Context gRPC headers&quot;</em> (<a href="https://docs.dynatrace.com/docs/observe/application-observability/distributed-tracing/tracking-transactions">tracking-transactions (DT docs)</a>)</td>
+<td>Ensure both agents emit W3C trace context (<code>traceparent</code>). OTel SDKs read <code>OTEL_PROPAGATORS</code>, whose documented default is <code>tracecontext,baggage</code> (<a href="https://opentelemetry.io/docs/languages/sdk-configuration/general/">SDK configuration (opentelemetry.io)</a>). For OneAgent, go to <strong>Settings &gt; Collect and capture &gt; General monitoring settings &gt; OneAgent features</strong> and, in the docs' words, <em>&quot;Turn on Send W3C Trace Context HTTP headers and Send W3C Trace Context gRPC headers&quot;</em> (<a href="https://docs.dynatrace.com/latest/observe/distributed-tracing/tracking-transactions">tracking-transactions (DT docs)</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -495,7 +495,7 @@ spec:
 </code></pre>
 <p>Scope injection with a <code>namespaceSelector</code> (§ 2). Add <code>automatic-injection: &quot;false&quot;</code> only if you also annotate the pods to inject.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-feature-flags">DynaKube feature flags (DT docs)</a> — <em>&quot;Defines the maximum number of attempts for the Dynatrace Operator CSI driver to mount a volume. If this limit is reached, the Pod will start with a dummy volume, which will result in missing out on deep monitoring data.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/k8s-reference/dynakube-feature-flags">DynaKube feature flags (DT docs)</a> — <em>&quot;Defines the maximum number of attempts for the Dynatrace Operator CSI driver to mount a volume. If this limit is reached, the Pod will start with a dummy volume, which will result in missing out on deep monitoring data.&quot;</em></sub></p>
 </blockquote>
 <p><a id="build-version-propagation"></a></p>
 <h2>4. Build Version Propagation</h2>
@@ -555,10 +555,10 @@ spec:
 <p><strong>ActiveGate 1.351 (staged rollout from 12/01/2026).</strong> <em>&quot;ActiveGate now enriches Kubernetes telemetry with three release metadata fields: deployment.release_version, deployment.release_stage, and deployment.release_product.&quot;</em> <em>&quot;You can filter and group workload, pod, and namespace metrics, Kubernetes entities, custom resources, and Prometheus metrics by the release that is running.&quot;</em> The note doesn't say which labels the values come from. Verify that your ActiveGates run 1.351 before you rely on these fields; until then, the flag and pod labels above are the working path.</p>
 </blockquote>
 <blockquote>
-<p><strong>SaaS 1.352 (staged rollout from 12/01/2026): release metadata on service metrics.</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-352">SaaS 1.352 (DT docs)</a>: <em>&quot;Service metrics now include release metadata: version, stage, and product. Dynatrace takes these values from environment variables ( DT_RELEASE_VERSION, DT_RELEASE_STAGE, DT_RELEASE_PRODUCT) or from recommended Kubernetes labels.&quot;</em> <em>&quot;You can filter any service metric by release, for example by deployment.release_version, and compare versions or stages side by side.&quot;</em> Verify that 1.352 has reached your tenant before you rely on it; until then, the process-group query below is the working check.</p>
+<p><strong>SaaS 1.352 (staged rollout from 12/01/2026): release metadata on service metrics.</strong> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-352">SaaS 1.352 (DT docs)</a>: <em>&quot;Service metrics now include release metadata: version, stage, and product. Dynatrace takes these values from environment variables ( DT_RELEASE_VERSION, DT_RELEASE_STAGE, DT_RELEASE_PRODUCT) or from recommended Kubernetes labels.&quot;</em> <em>&quot;You can filter any service metric by release, for example by deployment.release_version, and compare versions or stages side by side.&quot;</em> Verify that 1.352 has reached your tenant before you rely on it; until then, the process-group query below is the working check.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/deliver/release-monitoring/version-detection-strategies-latest">Version detection methods (DT docs)</a> — <em>&quot;Only pod labels are detected, not workload (Deployment/StatefulSet) labels.&quot;</em>, <a href="https://docs.dynatrace.com/docs/whats-new/activegate/sprint-351">ActiveGate 1.351 (DT docs)</a> — <em>&quot;ActiveGate now enriches Kubernetes telemetry with three release metadata fields&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/version-detection-strategies-latest">Version detection methods (DT docs)</a> — <em>&quot;Only pod labels are detected, not workload (Deployment/StatefulSet) labels.&quot;</em>, <a href="https://docs.dynatrace.com/latest/news/activegate/sprint-351">ActiveGate 1.351 (DT docs)</a> — <em>&quot;ActiveGate now enriches Kubernetes telemetry with three release metadata fields&quot;</em></sub></p>
 </blockquote>
 <p><a id="injection-failure-policy"></a></p>
 <h2>5. Injection Failure Policy</h2>
@@ -690,7 +690,7 @@ spec:
 </code></pre>
 <p>The parameter reference marks it <em>&quot;This field is immutable. Once set, it will no longer be updated.&quot;</em> Change the rules afterwards in <strong>Settings → Log Monitoring → Log ingest rules</strong>, not by editing the DynaKube.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters">DynaKube parameters (DT docs)</a> — <em>&quot;This field is immutable. Once set, it will no longer be updated.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/k8s-reference/dynakube-parameters">DynaKube parameters (DT docs)</a> — <em>&quot;This field is immutable. Once set, it will no longer be updated.&quot;</em></sub></p>
 </blockquote>
 <pre><code class="language-dql">// Which namespaces have OneAgent-instrumented pods (spans arriving from OneAgent)
 // A pod that is injected but serves no traffic in the window does not appear.
@@ -839,12 +839,12 @@ spec:
 <hr />
 <h2>References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-feature-flags">DynaKube feature flags (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/deployment-and-configuration/monitoring-and-instrumentation/annotate">Annotate pods + namespaces (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters">DynaKube parameters (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/migration/migrate-to-public-registry">Migrate to public registry (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/k8s-reference/dynakube-feature-flags">DynaKube feature flags (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/k8s-guides/configure-monitoring/annotate">Annotate pods + namespaces (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/k8s-reference/dynakube-parameters">DynaKube parameters (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/k8s-guides/migration/migrate-to-public-registry">Migrate to public registry (DT docs)</a></li>
 <li><a href="https://kubernetes.io/docs/concepts/overview/working-with-objects/common-labels/">Kubernetes recommended labels (kubernetes.io)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/troubleshooting">Operator + DynaKube troubleshooting (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/k8s-troubleshooting">Operator + DynaKube troubleshooting (DT docs)</a></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

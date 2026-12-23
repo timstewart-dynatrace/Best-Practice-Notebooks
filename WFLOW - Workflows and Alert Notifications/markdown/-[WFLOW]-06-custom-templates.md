@@ -1,6 +1,6 @@
 # WFLOW-06: Custom Notification Templates
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 6 of 10 | **Created:** January 2026 | **Last Updated:** 12/19/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 6 of 10 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Rich Message Formatting
 Create professional, informative notifications with dynamic content, formatting, and data enrichment. This notebook covers Jinja templating, Slack Block Kit, Teams Adaptive Cards, and data enrichment patterns.
@@ -60,9 +60,9 @@ Create professional, informative notifications with dynamic content, formatting,
 | 3 (Minor) | :large_yellow_circle: | Yellow header | Yellow banner |
 | 4 (Warning) | :large_blue_circle: | Blue header | Blue banner |
 
-The problem record carries severity as `event.severity` on a 1–5 scale (`stable` in the semantic dictionary, read 11/11/2026), not as `CRITICAL`/`HIGH` strings. Dynatrace names the levels Critical, Major, Minor, Warning and Informational, and problems normally carry only the first three: *"Warning and Informational events appear in the event list and can be grouped into a problem by problem correlation, but they don't raise problems on their own."* A Davis event processor (shown as **Alerts processor** in OpenPipeline from [SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351), staged rollout from 11/11/2026) that sets a default severity can still put 4 or 5 on a problem (SaaS 1.350, WFLOW-04 §3). The Warning row matters only for templates that also serve Davis events. The templates below convert it with `| int(5)`, so a missing severity renders as the lowest tier; from SaaS 1.348 severity is no longer defaulted (WFLOW-04 §3). WFLOW-02 §7 maps the other old field names.
+The problem record carries severity as `event.severity` on a 1–5 scale (`stable` in the semantic dictionary, read 11/11/2026), not as `CRITICAL`/`HIGH` strings. Dynatrace names the levels Critical, Major, Minor, Warning and Informational, and problems normally carry only the first three: *"Warning and Informational events appear in the event list and can be grouped into a problem by problem correlation, but they don't raise problems on their own."* A Davis event processor (shown as **Alerts processor** in OpenPipeline from [SaaS 1.351 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-351), staged rollout from 11/11/2026) that sets a default severity can still put 4 or 5 on a problem (SaaS 1.350, WFLOW-04 §3). The Warning row matters only for templates that also serve Davis events. The templates below convert it with `| int(5)`, so a missing severity renders as the lowest tier; from SaaS 1.348 severity is no longer defaulted (WFLOW-04 §3). WFLOW-02 §7 maps the other old field names.
 
-> <sub>**Sources:** [Standardized event severity (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications/standardized-event-severity).</sub>
+> <sub>**Sources:** [Standardized event severity (DT docs)](https://docs.dynatrace.com/latest/operate/standardized-event-severity).</sub>
 
 <a id="jinja2-expression-deep-dive"></a>
 ## 2. Jinja2 Expression Deep Dive
@@ -92,7 +92,7 @@ There is no `format_datetime` filter. `now()` returns a datetime object, formatt
 
 > **Deprecated problem fields.** The templates in this notebook read `affected_entity_ids` and `root_cause_entity_id`, which still work. The upgrade guide marks them deprecated: *"root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity , and affected_entity_ids in favor of smartscape.affected_entities ."* The classic fields were the better-populated ones on the validation tenant (10/06/2026), so read the Smartscape field first and fall back, as in `{{ (event().get("smartscape.affected_entities") or []) | map(attribute="name") | join(", ") or event()["affected_entity_ids"] | join(", ") }}`. **WFLOW-05 §3** has the counts and a root-cause example.
 >
-> <sub>**Sources:** [Jinja expressions for Workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/reference); [Upgrade guide — alert notification (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification).</sub>
+> <sub>**Sources:** [Jinja expressions for Workflows (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-reference); [Upgrade guide — alert notification (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification).</sub>
 
 ### Conditionals
 
@@ -145,7 +145,7 @@ Affected Entities:
 
 The Slack **Send message** action (`dynatrace.slack:slack-send-message`) has no separate `blocks` input. With `messageFormat: slack_format`, *"Slack Markdown or Slack Block Kit inputs are processed"* from the `message` field. The layout below is written as YAML for readability: convert it to JSON (Slack's Block Kit Builder does this) and paste it into `message`. Send one test message, because expressions resolve before Slack parses the JSON, and a value containing a double quote breaks it.
 
-> <sub>**Sources:** [Slack Connector actions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/slack/automation-workflows-slack-actions) — *"If messageFormat is slack_format , Slack Markdown or Slack Block Kit inputs are processed."*</sub>
+> <sub>**Sources:** [Slack Connector actions (DT docs)](https://docs.dynatrace.com/latest/operate/slack/automation-workflows-slack-actions) — *"If messageFormat is slack_format , Slack Markdown or Slack Block Kit inputs are processed."*</sub>
 
 ```yaml
 # Block Kit layout for the Send message task's `message` (as JSON)
@@ -217,7 +217,7 @@ blocks:
 
 The Microsoft Teams **Send message** action (`dynatrace.msteams:send-message`) takes the card as Adaptive Card JSON in its `message` field, with the webhook connection chosen in its **Connection** input (Dynatrace's sample workflow YAML stores it under the key `connectionId`); alternatively, `selectTemplate` picks *"A pre-defined AdaptiveCard used as a message."* The connection is a Power Automate webhook (*"Office 365 webhooks will stop working."*), and its host must be allowed under External requests (see Prerequisites). The card below is written as YAML for readability: convert it to JSON and paste it into `message`. Use Dynatrace expressions, as here; the docs say *"We don't support Adaptive Cards Template Language templating"*.
 
-> <sub>**Sources:** [Microsoft Teams Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/microsoft-teams) — *"The Webhook connection used for sending messages."*; [threat-detection-notification-sender.yaml (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/security/threat%20detection/threat-detection-notification-sender.yaml) — *"action: dynatrace.msteams:send-message"*, *"connectionId:"*.</sub>
+> <sub>**Sources:** [Microsoft Teams Connector (DT docs)](https://docs.dynatrace.com/latest/operate/microsoft-teams) — *"The Webhook connection used for sending messages."*; [threat-detection-notification-sender.yaml (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/security/threat%20detection/threat-detection-notification-sender.yaml) — *"action: dynatrace.msteams:send-message"*, *"connectionId:"*.</sub>
 
 ```yaml
 # Adaptive Card for the Send message task's `message` (as JSON)
@@ -563,8 +563,8 @@ In this notebook, you learned:
 
 ## References
 
-- [Workflow reference / Jinja expressions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/reference)
-- [Notification actions umbrella (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions)
+- [Workflow reference / Jinja expressions (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-reference)
+- [Notification actions umbrella (DT docs)](https://docs.dynatrace.com/latest/operate/connectors-overview)
 - [Jinja2 template designer (Pallets)](https://jinja.palletsprojects.com/en/stable/templates/)
 - [Slack Block Kit reference (Slack API)](https://docs.slack.dev/block-kit/)
 - [Slack Block Kit Builder (Slack)](https://app.slack.com/block-kit-builder)

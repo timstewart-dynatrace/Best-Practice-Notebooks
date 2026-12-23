@@ -1,6 +1,6 @@
 # SYNTH-99: Best Practice Summary
 
-> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/17/2026
+> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -63,7 +63,7 @@ So `tag(env:prod),tag(team:payments)` selects the production payments monitors i
 
 Verify 1.344 has reached your tenant before relying on the combined form; until it does, the per-tag selection approach remains the working path, and it keeps working afterwards.
 
-> <sub>**Sources:** [Dynatrace SaaS release notes 1.344 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-344) — "`tag(tag1),tag(tag2)` is the logical AND", "`tag(tag1,tag2)` is the logical OR".</sub>
+> <sub>**Sources:** [Dynatrace SaaS release notes 1.344 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-344) — "`tag(tag1),tag(tag2)` is the logical AND", "`tag(tag1,tag2)` is the logical OR".</sub>
 
 <a id="http-monitor-configuration"></a>
 ## 2. HTTP Monitor Configuration
@@ -81,7 +81,7 @@ Verify 1.344 has reached your tenant before relying on the combined form; until 
 | Add content-present assertion for positive match | Validation: contains `"status": "ok"` | Recommended |
 | Add content-absent assertion to catch error states | Validation: does not contain `"error"` | Recommended |
 
-> <sub>**Sources:** [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-and-configure-an-http-monitor) — *"Even if you define a custom user agent, Dynatrace automatically appends DynatraceSynthetic/{version} to the user agent to make sure that synthetic monitoring traffic can be identified."*, *"Do not use DynatraceSynthetic/ in your custom user agent; this is reserved for Dynatrace use."*; [Pre- and post-execution scripting for HTTP monitors (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/synthetic-monitoring-classic/http-monitors-classic/pre-and-post-scripting-for-http-monitors-classic) — *"You can also apply the value of a variable previously set using api.setValue() in subsequent HTTP monitor configuration fields using the {variable_name} convention."*</sub>
+> <sub>**Sources:** [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/create-and-configure-an-http-monitor) — *"Even if you define a custom user agent, Dynatrace automatically appends DynatraceSynthetic/{version} to the user agent to make sure that synthetic monitoring traffic can be identified."*, *"Do not use DynatraceSynthetic/ in your custom user agent; this is reserved for Dynatrace use."*; [Pre- and post-execution scripting for HTTP monitors (DT docs)](https://docs.dynatrace.com/classic/observe/synthetic/http-monitors/pre-and-post-scripting-for-http-monitors-classic) — *"You can also apply the value of a variable previously set using api.setValue() in subsequent HTTP monitor configuration fields using the {variable_name} convention."*</sub>
 
 <a id="browser-monitor-configuration"></a>
 ## 3. Browser Monitor Configuration
@@ -151,7 +151,7 @@ NAM monitors run only on private locations. The values below are starting points
 | Deploy containerized private locations from the UI-generated `synthetic.yaml` template, not from DynaKube | Template: Synthetic → Private locations → Download synthetic.yaml (plus the metric-adapter template) | Recommended |
 | Ensure outbound-only connectivity (no inbound firewall rules required) | Network: HTTPS outbound to Dynatrace cluster only | Critical |
 
-> <sub>**Sources:** [ActiveGate hardware and system requirements (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/installation/linux/linux-activegate-hardware-and-system-requirements) — *"It is recommended that the machine on which ActiveGate is running should not exceed 50% CPU and 80% memory."*; [Requirements for private Synthetic locations (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/private-locations/requirements-for-private-synthetic) — *"On Windows, the ActiveGate installer package includes the Chrome for Testing browser used to run browser monitors."*; [Containerized private Synthetic locations on Kubernetes (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/private-locations/containerized-locations-synth-app) — *"Select Download synthetic.yaml. This is the location template file."*; [Manage private Synthetic locations (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/synthetic-monitoring-classic/private-synthetic-locations/manage-private-synthetic-locations) — *"the browser autoupdate is turned on by default for locations with Linux-based ActiveGates"*, *"We strongly recommend updating all ActiveGates per location to the same version."*, *"Metrics for capacity usage per monitor type provide an accurate view of synthetic location health and can be used for charting and alerting"*, *"The capacity usage of each type of synthetic monitor is below 80%, which is desirable"*, *"Capacity usage of at least one type of synthetic monitor at this location is greater than 90%"* and *"some monitor executions may be dropped when there are spikes in capacity usage for a monitor type"*</sub>
+> <sub>**Sources:** [ActiveGate hardware and system requirements (DT docs)](https://docs.dynatrace.com/latest/ingest/dynatrace-activegate/installation/linux-activegate-hardware-and-system-requirements) — *"It is recommended that the machine on which ActiveGate is running should not exceed 50% CPU and 80% memory."*; [Requirements for private Synthetic locations (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/requirements-for-private-synthetic) — *"On Windows, the ActiveGate installer package includes the Chrome for Testing browser used to run browser monitors."*; [Containerized private Synthetic locations on Kubernetes (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/containerized-locations-synth-app) — *"Select Download synthetic.yaml. This is the location template file."*; [Manage private Synthetic locations (DT docs)](https://docs.dynatrace.com/classic/observe/synthetic/private-locations/manage-private-synthetic-locations) — *"the browser autoupdate is turned on by default for locations with Linux-based ActiveGates"*, *"We strongly recommend updating all ActiveGates per location to the same version."*, *"Metrics for capacity usage per monitor type provide an accurate view of synthetic location health and can be used for charting and alerting"*, *"The capacity usage of each type of synthetic monitor is below 80%, which is desirable"*, *"Capacity usage of at least one type of synthetic monitor at this location is greater than 90%"* and *"some monitor executions may be dropped when there are spikes in capacity usage for a monitor type"*</sub>
 
 <a id="validation-and-assertions"></a>
 ## 8. Validation and Assertions
@@ -166,7 +166,7 @@ NAM monitors run only on private locations. The values below are starting points
 | Enable HTTP status code validation (fail on 4xx/5xx) on all monitors | Default: fail on status 400-599 | Critical |
 | Add content-absent checks for known error strings | Validation: does not contain `"error"`, `"exception"` | Recommended |
 
-> <sub>**Sources:** [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-and-configure-an-http-monitor) — *"HTTP status code validation is the most important, followed by text and regular expression validation, and finally by SSL certificate expiry validation."*</sub>
+> <sub>**Sources:** [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/create-and-configure-an-http-monitor) — *"HTTP status code validation is the most important, followed by text and regular expression validation, and finally by SSL certificate expiry validation."*</sub>
 
 <a id="authentication-and-security"></a>
 ## 9. Authentication and Security
@@ -181,7 +181,7 @@ NAM monitors run only on private locations. The values below are starting points
 | Turn on the SSL certificate expiry problem on every HTTPS monitor, with n set to leave time to renew | One setting: *Generate a problem if the SSL certificate expires within the next n days* (n ≤ 100); 30 days is common in community practice | Critical |
 | Validate SSL certificate chain, hostname match, and trusted CA on every HTTPS monitor | SSL checks: validity + chain + hostname + trust (all enabled) | Critical |
 
-> <sub>**Sources:** [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-and-configure-an-http-monitor) — *"Use the format {<credential ID>|token} , {<credential ID>|username} , or {<credential ID>|password}"* and *"will expire within the specified number of days (must be 100 or less)"*.</sub>
+> <sub>**Sources:** [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/create-and-configure-an-http-monitor) — *"Use the format {<credential ID>|token} , {<credential ID>|username} , or {<credential ID>|password}"* and *"will expire within the specified number of days (must be 100 or less)"*.</sub>
 
 <a id="performance-thresholds"></a>
 ## 10. Performance Thresholds
@@ -197,7 +197,7 @@ Set starting thresholds for synthetic response time, then tune them to your own 
 | Take Web Vitals targets (LCP, INP, CLS) from RUM, not synthetic | Synthetic browser monitors expose availability and step/total duration, not Web Vitals keys — until SaaS 1.352 (staged tenant rollout from 12/01/2026; verify it has reached your tenant) adds Core Web Vitals keys for browser monitors on the new JS agent. See SYNTH-02 and the WEBRUM series | Recommended |
 | Flag performance anomalies when max response time > **2x** the average | Deviation factor threshold: **2.0** | Recommended |
 
-> <sub>**Sources:** [SaaS 1.352 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-352) — *"For browser monitors that use the new JS agent, Dynatrace now writes Core Web Vitals metrics to Grail"*; [Web Vitals (web.dev)](https://web.dev/articles/vitals) — *"The current set focuses on three aspects of the user experience"* (LCP, INP, CLS).</sub>
+> <sub>**Sources:** [SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352) — *"For browser monitors that use the new JS agent, Dynatrace now writes Core Web Vitals metrics to Grail"*; [Web Vitals (web.dev)](https://web.dev/articles/vitals) — *"The current set focuses on three aspects of the user experience"* (LCP, INP, CLS).</sub>
 
 <a id="alerting-configuration"></a>
 ## 11. Alerting Configuration
@@ -214,7 +214,7 @@ Set starting thresholds for synthetic response time, then tune them to your own 
 | Configure the SSL certificate expiration problem on HTTPS monitors | One n-day threshold (n ≤ 100); the problem does not fail the monitor | Critical |
 | Use multi-location failure detection to classify local vs global outages | Severity: WARNING at 2 locations, CRITICAL at 3+ locations | Recommended |
 
-> <sub>**Sources:** [Synthetic alerting overview (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-alerting-overview-on-grail) — *"it configures the monitor to avoid false positives by making one more execution after the first one failed"* and *"no performance threshold is violated in the five most recent executions"*; [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-and-configure-an-http-monitor) — *"this problem is generated without failing the monitor or affecting monitor availability"*.</sub>
+> <sub>**Sources:** [Synthetic alerting overview (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-alerting-overview-on-grail) — *"it configures the monitor to avoid false positives by making one more execution after the first one failed"* and *"no performance threshold is violated in the five most recent executions"*; [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/create-and-configure-an-http-monitor) — *"this problem is generated without failing the monitor or affecting monitor availability"*.</sub>
 
 <a id="slos-and-error-budgets"></a>
 ## 12. SLOs and Error Budgets
@@ -230,7 +230,7 @@ Set starting thresholds for synthetic response time, then tune them to your own 
 | Alert when error budget is **50% consumed** in less than half the window | Burn rate alert: above 1x the sustainable rate (50% of the budget in half the window is exactly 1x; 2x would be 50% in a quarter of the window) | Recommended |
 | Map SLA tiers to availability targets: 99.9% = 8.76h/yr, 99.5% = 43.8h/yr, 99.0% = 87.6h/yr | Set SLO target to match contractual SLA | Critical |
 
-> <sub>**Sources:** [Upgrade maintenance windows (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-digital-experience-monitoring/upgrade-synthetic-monitoring/upgrade-maintenance-windows) — *"A maintenance window doesn't yet pause monitor execution."* and *"You can also filter on maintenance.is_under_maintenance in your DQL queries."*</sub>
+> <sub>**Sources:** [Upgrade maintenance windows (DT docs)](https://docs.dynatrace.com/latest/best-practices/upgrade-digital-experience-monitoring/upgrade-synthetic-monitoring/upgrade-maintenance-windows) — *"A maintenance window doesn't yet pause monitor execution."* and *"You can also filter on maintenance.is_under_maintenance in your DQL queries."*</sub>
 
 <a id="dashboard-and-reporting"></a>
 ## 13. Dashboard and Reporting
@@ -245,7 +245,7 @@ Set starting thresholds for synthetic response time, then tune them to your own 
 | Include a week-over-week performance comparison | Query: this week avg/P95 vs last week avg/P95 | Optional |
 | Generate a daily availability report for the last 30 days | Query: daily availability_pct, sorted by day | Recommended |
 
-> <sub>**Sources:** [Categorical chart (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar-categorical) — *"compare their aggregated values rather than see them over time"*, [Bar chart (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar) — *"When you want to show the frequency of a single or a few (2-3) different categories over time."*</sub>
+> <sub>**Sources:** [Categorical chart (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar-categorical) — *"compare their aggregated values rather than see them over time"*, [Bar chart (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar) — *"When you want to show the frequency of a single or a few (2-3) different categories over time."*</sub>
 
 <a id="operational-hygiene"></a>
 ## 14. Operational Hygiene

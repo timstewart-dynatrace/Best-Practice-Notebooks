@@ -1,6 +1,6 @@
 # DTM-00: The Dynatrace Managed Journey
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 00 — The Dynatrace Managed Journey | **Created:** October 2026 | **Last Updated:** 12/08/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 00 — The Dynatrace Managed Journey | **Created:** October 2026 | **Last Updated:** 12/22/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -41,7 +41,7 @@ Every notebook in this series applies to **Dynatrace Managed only**. Managed has
 
 Advice written for SaaS elsewhere in this collection (Grail buckets, OpenPipeline, Workflows, segments) does not carry over to a Managed cluster.
 
-> <sub>**Sources:** [Unavailable in Dynatrace Managed (DT docs)](https://docs.dynatrace.com/managed/upgrade/unavailable-in-managed) — *"Some innovations leverage the power of Grail, which is available only in Dynatrace deployed as SaaS."*</sub>
+> <sub>**Sources:** [Unavailable in Dynatrace Managed (DT docs)](https://docs.dynatrace.com/managed/adopt/unavailable-in-managed) — *"Some innovations leverage the power of Grail, which is available only in Dynatrace deployed as SaaS."*</sub>
 
 <a id="where-to-start"></a>
 ## 2. Where to Start

@@ -1,6 +1,6 @@
 # OPMIG-05: Dynamic Routing & Bucket Management
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 5 of 10 | **Created:** December 2025 | **Last Updated:** 12/18/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 5 of 10 | **Created:** December 2025 | **Last Updated:** 12/22/2026
 
 ---
 
@@ -44,7 +44,7 @@ By completing this notebook, you will:
 | **API Access** | `storage:logs:read` and `storage:spans:read`, with `storage:buckets:read`, for the DQL queries |
 | **Knowledge** | OPMIG-01 through OPMIG-04; understanding of pipeline configuration |
 
-> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"Besides granting access to buckets, you also need to configure table permissions."*; table rows *"logs storage:logs:read fetch"* and *"spans storage:spans:read fetch"*.</sub>
+> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"Besides granting access to buckets, you also need to configure table permissions."*; table rows *"logs storage:logs:read fetch"* and *"spans storage:spans:read fetch"*.</sub>
 
 ---
 
@@ -75,7 +75,7 @@ Dynamic routing is the mechanism that directs incoming data to specific pipeline
 | **Default route** | Catches all records not matching any route — for logs and business events, the classic pipeline, which applies your classic processing rules (some environments created before September 2026) |
 | **More than one pipeline** | Route to a member pipeline of a **pipeline group**; the group's base pipelines run with it |
 
-> <sub>**Sources:** [Routing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/routing) — *"The route order is relevant—the position in the list establishes the order of execution."*; [Pipeline groups — multi-cloud ingest governance (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/pipeline-groups-multicloud) — *"Each record is routed to and processed by only one member pipeline, according to the first matching route."*</sub>
+> <sub>**Sources:** [Routing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/routing) — *"The route order is relevant—the position in the list establishes the order of execution."*; [Pipeline groups — multi-cloud ingest governance (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/use-cases/pipeline-groups-multicloud) — *"Each record is routed to and processed by only one member pipeline, according to the first matching route."*</sub>
 
 ---
 
@@ -128,7 +128,7 @@ Route based on log level for tiered retention:
 
 > Use `status` for error- and warning-class tiers. `status` groups the levels — `SEVERE`, `ERROR`, `CRITICAL`, `ALERT`, `FATAL` and `EMERGENCY` all become `ERROR` — so `loglevel == "ERROR"` alone misses Java `SEVERE` and the rest (on a validation tenant, 63,216 `loglevel == "ERROR"` records against 118,023 `status == "ERROR"` in one hour, 10/14/2026). `status` folds `DEBUG` and `TRACE` into `INFO`, so keep `loglevel` for the debug tier.
 >
-> <sub>**Sources:** [Automatic log enrichment (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-via-api/lma-log-data-transformation) — *"Additionally, for each log event, a status attribute is created with a value that is a sum of loglevel values based on the following grouping"*.</sub>
+> <sub>**Sources:** [Automatic log enrichment (DT docs)](https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-logs/lma-log-data-transformation) — *"Additionally, for each log event, a status attribute is created with a value that is a sum of loglevel values based on the following grouping"*.</sub>
 
 ### Strategy 5: Hybrid Routing
 
@@ -155,7 +155,7 @@ Grail buckets are storage containers with configurable retention and access poli
 
 Run `fetch dt.system.buckets | filter startsWith(name, "default_")` to see the built-in buckets and retention in your own tenant.
 
-> <sub>**Sources:** [Organize data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data) — built-in bucket table: `default_logs` 35 days, `default_spans` 10 days, `default_bizevents` 35 days, `default_events` 35 days.</sub>
+> <sub>**Sources:** [Organize data (DT docs)](https://docs.dynatrace.com/latest/operate/setup) — built-in bucket table: `default_logs` 35 days, `default_spans` 10 days, `default_bizevents` 35 days, `default_events` 35 days.</sub>
 
 ### Custom Bucket Use Cases
 
@@ -208,7 +208,7 @@ Custom buckets are created in **Storage Management**, for events, security event
 - **Retention period**: 1–3,657 days
 - **Metric interval**: metrics buckets only
 
-> <sub>**Sources:** [Data storage management (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data) — *"Create custom buckets for events, security events, bizevents, logs, spans, and metrics."*, *"It has to be between 3-100 characters long and has to start with a letter."*, *"Retention period between 1-3657 days"*. [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"The Davis stage is now called Alerts stage"*; *"The Davis events processor is now called Alerts processor"*; *"The change affects names in the UI only"*.</sub>
+> <sub>**Sources:** [Data storage management (DT docs)](https://docs.dynatrace.com/latest/operate/setup) — *"Create custom buckets for events, security events, bizevents, logs, spans, and metrics."*, *"It has to be between 3-100 characters long and has to start with a letter."*, *"Retention period between 1-3657 days"*. [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-351) — *"The Davis stage is now called Alerts stage"*; *"The Davis events processor is now called Alerts processor"*; *"The change affects names in the UI only"*.</sub>
 
 ---
 
@@ -256,7 +256,7 @@ Do not use a **Drop record** processor for this — it runs in the Processing st
 
 SaaS 1.349 (staged tenant rollout from 10/27/2026) adds custom buckets for metrics: *"You can optionally route subsets of metrics into custom buckets using configuration rules"* and *"Configure custom retention per bucket"*. Verify it has reached your tenant; until then, extracted metrics are kept in `default_metrics`.
 
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — Drop record: *"Drops a record. The record isn't processed further and isn't stored."*; No storage assignment: *"The record continues through all configured pipeline stages and isn't stored only at the end of the pipeline."*, [What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349) — *"Rollout start: October 27, 2026"*.</sub>
+> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — Drop record: *"Drops a record. The record isn't processed further and isn't stored."*; No storage assignment: *"The record continues through all configured pipeline stages and isn't stored only at the end of the pipeline."*, [What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-349) — *"Rollout start: October 27, 2026"*.</sub>
 
 ---
 
@@ -411,7 +411,7 @@ TOTAL:     $1,080/month (but non-compliant!)
 
 **Key Insight:** Sometimes optimization increases cost but ensures compliance. The cost of non-compliance (fines, audits) far exceeds storage costs.
 
-> <sub>**Sources:** [Record deletion in Grail via API (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/record-deletion-in-grail) — *"To delete spans, you need a “trace query entitlement” to be able to execute a fetch spans query. This must be enabled as a capability in your Dynatrace Platform Subscription (DPS)."*; [Davis data units (DT docs)](https://docs.dynatrace.com/docs/license/classic-licensing/davis-data-units) — *"Davis data units (DDU) provide a simple means of licensing certain capabilities (custom metrics, log monitoring, and custom events) on the Dynatrace platform."*; [Log Management & Analytics consumption (DT docs)](https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption) — *"logs you filter out or drop during processing still count"*; *"Dropped logs are not stored, so they don't generate Retain or Retain with Included Queries consumption."*</sub>
+> <sub>**Sources:** [Record deletion in Grail via API (DT docs)](https://docs.dynatrace.com/latest/operate/record-deletion-in-grail) — *"To delete spans, you need a “trace query entitlement” to be able to execute a fetch spans query. This must be enabled as a capability in your Dynatrace Platform Subscription (DPS)."*; [Davis data units (DT docs)](https://docs.dynatrace.com/latest/administer/license/classic-licensing/davis-data-units) — *"Davis data units (DDU) provide a simple means of licensing certain capabilities (custom metrics, log monitoring, and custom events) on the Dynatrace platform."*; [Log Management & Analytics consumption (DT docs)](https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption) — *"logs you filter out or drop during processing still count"*; *"Dropped logs are not stored, so they don't generate Retain or Retain with Included Queries consumption."*</sub>
 
 ---
 
@@ -601,7 +601,7 @@ Base pipelines are not routable — *"base pipelines are typically not routable"
 
 > ⚠️ **Limit:** Data extraction happens in at most 5 pipelines for one record (`dt.openpipeline.pipelines`). Beyond that, extraction stops; the record is still processed and persisted.
 
-> <sub>**Sources:** [OpenPipeline pipeline groups (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/pipeline-groups), [Pipeline groups — multi-cloud ingest governance (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/pipeline-groups-multicloud) — *"A record is processed by base pipelines and a member pipeline, according to the first matching route."*; [OpenPipeline limits (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits) — *"You can extract data on a single record in a maximum of five different pipelines"*.</sub>
+> <sub>**Sources:** [OpenPipeline pipeline groups (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/pipeline-groups), [Pipeline groups — multi-cloud ingest governance (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/use-cases/pipeline-groups-multicloud) — *"A record is processed by base pipelines and a member pipeline, according to the first matching route."*; [OpenPipeline limits (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/limits) — *"You can extract data on a single record in a maximum of five different pipelines"*.</sub>
 
 ```dql
 // Identify records processed by multiple pipelines
@@ -743,7 +743,7 @@ Erasure:    Record deletion API, driven by your erasure-request process
 Residency:  Set by the tenant's hosting region — a bucket cannot change where data is stored
 ```
 
-> <sub>**Sources:** [Organize data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data) — *"Creates a new user-defined bucket with a specified name, table type (for example, logs, events, bizevents, spans, or metrics), and retention period."*, *"For custom buckets, the possible retention periods range from 1 day to 10 years, with an additional week."*, *"Shortening the retention period on update requests will delete the data that is over the new period."*; [Record deletion in Grail via API (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/record-deletion-in-grail) — *"The record deletion API is primarily designed to help users remove selected records containing sensitive data."*, *"To delete spans, you need a “trace query entitlement” to be able to execute a fetch spans query. This must be enabled as a capability in your Dynatrace Platform Subscription (DPS)."* PCI DSS v4.0.1 Requirement 10.5.1 and 45 CFR §164.316(b)(2) are cited from the standards themselves.</sub>
+> <sub>**Sources:** [Organize data (DT docs)](https://docs.dynatrace.com/latest/operate/setup) — *"Creates a new user-defined bucket with a specified name, table type (for example, logs, events, bizevents, spans, or metrics), and retention period."*, *"For custom buckets, the possible retention periods range from 1 day to 10 years, with an additional week."*, *"Shortening the retention period on update requests will delete the data that is over the new period."*; [Record deletion in Grail via API (DT docs)](https://docs.dynatrace.com/latest/operate/record-deletion-in-grail) — *"The record deletion API is primarily designed to help users remove selected records containing sensitive data."*, *"To delete spans, you need a “trace query entitlement” to be able to execute a fetch spans query. This must be enabled as a capability in your Dynatrace Platform Subscription (DPS)."* PCI DSS v4.0.1 Requirement 10.5.1 and 45 CFR §164.316(b)(2) are cited from the standards themselves.</sub>
 
 ### Bucket Naming Conventions
 
@@ -888,9 +888,9 @@ Now that you understand routing and buckets, continue with:
 
 ## References
 
-- [OpenPipeline Data Flow](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow)
-- [organize-data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data)
-- [OpenPipeline Limits](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits)
+- [OpenPipeline Data Flow](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow)
+- [organize-data (DT docs)](https://docs.dynatrace.com/latest/operate/setup)
+- [OpenPipeline Limits](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/limits)
 
 ---
 

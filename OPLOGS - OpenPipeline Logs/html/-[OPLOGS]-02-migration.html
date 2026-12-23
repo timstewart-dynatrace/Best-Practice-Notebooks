@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-02: Migration to OpenPipeline</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/21/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Planning and Executing Your Log Migration</h2>
 <p>This notebook guides you through assessing your current log environment and planning migration to OpenPipeline.</p>
@@ -169,7 +169,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h2>Prerequisites</h2>
 <ul>
 <li>✅ Access to a Dynatrace environment with log data</li>
-<li>✅ Permissions to run the DQL cells: <code>storage:logs:read</code> and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a>)</li>
+<li>✅ Permissions to run the DQL cells: <code>storage:logs:read</code> and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a>)</li>
 <li>✅ Completed OPLOGS-01 fundamentals</li>
 <li>✅ Knowledge of your current log sources and volumes</li>
 </ul>
@@ -253,7 +253,7 @@ fetch logs, from: now() - 24h
 <li><strong>Classic references:</strong> <em>&quot;Classic entities, classic metrics, and classic-entity fields aren't applicable to Latest Dynatrace.&quot;</em></li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/upgrade/upgrade-your-data-pipeline/migration-classic-pipeline">Upgrade from classic pipeline to OpenPipeline (DT docs)</a> — <em>&quot;Some behaviors differ between the classic pipeline and OpenPipeline and can break downstream consumers (DQL queries, dashboards, alerts, automations).&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/best-practices/upgrade-your-data-pipeline/migration-classic-pipeline">Upgrade from classic pipeline to OpenPipeline (DT docs)</a> — <em>&quot;Some behaviors differ between the classic pipeline and OpenPipeline and can break downstream consumers (DQL queries, dashboards, alerts, automations).&quot;</em></sub></p>
 </blockquote>
 <p>The upgrade guide also describes a single catch-all path: <em>&quot;You'll then create a catch-all pipeline, containing all the classic processing rules translated via the OpenPipeline API - GET translate classic pipeline endpoint, and a catch-all route for all records.&quot;</em> After that, <em>&quot;Once the migration is stable, you can split the OpenPipeline processors into dedicated pipelines per team or data type.&quot;</em> <strong>OPMIG-04</strong> covers the translate endpoint. Paths A–C below are the per-source alternative.</p>
 <h3>Path A: OneAgent</h3>
@@ -276,7 +276,7 @@ fetch logs, from: now() - 24h
 </ol>
 <p><strong>OPMIG-04</strong> covers translating the classic rules, and OPMIG-09 covers checking the classic-pipeline cut-over, including the business-events scope.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/upgrade/upgrade-your-data-pipeline/migration-classic-pipeline">Upgrade from classic pipeline to OpenPipeline (DT docs)</a> — the quote above, and the <code>in(dt.openpipeline.pipelines, &quot;logs:default&quot;)</code> filter for records the classic pipeline processed. <a href="https://docs.dynatrace.com/latest/best-practices/upgrade-your-data-pipeline/migration-classic-pipeline">migration-classic-pipeline (DT docs)</a> — the catch-all pipeline quotes.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/best-practices/upgrade-your-data-pipeline/migration-classic-pipeline">Upgrade from classic pipeline to OpenPipeline (DT docs)</a> — the quote above, and the <code>in(dt.openpipeline.pipelines, &quot;logs:default&quot;)</code> filter for records the classic pipeline processed. <a href="https://docs.dynatrace.com/latest/best-practices/upgrade-your-data-pipeline/migration-classic-pipeline">migration-classic-pipeline (DT docs)</a> — the catch-all pipeline quotes.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// How much log volume is still processed by the classic pipeline, by ingest source.
 // Classic records carry the pipeline id &quot;logs:default&quot;; dt.openpipeline.* is populated
@@ -421,7 +421,7 @@ fieldsAdd parsed_levels = parseAll(content, &quot;'[' LD:l ']'&quot;)
 <blockquote>
 <p><code>parseAll</code> collects every bracketed token; the first one that is a supported level wins, so a leading timestamp or thread name (<code>[2026-…][worker:4][INFO]</code>) does not hide the level. Anything else leaves the record unchanged. Do not use a single <code>parse content, &quot;DATA? '[' LD:level ']'&quot;</code> for this: <code>DATA?</code> consumes ahead and the capture lands on a later bracket (<code>[main] [ERROR] x</code> → <code>x</code>), so on the validation tenant it recovered <strong>0 of 2,171</strong> bracketed NONE-level lines in 30 minutes (10/12/2026). Measure the parse rate at query time (the next cell) before deploying: ingest-time parsing is forward-only.</p>
 <p><code>parseAll</code>, <code>arrayRemoveNulls</code>, <code>coalesce</code>, <code>in</code> and <code>upper</code> are listed among the OpenPipeline DQL processor functions, and <code>iCollectArray</code> among its iterative operators. The statement above was executed at query time (10/12/2026); verify it saves in your pipeline before relying on it.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/openpipeline-dql-functions">DQL functions in OpenPipeline (DT docs)</a> — <em>&quot;These functions apply exclusively to the DQL processor.&quot;</em>, <a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/openpipeline-dql-operators">DQL operators in OpenPipeline DQL processor (DT docs)</a> — <em>&quot;Collects the results of an iterative expression into an array.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/reference/openpipeline-dql-functions">DQL functions in OpenPipeline (DT docs)</a> — <em>&quot;These functions apply exclusively to the DQL processor.&quot;</em>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/reference/openpipeline-dql-operators">DQL operators in OpenPipeline DQL processor (DT docs)</a> — <em>&quot;Collects the results of an iterative expression into an array.&quot;</em></sub></p>
 </blockquote>
 <h3>Pattern 2: Drop Debug Logs</h3>
 <p>Reduce storage costs by dropping DEBUG-level logs before storage.</p>
@@ -499,9 +499,9 @@ fetch logs, from: now() - 24h
 <p><a id="references"></a></p>
 <h2>📚 References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/platform/openpipeline">OpenPipeline (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/log-monitoring-v2/post-ingest-logs">Log Monitoring API v2 - POST ingest logs (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/ingest-logs">Ingest OTLP logs (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow">OpenPipeline (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/logs/logs-ingest-post">Log Monitoring API v2 - POST ingest logs (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/ingest-logs">Ingest OTLP logs (DT docs)</a></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

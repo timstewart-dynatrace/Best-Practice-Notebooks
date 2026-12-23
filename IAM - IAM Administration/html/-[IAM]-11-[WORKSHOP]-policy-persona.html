@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-11: Policy Persona Workshop</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 11 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 11 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Every enterprise has distinct roles — application developers, SREs, platform engineers, security teams — each needing different levels of access to Dynatrace. A <strong>persona-based permissions model</strong> maps these roles to standardized policies across three domains: UI visibility, data access, and configuration control.</p>
@@ -209,7 +209,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Grail read permissions</strong></td>
-<td>To run the DQL cells: <code>storage:system:read</code> (<code>dt.system.events</code>) and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
+<td>To run the DQL cells: <code>storage:system:read</code> (<code>dt.system.events</code>) and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -926,7 +926,7 @@ ALLOW storage:buckets:read WHERE storage:table-name = &quot;security.events&quot
 ALLOW storage:security.events:read;
 </code></pre>
 <p><strong>Scope the audit read inside the policy, not with a boundary.</strong> A <code>storage:event.kind</code> boundary does not do this job: <code>storage:buckets:read</code> accepts only <code>storage:bucket-name</code>, <code>storage:table-name</code> and <code>storage:query-consumption</code>, so the boundary leaves it unconditional, and on <code>storage:security.events:read</code> it would narrow security events to kind <code>AUDIT_EVENT</code> rather than leave them readable. The <code>WHERE</code> clauses above already limit the persona to audit records plus security events.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/data-privacy-and-security/configuration/audit-logs-grail">Audit logs on Grail (DT docs)</a> — <em>&quot;ALLOW storage:system:read WHERE storage:event.kind = &quot;AUDIT_EVENT&quot;&quot;</em>, <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a> — <code>storage:buckets:read</code>: <em>&quot;Required additionally to a table permission.&quot;</em>, <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries">Policy boundaries (DT docs)</a> — <em>&quot;Only conditions added to service configuration will be applied to relative permissions.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/data-security/audit-logs-grail">Audit logs on Grail (DT docs)</a> — <em>&quot;ALLOW storage:system:read WHERE storage:event.kind = &quot;AUDIT_EVENT&quot;&quot;</em>, <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a> — <code>storage:buckets:read</code>: <em>&quot;Required additionally to a table permission.&quot;</em>, <a href="https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries">Policy boundaries (DT docs)</a> — <em>&quot;Only conditions added to service configuration will be applied to relative permissions.&quot;</em></sub></p>
 </blockquote>
 <h4>Deliverable</h4>
 <p>A completed data access matrix. This becomes the basis for your <strong>data policies</strong> and <strong>boundary assignments</strong>.</p>
@@ -957,7 +957,7 @@ ALLOW settings:objects:read, settings:objects:write, settings:schemas:read
 </code></pre>
 <blockquote>
 <p><strong>Classic-only schemas.</strong> <code>builtin:alerting.profile</code> and <code>builtin:problem.notifications</code> are <em>&quot;Replaced by Workflows&quot;</em> in Latest Dynatrace, so on a Latest environment the two classic statements grant nothing and the workflow and anomaly-detector lines carry the persona. Drop the classic lines once no environment you bind this policy to still runs Dynatrace Classic.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas">Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)</a> — <em>&quot;None of the schemas on this page are visible in Latest Dynatrace.&quot;</em>, <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-davis-anomaly-detectors">Anomaly detectors schema table (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/removed-schemas">Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)</a> — <em>&quot;None of the schemas on this page are visible in Latest Dynatrace.&quot;</em>, <a href="https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-davis-anomaly-detectors">Anomaly detectors schema table (DT docs)</a>.</sub></p>
 </blockquote>
 <pre><code class="language-text">// ORG1-SRE-Config (use templated policy from IAM-10 if multiple orgs)
 // SREs: full settings access scoped by schema group
@@ -973,7 +973,7 @@ ALLOW settings:objects:read, settings:objects:write, settings:schemas:read
 </code></pre>
 <blockquote>
 <p><strong>Schema IDs and schema groups are different conditions.</strong> Schema IDs begin <code>builtin:</code> or <code>app:</code> — match them with <code>settings:schemaId</code>. A <code>group:</code> value is a <strong>schema group</strong>, matched with <code>settings:schemaGroup</code> (operators <code>=</code> and <code>IN</code> only). A <code>settings:schemaId startsWith &quot;group:…&quot;</code> statement is accepted but matches no schema, so it silently grants nothing.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference (DT docs)</a> — <em>&quot;settings:schemaGroup - A schema group that allows to address multiple individual schemas at once.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a> — <em>&quot;settings:schemaGroup - A schema group that allows to address multiple individual schemas at once.&quot;</em></sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Scaling tip:</strong> If you have multiple orgs that need the same SRE config policy with different data scopes, create a <strong>templated policy</strong> with <code>${bindParam:team}</code> and bind it per-group. See <strong>IAM-10</strong>.</p>
@@ -1070,7 +1070,7 @@ ALLOW storage:spans:read WHERE storage:dt.security_context IN (&quot;${bindParam
 ALLOW storage:metrics:read;
 ALLOW storage:events:read;
 </code></pre>
-<p>A boundary applies to every permission whose service accepts its condition, so grant environment-wide metrics and events in a separate binding with no boundary. <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries">Policy boundaries (DT docs)</a>: <em>&quot;The boundary is automatically applied to all permissions where it fits&quot;</em>; the IAM policy reference lists <code>storage:dt.security_context</code> as a condition on both <code>storage:metrics:read</code> and <code>storage:events:read</code>.</p>
+<p>A boundary applies to every permission whose service accepts its condition, so grant environment-wide metrics and events in a separate binding with no boundary. <a href="https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries">Policy boundaries (DT docs)</a>: <em>&quot;The boundary is automatically applied to all permissions where it fits&quot;</em>; the IAM policy reference lists <code>storage:dt.security_context</code> as a condition on both <code>storage:metrics:read</code> and <code>storage:events:read</code>.</p>
 <pre><code class="language-text">// GLOBAL-Standard-Data-Classic (Gen2 Classic entity access — pair with a Gen2 boundary)
 // Gen2 boundary: environment:management-zone IN (&quot;Team-MZ&quot;);
 // Attach this binding SEPARATELY from the Gen3 binding above, with its own boundary. Never attach
@@ -1084,7 +1084,7 @@ ALLOW settings:objects:read, settings:schemas:read;
 </code></pre>
 <blockquote>
 <p><strong>Why the viewer role lives only in Data-Classic.</strong> A boundary narrows only the binding it is attached to. If the UI policy also granted <code>environment:roles:viewer</code> unbounded, the user would hold the role environment-wide through that binding and the MZ boundary on Data-Classic would restrict nothing.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries">Policy boundaries (DT docs)</a> — <em>&quot;When more than one boundary applies to a policy, then effective statements are calculated for each boundary separately&quot;</em>. <strong>Derived:</strong> the unbounded-grant conclusion combines per-binding boundaries with additive ALLOWs.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries">Policy boundaries (DT docs)</a> — <em>&quot;When more than one boundary applies to a policy, then effective statements are calculated for each boundary separately&quot;</em>. <strong>Derived:</strong> the unbounded-grant conclusion combines per-binding boundaries with additive ALLOWs.</sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Why no DENY?</strong> These policies rely on <strong>implicit deny</strong> — if a permission is not ALLOWed, it is denied by default. This is critical for composability: a Standard User who is <em>also</em> added to a Power User or SRE group will correctly inherit the additional ALLOWs from those groups. If this policy contained <code>DENY settings:objects:write</code>, that DENY would <strong>override</strong> the Power User's <code>ALLOW settings:objects:write</code> and the user would be locked out of configuration — even though the intent was to grant them elevated access.</p>
@@ -1217,7 +1217,7 @@ bnd-gen2-&lt;ISOLATION-TYPE&gt;-&lt;SCOPE&gt;   ← environment: domain conditio
 <p><strong>Two bindings per scoped group:</strong> attach <code>bnd-gen3-team-*</code> to the Gen3 data policy binding, and <code>bnd-gen2-team-*</code> to the Gen2 Classic entity policy binding. See <strong>IAM-05: Boundary Design Patterns</strong> for the full two-binding pattern. (Security Viewer needs no boundary — its data policy scopes the audit read itself; see Goal 5.)</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries">Policy boundaries (DT docs)</a> — <em>&quot;When more than one boundary applies to a policy, then effective statements are calculated for each boundary separately&quot;</em>; the page's own <code>Kubernetes</code> example boundary combines <code>environment:management-zone startsWith &quot;[Kubernetes]&quot;;</code> with <code>storage:k8s.namespace.name IN (&quot;DEV&quot;,&quot;PREPROD&quot;);</code>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries">Policy boundaries (DT docs)</a> — <em>&quot;When more than one boundary applies to a policy, then effective statements are calculated for each boundary separately&quot;</em>; the page's own <code>Kubernetes</code> example boundary combines <code>environment:management-zone startsWith &quot;[Kubernetes]&quot;;</code> with <code>storage:k8s.namespace.name IN (&quot;DEV&quot;,&quot;PREPROD&quot;);</code>.</sub></p>
 </blockquote>
 <p><a id="policy-flow"></a></p>
 <h2>Policy Flow and Examples</h2>
@@ -1373,7 +1373,7 @@ fetch dt.system.events, from:-7d
 </table>
 <p>The RUM fieldset hides its fields <em>&quot;from query results unless explicitly allowed&quot;</em> — grant it explicitly: <code>ALLOW storage:fieldsets:read WHERE storage:fieldset-name = &quot;builtin-sensitive-user-events-and-sessions&quot;;</code></p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail (DT docs)</a> — <em>&quot;The three predefined fieldsets are:&quot;</em>; <em>&quot;You can use the field permissions with smartscape, but not with entities.&quot;</em>; <a href="https://docs.dynatrace.com/docs/semantic-dictionary/tags/sensitive-spans">Sensitive spans fields (DT docs)</a> and <a href="https://docs.dynatrace.com/docs/semantic-dictionary/tags/sensitive-user-events">Sensitive user events fields (DT docs)</a>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/permissions">RUM permissions (DT docs)</a> — <em>&quot;These fields belong to the predefined builtin-sensitive-user-events-and-sessions fieldset, which hides them from query results unless explicitly allowed.&quot;</em>, <em>&quot;as well as the deprecated field dt.rum.user_tag&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail">Permissions in Grail (DT docs)</a> — <em>&quot;The three predefined fieldsets are:&quot;</em>; <em>&quot;You can use the field permissions with smartscape, but not with entities.&quot;</em>; <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/tags/sensitive-spans">Sensitive spans fields (DT docs)</a> and <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/tags/sensitive-user-events">Sensitive user events fields (DT docs)</a>; <a href="https://docs.dynatrace.com/latest/observe/digital-experience/permissions">RUM permissions (DT docs)</a> — <em>&quot;These fields belong to the predefined builtin-sensitive-user-events-and-sessions fieldset, which hides them from query results unless explicitly allowed.&quot;</em>, <em>&quot;as well as the deprecated field dt.rum.user_tag&quot;</em>.</sub></p>
 </blockquote>
 <h3>Fieldset Permissions</h3>
 <p>To read sensitive fieldsets, a user needs an explicit <code>storage:fieldsets:read</code> permission. Without it, the query still runs (no 403), but <em>&quot;sensitive fields won't be shown in the result.&quot;</em></p>
@@ -1395,7 +1395,7 @@ ALLOW storage:fieldsets:read
 </code></pre>
 <blockquote>
 <p><strong>Note:</strong> In community practice, an unconditional fieldset permission is treated as overriding conditional ones, by analogy with table permissions — for those the page states <em>&quot;If there is an unconditional table permission in any other policy available for a user, the <code>WHERE</code> clause is irrelevant&quot;</em>. Verify for fieldsets in your tenant.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail (DT docs)</a> — <em>&quot;If you don't have sufficient permissions, sensitive fields won't be shown in the result.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail">Permissions in Grail (DT docs)</a> — <em>&quot;If you don't have sufficient permissions, sensitive fields won't be shown in the result.&quot;</em></sub></p>
 </blockquote>
 <h3>References</h3>
 <p><strong>IAM Series Cross-References:</strong></p>
@@ -1451,9 +1451,9 @@ ALLOW storage:fieldsets:read
 </table>
 <p><strong>Dynatrace Documentation:</strong></p>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management">Identity and Access Management</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies">Policy Overview</a></li>
-<li><a href="https://docs.dynatrace.com/docs/dynatrace-api/account-management-api">Account Management API</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/iam-overview">Identity and Access Management</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/access-management/working-with-policies">Policy Overview</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/account-management-api">Account Management API</a></li>
 </ul>
 <hr />
 <blockquote>

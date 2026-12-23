@@ -1,6 +1,6 @@
 # S2D-06: ArrayMovingSum for Extended Timeframes
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 6 of 9 | **Created:** January 2026 | **Last Updated:** 12/21/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 6 of 9 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -169,7 +169,7 @@ When creating the Anomaly Detector:
 >
 > **Not tested on a live custom alert.** These settings are derived from the two quoted pages and the measurements, not from a configured detector. Confirm them on a non-production custom alert before relying on them. A 60-minute sliding window is also the most a detector can evaluate, so this recipe cannot cover a longer lookback; for that, use a records-based custom alert (S2D-04) or Workflows (S2D-05).
 
-> <sub>**Sources:** [Anomaly detection configuration (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-configuration), [Anomaly Detection DQL writing guide (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app/anomaly-detection-dql-best-practice). **Derived:** the 60-minute sliding window combines the sliding-window definition and the data-retrieval sentence with the measured partial sums.</sub>
+> <sub>**Sources:** [Anomaly detection configuration (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-configuration), [Anomaly Detection DQL writing guide (DT docs)](https://docs.dynatrace.com/latest/best-practices/intelligence/anomaly-detection-dql-best-practice). **Derived:** the 60-minute sliding window combines the sliding-window definition and the data-retrieval sentence with the measured partial sums.</sub>
 
 <a id="dashboardreport-example-longer-timeframes"></a>
 ## Dashboard/Report Example (Longer Timeframes)
@@ -245,8 +245,8 @@ Convert to 1-hour equivalent:
 ## References
 
 - [ArrayMovingSum Documentation](https://docs.dynatrace.com/docs/shortlink/array-functions#array-moving-sum)
-- [Array functions (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/functions/array-functions)
-- [anomaly-detection (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection)
+- [Array functions (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/functions/array-functions)
+- [anomaly-detection (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-overview)
 
 ---
 

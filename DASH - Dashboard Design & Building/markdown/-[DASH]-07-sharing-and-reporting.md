@@ -1,6 +1,6 @@
 # DASH-07: Sharing and Reporting
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 7 of 7 | **Created:** March 2026 | **Last Updated:** 12/21/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 7 of 7 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -63,7 +63,7 @@ Dynatrace provides granular control over who can view, edit, and manage dashboar
 
 > **Is editor sharing on by default? Two Dynatrace pages disagree.** The *Share documents* page (updated 08/12/2026) says *"By default, only the document owner can share a document."* The Document Service API reference (published 10/13/2026) says *"By default, every user with write-access to a document is allowed to re-share it via direct-shares and environment-shares."* The API page is newer and names the property, so take it as the answer: an editor may be able to re-share a dashboard unless the owner has turned that off. For a dashboard that must not travel further, have the owner switch off **Allow editors to share**, or set `isReshareable` to `false` through the API, rather than relying on the default. Only the owner can change it.
 
-> <sub>**Sources:** [Share Dynatrace documents (DT docs)](https://docs.dynatrace.com/docs/discover-dynatrace/get-started/dynatrace-ui/share) — *"By default, only the document owner can share a document."* and turning on editor sharing *"allows anyone with Can edit permission to share your document with others."*; [Document Service API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-document-v1) — *"The owner can disable this by setting the isReshareable property to false (via the updateDocument operation)."*; [Document SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-document/) — *"This can only be changed by the document owner."*</sub>
+> <sub>**Sources:** [Share Dynatrace documents (DT docs)](https://docs.dynatrace.com/latest/adopt/dynatrace-ui/share) — *"By default, only the document owner can share a document."* and turning on editor sharing *"allows anyone with Can edit permission to share your document with others."*; [Document Service API (DT docs)](https://docs.dynatrace.com/latest/reference/platform-document-v1) — *"The owner can disable this by setting the isReshareable property to false (via the updateDocument operation)."*; [Document SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-document/) — *"This can only be changed by the document owner."*</sub>
 
 <a id="sharing-with-teams"></a>
 
@@ -92,11 +92,11 @@ Before creating an external link, note what it does that an internal share does 
 - **It is a snapshot.** *"Editing the dashboard doesn't automatically update existing links"*; *"affected link cards show a Publish changes link in the Share externally panel"*. *"Viewers always see the dashboard with those variable values. Variables aren't interactive."* A shared link's data *"can be up to a minute behind the same dashboard viewed while logged in."*
 
 > <sub>**Sources:**</sub>
-> - <sub>[Dashboards (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new) — *"Share links: Create links (URLs) pointing to your document and distribute the links through the channels of your choice (email, for example)."*</sub>
-> - <sub>[Share Dynatrace documents (DT docs)](https://docs.dynatrace.com/docs/discover-dynatrace/get-started/dynatrace-ui/share) — *"No one outside your Dynatrace environment could use the link to access your document, of course, but anyone in your Dynatrace environment could use it."*</sub>
-> - <sub>[Upgrade from Dashboards Classic to Dashboards (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/get-apps-and-surfaces-working/upgrade-guide-dashboards) — *"The upgrade doesn't carry over anonymous links from Dashboards Classic."*</sub>
-> - <sub>[Share a dashboard externally (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/share-dashboard-externally) — the external-link, embedding, permission, identity, cost and revocation quotes above</sub>
-> - <sub>[What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"Each link supports a passcode, expiration date, IP allowlist enforcement, and optional iframe embedding"*</sub>
+> - <sub>[Dashboards (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new) — *"Share links: Create links (URLs) pointing to your document and distribute the links through the channels of your choice (email, for example)."*</sub>
+> - <sub>[Share Dynatrace documents (DT docs)](https://docs.dynatrace.com/latest/adopt/dynatrace-ui/share) — *"No one outside your Dynatrace environment could use the link to access your document, of course, but anyone in your Dynatrace environment could use it."*</sub>
+> - <sub>[Upgrade from Dashboards Classic to Dashboards (DT docs)](https://docs.dynatrace.com/latest/best-practices/get-apps-and-surfaces-working/upgrade-guide-dashboards) — *"The upgrade doesn't carry over anonymous links from Dashboards Classic."*</sub>
+> - <sub>[Share a dashboard externally (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/share-dashboard-externally) — the external-link, embedding, permission, identity, cost and revocation quotes above</sub>
+> - <sub>[What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-348) — *"Each link supports a passcode, expiration date, IP allowlist enforcement, and optional iframe embedding"*</sub>
 
 ### Dashboard Organization
 
@@ -125,7 +125,7 @@ Two kinds of record in `dt.system.events` show which dashboards people use. Neit
 
 > <sub>**Sources:**</sub>
 > - <sub>[Audit logs in Grail (DT docs)](https://docs.dynatrace.com/latest/administer/data-security/audit-logs-grail) — *"Audit events cover changes to the settings of your environment and requests that reach the Dynatrace API gateway, including logins and logouts."*; *"To filter for requests that reached the Dynatrace API gateway, use the following query"*; *"administrator actions made in the Document Management settings widget"*</sub>
-> - <sub>[Dashboards (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new) — labels: *"Labels let you organize and filter your dashboards."*</sub>
+> - <sub>[Dashboards (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new) — labels: *"Labels let you organize and filter your dashboards."*</sub>
 > - <sub>**Dictionary:** model `audit_event` (`dt.system.events`): fields `dt.app.id` (`stable`), `resource` (`stable`), `user.id` (`stable`); `app.id` is not in its field list (`fetch dt.semantic_dictionary.models | filter name == "audit_event"`), read 12/21/2026. Model `query_execution_event` (`dt.system.events`): fields `client.application_context` and `client.source`, read 09/28/2026.</sub>
 > - <sub>**Derived:** the per-dashboard opens query combines the API gateway filter with the Document API's `/documents/<id>` path, checked on a validation tenant 12/21/2026.</sub>
 
@@ -233,7 +233,7 @@ Sometimes stakeholders need a static copy of a dashboard — for compliance, aud
 
 > **Print view — SaaS 1.350 (staged tenant rollout from 11/04/2026).** *"You can export an entire dashboard as a PDF."* *"Print view displays a dashboard in a dedicated print layout. From there, you can print the dashboard or save it as a PDF file."* Verify it has reached your tenant; until then, a screenshot remains the working path.
 >
-> <sub>**Sources:** [sprint-350 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-350), [dashboards-new (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new) — *"Print view is available only in the Chrome and Edge browsers."*; *"Download writes the dashboard to a JSON file that you can import."*</sub>
+> <sub>**Sources:** [sprint-350 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-350), [dashboards-new (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new) — *"Print view is available only in the Chrome and Edge browsers."*; *"Download writes the dashboard to a JSON file that you can import."*</sub>
 
 ### Dashboard JSON for Backup
 
@@ -313,12 +313,12 @@ New dashboards are the Monaco **`document`** type (Monaco CLI 2.15.0+), not an `
 | **Standardization** | Enforce naming, layout, and variable conventions |
 
 > <sub>**Sources:**</sub>
-> - <sub>[What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346) — the stricter dashboard-validation rule quoted above</sub>
-> - <sub>[What's new in Dynatrace SaaS 1.350 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-350) — the `querySettings` / `davis` removal and version-history recovery quoted above</sub>
-> - <sub>[Monaco configuration YAML file - list of type fields (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/yaml-configuration-saas-type-fields) — *"Since Dynatrace Monaco CLI version 2.15.0+, the `document` type is supported, and it represents the API for Dashboards and Notebooks."*</sub>
-> - <sub>[Monaco configuration YAML file structure (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/yaml-configuration-saas) — *"The `environment` type parameter allows you to reference an environment variable."*</sub>
-> - <sub>[Monaco API support and access permission handling (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/monaco-api-support-and-access-handling) — *"Dynatrace Monaco supports the following authentication options: Platform tokens OAuth clients"*</sub>
-> - <sub>[Create a platform token for Monaco (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/guides/create-platform-token) — *"Dynatrace Monaco CLI version 2.24.0+"*; *"Manage documents document:documents:read , document:documents:write"*</sub>
+> - <sub>[What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-346) — the stricter dashboard-validation rule quoted above</sub>
+> - <sub>[What's new in Dynatrace SaaS 1.350 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-350) — the `querySettings` / `davis` removal and version-history recovery quoted above</sub>
+> - <sub>[Monaco configuration YAML file - list of type fields (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/configuration/yaml-configuration-saas-type-fields) — *"Since Dynatrace Monaco CLI version 2.15.0+, the `document` type is supported, and it represents the API for Dashboards and Notebooks."*</sub>
+> - <sub>[Monaco configuration YAML file structure (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/configuration/yaml-configuration-saas) — *"The `environment` type parameter allows you to reference an environment variable."*</sub>
+> - <sub>[Monaco API support and access permission handling (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/monaco-api-support-and-access-handling) — *"Dynatrace Monaco supports the following authentication options: Platform tokens OAuth clients"*</sub>
+> - <sub>[Create a platform token for Monaco (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/monaco-guides/create-platform-token) — *"Dynatrace Monaco CLI version 2.24.0+"*; *"Manage documents document:documents:read , document:documents:write"*</sub>
 
 <a id="version-control"></a>
 

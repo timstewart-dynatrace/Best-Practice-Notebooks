@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-03: Step 3 — Design: Target Tenant Architecture</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 3 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Design | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 3 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Design | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>With discovery complete (Step 1) and a migration strategy selected (Step 2), this step designs the target tenant architecture. Good design prevents the most painful migration failures — naming collisions, broken data pipelines, overprivileged access, and orphaned integrations. Every design decision made here becomes a deployment instruction in Step 4 (Prepare).</p>
@@ -230,7 +230,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td>To run the DQL cells: <code>storage:entities:read</code>, <code>storage:smartscape:read</code>, <code>storage:system:read</code>, <code>storage:logs:read</code> and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
+<td>To run the DQL cells: <code>storage:entities:read</code>, <code>storage:smartscape:read</code>, <code>storage:system:read</code>, <code>storage:logs:read</code> and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -241,7 +241,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h2>1. IAM Architecture Design</h2>
 <p>IAM is the most politically complex part of a SaaS-to-SaaS migration. Groups, policies, and bindings must be rebuilt in the target. They are account-level objects, managed with Terraform (<code>dynatrace_iam_*</code>) or Monaco's dedicated <code>monaco account</code> commands — this series uses Terraform, for its state and drift detection.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/account-configuration">Monaco account configuration (DT docs)</a> — <em>&quot;Using Monaco, you can define users, service users, groups, policies, and boundaries as dedicated types in YAML configuration files.&quot;</em>; <em>&quot;Account management requires OAuth credentials.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/monaco/configuration/account-configuration">Monaco account configuration (DT docs)</a> — <em>&quot;Using Monaco, you can define users, service users, groups, policies, and boundaries as dedicated types in YAML configuration files.&quot;</em>; <em>&quot;Account management requires OAuth credentials.&quot;</em></sub></p>
 </blockquote>
 <h3>Decision: Lift-and-Shift vs Redesign</h3>
 <table>
@@ -310,7 +310,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><strong>SaaS 1.349 (staged tenant rollout from 10/27/2026), Group 3 (Enhanced) environments only:</strong> IAM conditions that rely on management zones <em>&quot;stop matching settings objects&quot;</em> — <em>&quot;Because management zones no longer exist, these conditions never match.&quot;</em> (<a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-349">What's new in Dynatrace SaaS 1.349 (DT docs)</a>). Check which group your target environment belongs to before designing management-zone-scoped settings policies; on Group 3, use <code>settings:schemaId</code> or the string-based host group identifier instead, as the release note's action plan says.</p>
+<p><strong>SaaS 1.349 (staged tenant rollout from 10/27/2026), Group 3 (Enhanced) environments only:</strong> IAM conditions that rely on management zones <em>&quot;stop matching settings objects&quot;</em> — <em>&quot;Because management zones no longer exist, these conditions never match.&quot;</em> (<a href="https://docs.dynatrace.com/latest/news/saas/sprint-349">What's new in Dynatrace SaaS 1.349 (DT docs)</a>). Check which group your target environment belongs to before designing management-zone-scoped settings policies; on Group 3, use <code>settings:schemaId</code> or the string-based host group identifier instead, as the release note's action plan says.</p>
 </blockquote>
 <h3>IAM Design Template</h3>
 <p>Use this template to map source IAM to target IAM:</p>
@@ -368,10 +368,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><strong>Provider deprecation.</strong> The Terraform provider marks <code>environment</code> on <code>dynatrace_iam_policy</code> as deprecated: <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/iam_policy.md">iam_policy (Dynatrace GitHub)</a> — <em>&quot;<code>environment</code> (String, Deprecated) The ID of the environment&quot;</em>. Its deprecation message reads <em>&quot;Configuring policies on environment level has been deprecated by Dynatrace. Please consider creating an account wide policy instead&quot;</em> (<a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/dynatrace/api/iam/policies/settings/policy.go">policy.go (Dynatrace GitHub)</a>). Step 5 applies the same pattern. Run <code>terraform plan</code> with your provider version and read its warnings before you build on this pattern.</p>
 </blockquote>
 <blockquote>
-<p><strong>Warning:</strong> IAM policies use <code>WHERE</code> clauses that reference schemas, buckets, and security contexts (e.g., <code>WHERE storage:bucket-name = &quot;app_logs&quot;</code>). Every table read also needs <code>storage:buckets:read</code>, which the <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference (DT docs)</a> describes as <em>&quot;Required additionally to a table permission&quot;</em> — without it the table permissions read nothing. Design buckets and segments <strong>before</strong> writing policies — the <code>WHERE</code> clauses must reference resources that will exist in the target tenant.</p>
+<p><strong>Warning:</strong> IAM policies use <code>WHERE</code> clauses that reference schemas, buckets, and security contexts (e.g., <code>WHERE storage:bucket-name = &quot;app_logs&quot;</code>). Every table read also needs <code>storage:buckets:read</code>, which the <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a> describes as <em>&quot;Required additionally to a table permission&quot;</em> — without it the table permissions read nothing. Design buckets and segments <strong>before</strong> writing policies — the <code>WHERE</code> clauses must reference resources that will exist in the target tenant.</p>
 </blockquote>
 <h3>Audit Source IAM Structure</h3>
-<p>Before designing target IAM, understand the current access model. Groups, policies, boundaries and bindings are <strong>account-level</strong> objects: <em>&quot;Dynatrace provides audit logs of changes to your account-level identity and access (IAM) management settings&quot;</em>, which administrators view in Account Management &gt; Settings &gt; Audit log (<a href="https://docs.dynatrace.com/docs/manage/account-management/audit-logs">Account Management audit logs (DT docs)</a>). The same page says <em>&quot;The Account Management audit log doesn't yet cover every account-level change. Some IAM configuration and login events aren't recorded.&quot;</em> They are not in the source environment's audit events. What the environment can tell you is who actually uses it:</p>
+<p>Before designing target IAM, understand the current access model. Groups, policies, boundaries and bindings are <strong>account-level</strong> objects: <em>&quot;Dynatrace provides audit logs of changes to your account-level identity and access (IAM) management settings&quot;</em>, which administrators view in Account Management &gt; Settings &gt; Audit log (<a href="https://docs.dynatrace.com/latest/administer/audit-logs">Account Management audit logs (DT docs)</a>). The same page says <em>&quot;The Account Management audit log doesn't yet cover every account-level change. Some IAM configuration and login events aren't recorded.&quot;</em> They are not in the source environment's audit events. What the environment can tell you is who actually uses it:</p>
 <pre><code class="language-dql">// Who uses the source environment: successful sign-ins per user (last 30 days)
 // Data object corrected 09/24/2026. The Dynatrace audit trail is NOT in `logs`: the former
 // `fetch logs | filter matchesPhrase(log.source, &quot;audit&quot;)` matched nothing, or matched an
@@ -753,9 +753,9 @@ fetch dt.system.events, from:-30d
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
 <li><sub><a href="https://docs.dynatrace.com/latest/ingest/google-cloud-platform">GCP Cloud Platform Monitoring (DT docs)</a> — <em>&quot;Dynatrace authenticates with service account impersonation—no credentials are stored or managed.&quot;</em>; <em>&quot;It is unique to your Dynatrace environment and can't be reused across environments.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-onboarding">AWS Cloud Platform Monitoring (DT docs)</a> — <em>&quot;All AWS connection creation methods are powered by CloudFormation&quot;</em>; <em>&quot;Subscribe CloudWatch log groups to auto-generated Firehose streams for immediate ingestion and analysis.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/amazon-web-services">AWS Cloud Platform Monitoring (DT docs)</a> — <em>&quot;All AWS connection creation methods are powered by CloudFormation&quot;</em>; <em>&quot;Subscribe CloudWatch log groups to auto-generated Firehose streams for immediate ingestion and analysis.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/shortlink/azure-onboarding">Azure Cloud Platform Monitoring (DT docs)</a> — <em>&quot;no need to deploy ActiveGate compute resources for metric polling within your Azure environment.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/create-your-first-connection/introduction-create-an-azure-connection">Create your first Azure connection (DT docs)</a> — <em>&quot;Use a dedicated service principal exclusively for Dynatrace. Do not share it across Dynatrace environments or use it for other non-Dynatrace workloads.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/microsoft-azure-services/create-your-first-connection">Create your first Azure connection (DT docs)</a> — <em>&quot;Use a dedicated service principal exclusively for Dynatrace. Do not share it across Dynatrace environments or use it for other non-Dynatrace workloads.&quot;</em></sub></li>
 </ul>
 </blockquote>
 <h3>Workload Cloud Change Scenarios</h3>

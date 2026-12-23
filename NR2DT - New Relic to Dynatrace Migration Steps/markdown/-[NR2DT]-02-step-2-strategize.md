@@ -1,6 +1,6 @@
 # NR2DT-02: Step 2 — Strategize
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 2 of 10 | **Created:** April 2026 | **Last Updated:** 12/10/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 2 of 10 | **Created:** April 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -59,7 +59,7 @@ Each wave has an exit gate (W0–W7, defined in §4). Don't run waves in paralle
 
 Wave 3 targets custom alerts, not classic metric events: *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings."* On a tenant that has not yet reached 1.344, the Anomaly Detection app remains the place to manage them.
 
-> <sub>**Sources:** [Anomaly Detection app (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app), read 10/05/2026.</sub>
+> <sub>**Sources:** [Anomaly Detection app (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app), read 10/05/2026.</sub>
 
 
 ![Wave Plan Timeline (illustrative)](images/02-wave-plan-timeline_930x500.png)

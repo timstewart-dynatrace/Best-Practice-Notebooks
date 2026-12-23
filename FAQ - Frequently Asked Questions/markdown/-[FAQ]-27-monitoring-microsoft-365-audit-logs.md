@@ -1,6 +1,6 @@
 # FAQ-27: How Do I Get Microsoft 365 Audit Logs Into Dynatrace?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 27 — Microsoft 365 Audit Logs Into Dynatrace | **Created:** October 2026 | **Last Updated:** 12/09/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 27 — Microsoft 365 Audit Logs Into Dynatrace | **Created:** October 2026 | **Last Updated:** 12/22/2026
 
 > **Applies to: Dynatrace SaaS** with Grail and OpenPipeline.
 
@@ -101,9 +101,9 @@ For Exchange, SharePoint and OneDrive, Teams and the other workloads, and for DL
 There is one ready-made component. The `m365` receiver for the OpenTelemetry Collector polls the same Management Activity API. It is maintained in a Dynatrace GitHub repository and built into the Dynatrace Bindplane Distribution of the Collector. In v1.2.0 it reads only the first page of each content listing and shares one checkpoint across all content types; § 8.1 sets out where that matters and how to configure it safely. Whether you adopt it or build your own, you run and own the collector, and the rest of this entry is about doing that well.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Microsoft 365, Office 365 extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/microsoft-365-office-365) — *"The extension uses audit logs to count O365 service users and, optionally, report per-user service usage."*; *"No change logs are recorded or exported by the extension."*; *"The extension runs on Dynatrace ActiveGate and connects to your Microsoft 365 tenant using dedicated monitoring credentials."*</sub>
-> - <sub>[Forward Azure logs (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/ingest-telemetry/azure-logs-and-events/azure-logs) — *"Entra ID diagnostic settings are tenant-scoped, not subscription-scoped."*</sub>
-> - <sub>[Ingest Microsoft Entra ID sign-in logs (DT docs)](https://docs.dynatrace.com/docs/secure/threat-observability/security-events-ingest/ingest-microsoft-entra-id)</sub>
+> - <sub>[Microsoft 365, Office 365 extension (DT docs)](https://docs.dynatrace.com/latest/observe/extensions/microsoft-365-office-365) — *"The extension uses audit logs to count O365 service users and, optionally, report per-user service usage."*; *"No change logs are recorded or exported by the extension."*; *"The extension runs on Dynatrace ActiveGate and connects to your Microsoft 365 tenant using dedicated monitoring credentials."*</sub>
+> - <sub>[Forward Azure logs (DT docs)](https://docs.dynatrace.com/latest/ingest/microsoft-azure-services/ingest-telemetry/azure-logs) — *"Entra ID diagnostic settings are tenant-scoped, not subscription-scoped."*</sub>
+> - <sub>[Ingest Microsoft Entra ID sign-in logs (DT docs)](https://docs.dynatrace.com/latest/secure/security-events-ingest/ingest-microsoft-entra-id)</sub>
 > - <sub>[m365receiver README (Dynatrace GitHub)](https://github.com/dynatrace/dynatrace-bindplane-otel-contrib/blob/v1.2.0/receiver/m365receiver/README.md)</sub>
 > - <sub>**Catalog observation (10/27/2026):** § 2.3's no-route claim rests on the Dynatrace documentation assistant, a web search of dynatrace.com and the extension page above, which covers metrics only — re-check the Hub before quoting it, because listings appear over time</sub>
 
@@ -147,7 +147,7 @@ fetch logs, from:-1h
 
 A non-zero count means sign-ins are arriving, and § 3.1 applies. Zero means one of three things — Route A is not set up, Entra ID's diagnostic setting does not include `SignInLogs`, or nothing is forwarding Azure logs at all. Run the query without the `matchesPhrase` clause to tell the last one apart.
 
-> <sub>**Sources:** [Troubleshooting the Management Activity API (Microsoft Learn)](https://learn.microsoft.com/en-us/office/office-365-management-api/troubleshooting-the-office-365-management-activity-api) — *"audit logs for Microsoft Entra sign-in activities are ingested into the unified audit log from Microsoft Entra Event Hubs."*; [Ingest Microsoft Entra ID sign-in logs (DT docs)](https://docs.dynatrace.com/docs/secure/threat-observability/security-events-ingest/ingest-microsoft-entra-id) — matching condition `matchesValue(cloud.provider, "azure") AND matchesPhrase(content, "\"SignInLogs\"")`. **Derived:** § 3.1's leave-it-out rule combines Microsoft's statement that the API's sign-ins come from Entra ID's Event Hubs with the Dynatrace route that reads those Event Hubs directly.</sub>
+> <sub>**Sources:** [Troubleshooting the Management Activity API (Microsoft Learn)](https://learn.microsoft.com/en-us/office/office-365-management-api/troubleshooting-the-office-365-management-activity-api) — *"audit logs for Microsoft Entra sign-in activities are ingested into the unified audit log from Microsoft Entra Event Hubs."*; [Ingest Microsoft Entra ID sign-in logs (DT docs)](https://docs.dynatrace.com/latest/secure/security-events-ingest/ingest-microsoft-entra-id) — matching condition `matchesValue(cloud.provider, "azure") AND matchesPhrase(content, "\"SignInLogs\"")`. **Derived:** § 3.1's leave-it-out rule combines Microsoft's statement that the API's sign-ins come from Entra ID's Event Hubs with the Dynatrace route that reads those Event Hubs directly.</sub>
 
 ---
 
@@ -216,8 +216,8 @@ So the natural mapping — `timestamp = CreationTime` — loses data in exactly 
 
 > <sub>**Sources:**</sub>
 > - <sub>[Log ingestion limits (DT docs)](https://docs.dynatrace.com/docs/shortlink/lma-limits) — *"The event is dropped if it contains a timestamp older than the configured log age limit."* *"For environments created on or after the release of Dynatrace version 1.348, the default log age limit is 72 hours."* *"For environments created before that release (Dynatrace version 1.347 and earlier), the default log age limit is 24 hours."* *"The limit can be increased to 72 hours on request."*</sub>
-> - <sub>[POST ingest logs (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/log-monitoring-v2/post-ingest-logs) — *"Only a part of input events were ingested due to event invalidity."*</sub>
-> - <sub>[What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"up to 72 hours in the past"*; rollout start 10/12/2026, re-read 10/27/2026</sub>
+> - <sub>[POST ingest logs (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/logs/logs-ingest-post) — *"Only a part of input events were ingested due to event invalidity."*</sub>
+> - <sub>[What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-348) — *"up to 72 hours in the past"*; rollout start 10/12/2026, re-read 10/27/2026</sub>
 > - <sub>[Troubleshooting the Management Activity API (Microsoft Learn)](https://learn.microsoft.com/en-us/office/office-365-management-api/troubleshooting-the-office-365-management-activity-api) — *"Content is available to fetch via the API for 7 days after the notification of the content availability."*</sub>
 > - <sub>[Management Activity API schema (Microsoft Learn)](https://learn.microsoft.com/en-us/office/office-365-management-api/office-365-management-activity-api-schema) — *"The date and time in Coordinated Universal Time (UTC) when the audit log record was generated."*</sub>
 
@@ -299,7 +299,7 @@ A client secret expires. Put its expiry date in your calendar, and alert on toke
 > - <sub>[Get started with Office 365 Management APIs (Microsoft Learn)](https://learn.microsoft.com/en-us/office/office-365-management-api/get-started-with-office-365-management-apis) — *"You must configure an X.509 certificate with your application to be used as client credentials when requesting app-only access tokens from Microsoft Entra ID."*</sub>
 > - <sub>[Management Activity API reference (Microsoft Learn)](https://learn.microsoft.com/en-us/office/office-365-management-api/office-365-management-activity-api-reference) — *"the access token must contain the ActivityFeed.Read claim"*</sub>
 > - <sub>[Troubleshooting the Management Activity API (Microsoft Learn)](https://learn.microsoft.com/en-us/office/office-365-management-api/troubleshooting-the-office-365-management-activity-api) — the client-secret token example</sub>
-> - <sub>[Microsoft 365, Office 365 extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/microsoft-365-office-365)</sub>
+> - <sub>[Microsoft 365, Office 365 extension (DT docs)](https://docs.dynatrace.com/latest/observe/extensions/microsoft-365-office-365)</sub>
 
 ---
 
@@ -321,7 +321,7 @@ A client secret expires. Put its expiry date in your calendar, and alert on toke
 
 If you have a choice, a sensible split is FAQ-23's: Workflow for steady state, with the Python collector built and tested as the catch-up tool.
 
-> <sub>**Sources:** [JavaScript runtime (Dynatrace Developer)](https://developer.dynatrace.com/develop/reference/javascript-runtime/) — *"Function execution times out after 120 seconds."*; [Run JavaScript action (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/run-javascript-workflow-action) — *"The task result size is limited to 6 MB."*; [Office 365 Activity Feed Azure Function sample (Microsoft Learn)](https://learn.microsoft.com/en-us/samples/officedev/o365-activityfeed-azurefunction/office-365-activity-feed-sample/).</sub>
+> <sub>**Sources:** [JavaScript runtime (Dynatrace Developer)](https://developer.dynatrace.com/develop/reference/javascript-runtime/) — *"Function execution times out after 120 seconds."*; [Run JavaScript action (DT docs)](https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action) — *"The task result size is limited to 6 MB."*; [Office 365 Activity Feed Azure Function sample (Microsoft Learn)](https://learn.microsoft.com/en-us/samples/officedev/o365-activityfeed-azurefunction/office-365-activity-feed-sample/).</sub>
 
 
 ### 8.1 The `m365` Collector receiver
@@ -367,10 +367,10 @@ Add `file_storage` to the `service.extensions` list and the receiver to a logs p
 > - <sub>[m365receiver README (Dynatrace GitHub)](https://github.com/dynatrace/dynatrace-bindplane-otel-contrib/blob/v1.2.0/receiver/m365receiver/README.md) — *"The storage extension prevents duplication of data after a agent restart by remembering which data were previously collected. No storage is used when omitted."*</sub>
 > - <sub>[m365receiver metadata (Dynatrace GitHub)](https://github.com/dynatrace/dynatrace-bindplane-otel-contrib/blob/v1.2.0/receiver/m365receiver/metadata.yaml) — *"beta: [metrics, logs]"*</sub>
 > - <sub>[DBDOT Collector manifest (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-bindplane-otel-collector/blob/v1.2.0/manifests/dynatrace-bindplane-otel-collector/manifest.yaml) — *"receiver/m365receiver v1.2.0"*</sub>
-> - <sub>[Collector (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector) — *"This support covers only the components and their versions that are included in the Dynatrace OTel Collector."*</sub>
-> - <sub>[Bindplane (DT docs)](https://docs.dynatrace.com/docs/ingest-from/bindplane) — product name *Dynatrace Bindplane OTel Collector*</sub>
+> - <sub>[Collector (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/collector) — *"This support covers only the components and their versions that are included in the Dynatrace OTel Collector."*</sub>
+> - <sub>[Bindplane (DT docs)](https://docs.dynatrace.com/latest/ingest/bindplane) — product name *Dynatrace Bindplane OTel Collector*</sub>
 > - <sub>[Microsoft 365 source (Bindplane docs)](https://docs.bindplane.com/integrations/sources/microsoft-365)</sub>
-> - <sub>[Ingest OTLP logs (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/ingest-logs) — *"Log events older than the Log Age limit are discarded."*</sub>
+> - <sub>[Ingest OTLP logs (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/ingest-logs) — *"Log events older than the Log Age limit are discarded."*</sub>
 > - <sub>[Management Activity API reference (Microsoft Learn)](https://learn.microsoft.com/en-us/office/office-365-management-api/office-365-management-activity-api-reference) — *"they must be no more than 24 hours apart, with the start time no more than 7 days in the past."*</sub>
 > - <sub>**Code read (10/29/2026):** `client.go` and `logs.go` at tag `v1.2.0` contain no reference to `NextPageUri` or `PublisherIdentifier` (control: `contentUri`, `startTime` and `CreationTime` are found in the same files); one `NextStartTime` checkpoint is shared by all content types and advanced after every poll; the listing window runs from that checkpoint to now with no 24-hour split; every content-type flag defaults to `true`; the only credential field is `client_secret`; the token and API hosts are hard-coded. Not run against a Microsoft 365 tenant</sub>
 > - <sub>**Catalog observation (10/29/2026):** no `m365receiver` entry in the Dynatrace OTel Collector manifest (0.59.0) or the slim DBDOT manifest</sub>
@@ -652,7 +652,7 @@ if __name__ == "__main__":
 
 Whatever runs it needs monitoring of its own — see § 14.
 
-> <sub>**Sources:** [msal on PyPI](https://pypi.org/project/msal/); [Management Activity API reference (Microsoft Learn)](https://learn.microsoft.com/en-us/office/office-365-management-api/office-365-management-activity-api-reference); [Troubleshooting the Management Activity API (Microsoft Learn)](https://learn.microsoft.com/en-us/office/office-365-management-api/troubleshooting-the-office-365-management-activity-api) — *"Response Code 403"* in the throttling example; [POST ingest logs (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/log-monitoring-v2/post-ingest-logs) — *"Only a part of input events were ingested due to event invalidity."* **Observation (10/27/2026):** the `private_key_pfx_path` form and the deprecation of the SHA-1 form were read from `msal` 1.39.0's own docstring.</sub>
+> <sub>**Sources:** [msal on PyPI](https://pypi.org/project/msal/); [Management Activity API reference (Microsoft Learn)](https://learn.microsoft.com/en-us/office/office-365-management-api/office-365-management-activity-api-reference); [Troubleshooting the Management Activity API (Microsoft Learn)](https://learn.microsoft.com/en-us/office/office-365-management-api/troubleshooting-the-office-365-management-activity-api) — *"Response Code 403"* in the throttling example; [POST ingest logs (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/logs/logs-ingest-post) — *"Only a part of input events were ingested due to event invalidity."* **Observation (10/27/2026):** the `private_key_pfx_path` form and the deprecation of the SHA-1 form were read from `msal` 1.39.0's own docstring.</sub>
 
 ---
 
@@ -839,7 +839,7 @@ export default async function () {
 | **No TTL on the app state** | A checkpoint that expires silently restarts the collector at "the last 24 hours" |
 
 > <sub>**Sources:**</sub>
-> - <sub>[Run JavaScript action (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/run-javascript-workflow-action) — *"The AppEngine scope is selected for the credential."*; *"All HTTP calls are validated against the global allowlist."*; *"JavaScript tasks run without an app context."*</sub>
+> - <sub>[Run JavaScript action (DT docs)](https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action) — *"The AppEngine scope is selected for the credential."*; *"All HTTP calls are validated against the global allowlist."*; *"JavaScript tasks run without an app context."*</sub>
 > - <sub>[State service (Dynatrace Developer)](https://developer.dynatrace.com/develop/platform-services/services/state-service/) — *"These states are only accessible from their respective apps and can't be accessed using a different app or ad-hoc functions."*</sub>
 > - <sub>[JavaScript runtime (Dynatrace Developer)](https://developer.dynatrace.com/develop/reference/javascript-runtime/) — *"Function execution times out after 120 seconds."*</sub>
 > - <sub>**Observation (10/27/2026):** `storeLog` returning `SuccessEnvelope | void` — a body on `200`, nothing on `204` — was read from `@dynatrace-sdk/client-classic-environment-v2` 9.1.0</sub>
@@ -892,7 +892,7 @@ Set `dt.security_context` in the pipeline so an IAM policy can scope it — and 
 
 Mask in the Processing stage before storage: for SharePoint and OneDrive, `ObjectId` holds the full path of the file or folder accessed. Hash where you need correlation without identity — remembering that a hash of a corporate email address can be enumerated.
 
-> <sub>**Sources:** [Log ingestion limits (DT docs)](https://docs.dynatrace.com/docs/shortlink/lma-limits); [Configure data storage and retention for logs (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-bucket-assignment) — *"This means you can extract metrics and generate alerts from records that you won't store."*; [Management Activity API schema (Microsoft Learn)](https://learn.microsoft.com/en-us/office/office-365-management-api/office-365-management-activity-api-schema).</sub>
+> <sub>**Sources:** [Log ingestion limits (DT docs)](https://docs.dynatrace.com/docs/shortlink/lma-limits); [Configure data storage and retention for logs (DT docs)](https://docs.dynatrace.com/latest/ingest/logs/lma-bucket-assignment) — *"This means you can extract metrics and generate alerts from records that you won't store."*; [Management Activity API schema (Microsoft Learn)](https://learn.microsoft.com/en-us/office/office-365-management-api/office-365-management-activity-api-schema).</sub>
 
 ---
 
@@ -919,7 +919,7 @@ The collectors map Microsoft's common schema onto semantic-dictionary fields whe
 
 If you also forward Entra ID through Route A, map both routes' user field to the same name. Correlating a file download with the sign-in before it is one of the most useful things this data does, and it only works if the user is spelled the same way in both.
 
-> <sub>**Sources:** [Management Activity API schema (Microsoft Learn)](https://learn.microsoft.com/en-us/office/office-365-management-api/office-365-management-activity-api-schema) — *"Unique identifier of an audit record."*; [Global field reference (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/fields). **Dictionary:** `audit.action`, `audit.identity`, `audit.result` (`stable`); `audit.id`, `audit.time`, `client.ip` (`experimental`), read 10/27/2026.</sub>
+> <sub>**Sources:** [Management Activity API schema (Microsoft Learn)](https://learn.microsoft.com/en-us/office/office-365-management-api/office-365-management-activity-api-schema) — *"Unique identifier of an audit record."*; [Global field reference (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/fields). **Dictionary:** `audit.action`, `audit.identity`, `audit.result` (`stable`); `audit.id`, `audit.time`, `client.ip` (`experimental`), read 10/27/2026.</sub>
 
 ---
 

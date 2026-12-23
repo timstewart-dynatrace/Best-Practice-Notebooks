@@ -1,6 +1,6 @@
 # BIZEV-06: Executive Reporting
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/19/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -41,7 +41,7 @@ An executive dashboard answers three questions at a glance:
 
 ### The Executive Summary Query
 
-This single query provides a high-level business snapshot. Its `total_business_events` counts every business event, including non-transaction sources such as ingested cost data ([SaaS 1.349 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349): *"Ingested cost data is stored as business events in Grail"*); add an `event.type` filter for a transaction count.
+This single query provides a high-level business snapshot. Its `total_business_events` counts every business event, including non-transaction sources such as ingested cost data ([SaaS 1.349 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-349): *"Ingested cost data is stored as business events in Grail"*); add an `event.type` filter for a transaction count.
 
 ```dql
 // Executive snapshot: business health in the last 24 hours
@@ -213,7 +213,7 @@ To schedule these reports in Dynatrace:
 
 There is no single "Send notification" action. For complete scheduled-report workflow definitions, including connection setup and message formatting, see the **WFLOW** series.
 
-> <sub>**Sources:** [Workflow triggers (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger) — *"Runs on a fixed interval or at a set time, for example for a nightly report or weekly cleanup."*; [Workflow actions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions) — *"Use the Execute DQL Query action for executing DQL queries."*; [Slack Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/slack), [Email (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/email); [threat-detection-notification-sender.yaml (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/security/threat%20detection/threat-detection-notification-sender.yaml) — *"action: dynatrace.slack:slack-send-message"*, *"action: dynatrace.msteams:send-message"*.</sub>
+> <sub>**Sources:** [Workflow triggers (DT docs)](https://docs.dynatrace.com/latest/operate/trigger) — *"Runs on a fixed interval or at a set time, for example for a nightly report or weekly cleanup."*; [Workflow actions (DT docs)](https://docs.dynatrace.com/latest/operate/default-workflow-actions) — *"Use the Execute DQL Query action for executing DQL queries."*; [Slack Connector (DT docs)](https://docs.dynatrace.com/latest/operate/slack), [Email (DT docs)](https://docs.dynatrace.com/latest/operate/email); [threat-detection-notification-sender.yaml (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/security/threat%20detection/threat-detection-notification-sender.yaml) — *"action: dynatrace.slack:slack-send-message"*, *"action: dynatrace.msteams:send-message"*.</sub>
 
 <a id="business-value-dashboards"></a>
 
@@ -330,10 +330,10 @@ This is the last of the core analysis notebooks in the BIZEV series. Across the 
 
 ### References
 
-- [Dynatrace Business Analytics](https://docs.dynatrace.com/docs/observe/business-observability)
-- [Dashboards (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new)
-- [Workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows)
-- [Service-level objectives (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives)
+- [Dynatrace Business Analytics](https://docs.dynatrace.com/latest/observe)
+- [Dashboards (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new)
+- [Workflows (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-overview)
+- [Service-level objectives (DT docs)](https://docs.dynatrace.com/latest/operate/service-level-objectives-overview)
 
 ---
 

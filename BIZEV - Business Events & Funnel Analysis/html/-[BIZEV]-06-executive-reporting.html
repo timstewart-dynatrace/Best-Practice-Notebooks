@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>BIZEV-06: Executive Reporting</h1>
 <blockquote>
-<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
+<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Executive stakeholders need a clear, business-focused view of platform health — not infrastructure metrics and log counts. This notebook demonstrates how to build executive-ready queries that combine technical and business signals, create SLA/SLO tracking from a business perspective, design queries suitable for scheduled report workflows, and present data in formats that non-technical audiences can immediately understand. The queries here are designed to populate dashboards and automated reports.</p>
@@ -200,7 +200,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><strong>What is the trend?</strong> — KPIs are stable or improving</li>
 </ol>
 <h3>The Executive Summary Query</h3>
-<p>This single query provides a high-level business snapshot. Its <code>total_business_events</code> counts every business event, including non-transaction sources such as ingested cost data (<a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-349">SaaS 1.349 release notes (DT docs)</a>: <em>&quot;Ingested cost data is stored as business events in Grail&quot;</em>); add an <code>event.type</code> filter for a transaction count.</p>
+<p>This single query provides a high-level business snapshot. Its <code>total_business_events</code> counts every business event, including non-transaction sources such as ingested cost data (<a href="https://docs.dynatrace.com/latest/news/saas/sprint-349">SaaS 1.349 release notes (DT docs)</a>: <em>&quot;Ingested cost data is stored as business events in Grail&quot;</em>); add an <code>event.type</code> filter for a transaction count.</p>
 <pre><code class="language-dql">// Executive snapshot: business health in the last 24 hours
 fetch bizevents, from:-24h
 | summarize {total_business_events = count(),
@@ -361,7 +361,7 @@ fetch bizevents, from:bin(now(), 24h) - 24h, to:bin(now(), 24h)
 </ol>
 <p>There is no single &quot;Send notification&quot; action. For complete scheduled-report workflow definitions, including connection setup and message formatting, see the <strong>WFLOW</strong> series.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger">Workflow triggers (DT docs)</a> — <em>&quot;Runs on a fixed interval or at a set time, for example for a nightly report or weekly cleanup.&quot;</em>; <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions">Workflow actions (DT docs)</a> — <em>&quot;Use the Execute DQL Query action for executing DQL queries.&quot;</em>; <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/slack">Slack Connector (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/email">Email (DT docs)</a>; <a href="https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/security/threat%20detection/threat-detection-notification-sender.yaml">threat-detection-notification-sender.yaml (Dynatrace GitHub)</a> — <em>&quot;action: dynatrace.slack:slack-send-message&quot;</em>, <em>&quot;action: dynatrace.msteams:send-message&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/trigger">Workflow triggers (DT docs)</a> — <em>&quot;Runs on a fixed interval or at a set time, for example for a nightly report or weekly cleanup.&quot;</em>; <a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions">Workflow actions (DT docs)</a> — <em>&quot;Use the Execute DQL Query action for executing DQL queries.&quot;</em>; <a href="https://docs.dynatrace.com/latest/operate/slack">Slack Connector (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/operate/email">Email (DT docs)</a>; <a href="https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/security/threat%20detection/threat-detection-notification-sender.yaml">threat-detection-notification-sender.yaml (Dynatrace GitHub)</a> — <em>&quot;action: dynatrace.slack:slack-send-message&quot;</em>, <em>&quot;action: dynatrace.msteams:send-message&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="business-value-dashboards"></a></p>
 <h2>5. Business Value Dashboards</h2>
@@ -477,10 +477,10 @@ fetch bizevents, from:-7d
 </ol>
 <h3>References</h3>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/observe/business-observability">Dynatrace Business Analytics</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new">Dashboards (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows">Workflows (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives">Service-level objectives (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/observe">Dynatrace Business Analytics</a></li>
+<li><a href="https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new">Dashboards (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/workflows-overview">Workflows (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/service-level-objectives-overview">Service-level objectives (DT docs)</a></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

@@ -148,14 +148,14 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AIOPS-06: AI Integrations and Agentic Workflows</h1>
 <blockquote>
-<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 6 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
+<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 6 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Dynatrace Intelligence is not a closed system. The same AI capabilities are available via Workflow tasks (for in-platform automation) and via the Dynatrace MCP server (for external IDEs, CLI agents, and bring-your-own AI orchestration).</p>
 <p>This notebook covers three integration surfaces: AI tasks inside Workflows, the Dynatrace MCP server for IDE / agent integration, and the canonical workflow tutorials from the documentation.</p>
 <p><strong>Audience:</strong> Platform engineer building automation; SRE integrating Dynatrace into IDE and CLI workflows; AI / governance lead reviewing the integration surface.</p>
 <p><strong>Outcome:</strong> Working knowledge of where Dynatrace Intelligence connects out — and which patterns are settled vs. still emerging.</p>
-<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MzAgNTAwIiBmb250LWZhbWlseT0iSW50ZXIsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiI+CiAgPHJlY3Qgd2lkdGg9IjkzMCIgaGVpZ2h0PSI1MDAiIGZpbGw9IiMwRjE3MkEiLz4KCiAgPGRlZnM+CiAgICA8bWFya2VyIGlkPSJhcnJvdyIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSIxMCIgcmVmWT0iNSIgbWFya2VyV2lkdGg9IjYiIG1hcmtlckhlaWdodD0iNiIgb3JpZW50PSJhdXRvLXN0YXJ0LXJldmVyc2UiPgogICAgICA8cGF0aCBkPSJNIDAgMCBMIDEwIDUgTCAwIDEwIHoiIGZpbGw9IiM2NDc0OEIiLz4KICAgIDwvbWFya2VyPgogIDwvZGVmcz4KCiAgPHRleHQgeD0iNDY1IiB5PSIzOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIyMiIgZm9udC13ZWlnaHQ9IjcwMCI+QUkgSW50ZWdyYXRpb24gU3VyZmFjZXM8L3RleHQ+CiAgPHRleHQgeD0iNDY1IiB5PSI2MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMyI+VGhyZWUgaW50ZWdyYXRpb24gcGF0dGVybnMg4oCUIGluLXBsYXRmb3JtIGF1dG9tYXRpb24sIElERS9hZ2VudCBpbnRlZ3JhdGlvbiwgYWdlbnRpYyBvcmNoZXN0cmF0aW9uPC90ZXh0PgoKICA8IS0tIENlbnRlcjogRHluYXRyYWNlIEludGVsbGlnZW5jZSAtLT4KICA8cmVjdCB4PSIzNTAiIHk9IjIwMCIgd2lkdGg9IjIzMCIgaGVpZ2h0PSIxMDAiIGZpbGw9IiMxNDk2RkYiIG9wYWNpdHk9IjAuMTIiIHN0cm9rZT0iIzE0OTZGRiIgc3Ryb2tlLXdpZHRoPSIyIiByeD0iOCIvPgogIDx0ZXh0IHg9IjQ2NSIgeT0iMjMyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQkZEQkZFIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNzAwIj5EeW5hdHJhY2UgSW50ZWxsaWdlbmNlPC90ZXh0PgogIDx0ZXh0IHg9IjQ2NSIgeT0iMjUyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjEyIj5DYXVzYWwgwrcgUHJlZGljdGl2ZSDCtyBHZW5lcmF0aXZlPC90ZXh0PgogIDx0ZXh0IHg9IjQ2NSIgeT0iMjcyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj5EYXZpcyBhbmFseXplcnMgwrcgQXNzaXN0IMK3IENhdXNhbCBBSTwvdGV4dD4KICA8dGV4dCB4PSI0NjUiIHk9IjI5MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMSI+b3ZlciBTbWFydHNjYXBlICsgR3JhaWw8L3RleHQ+CgogIDwhLS0gVG9wOiBXb3JrZmxvd3MgKGluLXBsYXRmb3JtKSAtLT4KICA8cmVjdCB4PSIyODUiIHk9IjkwIiB3aWR0aD0iMzYwIiBoZWlnaHQ9IjgwIiBmaWxsPSIjNzNCRTI4IiBvcGFjaXR5PSIwLjA4IiBzdHJva2U9IiM3M0JFMjgiIHN0cm9rZS13aWR0aD0iMS41IiByeD0iOCIvPgogIDx0ZXh0IHg9IjQ2NSIgeT0iMTE1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjODZFRkFDIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNzAwIj5Xb3JrZmxvd3MgKyBBdXRvbWF0aW9uRW5naW5lPC90ZXh0PgogIDx0ZXh0IHg9IjQ2NSIgeT0iMTM1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjEyIj5Jbi1wbGF0Zm9ybSBhdXRvbWF0aW9uPC90ZXh0PgogIDx0ZXh0IHg9IjQ2NSIgeT0iMTUzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj5TY2hlZHVsZSBhbmFseXplcnMgwrcgU3VtbWFyaXplIHByb2JsZW1zIMK3IEZvcmVjYXN0IGNhcGFjaXR5PC90ZXh0PgoKICA8bGluZSB4MT0iNDY1IiB5MT0iMTcwIiB4Mj0iNDY1IiB5Mj0iMTk1IiBzdHJva2U9IiM3M0JFMjgiIHN0cm9rZS13aWR0aD0iMS41IiBtYXJrZXItZW5kPSJ1cmwoI2Fycm93KSIvPgogIDxsaW5lIHgxPSI0NjUiIHkxPSIyMDAiIHgyPSI0NjUiIHkyPSIxNzUiIHN0cm9rZT0iIzczQkUyOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIG1hcmtlci1lbmQ9InVybCgjYXJyb3cpIi8+CgogIDwhLS0gTGVmdDogTUNQIFNlcnZlciAtLT4KICA8cmVjdCB4PSI0MCIgeT0iMjAwIiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI0E3OEJGQSIgb3BhY2l0eT0iMC4wOCIgc3Ryb2tlPSIjQTc4QkZBIiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjgiLz4KICA8dGV4dCB4PSIxNjAiIHk9IjIyNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0RERDZGRSIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjcwMCI+RHluYXRyYWNlIE1DUCBTZXJ2ZXI8L3RleHQ+CiAgPHRleHQgeD0iMTYwIiB5PSIyNDUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGOEZBRkMiIGZvbnQtc2l6ZT0iMTIiPkV4dGVybmFsIGFnZW50IGludGVncmF0aW9uPC90ZXh0PgogIDx0ZXh0IHg9IjE2MCIgeT0iMjYzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj5DbGF1ZGUgQ29kZSDCtyBDdXJzb3IgwrcgR2l0SHViIENvcGlsb3Q8L3RleHQ+CiAgPHRleHQgeD0iMTYwIiB5PSIyODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPmNyZWF0ZS1kcWwgwrcgZXhlY3V0ZS1kcWwgwrcgYW5hbHl6ZXJzPC90ZXh0PgogIDx0ZXh0IHg9IjE2MCIgeT0iMjk1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj5hc2stZHluYXRyYWNlLWRvY3MgwrcgcXVlcnktcHJvYmxlbXM8L3RleHQ+CgogIDxsaW5lIHgxPSIyODAiIHkxPSIyNTAiIHgyPSIzNDUiIHkyPSIyNTAiIHN0cm9rZT0iI0E3OEJGQSIgc3Ryb2tlLXdpZHRoPSIxLjUiIG1hcmtlci1lbmQ9InVybCgjYXJyb3cpIi8+CiAgPGxpbmUgeDE9IjM1MCIgeTE9IjI1MCIgeDI9IjI4NSIgeTI9IjI1MCIgc3Ryb2tlPSIjQTc4QkZBIiBzdHJva2Utd2lkdGg9IjEuNSIgbWFya2VyLWVuZD0idXJsKCNhcnJvdykiLz4KCiAgPCEtLSBSaWdodDogRXh0ZXJuYWwgQUkgLS0+CiAgPHJlY3QgeD0iNjUwIiB5PSIyMDAiIHdpZHRoPSIyNDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjRkZCODAwIiBvcGFjaXR5PSIwLjA4IiBzdHJva2U9IiNGRkI4MDAiIHN0cm9rZS13aWR0aD0iMS41IiByeD0iOCIvPgogIDx0ZXh0IHg9Ijc3MCIgeT0iMjI1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRkNEMzREIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNzAwIj5FeHRlcm5hbCBBSSBQcm92aWRlcnM8L3RleHQ+CiAgPHRleHQgeD0iNzcwIiB5PSIyNDUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGOEZBRkMiIGZvbnQtc2l6ZT0iMTIiPkJZTyBtb2RlbCBpbnRlZ3JhdGlvbnM8L3RleHQ+CiAgPHRleHQgeD0iNzcwIiB5PSIyNjMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPk9wZW5BSSDCtyBBbnRocm9waWMgwrcgQmVkcm9jayDCtyBWZXJ0ZXg8L3RleHQ+CiAgPHRleHQgeD0iNzcwIiB5PSIyODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPnZpYSBXb3JrZmxvdyBBSSB0YXNrczwvdGV4dD4KICA8dGV4dCB4PSI3NzAiIHk9IjI5NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMSI+Y3JlZGVudGlhbHMgbWFuYWdlZCBieSBEeW5hdHJhY2U8L3RleHQ+CgogIDxsaW5lIHgxPSI1ODUiIHkxPSIyNTAiIHgyPSI2NDUiIHkyPSIyNTAiIHN0cm9rZT0iI0ZGQjgwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIG1hcmtlci1lbmQ9InVybCgjYXJyb3cpIi8+CiAgPGxpbmUgeDE9IjY1MCIgeTE9IjI1MCIgeDI9IjU5MCIgeTI9IjI1MCIgc3Ryb2tlPSIjRkZCODAwIiBzdHJva2Utd2lkdGg9IjEuNSIgbWFya2VyLWVuZD0idXJsKCNhcnJvdykiLz4KCiAgPCEtLSBCb3R0b206IFVzZSBjYXNlcyAtLT4KICA8cmVjdCB4PSI0MCIgeT0iMzQwIiB3aWR0aD0iODUwIiBoZWlnaHQ9IjEzMCIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjMzM0MTU1IiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjgiLz4KICA8dGV4dCB4PSI0NjUiIHk9IjM2NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjcwMCI+VXNlIENhc2VzIGJ5IFBhdHRlcm48L3RleHQ+CgogIDx0ZXh0IHg9IjYwIiB5PSIzOTUiIGZpbGw9IiM4NkVGQUMiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSI2MDAiPldvcmtmbG93czwvdGV4dD4KICA8dGV4dCB4PSI2MCIgeT0iNDEyIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj7igKIgRFFMIGNvc3Qgb3B0aW1pemF0aW9uPC90ZXh0PgogIDx0ZXh0IHg9IjYwIiB5PSI0MjciIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPuKAoiBEYWlseSBwcm9ibGVtIGRpZ2VzdDwvdGV4dD4KICA8dGV4dCB4PSI2MCIgeT0iNDQyIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj7igKIgQ2FwYWNpdHkgZm9yZWNhc3Rpbmc8L3RleHQ+CiAgPHRleHQgeD0iNjAiIHk9IjQ1NyIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMSI+4oCiIFByZWRpY3RpdmUgbWFpbnRlbmFuY2U8L3RleHQ+CgogIDx0ZXh0IHg9IjM0MCIgeT0iMzk1IiBmaWxsPSIjRERENkZFIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNjAwIj5NQ1AgLyBBZ2VudGljPC90ZXh0PgogIDx0ZXh0IHg9IjM0MCIgeT0iNDEyIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj7igKIgSW4tSURFIG5vdGVib29rIGF1dGhvcmluZzwvdGV4dD4KICA8dGV4dCB4PSIzNDAiIHk9IjQyNyIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMSI+4oCiIEluY2lkZW50LXJlc3BvbnNlIGNoYXRvcHM8L3RleHQ+CiAgPHRleHQgeD0iMzQwIiB5PSI0NDIiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPuKAoiBDdXN0b20gTGFuZ0NoYWluIC8gYWdlbnQgZmxvd3M8L3RleHQ+CiAgPHRleHQgeD0iMzQwIiB5PSI0NTciIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPuKAoiBQUi1iYXNlZCByZW1lZGlhdGlvbiByZXZpZXc8L3RleHQ+CgogIDx0ZXh0IHg9IjYyMCIgeT0iMzk1IiBmaWxsPSIjRkNEMzREIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNjAwIj5FeHRlcm5hbCBBSTwvdGV4dD4KICA8dGV4dCB4PSI2MjAiIHk9IjQxMiIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMSI+4oCiIEJZTyBMTE0gZm9yIHNlbnNpdGl2ZSBwcm9tcHRzPC90ZXh0PgogIDx0ZXh0IHg9IjYyMCIgeT0iNDI3IiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj7igKIgRG9tYWluLXNwZWNpZmljIHN1bW1hcml6YXRpb248L3RleHQ+CiAgPHRleHQgeD0iNjIwIiB5PSI0NDIiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPuKAoiBNdWx0aS1tb2RhbCBleHRlbnNpb25zPC90ZXh0PgogIDx0ZXh0IHg9IjYyMCIgeT0iNDU3IiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj7igKIgQ29tcGxpYW5jZS1ib3VuZCBtb2RlbCB1c2U8L3RleHQ+Cjwvc3ZnPgo=" alt="AI Integration Surfaces" /></p>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MzAgNTAwIiBmb250LWZhbWlseT0iSW50ZXIsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiI+CiAgPHJlY3Qgd2lkdGg9IjkzMCIgaGVpZ2h0PSI1MDAiIGZpbGw9IiMwRjE3MkEiLz4KCiAgPGRlZnM+CiAgICA8bWFya2VyIGlkPSJhcnJvdyIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSIxMCIgcmVmWT0iNSIgbWFya2VyV2lkdGg9IjYiIG1hcmtlckhlaWdodD0iNiIgb3JpZW50PSJhdXRvLXN0YXJ0LXJldmVyc2UiPgogICAgICA8cGF0aCBkPSJNIDAgMCBMIDEwIDUgTCAwIDEwIHoiIGZpbGw9IiM2NDc0OEIiLz4KICAgIDwvbWFya2VyPgogIDwvZGVmcz4KCiAgPHRleHQgeD0iNDY1IiB5PSIzOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIyMiIgZm9udC13ZWlnaHQ9IjcwMCI+QUkgSW50ZWdyYXRpb24gU3VyZmFjZXM8L3RleHQ+CiAgPHRleHQgeD0iNDY1IiB5PSI2MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMyI+VGhyZWUgaW50ZWdyYXRpb24gcGF0dGVybnMg4oCUIGluLXBsYXRmb3JtIGF1dG9tYXRpb24sIElERS9hZ2VudCBpbnRlZ3JhdGlvbiwgYWdlbnRpYyBvcmNoZXN0cmF0aW9uPC90ZXh0PgoKICA8IS0tIENlbnRlcjogRHluYXRyYWNlIEludGVsbGlnZW5jZSAtLT4KICA8cmVjdCB4PSIzNTAiIHk9IjIwMCIgd2lkdGg9IjIzMCIgaGVpZ2h0PSIxMDAiIGZpbGw9IiMxNDk2RkYiIG9wYWNpdHk9IjAuMTIiIHN0cm9rZT0iIzE0OTZGRiIgc3Ryb2tlLXdpZHRoPSIyIiByeD0iOCIvPgogIDx0ZXh0IHg9IjQ2NSIgeT0iMjMyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQkZEQkZFIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNzAwIj5EeW5hdHJhY2UgSW50ZWxsaWdlbmNlPC90ZXh0PgogIDx0ZXh0IHg9IjQ2NSIgeT0iMjUyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjEyIj5DYXVzYWwgwrcgUHJlZGljdGl2ZSDCtyBHZW5lcmF0aXZlPC90ZXh0PgogIDx0ZXh0IHg9IjQ2NSIgeT0iMjcyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj5EYXZpcyBhbmFseXplcnMgwrcgQXNzaXN0IMK3IENhdXNhbCBBSTwvdGV4dD4KICA8dGV4dCB4PSI0NjUiIHk9IjI5MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMSI+b3ZlciBTbWFydHNjYXBlICsgR3JhaWw8L3RleHQ+CgogIDwhLS0gVG9wOiBXb3JrZmxvd3MgKGluLXBsYXRmb3JtKSAtLT4KICA8cmVjdCB4PSIyODUiIHk9IjkwIiB3aWR0aD0iMzYwIiBoZWlnaHQ9IjgwIiBmaWxsPSIjNzNCRTI4IiBvcGFjaXR5PSIwLjA4IiBzdHJva2U9IiM3M0JFMjgiIHN0cm9rZS13aWR0aD0iMS41IiByeD0iOCIvPgogIDx0ZXh0IHg9IjQ2NSIgeT0iMTE1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjODZFRkFDIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNzAwIj5Xb3JrZmxvd3MgKyBBdXRvbWF0aW9uRW5naW5lPC90ZXh0PgogIDx0ZXh0IHg9IjQ2NSIgeT0iMTM1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjEyIj5Jbi1wbGF0Zm9ybSBhdXRvbWF0aW9uPC90ZXh0PgogIDx0ZXh0IHg9IjQ2NSIgeT0iMTUzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj5TY2hlZHVsZSBhbmFseXplcnMgwrcgU3VtbWFyaXplIHByb2JsZW1zIMK3IEZvcmVjYXN0IGNhcGFjaXR5PC90ZXh0PgoKICA8bGluZSB4MT0iNDY1IiB5MT0iMTcwIiB4Mj0iNDY1IiB5Mj0iMTk1IiBzdHJva2U9IiM3M0JFMjgiIHN0cm9rZS13aWR0aD0iMS41IiBtYXJrZXItZW5kPSJ1cmwoI2Fycm93KSIvPgogIDxsaW5lIHgxPSI0NjUiIHkxPSIyMDAiIHgyPSI0NjUiIHkyPSIxNzUiIHN0cm9rZT0iIzczQkUyOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIG1hcmtlci1lbmQ9InVybCgjYXJyb3cpIi8+CgogIDwhLS0gTGVmdDogTUNQIFNlcnZlciAtLT4KICA8cmVjdCB4PSI0MCIgeT0iMjAwIiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI0E3OEJGQSIgb3BhY2l0eT0iMC4wOCIgc3Ryb2tlPSIjQTc4QkZBIiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjgiLz4KICA8dGV4dCB4PSIxNjAiIHk9IjIyNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0RERDZGRSIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjcwMCI+RHluYXRyYWNlIE1DUCBTZXJ2ZXI8L3RleHQ+CiAgPHRleHQgeD0iMTYwIiB5PSIyNDUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGOEZBRkMiIGZvbnQtc2l6ZT0iMTIiPkV4dGVybmFsIGFnZW50IGludGVncmF0aW9uPC90ZXh0PgogIDx0ZXh0IHg9IjE2MCIgeT0iMjYzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj5DbGF1ZGUgQ29kZSDCtyBDdXJzb3IgwrcgR2l0SHViIENvcGlsb3Q8L3RleHQ+CiAgPHRleHQgeD0iMTYwIiB5PSIyODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTAiPkdlbmVyYXRlIHF1ZXJ5IMK3IFJ1biBxdWVyeSDCtyBhbmFseXplcnM8L3RleHQ+CiAgPHRleHQgeD0iMTYwIiB5PSIyOTUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTAiPlNlYXJjaCBzdXBwb3J0IHJlc291cmNlcyDCtyBMaXN0IHByb2JsZW1zPC90ZXh0PgoKICA8bGluZSB4MT0iMjgwIiB5MT0iMjUwIiB4Mj0iMzQ1IiB5Mj0iMjUwIiBzdHJva2U9IiNBNzhCRkEiIHN0cm9rZS13aWR0aD0iMS41IiBtYXJrZXItZW5kPSJ1cmwoI2Fycm93KSIvPgogIDxsaW5lIHgxPSIzNTAiIHkxPSIyNTAiIHgyPSIyODUiIHkyPSIyNTAiIHN0cm9rZT0iI0E3OEJGQSIgc3Ryb2tlLXdpZHRoPSIxLjUiIG1hcmtlci1lbmQ9InVybCgjYXJyb3cpIi8+CgogIDwhLS0gUmlnaHQ6IEV4dGVybmFsIEFJIC0tPgogIDxyZWN0IHg9IjY1MCIgeT0iMjAwIiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI0ZGQjgwMCIgb3BhY2l0eT0iMC4wOCIgc3Ryb2tlPSIjRkZCODAwIiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjgiLz4KICA8dGV4dCB4PSI3NzAiIHk9IjIyNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0ZDRDM0RCIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjcwMCI+RXh0ZXJuYWwgQUkgUHJvdmlkZXJzPC90ZXh0PgogIDx0ZXh0IHg9Ijc3MCIgeT0iMjQ1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjEyIj5CWU8gbW9kZWwgaW50ZWdyYXRpb25zPC90ZXh0PgogIDx0ZXh0IHg9Ijc3MCIgeT0iMjYzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj5PcGVuQUkgwrcgQW50aHJvcGljIMK3IEJlZHJvY2sgwrcgVmVydGV4PC90ZXh0PgogIDx0ZXh0IHg9Ijc3MCIgeT0iMjgwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj52aWEgV29ya2Zsb3cgQUkgdGFza3M8L3RleHQ+CiAgPHRleHQgeD0iNzcwIiB5PSIyOTUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPmNyZWRlbnRpYWxzIG1hbmFnZWQgYnkgRHluYXRyYWNlPC90ZXh0PgoKICA8bGluZSB4MT0iNTg1IiB5MT0iMjUwIiB4Mj0iNjQ1IiB5Mj0iMjUwIiBzdHJva2U9IiNGRkI4MDAiIHN0cm9rZS13aWR0aD0iMS41IiBtYXJrZXItZW5kPSJ1cmwoI2Fycm93KSIvPgogIDxsaW5lIHgxPSI2NTAiIHkxPSIyNTAiIHgyPSI1OTAiIHkyPSIyNTAiIHN0cm9rZT0iI0ZGQjgwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIG1hcmtlci1lbmQ9InVybCgjYXJyb3cpIi8+CgogIDwhLS0gQm90dG9tOiBVc2UgY2FzZXMgLS0+CiAgPHJlY3QgeD0iNDAiIHk9IjM0MCIgd2lkdGg9Ijg1MCIgaGVpZ2h0PSIxMzAiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iIzMzNDE1NSIgc3Ryb2tlLXdpZHRoPSIxLjUiIHJ4PSI4Ii8+CiAgPHRleHQgeD0iNDY1IiB5PSIzNjUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGOEZBRkMiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiPlVzZSBDYXNlcyBieSBQYXR0ZXJuPC90ZXh0PgoKICA8dGV4dCB4PSI2MCIgeT0iMzk1IiBmaWxsPSIjODZFRkFDIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNjAwIj5Xb3JrZmxvd3M8L3RleHQ+CiAgPHRleHQgeD0iNjAiIHk9IjQxMiIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMSI+4oCiIERRTCBjb3N0IG9wdGltaXphdGlvbjwvdGV4dD4KICA8dGV4dCB4PSI2MCIgeT0iNDI3IiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj7igKIgRGFpbHkgcHJvYmxlbSBkaWdlc3Q8L3RleHQ+CiAgPHRleHQgeD0iNjAiIHk9IjQ0MiIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMSI+4oCiIENhcGFjaXR5IGZvcmVjYXN0aW5nPC90ZXh0PgogIDx0ZXh0IHg9IjYwIiB5PSI0NTciIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPuKAoiBQcmVkaWN0aXZlIG1haW50ZW5hbmNlPC90ZXh0PgoKICA8dGV4dCB4PSIzNDAiIHk9IjM5NSIgZmlsbD0iI0RERDZGRSIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjYwMCI+TUNQIC8gQWdlbnRpYzwvdGV4dD4KICA8dGV4dCB4PSIzNDAiIHk9IjQxMiIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMSI+4oCiIEluLUlERSBub3RlYm9vayBhdXRob3Jpbmc8L3RleHQ+CiAgPHRleHQgeD0iMzQwIiB5PSI0MjciIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPuKAoiBJbmNpZGVudC1yZXNwb25zZSBjaGF0b3BzPC90ZXh0PgogIDx0ZXh0IHg9IjM0MCIgeT0iNDQyIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj7igKIgQ3VzdG9tIExhbmdDaGFpbiAvIGFnZW50IGZsb3dzPC90ZXh0PgogIDx0ZXh0IHg9IjM0MCIgeT0iNDU3IiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj7igKIgUFItYmFzZWQgcmVtZWRpYXRpb24gcmV2aWV3PC90ZXh0PgoKICA8dGV4dCB4PSI2MjAiIHk9IjM5NSIgZmlsbD0iI0ZDRDM0RCIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjYwMCI+RXh0ZXJuYWwgQUk8L3RleHQ+CiAgPHRleHQgeD0iNjIwIiB5PSI0MTIiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPuKAoiBCWU8gTExNIGZvciBzZW5zaXRpdmUgcHJvbXB0czwvdGV4dD4KICA8dGV4dCB4PSI2MjAiIHk9IjQyNyIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMSI+4oCiIERvbWFpbi1zcGVjaWZpYyBzdW1tYXJpemF0aW9uPC90ZXh0PgogIDx0ZXh0IHg9IjYyMCIgeT0iNDQyIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj7igKIgTXVsdGktbW9kYWwgZXh0ZW5zaW9uczwvdGV4dD4KICA8dGV4dCB4PSI2MjAiIHk9IjQ1NyIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMSI+4oCiIENvbXBsaWFuY2UtYm91bmQgbW9kZWwgdXNlPC90ZXh0Pgo8L3N2Zz4K" alt="AI Integration Surfaces" /></p>
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Integration | Direction | Use |
 |-------------|-----------|-----|
@@ -175,7 +175,7 @@ For environments where SVG doesn't render
 <li><a href="#wf-dql-cost">Workflow Tutorial: Optimize DQL Cost</a></li>
 <li><a href="#wf-summary">Workflow Tutorial: Summarize Open Problems</a></li>
 <li><a href="#wf-forecast">Workflow Tutorial: Forecast Resource Utilization</a></li>
-<li><a href="#mcp">The Dynatrace MCP Server</a></li>
+<li><a href="#mcp">Connecting AI Agents: MCP Server, Plugins, dtctl and dtwiz</a></li>
 <li><a href="#agentic">Agentic Patterns: AutomationEngine and Approval-Based Remediation</a></li>
 <li><a href="#cross">Cross-Series Pointers</a></li>
 </ol>
@@ -202,8 +202,8 @@ For environments where SVG doesn't render
 <td><code>davis:analyzers:execute</code>, <code>storage:events:read</code>, <code>storage:buckets:read</code>, <code>storage:spans:read</code> (§1a), <code>storage:metrics:read</code> (§4), <code>storage:system:read</code> (§2 <code>dt.system.query_executions</code> query), <code>automation:workflows:run</code>, <code>automation:workflows:write</code> (§2–§4 build workflows)</td>
 </tr>
 <tr>
-<td><strong>For MCP integrations</strong></td>
-<td>Dynatrace MCP server installed in your IDE / CLI agent (Claude Code, Cursor, GitHub Copilot)</td>
+<td><strong>For MCP integrations (§5)</strong></td>
+<td>A Dynatrace plugin or MCP server connection in your agent (Claude Code, Cursor, GitHub Copilot), and a platform token or OAuth client with <code>mcp-gateway:servers:invoke</code> and <code>mcp-gateway:servers:read</code></td>
 </tr>
 <tr>
 <td><strong>For external LLMs</strong></td>
@@ -216,19 +216,19 @@ For environments where SVG doesn't render
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a> — <em>&quot;storage:spans:read Grants permission to read records from the spans-table&quot;</em> and <em>&quot;storage:metrics:read Grants permission to read timeseries from the metrics-table&quot;</em>; <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/dynatrace-generative-ai-in-workflows-dql">Generative AI in workflows: DQL cost (DT docs)</a> and <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/generative-ai-in-workflows-examples">Generative AI in workflows: examples (DT docs)</a> — prerequisites: <em>&quot;Conversational recommender ( ALLOW davis-copilot:conversations:execute; ) permission.&quot;</em> and <em>&quot;DPS license that includes AI Units capabilities.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a> — <em>&quot;storage:spans:read Grants permission to read records from the spans-table&quot;</em> and <em>&quot;storage:metrics:read Grants permission to read timeseries from the metrics-table&quot;</em>; <a href="https://docs.dynatrace.com/latest/intelligence/dynatrace-generative-ai-in-workflows-dql">Generative AI in workflows: DQL cost (DT docs)</a> and <a href="https://docs.dynatrace.com/latest/intelligence/generative-ai-in-workflows-examples">Generative AI in workflows: examples (DT docs)</a> — prerequisites: <em>&quot;Conversational recommender ( ALLOW davis-copilot:conversations:execute; ) permission.&quot;</em> and <em>&quot;DPS license that includes AI Units capabilities.&quot;</em></sub></p>
 </blockquote>
 <p><a id="surfaces"></a></p>
 <h2>1. Three Integration Surfaces</h2>
 <p><strong>Workflow AI tasks (in-platform).</strong> Dynatrace Workflows can call AI tasks: run an analyzer, generate a summary, route through an external LLM. Best for <em>scheduled</em> and <em>event-driven</em> automation that lives entirely inside the platform.</p>
-<p><strong>Dynatrace MCP server (platform → external agent).</strong> Exposes the platform's AI surface as MCP tools — <code>create-dql</code>, <code>execute-dql</code>, the analyzer family, <code>ask-dynatrace-docs</code>, <code>find-troubleshooting-guides</code>. Best when your team wants Dynatrace context inside Claude Code, Cursor, or GitHub Copilot.</p>
+<p><strong>Dynatrace MCP server (platform → external agent).</strong> Exposes the platform's AI surface as MCP tools — Generate query, Run query, the analyzer family, Search support resources, Search troubleshooting guides (§5c lists them all). Best when your team wants Dynatrace context inside Claude Code, Cursor, or GitHub Copilot.</p>
 <p><strong>AutomationEngine.</strong> The orchestration layer that wraps workflows for higher-level automation patterns — predictive maintenance, approval-based remediation, ChatOps integration.</p>
 <p>These three are complementary, not exclusive. A mature observability practice uses all three for different jobs.</p>
 <blockquote>
 <p><strong>Adjacent capability — AI Observability (monitoring <em>your own</em> GenAI apps).</strong> Distinct from the three Dynatrace-Intelligence integration surfaces above: <strong>AI Observability</strong> ingests GenAI / LLM telemetry from your <em>own</em> applications as OpenTelemetry spans. It reads Dynatrace's native <code>gen_ai.*</code> attributes — so OpenTelemetry instrumentation that follows the GenAI semantic conventions and OneAgent's Python GenAI auto-instrumentation (Bedrock / OpenAI / Azure OpenAI / LangChain, OneAgent 1.339+) flow straight in. For OpenTelemetry-based ingestion the AI Observability page now recommends <strong>OpenInference</strong> (the Arize AI standard), and <strong>OpenLLMetry reaches end of support on January 31, 2027</strong> (corrected 11/11/2026 — this paragraph previously listed OpenLLMetry as a native path). OpenInference uses its own <code>llm.*</code> attributes. Set <code>OPENINFERENCE_ENABLE_GENAI_SEMCONV=true</code> (it is off by default) and the instrumentors also write <code>gen_ai.*</code> attributes, which AI Observability reads without extra processing. For OpenInference libraries without native support, such as OpenInference for Java or older versions, normalize the attributes with the <code>gen_ai_normalizer</code> processor in an OTel Collector. Prerequisites: a DPS license with Traces powered by Grail, OTLP ingestion enabled, and a platform token with the <code>openpipeline:traces:ingest</code> scope, or a Classic access token with the Ingest OpenTelemetry traces (<code>openTelemetryTrace.ingest</code>) scope.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/dynatrace-for-ai-observability/get-started/openinference">Get started with OpenInference and AI Observability (DT docs)</a> — <em>&quot;When you set <code>OPENINFERENCE_ENABLE_GENAI_SEMCONV=true</code>, the instrumentors also write <code>gen_ai.*</code> attributes, so Dynatrace AI Observability can read the spans without extra processing.&quot;</em>; <em>&quot;The variable is off by default, so always set it.&quot;</em>; <em>&quot;For those libraries, normalize the attributes to <code>gen_ai.*</code> with the <code>gen_ai_normalizer</code> processor in an OTel Collector.&quot;</em> (read 12/19/2026), <a href="https://docs.dynatrace.com/docs/observe/dynatrace-for-ai-observability">AI Observability (DT docs)</a> — <em>&quot;For OpenTelemetry-based ingestion, use OpenInference.&quot;</em>, <em>&quot;OpenLLMetry reaches end of support on January 31, 2027.&quot;</em> (read 11/11/2026), <a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-339">OneAgent 1.339 (DT docs)</a> — <em>&quot;OneAgent now provides automatic instrumentation for Python applications that use AWS Bedrock, OpenAI, Azure OpenAI, and LangChain.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/get-started/openinference">Get started with OpenInference and AI Observability (DT docs)</a> — <em>&quot;When you set <code>OPENINFERENCE_ENABLE_GENAI_SEMCONV=true</code>, the instrumentors also write <code>gen_ai.*</code> attributes, so Dynatrace AI Observability can read the spans without extra processing.&quot;</em>; <em>&quot;The variable is off by default, so always set it.&quot;</em>; <em>&quot;For those libraries, normalize the attributes to <code>gen_ai.*</code> with the <code>gen_ai_normalizer</code> processor in an OTel Collector.&quot;</em> (read 12/19/2026), <a href="https://docs.dynatrace.com/latest/observe/ai-observability-for-generative-ai">AI Observability (DT docs)</a> — <em>&quot;For OpenTelemetry-based ingestion, use OpenInference.&quot;</em>, <em>&quot;OpenLLMetry reaches end of support on January 31, 2027.&quot;</em> (read 11/11/2026), <a href="https://docs.dynatrace.com/latest/news/oneagent/sprint-339">OneAgent 1.339 (DT docs)</a> — <em>&quot;OneAgent now provides automatic instrumentation for Python applications that use AWS Bedrock, OpenAI, Azure OpenAI, and LangChain.&quot;</em></sub></p>
 </blockquote>
 <p><a id="ai-observability"></a></p>
 <h3>1a. AI Observability: monitoring your own GenAI applications</h3>
@@ -236,7 +236,7 @@ For environments where SVG doesn't render
 <p><strong>SaaS 1.344 (rollout from 07/29/2026)</strong> added two dedicated surfaces: a <strong>Smartscape view</strong> for GenAI topology, and a standalone <strong>Evaluations</strong> screen for prompt evaluations. On a tenant still below 1.344, prompt evaluations surface inside the general app views — the underlying span data is identical either way.</p>
 <blockquote>
 <p><strong><code>dt-evals</code> and the Evaluations tab are being retired (AI Observability docs, updated 10/30/2026).</strong> <em>&quot;dt-evals and the Evaluations tab in the AI Observability app are being retired.&quot;</em> Evaluation results already written to Dynatrace remain available as business events (<code>event.type == &quot;gen_ai.evaluation.result&quot;</code>) for as long as your bucket retention keeps them. To run and analyze new evaluations, the page points to <strong>Arize AX</strong>.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/dynatrace-for-ai-observability">AI Observability (DT docs)</a> — <em>&quot;dt-evals and the Evaluations tab in the AI Observability app are being retired.&quot;</em>; <em>&quot;To run and analyze evaluations of your LLM applications and agents, use Arize AX&quot;</em> (read 11/11/2026)</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/ai-observability-for-generative-ai">AI Observability (DT docs)</a> — <em>&quot;dt-evals and the Evaluations tab in the AI Observability app are being retired.&quot;</em>; <em>&quot;To run and analyze evaluations of your LLM applications and agents, use Arize AX&quot;</em> (read 11/11/2026)</sub></p>
 </blockquote>
 <h4>The conversation-reconstruction problem</h4>
 <p>Each turn of a conversational GenAI application is a <strong>separate HTTP request with its own trace ID</strong>. Traces are therefore per-turn by construction, and nothing in the default span data stitches turn 1 to turn 7. End-to-end session analysis — cost per conversation, where a multi-turn agent went wrong, which sessions got a bad answer — needs a <strong>shared identifier carried across turns</strong>.</p>
@@ -322,7 +322,7 @@ fetch spans, from:-24h
 <p><strong>Reading the result:</strong> the long-tail conversations at the top of this list are where token spend concentrates — usually a small number of sessions with many turns, or one model being called where a cheaper one would do. Cross-reference <strong>FINOPS-01</strong> for how that translates into DPS consumption.</p>
 <p><strong>Verification status:</strong> syntax-verified <strong>and executed</strong> 07/30/2026; returned 0 rows for the same reason as above — no GenAI telemetry on the validation tenant, not a query defect.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/dynatrace-for-ai-observability/sample-use-cases/conversation-and-session-tracking">Conversation ID and agent session tracking (DT docs)</a> — <em>&quot;A <code>SessionIdExporter</code> wrapper copies the staged value to <code>gen_ai.conversation.id</code>&quot;</em>, <a href="https://docs.dynatrace.com/docs/semantic-dictionary">Semantic Dictionary — <code>gen_ai</code> fields (DT docs)</a>. <strong>Dictionary:</strong> <code>gen_ai.provider.name</code>, <code>gen_ai.request.model</code>, <code>gen_ai.usage.input_tokens</code>, <code>gen_ai.usage.output_tokens</code> (<code>experimental</code>), <code>dt.rum.session.id</code> (<code>stable</code>); no row for <code>gen_ai.conversation.id</code> or <code>session.id</code> under <code>filter contains(name, &quot;conversation&quot;) or name == &quot;session.id&quot;</code>, read 09/28/2026 (control: the same filter returned <code>messaging.message.conversation_id</code>).</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/sample-use-cases/conversation-and-session-tracking">Conversation ID and agent session tracking (DT docs)</a> — <em>&quot;A <code>SessionIdExporter</code> wrapper copies the staged value to <code>gen_ai.conversation.id</code>&quot;</em>, <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary">Semantic Dictionary — <code>gen_ai</code> fields (DT docs)</a>. <strong>Dictionary:</strong> <code>gen_ai.provider.name</code>, <code>gen_ai.request.model</code>, <code>gen_ai.usage.input_tokens</code>, <code>gen_ai.usage.output_tokens</code> (<code>experimental</code>), <code>dt.rum.session.id</code> (<code>stable</code>); no row for <code>gen_ai.conversation.id</code> or <code>session.id</code> under <code>filter contains(name, &quot;conversation&quot;) or name == &quot;session.id&quot;</code>, read 09/28/2026 (control: the same filter returned <code>messaging.message.conversation_id</code>).</sub></p>
 </blockquote>
 <p><a id="wf-dql-cost"></a></p>
 <h2>2. Workflow Tutorial: Optimize DQL Cost</h2>
@@ -349,9 +349,9 @@ fetch dt.system.query_executions, from:-7d
 | sort total_scanned_bytes desc
 | limit 25
 </code></pre>
-<p>Drop <code>user.email</code> from the <code>by:</code> clause and add <code>query_string</code> (truncated) to surface the biggest individual queries. Then pass the top queries to a Dynatrace Intelligence generative AI task in the same workflow for a plain-English explanation and optimization suggestion — the pattern in the <em>Optimize DQL cost with Workflows</em> tutorial. (The MCP <code>explain-dql</code> tool does the same job for an external agent. Inside a workflow, the agentic Run agent action works <em>&quot;by using Dynatrace agentic tools&quot;</em> and needs <code>mcp-gateway:servers:invoke</code>.)</p>
+<p>Drop <code>user.email</code> from the <code>by:</code> clause and add <code>query_string</code> (truncated) to surface the biggest individual queries. Then pass the top queries to a Dynatrace Intelligence generative AI task in the same workflow for a plain-English explanation and optimization suggestion — the pattern in the <em>Optimize DQL cost with Workflows</em> tutorial. (The MCP Explain query tool does the same job for an external agent. Inside a workflow, the agentic Run agent action works <em>&quot;by using Dynatrace agentic tools&quot;</em> and needs <code>mcp-gateway:servers:invoke</code>.)</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/dynatrace-generative-ai-in-workflows-dql">Optimize DQL cost with Workflows (DT docs)</a>. <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/dynatrace-intelligence-integrations/dynatrace-intelligence-run-agent-workflows">Run agents in Workflows (DT docs)</a> — <em>&quot;ensure that you have the following permissions: ai:operator:execute app-engine:apps:run mcp-gateway:servers:invoke mcp-gateway:servers:read document:documents:read. Depending on the tools you use, you might need additional permissions.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/intelligence/dynatrace-generative-ai-in-workflows-dql">Optimize DQL cost with Workflows (DT docs)</a>. <a href="https://docs.dynatrace.com/latest/intelligence/dynatrace-intelligence-run-agent-workflows">Run agents in Workflows (DT docs)</a> — <em>&quot;ensure that you have the following permissions: ai:operator:execute app-engine:apps:run mcp-gateway:servers:invoke mcp-gateway:servers:read document:documents:read. Depending on the tools you use, you might need additional permissions.&quot;</em></sub></p>
 </blockquote>
 <p><a id="wf-summary"></a></p>
 <h2>3. Workflow Tutorial: Summarize Open Problems</h2>
@@ -365,7 +365,7 @@ fetch dt.system.query_executions, from:-7d
 <li><strong>Post</strong> — Slack / Teams / email notification</li>
 </ol>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/generative-ai-in-workflows-examples">Summarize open problems with Workflows (DT docs)</a>. The tutorial shows the per-problem form, not a schedule: <em>&quot;From Event triggers, select a Problem trigger.&quot;</em>; <em>&quot;When a new problem is opened, the workflow will automatically run and the Dynatrace Intelligence generative AI response will be sent to your email.&quot;</em> The scheduled digest above is this notebook's own variant, built on the same generative AI workflow action.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/intelligence/generative-ai-in-workflows-examples">Summarize open problems with Workflows (DT docs)</a>. The tutorial shows the per-problem form, not a schedule: <em>&quot;From Event triggers, select a Problem trigger.&quot;</em>; <em>&quot;When a new problem is opened, the workflow will automatically run and the Dynatrace Intelligence generative AI response will be sent to your email.&quot;</em> The scheduled digest above is this notebook's own variant, built on the same generative AI workflow action.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Active and recently-closed problems for a daily digest
 fetch dt.davis.problems, from:-24h
@@ -387,9 +387,9 @@ fetch dt.davis.problems, from:-24h
 <li><strong>Branch</strong> — if projected exhaustion within N days → escalate</li>
 <li><strong>Notify</strong> — workflow notification</li>
 </ol>
-<p>The tutorial is explicit that this is a workflow action, not an MCP call: <em>&quot;To trigger the forecast from a workflow, you need the Analyze data action.&quot;</em> External agents reach the same forecasting capability through the MCP <code>timeseries-forecast</code> tool (§5).</p>
+<p>The tutorial is explicit that this is a workflow action, not an MCP call: <em>&quot;To trigger the forecast from a workflow, you need the Analyze data action.&quot;</em> External agents reach the same forecasting capability through the MCP Predict timeseries tool (§5c).</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/dynatrace-intelligence-for-workflows">Forecast disk and resource utilization (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/intelligence/use-cases-dynatrace-intelligence-for-workflows">Forecast disk and resource utilization (DT docs)</a>.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Disk usage timeseries — input to the forecast analyzer
 // Per host, hourly, last 30 days
@@ -400,63 +400,152 @@ timeseries disk_used = avg(dt.host.disk.used.percent),
 | limit 100
 </code></pre>
 <p><a id="mcp"></a></p>
-<h2>5. The Dynatrace MCP Server</h2>
-<p>The MCP server is how your agent (Claude Code, Cursor, GitHub Copilot, etc.) calls Dynatrace as a tool. From a single chat prompt, your agent can generate DQL, execute it, and call analyzers.</p>
-<p><strong>Tool families exposed:</strong></p>
+<h2>5. Connecting AI Agents: MCP Server, Plugins, dtctl and dtwiz</h2>
+<p>The Dynatrace MCP server is how an external agent (Claude Code, Cursor, GitHub Copilot, …) calls Dynatrace as a tool. From a single chat prompt, the agent can generate DQL, run it, and call Davis analyzers. The <strong>Dynatrace for AI agents</strong> page (first published 11/26/2026) puts the MCP server alongside the other ways to connect an agent and gives a guide for choosing one.</p>
+<h3>5a. Choose how to connect</h3>
+<table>
+<thead>
+<tr>
+<th>Your setup</th>
+<th>Use</th>
+<th>What the agent gets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude Code, Cursor, Google Antigravity or Devin</td>
+<td>The <strong>Dynatrace plugin</strong></td>
+<td>MCP server connection and agent skills in one install</td>
+</tr>
+<tr>
+<td>Another MCP client, such as GitHub Copilot in VS Code</td>
+<td>The <strong>Dynatrace MCP server</strong>, configured directly</td>
+<td>Tool access; add the skills separately</td>
+</tr>
+<tr>
+<td>An agent that works in a terminal, or your own scripts and pipelines</td>
+<td><strong><code>dtctl</code></strong></td>
+<td>Workflows, dashboards, DQL queries, SLOs and more from the command line; ships its own agent skill</td>
+</tr>
+<tr>
+<td>No data in the environment yet</td>
+<td><strong><code>dtwiz</code></strong> (Preview)</td>
+<td>Detects what runs on the machine and sets up monitoring for the host, its applications, Kubernetes clusters and cloud accounts</td>
+</tr>
+<tr>
+<td>No external agent</td>
+<td><strong>Dynatrace Assist</strong></td>
+<td>The assistant built into the web UI, with no agent or token to set up (<strong>AIOPS-04</strong>)</td>
+</tr>
+</tbody>
+</table>
+<p>Every option combines two building blocks. <strong>Skills</strong> give the agent knowledge of Dynatrace: DQL syntax and how services, logs, traces, Kubernetes, cloud and security data are modelled. The <strong>MCP server or <code>dtctl</code></strong> gives it access to your environment. Skills hold knowledge only, so an agent with skills but no MCP server or <code>dtctl</code> can write a query but cannot run it. The plugins bundle both; for any other agent, install the skills with <code>npx skills add dynatrace/dynatrace-for-ai</code>.</p>
+<p><code>dtctl</code> is built to be driven by agents: its <code>--agent</code> (<code>-A</code>) flag wraps every response in a JSON envelope with an <code>ok</code> flag, a <code>result</code>, stable error codes and follow-up <code>suggestions</code>, and it switches to agent mode by itself when it detects a known agent environment such as Claude Code, GitHub Copilot, Cursor or OpenCode. <code>dtwiz</code> keeps the platform token out of the conversation: the agent sets up only what you choose, and a terminal reads the token from the clipboard.</p>
+<h3>5b. Quick start: Claude Code</h3>
+<p>You need a SaaS environment on Latest Dynatrace and a platform token (or OAuth client) with <code>mcp-gateway:servers:invoke</code> and <code>mcp-gateway:servers:read</code>, plus the permissions of each tool the agent calls (§5c).</p>
+<pre><code class="language-bash">claude plugin install dynatrace@claude-plugins-official
+export DT_ENVIRONMENT=https://&lt;ENVIRONMENT_ID&gt;.apps.dynatrace.com
+export DT_PLATFORM_TOKEN=&lt;PLATFORM_TOKEN&gt;
+claude
+</code></pre>
+<p>Set both variables before you start the session, then ask a first question, for example <em>&quot;What are the active problems in my Dynatrace environment and their root causes?&quot;</em> <code>/plugin list</code> confirms the plugin loaded. Cursor, Antigravity and Devin take the plugin from the <a href="https://github.com/Dynatrace/dynatrace-for-ai">Dynatrace for AI</a> repository; any other MCP client is pointed at the MCP server endpoint shown on the MCP server page. For VS Code with GitHub Copilot, that configuration goes in <code>.vscode/mcp.json</code> in the project.</p>
+<h3>5c. Server tools and permissions</h3>
 <table>
 <thead>
 <tr>
 <th>Family</th>
 <th>Tools</th>
+<th>Permissions (user and token)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>DQL</strong></td>
-<td><code>create-dql</code>, <code>execute-dql</code>, <code>explain-dql</code></td>
+<td>Generate query, Explain query</td>
+<td><code>davis-copilot:nl2dql:execute</code>, <code>davis-copilot:dql2nl:execute</code></td>
+</tr>
+<tr>
+<td></td>
+<td>Run query (returns up to 1,000 records)</td>
+<td><code>storage:buckets:read</code>, plus the table permission for the data, for example <code>storage:logs:read</code></td>
 </tr>
 <tr>
 <td><strong>Davis analyzers</strong></td>
-<td><code>static-threshold-analyzer</code>, <code>seasonal-baseline-anomaly-detector</code>, <code>adaptive-anomaly-detector</code>, <code>timeseries-novelty-detection</code>, <code>timeseries-forecast</code>, <code>log-pattern-extractor</code></td>
+<td>Predict timeseries, Detect timeseries novelty, Detect static threshold violations, Detect seasonal anomalies, Detect adaptive threshold violations</td>
+<td><code>storage:buckets:read</code>, <code>davis:analyzers:read</code>, <code>davis:analyzers:execute</code>, plus table permissions for the query</td>
 </tr>
 <tr>
-<td><strong>Discovery</strong></td>
-<td><code>find-documents</code>, <code>find-troubleshooting-guides</code>, <code>ask-dynatrace-docs</code></td>
+<td></td>
+<td>Extract log patterns</td>
+<td>The analyzer permissions, plus <code>storage:logs:read</code></td>
+</tr>
+<tr>
+<td><strong>Problems and Kubernetes</strong></td>
+<td>List problems (the 200 most recent), Get problem details, List Kubernetes events</td>
+<td><code>storage:buckets:read</code>, <code>storage:events:read</code></td>
+</tr>
+<tr>
+<td><strong>Security</strong></td>
+<td>List vulnerabilities, List compliance findings, List security events, Get security event details</td>
+<td><code>storage:buckets:read</code>, <code>storage:security.events:read</code></td>
 </tr>
 <tr>
 <td><strong>Topology</strong></td>
-<td><code>get-entity-id</code>, <code>get-entity-name</code></td>
+<td>Get entity by name, Get entity by ID</td>
+<td><code>storage:entities:read</code></td>
 </tr>
 <tr>
-<td><strong>Davis problems &amp; security</strong></td>
-<td><code>query-problems</code>, <code>get-problem-by-id</code>, <code>get-events-for-kubernetes-cluster</code>, <code>get-dynatrace-vulnerabilities</code>, <code>get-dynatrace-compliance-findings</code>, <code>get-security-events-summary</code>, <code>get-security-event-details</code></td>
+<td><strong>Discovery</strong></td>
+<td>Search documents</td>
+<td><code>document:documents:read</code></td>
+</tr>
+<tr>
+<td></td>
+<td>Search troubleshooting guides (Preview; needs <strong>Enable document suggestion</strong> in Settings)</td>
+<td><code>davis-copilot:document-search:execute</code></td>
+</tr>
+<tr>
+<td></td>
+<td>Search support resources (Dynatrace Documentation and Community)</td>
+<td><code>davis-copilot:conversations:execute</code></td>
+</tr>
+<tr>
+<td><strong>Agentic</strong></td>
+<td>Operator (starts an agentic AI conversation; follow-up requests continue it; agentic AI must be enabled in the environment)</td>
+<td><code>ai:operator:execute</code>, <code>mcp-gateway:servers:read</code>, <code>mcp-gateway:servers:invoke</code>, <code>davis-copilot:conversations:execute</code></td>
 </tr>
 </tbody>
 </table>
-<p>Tool names as registered by the Dynatrace MCP gateway, 09/24/2026 — the catalog changes; list your server's tools before scripting against a name.</p>
-<p><strong>Setup outline:</strong></p>
-<ol>
-<li>Create a Platform Token with <code>mcp-gateway:servers:invoke</code> and <code>mcp-gateway:servers:read</code>, plus the data scopes the tools need (<code>davis:analyzers:execute</code>, <code>storage:events:read</code>, …)</li>
-<li>Add the Dynatrace MCP server config to your agent (Claude Code: <code>.mcp.json</code> at the project root, or <code>claude mcp add</code> (stored in <code>~/.claude.json</code>); VS Code with GitHub Copilot: <code>.vscode/mcp.json</code> in the project; Cursor and other clients: the MCP configuration file named in that client's own documentation)</li>
-<li>Test with a tool call from the agent</li>
-</ol>
-<p><strong>Use cases:</strong></p>
+<p>Tool names as the MCP server page lists them, read 12/22/2026. The page records a rename of every tool on 11/09/2026 and the addition of the Operator tool on 12/17/2026, and the identifier your MCP client shows can differ from these display names, so list your server's tools before scripting or prompting against a name.</p>
+<p><strong>Scope and data.</strong> A token works only within the scope of its user's permissions, so the agent cannot reach data the user cannot. What a tool returns is passed to the agent and the language model behind it, so grant the token only the permissions the use case needs. LLM-based tools such as Generate query use Dynatrace's agentic and generative AI, where your data is used only to enrich prompts and is not used to train or fine-tune models.</p>
+<p><strong>Cost.</strong> LLM-based tools (Generate query, Explain query) consume AI Units; other tools (Run query, Get entity by name, Predict timeseries) consume Standard Function Calls; and any DQL a tool runs is billed under the matching query capability, flagged <code>ai_generated</code>. An agent loop that re-runs broad queries shows up in query consumption, not only in AI Units.</p>
+<h3>5d. Ground the agent in current documentation</h3>
+<p>Dynatrace Documentation is published in forms an agent reads directly. Pointing the agent at them grounds its answers in current documentation rather than in its training data:</p>
 <ul>
-<li><em>In-IDE notebook authoring</em> — generate DQL while writing the markdown around it</li>
-<li><em>Incident response</em> — Claude Code investigates a deployed service, calls <code>query-problems</code> and <code>execute-dql</code>, summarizes findings</li>
-<li><em>Custom agents</em> — your own LangChain / LangGraph agent uses Dynatrace MCP as one of many tools</li>
+<li><strong>Markdown pages:</strong> append <code>.md</code> to any page URL, for example <code>/latest/adopt/ai-agents.md</code>.</li>
+<li><strong>Indexes:</strong> <code>llms.txt</code> lists the key pages of the whole site, each documentation space has its own more detailed <code>llms.txt</code>, and <code>llms-full.txt</code> lists every page in one file.</li>
+<li><strong>Reference data:</strong> the OpenAPI specifications, technology support list, supported AWS services and the Classic-to-Latest cloud connection mapping are published as downloadable files, for when the agent needs exact schemas or complete lists.</li>
 </ul>
-<p>Auth and IAM bind the MCP integration to your IAM policy — same <code>davis:analyzers:execute</code> scope as the Anomaly Detection app, same <code>storage:events:read</code> for problem queries.</p>
+<h3>5e. Use cases</h3>
+<ul>
+<li><em>In-IDE notebook authoring</em>: generate DQL while writing the markdown around it.</li>
+<li><em>Incident response</em>: the agent investigates a deployed service, calls List problems and Run query, and summarizes the findings.</li>
+<li><em>Custom agents</em>: your own LangChain or LangGraph agent uses the Dynatrace MCP server as one of many tools.</li>
+</ul>
+<p>The MCP integration is bound to your IAM policy: the analyzer tools need the same <code>davis:analyzers:execute</code> scope as the Anomaly Detection app, and the problem tools the same <code>storage:events:read</code>.</p>
 <blockquote>
 <p><strong>Custom alerts move from the app to Settings (SaaS 1.344).</strong> <em>&quot;Starting with Dynatrace version 1.344, custom alerts have moved to Settings. Because Anomaly Detection is deprecated, we highly recommend that you use Settings to access your existing configurations and create new ones.&quot;</em> SaaS 1.344 rolls out to tenants in stages — check your tenant's version before following either path. On earlier versions the <strong>Anomaly Detection</strong> app is where custom alerts are created, and it is the app the scope comparison above refers to.</p>
 </blockquote>
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app">Anomaly Detection (DT docs)</a> — <em>&quot;Starting with Dynatrace version 1.344, custom alerts have moved to Settings.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/dynatrace-mcp">Dynatrace MCP server (DT docs)</a> — <em>&quot;both the user and the token must have the following permissions to access and invoke server tools&quot;</em> (<code>mcp-gateway:servers:invoke</code>, <code>mcp-gateway:servers:read</code>); <em>&quot;In the .vscode folder, create or open mcp.json file in your project.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a></sub></li>
-<li><sub><a href="https://code.claude.com/docs/en/mcp">Connect Claude Code to tools via MCP (Anthropic docs)</a> — <em>&quot;Project-scoped servers enable team collaboration by storing configurations in a <code>.mcp.json</code> file at your project's root directory.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/adopt/ai-agents">Dynatrace for AI agents (DT docs)</a> — <em>&quot;Skills hold knowledge only, so pair them with the MCP server or dtctl to reach your data.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/intelligence/dynatrace-mcp">Dynatrace MCP server (DT docs)</a> — <em>&quot;both the user and the token must have the following permissions to access and invoke server tools&quot;</em> (<code>mcp-gateway:servers:invoke</code>, <code>mcp-gateway:servers:read</code>); <em>&quot;Starts an agentic AI conversation.&quot;</em>; <em>&quot;In the .vscode folder, create or open mcp.json file in your project.&quot;</em> (read 12/22/2026)</sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/adopt/dtctl">dtctl CLI (DT docs)</a> — <em>&quot;enables agent mode automatically when it detects a known agent environment&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/dtwiz">dtwiz CLI (DT docs)</a> — <em>&quot;Your platform token never goes into the chat.&quot;</em></sub></li>
+<li><sub><a href="https://github.com/Dynatrace/dynatrace-for-ai">Dynatrace for AI (Dynatrace GitHub)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app">Anomaly Detection (DT docs)</a> — <em>&quot;Starting with Dynatrace version 1.344, custom alerts have moved to Settings.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a></sub></li>
 </ul>
 </blockquote>
 <p><a id="agentic"></a></p>
@@ -464,15 +553,15 @@ timeseries disk_used = avg(dt.host.disk.used.percent),
 <p>Agentic workflows are an emerging area in 2026. The intent: detect a problem (Causal AI), propose a remediation (Generative AI), execute under policy guardrails (workflow + AutomationEngine), surface the human approval / post-action audit.</p>
 <blockquote>
 <p><strong>Two platform moves in this space (SaaS 1.344 and 1.346).</strong> An <strong>SRE Agent workflow template</strong> ships with 1.344 (rollout from 07/29/2026): production problems trigger automated root-cause analysis and impact annotations. It is a worked instance of exactly the pattern below — detect, analyse, annotate — and lands on the <em>suggest</em> side of the line, annotating rather than acting, which is why it is a reasonable first agentic workflow to adopt. Separately, <strong>Dynatrace Assist gains an agentic mode</strong> in 1.346 (rollout from 08/25/2026), where embedded conversation starters perform live environment analysis rather than answering from documentation; 1.344 added role, expertise-level, language, and tone personalisation. Assist moving from answering to analysing puts it inside the guardrail model below — the Scope, Policy and Audit questions now apply to it, not just to workflows you author. The suggest-mode posture below is unchanged by either.</p>
-<p><sub>Sources: <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-344">What's new in Dynatrace SaaS 1.344 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-346">What's new in Dynatrace SaaS 1.346 (DT docs)</a></sub></p>
+<p><sub>Sources: <a href="https://docs.dynatrace.com/latest/news/saas/sprint-344">What's new in Dynatrace SaaS 1.344 (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/news/saas/sprint-346">What's new in Dynatrace SaaS 1.346 (DT docs)</a></sub></p>
 </blockquote>
 <blockquote>
 <p><strong>SaaS 1.349 (rollout from 10/27/2026): the SRE Agent as a ready-made agent.</strong> The 1.349 release notes list it under the <strong>Run agent</strong> workflow action: <em>&quot;Run agent: run a ready-made agent as a workflow step, with no prompt to write. The first is the SRE Agent, pre-configured by Dynatrace with its instructions and tool selection.&quot;</em> Verify the release has reached your tenant; until it has, the 1.344 template above remains the working path.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-349">What's new in Dynatrace SaaS 1.349 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/dynatrace-intelligence-integrations/sre-agent">Set up SRE Agent (DT docs)</a> — <em>&quot;The Site Reliability Engineering (SRE) Agent is a Dynatrace agentic workflow that uses agentic AI to analyze triggered problems&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-349">What's new in Dynatrace SaaS 1.349 (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/intelligence/sre-agent">Set up SRE Agent (DT docs)</a> — <em>&quot;The Site Reliability Engineering (SRE) Agent is a Dynatrace agentic workflow that uses agentic AI to analyze triggered problems&quot;</em></sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Run agent workflow action — licensing, permission and limits (Dynatrace 1.347+).</strong> <em>&quot;Starting with Dynatrace version 1.347+, using Dynatrace Intelligence AI outside the Assist UI, Dashboards, and Notebooks is subject to license consumption according to your existing licensing agreement and requires a DPS license that includes AI Units capabilities.&quot;</em> On a non-DPS licensing model, or without that capability, you are <em>&quot;no longer able to use agentic AI workflow actions.&quot;</em> The action needs <code>ai:operator:execute</code> and <code>app-engine:apps:run</code> alongside <code>mcp-gateway:servers:invoke</code>, <code>mcp-gateway:servers:read</code> and <code>document:documents:read</code>, and the standard agentic and generative AI limits apply: 50 requests per 15 minutes per user, 150 per 15 minutes across the environment, and 120 seconds per request. A frequently scheduled agent workflow can throttle every other agentic and generative AI use in the environment.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/dynatrace-intelligence-integrations/dynatrace-intelligence-run-agent-workflows">Run agents in Workflows (DT docs)</a> — <em>&quot;Starting with Dynatrace version 1.347+, using Dynatrace Intelligence AI outside the Assist UI, Dashboards, and Notebooks is subject to license consumption&quot;</em>; <em>&quot;no longer able to use agentic AI workflow actions&quot;</em>; <em>&quot;all other Dynatrace Intelligence agentic and generative AI functionality might be throttled due to reaching the request limit&quot;</em>; <em>&quot;Individual user requests 50 requests per 15 minutes All user requests across the environment 150 requests per 15 minutes&quot;</em> (read 11/11/2026; limits re-read 11/21/2026)</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/intelligence/dynatrace-intelligence-run-agent-workflows">Run agents in Workflows (DT docs)</a> — <em>&quot;Starting with Dynatrace version 1.347+, using Dynatrace Intelligence AI outside the Assist UI, Dashboards, and Notebooks is subject to license consumption&quot;</em>; <em>&quot;no longer able to use agentic AI workflow actions&quot;</em>; <em>&quot;all other Dynatrace Intelligence agentic and generative AI functionality might be throttled due to reaching the request limit&quot;</em>; <em>&quot;Individual user requests 50 requests per 15 minutes All user requests across the environment 150 requests per 15 minutes&quot;</em> (read 11/11/2026; limits re-read 11/21/2026)</sub></p>
 </blockquote>
 <p><strong>Three guardrails to enforce:</strong></p>
 <ol>

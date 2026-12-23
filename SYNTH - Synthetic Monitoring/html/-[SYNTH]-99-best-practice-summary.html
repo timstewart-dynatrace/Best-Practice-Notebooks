@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SYNTH-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
+<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the SYNTH series (notebooks 01-06) into a single reference of recommended starting settings. Each practice gives a concrete setting or value to start from, its priority level, and category; adjust it to your environment. Use this as a checklist when deploying or auditing Dynatrace synthetic monitoring.</p>
@@ -259,7 +259,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p>So <code>tag(env:prod),tag(team:payments)</code> selects the production payments monitors in one expression. Before 1.344 this needed separate selections per tag, then a union downstream — which is why bulk operations and tag-scoped automation tended to fragment.</p>
 <p>Verify 1.344 has reached your tenant before relying on the combined form; until it does, the per-tag selection approach remains the working path, and it keeps working afterwards.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-344">Dynatrace SaaS release notes 1.344 (DT docs)</a> — &quot;<code>tag(tag1),tag(tag2)</code> is the logical AND&quot;, &quot;<code>tag(tag1,tag2)</code> is the logical OR&quot;.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-344">Dynatrace SaaS release notes 1.344 (DT docs)</a> — &quot;<code>tag(tag1),tag(tag2)</code> is the logical AND&quot;, &quot;<code>tag(tag1,tag2)</code> is the logical OR&quot;.</sub></p>
 </blockquote>
 <p><a id="http-monitor-configuration"></a></p>
 <h2>2. HTTP Monitor Configuration</h2>
@@ -325,7 +325,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-and-configure-an-http-monitor">Create and configure an HTTP monitor (DT docs)</a> — <em>&quot;Even if you define a custom user agent, Dynatrace automatically appends DynatraceSynthetic/{version} to the user agent to make sure that synthetic monitoring traffic can be identified.&quot;</em>, <em>&quot;Do not use DynatraceSynthetic/ in your custom user agent; this is reserved for Dynatrace use.&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/synthetic-monitoring-classic/http-monitors-classic/pre-and-post-scripting-for-http-monitors-classic">Pre- and post-execution scripting for HTTP monitors (DT docs)</a> — <em>&quot;You can also apply the value of a variable previously set using api.setValue() in subsequent HTTP monitor configuration fields using the {variable_name} convention.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/create-and-configure-an-http-monitor">Create and configure an HTTP monitor (DT docs)</a> — <em>&quot;Even if you define a custom user agent, Dynatrace automatically appends DynatraceSynthetic/{version} to the user agent to make sure that synthetic monitoring traffic can be identified.&quot;</em>, <em>&quot;Do not use DynatraceSynthetic/ in your custom user agent; this is reserved for Dynatrace use.&quot;</em>; <a href="https://docs.dynatrace.com/classic/observe/synthetic/http-monitors/pre-and-post-scripting-for-http-monitors-classic">Pre- and post-execution scripting for HTTP monitors (DT docs)</a> — <em>&quot;You can also apply the value of a variable previously set using api.setValue() in subsequent HTTP monitor configuration fields using the {variable_name} convention.&quot;</em></sub></p>
 </blockquote>
 <p><a id="browser-monitor-configuration"></a></p>
 <h2>3. Browser Monitor Configuration</h2>
@@ -574,7 +574,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/installation/linux/linux-activegate-hardware-and-system-requirements">ActiveGate hardware and system requirements (DT docs)</a> — <em>&quot;It is recommended that the machine on which ActiveGate is running should not exceed 50% CPU and 80% memory.&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/private-locations/requirements-for-private-synthetic">Requirements for private Synthetic locations (DT docs)</a> — <em>&quot;On Windows, the ActiveGate installer package includes the Chrome for Testing browser used to run browser monitors.&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/private-locations/containerized-locations-synth-app">Containerized private Synthetic locations on Kubernetes (DT docs)</a> — <em>&quot;Select Download synthetic.yaml. This is the location template file.&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/synthetic-monitoring-classic/private-synthetic-locations/manage-private-synthetic-locations">Manage private Synthetic locations (DT docs)</a> — <em>&quot;the browser autoupdate is turned on by default for locations with Linux-based ActiveGates&quot;</em>, <em>&quot;We strongly recommend updating all ActiveGates per location to the same version.&quot;</em>, <em>&quot;Metrics for capacity usage per monitor type provide an accurate view of synthetic location health and can be used for charting and alerting&quot;</em>, <em>&quot;The capacity usage of each type of synthetic monitor is below 80%, which is desirable&quot;</em>, <em>&quot;Capacity usage of at least one type of synthetic monitor at this location is greater than 90%&quot;</em> and <em>&quot;some monitor executions may be dropped when there are spikes in capacity usage for a monitor type&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/dynatrace-activegate/installation/linux-activegate-hardware-and-system-requirements">ActiveGate hardware and system requirements (DT docs)</a> — <em>&quot;It is recommended that the machine on which ActiveGate is running should not exceed 50% CPU and 80% memory.&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/requirements-for-private-synthetic">Requirements for private Synthetic locations (DT docs)</a> — <em>&quot;On Windows, the ActiveGate installer package includes the Chrome for Testing browser used to run browser monitors.&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/containerized-locations-synth-app">Containerized private Synthetic locations on Kubernetes (DT docs)</a> — <em>&quot;Select Download synthetic.yaml. This is the location template file.&quot;</em>; <a href="https://docs.dynatrace.com/classic/observe/synthetic/private-locations/manage-private-synthetic-locations">Manage private Synthetic locations (DT docs)</a> — <em>&quot;the browser autoupdate is turned on by default for locations with Linux-based ActiveGates&quot;</em>, <em>&quot;We strongly recommend updating all ActiveGates per location to the same version.&quot;</em>, <em>&quot;Metrics for capacity usage per monitor type provide an accurate view of synthetic location health and can be used for charting and alerting&quot;</em>, <em>&quot;The capacity usage of each type of synthetic monitor is below 80%, which is desirable&quot;</em>, <em>&quot;Capacity usage of at least one type of synthetic monitor at this location is greater than 90%&quot;</em> and <em>&quot;some monitor executions may be dropped when there are spikes in capacity usage for a monitor type&quot;</em></sub></p>
 </blockquote>
 <p><a id="validation-and-assertions"></a></p>
 <h2>8. Validation and Assertions</h2>
@@ -625,7 +625,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-and-configure-an-http-monitor">Create and configure an HTTP monitor (DT docs)</a> — <em>&quot;HTTP status code validation is the most important, followed by text and regular expression validation, and finally by SSL certificate expiry validation.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/create-and-configure-an-http-monitor">Create and configure an HTTP monitor (DT docs)</a> — <em>&quot;HTTP status code validation is the most important, followed by text and regular expression validation, and finally by SSL certificate expiry validation.&quot;</em></sub></p>
 </blockquote>
 <p><a id="authentication-and-security"></a></p>
 <h2>9. Authentication and Security</h2>
@@ -676,7 +676,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-and-configure-an-http-monitor">Create and configure an HTTP monitor (DT docs)</a> — <em>&quot;Use the format {<credential ID>|token} , {<credential ID>|username} , or {<credential ID>|password}&quot;</em> and <em>&quot;will expire within the specified number of days (must be 100 or less)&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/create-and-configure-an-http-monitor">Create and configure an HTTP monitor (DT docs)</a> — <em>&quot;Use the format {<credential ID>|token} , {<credential ID>|username} , or {<credential ID>|password}&quot;</em> and <em>&quot;will expire within the specified number of days (must be 100 or less)&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="performance-thresholds"></a></p>
 <h2>10. Performance Thresholds</h2>
@@ -723,7 +723,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-352">SaaS 1.352 (DT docs)</a> — <em>&quot;For browser monitors that use the new JS agent, Dynatrace now writes Core Web Vitals metrics to Grail&quot;</em>; <a href="https://web.dev/articles/vitals">Web Vitals (web.dev)</a> — <em>&quot;The current set focuses on three aspects of the user experience&quot;</em> (LCP, INP, CLS).</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-352">SaaS 1.352 (DT docs)</a> — <em>&quot;For browser monitors that use the new JS agent, Dynatrace now writes Core Web Vitals metrics to Grail&quot;</em>; <a href="https://web.dev/articles/vitals">Web Vitals (web.dev)</a> — <em>&quot;The current set focuses on three aspects of the user experience&quot;</em> (LCP, INP, CLS).</sub></p>
 </blockquote>
 <p><a id="alerting-configuration"></a></p>
 <h2>11. Alerting Configuration</h2>
@@ -784,7 +784,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-alerting-overview-on-grail">Synthetic alerting overview (DT docs)</a> — <em>&quot;it configures the monitor to avoid false positives by making one more execution after the first one failed&quot;</em> and <em>&quot;no performance threshold is violated in the five most recent executions&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-and-configure-an-http-monitor">Create and configure an HTTP monitor (DT docs)</a> — <em>&quot;this problem is generated without failing the monitor or affecting monitor availability&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/synthetic/synthetic-alerting-overview-on-grail">Synthetic alerting overview (DT docs)</a> — <em>&quot;it configures the monitor to avoid false positives by making one more execution after the first one failed&quot;</em> and <em>&quot;no performance threshold is violated in the five most recent executions&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/create-and-configure-an-http-monitor">Create and configure an HTTP monitor (DT docs)</a> — <em>&quot;this problem is generated without failing the monitor or affecting monitor availability&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="slos-and-error-budgets"></a></p>
 <h2>12. SLOs and Error Budgets</h2>
@@ -840,7 +840,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/upgrade/upgrade-digital-experience-monitoring/upgrade-synthetic-monitoring/upgrade-maintenance-windows">Upgrade maintenance windows (DT docs)</a> — <em>&quot;A maintenance window doesn't yet pause monitor execution.&quot;</em> and <em>&quot;You can also filter on maintenance.is_under_maintenance in your DQL queries.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/best-practices/upgrade-digital-experience-monitoring/upgrade-synthetic-monitoring/upgrade-maintenance-windows">Upgrade maintenance windows (DT docs)</a> — <em>&quot;A maintenance window doesn't yet pause monitor execution.&quot;</em> and <em>&quot;You can also filter on maintenance.is_under_maintenance in your DQL queries.&quot;</em></sub></p>
 </blockquote>
 <p><a id="dashboard-and-reporting"></a></p>
 <h2>13. Dashboard and Reporting</h2>
@@ -891,7 +891,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar-categorical">Categorical chart (DT docs)</a> — <em>&quot;compare their aggregated values rather than see them over time&quot;</em>, <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar">Bar chart (DT docs)</a> — <em>&quot;When you want to show the frequency of a single or a few (2-3) different categories over time.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar-categorical">Categorical chart (DT docs)</a> — <em>&quot;compare their aggregated values rather than see them over time&quot;</em>, <a href="https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar">Bar chart (DT docs)</a> — <em>&quot;When you want to show the frequency of a single or a few (2-3) different categories over time.&quot;</em></sub></p>
 </blockquote>
 <p><a id="operational-hygiene"></a></p>
 <h2>14. Operational Hygiene</h2>

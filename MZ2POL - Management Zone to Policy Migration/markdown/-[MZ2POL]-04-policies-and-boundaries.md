@@ -1,6 +1,6 @@
 # MZ2POL-04: Policies and Boundaries
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 5 of 17 | **Created:** December 2025 | **Last Updated:** 12/17/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 5 of 17 | **Created:** December 2025 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -157,7 +157,7 @@ ALLOW storage:logs:read, storage:logs:write;
 | `automation` | `workflows` | `read`, `write`, `run` |
 | `document` | `documents`, `direct-shares`, `environment-shares` | `read`, `write`, `delete` on documents; sharing is the separate `document:direct-shares:*` and `document:environment-shares:*` permissions |
 
-> <sub>**Sources:** [IAM policy statement syntax and examples (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policystatement-syntax), [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `storage:buckets:read`: *"Grants permission to read records from Grail buckets. Required additionally to a table permission."*, [Partition data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data) — *"Such access control is only possible with buckets. This is because you can apply a DQL DENY statement to buckets, but not to record-level permissions."*</sub>
+> <sub>**Sources:** [IAM policy statement syntax and examples (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policystatement-syntax), [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `storage:buckets:read`: *"Grants permission to read records from Grail buckets. Required additionally to a table permission."*, [Partition data (DT docs)](https://docs.dynatrace.com/latest/operate/setup/partition-data) — *"Such access control is only possible with buckets. This is because you can apply a DQL DENY statement to buckets, but not to record-level permissions."*</sub>
 
 ---
 
@@ -165,7 +165,7 @@ ALLOW storage:logs:read, storage:logs:write;
 ## 3. Default Policies
 Dynatrace provides **built-in (default) IAM policies** that cover common access patterns. They are managed by Dynatrace (not editable) and auto-adjust as the platform evolves.
 
-> **Naming note:** The classic Gen2 roles "Dynatrace Viewer / Standard User / Professional User / Admin User" and "Data Viewer / Data Editor" are **not** current IAM policy names — they were RBAC roles. The names below are the current built-in IAM policies (see the [default policies reference](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies)).
+> **Naming note:** The classic Gen2 roles "Dynatrace Viewer / Standard User / Professional User / Admin User" and "Data Viewer / Data Editor" are **not** current IAM policy names — they were RBAC roles. The names below are the current built-in IAM policies (see the [default policies reference](https://docs.dynatrace.com/latest/administer/access-management/default-policies)).
 
 ### Platform Access Policies
 
@@ -210,7 +210,7 @@ There is no current default policy for writing settings. *Standard User* and *Pr
 For environments where SVG doesn't render
 -->
 
-> <sub>**Sources:** [Dynatrace default policies reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies) — *"Read Logs Grants unconditional access to the logs table and all log buckets, including all custom log buckets."* and, for the legacy policies, *"They are not accessible for new policy assignments, but existing assignments of these policies remain until removed."*</sub>
+> <sub>**Sources:** [Dynatrace default policies reference (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/default-policies) — *"Read Logs Grants unconditional access to the logs table and all log buckets, including all custom log buckets."* and, for the legacy policies, *"They are not accessible for new policy assignments, but existing assignments of these policies remain until removed."*</sub>
 
 ---
 
@@ -240,7 +240,7 @@ Not every operator applies to every attribute — the syntax page says so direct
 | `environment:management-zone` (on `environment:roles:*`) | `IN`, `startsWith`, `NOT startsWith`, `=`, `!=`, `MATCH` |
 | `settings:schemaId` | `IN`, `=`, `!=`, `startsWith`, `NOT startsWith` |
 
-> <sub>**Sources:** [IAM policy statement syntax and examples (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policystatement-syntax), [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `storage:logs:read`: *"storage:dt.security_context - Custom field for security context."*, [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-security-context) — *"Can be a multi-value field and startsWith will evaluate for any matching value."*, [Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries) — *"Policy boundaries support all conditions that are available in the IAM reference"*, [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — the word-separator wildcard guidance</sub>
+> <sub>**Sources:** [IAM policy statement syntax and examples (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policystatement-syntax), [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `storage:logs:read`: *"storage:dt.security_context - Custom field for security context."*, [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context) — *"Can be a multi-value field and startsWith will evaluate for any matching value."*, [Policy boundaries (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries) — *"Policy boundaries support all conditions that are available in the IAM reference"*, [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — the word-separator wildcard guidance</sub>
 
 > **Place wildcards next to a word separator.** Dynatrace's guidance is to put the `*` immediately before or after a separator character — `-`, `_`, `.`, or `/` — because `MATCH("db-tech-*")` evaluates more efficiently than `MATCH("db-tech*")`. This is a performance rule rather than a correctness one, but it has a design consequence worth acting on: **build your `dt.security_context` values with explicit separators between dimensions** rather than running them together. A structured value such as `plat:k8s/comp:db/bu:digital/app:easytrade` gives every transversal team a boundary that lands cleanly on a separator, while a concatenated value like `k8sdbdigitaleasytrade` does not.
 >
@@ -322,7 +322,7 @@ One line, `storage:dt.security_context MATCH ("team-infra", "team-sre", "team-pl
 
 > **Entity reads are the exception.** The IAM policy reference lists `=`, `IN` and `startsWith` — no `MATCH` — for `storage:dt.security_context` on `storage:entities:read`. How a `MATCH` boundary line applies to an entity-read permission bound under it is not documented, so if the boundary is also bound with *Read Entities*, sign in as a pilot user and confirm entity access before rollout.
 >
-> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"`MATCH`, tests for pattern matching for any pattern of a list."* and *"Using `=`, `STARTSWITH` or `IN` when the field holds an array will always return `false`."*; [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `storage:entities:read`: *"operators: `=`, `IN`, `startsWith`"*.</sub>
+> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"`MATCH`, tests for pattern matching for any pattern of a list."* and *"Using `=`, `STARTSWITH` or `IN` when the field holds an array will always return `false`."*; [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `storage:entities:read`: *"operators: `=`, `IN`, `startsWith`"*.</sub>
 
 ### Boundary Limitations
 
@@ -364,7 +364,7 @@ For environments where SVG doesn't render
 >
 > On the validation tenant (10/13/2026) every `events` record with a security context held it as an array, while logs and spans held a string — so the Grail line above uses `MATCH`. Check your own tables with MZ2POL-12 §10 Check 1. **ORGNZ-04** covers the operator semantics in full.
 >
-> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — the array semantics quoted above.</sub>
+> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — the array semantics quoted above.</sub>
 
 ### Two bindings instead of one boundary
 
@@ -391,7 +391,7 @@ ALLOW environment:roles:viewer
 
 `storage:buckets:read` is *"Required additionally to a table permission"* — without it the table permission returns nothing. It accepts only `storage:table-name`, `storage:bucket-name` and `storage:query-consumption` as conditions, never `storage:dt.security_context`, so scope it by table or bucket; the record condition on the table permission does the team scoping.
 
-> <sub>**Sources:** [Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries) — *"Only conditions added to service configuration will be applied to relative permissions."* and *"Be aware that the management zones referenced in your boundaries only apply to policy statements that support management zones."*, [Dynatrace default policies reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies) — classic statements inside *Standard User* and *Read Logs*, [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `storage:buckets:read`: *"Required additionally to a table permission."*</sub>
+> <sub>**Sources:** [Policy boundaries (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries) — *"Only conditions added to service configuration will be applied to relative permissions."* and *"Be aware that the management zones referenced in your boundaries only apply to policy statements that support management zones."*, [Dynatrace default policies reference (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/default-policies) — classic statements inside *Standard User* and *Read Logs*, [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `storage:buckets:read`: *"Required additionally to a table permission."*</sub>
 ---
 
 ---
@@ -417,7 +417,7 @@ No settings-read policy is needed: *Standard User* and *Pro User* already grant 
 
 Permissions are a union across every group a user belongs to. Dynatrace: *"If there is an unconditional table permission in any other policy available for a user, the WHERE clause is irrelevant and the user will always be able to view all records from that table."* A user in `LOB5-Team` who is also in an "all developers" group bound to *Read Logs* without a boundary reads every log. Audit group overlap before relying on any boundary — MZ2POL-12 §10 shows the effective-permissions API call.
 
-> <sub>**Sources:** [Upgrade role-based permissions to Dynatrace IAM policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/migrate-roles) — *"Make use of default policies whenever possible and define your business-specific access conditions in policy boundaries."*, [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"If there is an unconditional table permission in any other policy available for a user, the WHERE clause is irrelevant and the user will always be able to view all records from that table."*</sub>
+> <sub>**Sources:** [Upgrade role-based permissions to Dynatrace IAM policies (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/advanced/migrate-roles) — *"Make use of default policies whenever possible and define your business-specific access conditions in policy boundaries."*, [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"If there is an unconditional table permission in any other policy available for a user, the WHERE clause is irrelevant and the user will always be able to view all records from that table."*</sub>
 
 ### Binding via UI
 
@@ -535,7 +535,7 @@ When migrating from Management Zones, leverage **Primary Grail Fields** for cons
 
 **Buckets** partition Grail data by retention, cost allocation and query performance. They are *"not intended as the primary mechanism for securing or segmenting data access"*: team access is a boundary on `dt.security_context`. Add a bucket to a boundary when a team's data already has its own bucket, or to isolate highly sensitive data, where Dynatrace gives buckets *"a supporting role"*.
 
-> <sub>**Sources:** [Partition data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data) — *"Buckets are best used for organizing data by retention time, cost allocation, or query optimization."*, *"They are not intended as the primary mechanism for securing or segmenting data access."*, *"use buckets to play a supporting role for very high-level separation (such as isolating highly sensitive data)"*</sub>
+> <sub>**Sources:** [Partition data (DT docs)](https://docs.dynatrace.com/latest/operate/setup/partition-data) — *"Buckets are best used for organizing data by retention time, cost allocation, or query optimization."*, *"They are not intended as the primary mechanism for securing or segmenting data access."*, *"use buckets to play a supporting role for very high-level separation (such as isolating highly sensitive data)"*</sub>
 
 ### Bucket Limitations
 
@@ -550,9 +550,9 @@ When migrating from Management Zones, leverage **Primary Grail Fields** for cons
 | **Maximum buckets** | 250 custom buckets per environment by default from SaaS 1.346 (tenant rollout from 08/25/2026); 80 before it |
 | **Target ingest (logs)** | 1–3 TB/day per log bucket — *"Design your bucket strategy so that each bucket receives between 1 TB and 3 TB of log data per day."* |
 | **Split point (other tables)** | Above 2 TB/day — *"We recommend splitting up buckets that receive more than 2 TB of daily ingest."* |
-| **Maximum ingest** | No hard per-bucket cap is documented — Dynatrace describes ingesting *"well over 15 TB per day into a single bucket"* when queries stay within narrow timeframes. A larger bucket costs queryable window per scan, and Dynatrace pages give different split points ([Partition data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data), [Logs bucket strategy (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/logs-bucket-strategy)) |
+| **Maximum ingest** | No hard per-bucket cap is documented — Dynatrace describes ingesting *"well over 15 TB per day into a single bucket"* when queries stay within narrow timeframes. A larger bucket costs queryable window per scan, and Dynatrace pages give different split points ([Partition data (DT docs)](https://docs.dynatrace.com/latest/operate/setup/partition-data), [Logs bucket strategy (DT docs)](https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-05-partition-data/logs-bucket-strategy)) |
 
-> <sub>**Sources:** [How to organize your data stored in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data) — *"The default limit per environment is 250 custom buckets."*, *"It has to be between 3-100 characters long and has to start with a letter."*; [Logs bucket strategy best practices (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/logs-bucket-strategy) — *"Design your bucket strategy so that each bucket receives between 1 TB and 3 TB of log data per day."*; [Partition data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data) — *"We recommend splitting up buckets that receive more than 2 TB of daily ingest."* The upgrade guide's logs-bucket and data-partitioning pages still state an 80-bucket default (read 10/25/2026).</sub>
+> <sub>**Sources:** [How to organize your data stored in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup) — *"The default limit per environment is 250 custom buckets."*, *"It has to be between 3-100 characters long and has to start with a letter."*; [Logs bucket strategy best practices (DT docs)](https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-05-partition-data/logs-bucket-strategy) — *"Design your bucket strategy so that each bucket receives between 1 TB and 3 TB of log data per day."*; [Partition data (DT docs)](https://docs.dynatrace.com/latest/operate/setup/partition-data) — *"We recommend splitting up buckets that receive more than 2 TB of daily ingest."* The upgrade guide's logs-bucket and data-partitioning pages still state an 80-bucket default (read 10/25/2026).</sub>
 
 ### Query Constraints
 
@@ -562,7 +562,7 @@ When migrating from Management Zones, leverage **Primary Grail Fields** for cons
 | **Records returned** | 1,000 by default; the caller can request more | Use aggregations for larger datasets |
 | **Response size** | Can be capped by the client or the API call | Large result sets may be truncated |
 
-> <sub>**Sources:** [DQL data source commands (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/data-source-commands) — *"The default value is 500GB unless specified otherwise. If set to -1, all data available in the query time range is analyzed."* **Tenant observation** (12/06/2026): a `fetch logs` query with no record limit set returned 1,000 records and the notification `API_RECORDS_LIMIT_ADDED` ("Your result has been limited to 1000."); with the record limit raised, 20,000 records (about 8 MB) came back untruncated. No docs page found states a fixed record or payload maximum.</sub>
+> <sub>**Sources:** [DQL data source commands (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/data-source-commands) — *"The default value is 500GB unless specified otherwise. If set to -1, all data available in the query time range is analyzed."* **Tenant observation** (12/06/2026): a `fetch logs` query with no record limit set returned 1,000 records and the notification `API_RECORDS_LIMIT_ADDED` ("Your result has been limited to 1000."); with the record limit raised, 20,000 records (about 8 MB) came back untruncated. No docs page found states a fixed record or payload maximum.</sub>
 
 ### Default Bucket Retentions
 
@@ -656,7 +656,7 @@ Security context is set on the data, at the source — MZ2POL-10 §5 has the ful
 
 Auto-tagging rules do **not** set it on Grail data: they *"have no effect on Smartscape on Grail"*. The entity-side *Grail Security Context* mapping can copy management-zone names onto entities, but data records *"do not inherit the management zones of that entity"* — and MZ-derived contexts stop matching for scoped settings (MZ2POL-12 §5).
 
-> <sub>**Sources:** [Differences between classic auto-tagging and primary Grail tags (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/tags-difference-classic) — *"Auto-tagging rules have no effect on Smartscape on Grail and are not used in any Latest Dynatrace app."*, [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-security-context) — *"Logs, spans, metrics, and events powered by Grail that are sent from an entity do not inherit the management zones of that entity."*, [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `storage:buckets:read`: *"Required additionally to a table permission."*</sub>
+> <sub>**Sources:** [Differences between classic auto-tagging and primary Grail tags (DT docs)](https://docs.dynatrace.com/latest/best-practices/foundations/tags-difference-classic) — *"Auto-tagging rules have no effect on Smartscape on Grail and are not used in any Latest Dynatrace app."*, [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context) — *"Logs, spans, metrics, and events powered by Grail that are sent from an entity do not inherit the management zones of that entity."*, [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `storage:buckets:read`: *"Required additionally to a table permission."*</sub>
 
 ### Security Context Naming Strategy
 
@@ -779,7 +779,7 @@ ALLOW storage:buckets:read WHERE storage:table-name IN ("logs", "metrics", "span
 ALLOW storage:logs:read, storage:metrics:read, storage:spans:read;
 ```
 
-> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `settings:scope`: *"The exact scope identifier a setting object has or will have."*; `storage:buckets:read` conditions `storage:table-name`, `storage:bucket-name`, `storage:query-consumption`; [Policy management API - POST bindings of a policy (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/policy-management-api/bindings/post-policy-binding) — *"An environment policy applies to a specific environment."*</sub>
+> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `settings:scope`: *"The exact scope identifier a setting object has or will have."*; `storage:buckets:read` conditions `storage:table-name`, `storage:bucket-name`, `storage:query-consumption`; [Policy management API - POST bindings of a policy (DT docs)](https://docs.dynatrace.com/latest/reference/account-management-api/policy-management/iam-v1-repo-level-type-level-id-bindings-policy-uuid-post) — *"An environment policy applies to a specific environment."*</sub>
 
 ---
 
@@ -891,12 +891,12 @@ For large-scale migrations with many Management Zones, see **MZ2POL-08: Template
 
 <a id="additional-resources"></a>
 ## Additional Resources
-- [Working with Policies](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies)
-- [IAM Policy Reference](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)
-- [Policy Boundaries Documentation](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries)
-- [Grant Access with Security Context](https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-security-context)
-- [Policy Templating](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policy-templating)
-- [Use Grail buckets to partition data](https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data) — bucket-level access control, and why a `DENY` scopes buckets but not records
+- [Working with Policies](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies)
+- [IAM Policy Reference](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)
+- [Policy Boundaries Documentation](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries)
+- [Grant Access with Security Context](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context)
+- [Policy Templating](https://docs.dynatrace.com/latest/administer/access-management/advanced/iam-policy-templating)
+- [Use Grail buckets to partition data](https://docs.dynatrace.com/latest/operate/setup/partition-data) — bucket-level access control, and why a `DENY` scopes buckets but not records
 
 ---
 

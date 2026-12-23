@@ -1,6 +1,6 @@
 # OPLOGS-06: Topology & Entity Context
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 6 of 8 | **Created:** December 2025 | **Last Updated:** 12/21/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 6 of 8 | **Created:** December 2025 | **Last Updated:** 12/22/2026
 
 ## Leveraging Entity Relationships in Log Analysis
 This notebook explores how Dynatrace enriches logs with entity context (hosts, processes, services, Kubernetes) for topology-aware analysis.
@@ -27,7 +27,7 @@ This notebook explores how Dynatrace enriches logs with entity context (hosts, p
 ## Prerequisites
 
 - ✅ Access to a Dynatrace environment with log data
-- ✅ Permissions to run the DQL cells: `storage:logs:read`, `storage:metrics:read` (`timeseries`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements))
+- ✅ Permissions to run the DQL cells: `storage:logs:read`, `storage:metrics:read` (`timeseries`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements))
 - ✅ Completed OPLOGS-01 through OPLOGS-05
 - ✅ Understanding of Dynatrace entity model (helpful)
 
@@ -416,9 +416,9 @@ Continue to **OPLOGS-07: Analytics & Dashboards** for aggregation and visualizat
 
 <a id="references"></a>
 ## 📚 References
-- [Smartscape on Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/smartscape-on-grail)
-- [Set up Dynatrace on Kubernetes (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s)
-- [Connect log data to traces (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-enrichment)
+- [Smartscape on Grail (DT docs)](https://docs.dynatrace.com/latest/operate/smartscape-on-grail)
+- [Set up Dynatrace on Kubernetes (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s)
+- [Connect log data to traces (DT docs)](https://docs.dynatrace.com/latest/observe/logs/lma-log-enrichment)
 
 ---
 

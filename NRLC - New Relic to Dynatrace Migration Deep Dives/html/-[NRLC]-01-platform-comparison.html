@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-01: New Relic vs. Dynatrace — Platform Comparison</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 1 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 1 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This deep dive establishes the conceptual foundation for migrating from New Relic to Dynatrace. Before any tooling, queries, or transformations, a clear understanding of how the two platforms differ in <strong>architecture, ingest model, query language, entity hierarchy, IAM, and pricing</strong> prevents the most common migration mistakes — those that come from assuming the platforms are functionally equivalent.</p>
@@ -159,17 +159,17 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li>
 <p><strong>OTel <code>service.name</code> customizes SDv1 service names</strong> — the OpenTelemetry <code>service.name</code> attribute can now customize the name of SDv1 services; Smartscape shows <code>service.name (detected name)</code>. This also changes the value of the existing <code>dt.service.name</code> attribute on spans and metrics.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-337">What's new in Dynatrace SaaS 1.337 (DT docs)</a> — <em>&quot;You can now use the OTel service.name attribute to customize the name of SDv1 services in Smartscape.&quot;</em>; <em>&quot;This affects the service name in all Smartscape use cases and the dt.service.name attribute on spans and metrics.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-337">What's new in Dynatrace SaaS 1.337 (DT docs)</a> — <em>&quot;You can now use the OTel service.name attribute to customize the name of SDv1 services in Smartscape.&quot;</em>; <em>&quot;This affects the service name in all Smartscape use cases and the dt.service.name attribute on spans and metrics.&quot;</em></sub></p>
 </blockquote>
 </li>
 <li>
 <p><strong>OneAgent primary fields on AWS Lambda logs and spans</strong> — OneAgent 1.337 adds primary fields set via <code>DT_TAGS</code> to logs and spans from its AWS Lambda deployments. For migrated Lambda workloads, that can reduce parse-processor work; verify against your own data.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-337">What's new in OneAgent 1.337 (DT docs)</a> — <em>&quot;Primary fields set via DT_TAGS are now added to logs and spans in AWS Lambda deployments of OneAgent.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/oneagent/sprint-337">What's new in OneAgent 1.337 (DT docs)</a> — <em>&quot;Primary fields set via DT_TAGS are now added to logs and spans in AWS Lambda deployments of OneAgent.&quot;</em></sub></p>
 </blockquote>
 </li>
 <li>
-<p><strong>Environment API v1: <code>attributes</code> removed from <code>GET /entity/...</code> responses</strong> + <strong><code>metadata</code> removed from <code>GET /events</code></strong> (<a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-337">Dynatrace API 1.337 (DT docs)</a> — <em>&quot;Changed Service schema (application/json; charset=utf-8) Removed properties: attributes&quot;</em>). Update any conversion-engine code (Dynatrace-NewRelic / nrql-engine / nrql-translator) that parses these properties — the engine repositories are listed in <strong>NRLC-09 §1</strong>.</p>
+<p><strong>Environment API v1: <code>attributes</code> removed from <code>GET /entity/...</code> responses</strong> + <strong><code>metadata</code> removed from <code>GET /events</code></strong> (<a href="https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-337">Dynatrace API 1.337 (DT docs)</a> — <em>&quot;Changed Service schema (application/json; charset=utf-8) Removed properties: attributes&quot;</em>). Update any conversion-engine code (Dynatrace-NewRelic / nrql-engine / nrql-translator) that parses these properties — the engine repositories are listed in <strong>NRLC-09 §1</strong>.</p>
 </li>
 </ol>
 <hr />
@@ -265,7 +265,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><a id="architecture"></a></p>
 <h2>1. Architectural Models</h2>
 <p><strong>New Relic</strong> is built around a unified telemetry data platform (NRDB) where every signal — metrics, events, logs, traces — is stored as discrete events in a columnar database. Agents (APM, Infrastructure, Browser, Mobile, OpenTelemetry collector) push data via HTTP. NerdGraph (GraphQL) is the unified API for both data queries and configuration.</p>
-<p><strong>Dynatrace</strong> is built around <strong>Smartscape topology + Dynatrace Intelligence + Grail data lakehouse</strong>. OneAgent does deep instrumentation including code-level discovery; ActiveGate handles routing. Dynatrace also ingests OpenTelemetry directly over OTLP, so OTel instrumentation carries over as is (<a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry">OpenTelemetry and Dynatrace (DT docs)</a>). Configuration lives in the Settings (v2) and Document (<code>/platform/document/v1</code>) APIs; data lives in Grail (queried via DQL). The platform infers entity relationships automatically (Smartscape) and applies causal AI to detect root cause.</p>
+<p><strong>Dynatrace</strong> is built around <strong>Smartscape topology + Dynatrace Intelligence + Grail data lakehouse</strong>. OneAgent does deep instrumentation including code-level discovery; ActiveGate handles routing. Dynatrace also ingests OpenTelemetry directly over OTLP, so OTel instrumentation carries over as is (<a href="https://docs.dynatrace.com/latest/ingest/opentelemetry">OpenTelemetry and Dynatrace (DT docs)</a>). Configuration lives in the Settings (v2) and Document (<code>/platform/document/v1</code>) APIs; data lives in Grail (queried via DQL). The platform infers entity relationships automatically (Smartscape) and applies causal AI to detect root cause.</p>
 <table>
 <thead>
 <tr>
@@ -338,7 +338,7 @@ For environments where SVG doesn't render
 </ul>
 <p><strong>Migration implication:</strong> New Relic's per-data-type retention maps poorly to Dynatrace's per-bucket retention. Plan retention per data class during migration design (see <strong>ORGNZ-02 — Understanding Grail Buckets</strong> and <strong>ORGNZ-99 — Best Practice Summary</strong> for the recommended bucket strategy template).</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.newrelic.com/docs/data-apis/manage-data/manage-data-retention/">Manage data retention (New Relic docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/data-retention-periods">data-retention-periods (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.newrelic.com/docs/data-apis/manage-data/manage-data-retention/">Manage data retention (New Relic docs)</a>, <a href="https://docs.dynatrace.com/latest/administer/data-privacy/data-retention-periods">data-retention-periods (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="queries"></a></p>
 <h2>3. Query Languages: NRQL vs. DQL</h2>
@@ -471,7 +471,7 @@ FACET host.hostname TIMESERIES 5 minutes
 </table>
 <p><strong>Migration implication:</strong> A NR multi-account setup typically becomes a single DT tenant + an attribute taxonomy applied via OpenPipeline enrichment + bucket-scoped IAM policies. See <strong>FAQ-01 — Host Group Naming Strategy</strong>, <strong>ORGNZ-02 / ORGNZ-99</strong> (Grail bucket strategy), and the <strong>IAM</strong> series (especially IAM-04 / IAM-05 / IAM-11 WORKSHOP) for the design patterns.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.newrelic.com/docs/accounts/accounts-billing/new-relic-one-user-management/user-management-concepts/">User management concepts (New Relic docs)</a> — <em>&quot;The only standard roles that can be replicated with a custom role are Standard user and Read only&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a> — <em>&quot;Custom field for security context.&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries">iam-policy-boundaries (DT docs)</a> — <em>&quot;Whenever a boundary is selected in combination with a security policy, it further restricts the existing policy&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.newrelic.com/docs/accounts/accounts-billing/new-relic-one-user-management/user-management-concepts/">User management concepts (New Relic docs)</a> — <em>&quot;The only standard roles that can be replicated with a custom role are Standard user and Read only&quot;</em>; <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a> — <em>&quot;Custom field for security context.&quot;</em>; <a href="https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries">iam-policy-boundaries (DT docs)</a> — <em>&quot;Whenever a boundary is selected in combination with a security policy, it further restricts the existing policy&quot;</em></sub></p>
 </blockquote>
 <p><a id="pricing"></a></p>
 <h2>6. Pricing Models</h2>
@@ -527,10 +527,10 @@ FACET host.hostname TIMESERIES 5 minutes
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/license/capabilities/app-infra-observability/full-stack-monitoring">Full-Stack Monitoring (DT docs)</a> — <em>&quot;Consumption is based on host memory&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/administer/license/app-infra-observability/full-stack-monitoring">Full-Stack Monitoring (DT docs)</a> — <em>&quot;Consumption is based on host memory&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption">Log Management &amp; Analytics consumption (DT docs)</a> — <em>&quot;Query: GiB scanned during DQL query execution&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/license/capabilities/real-user-synthetic-monitoring/browser-monitor-clickpath">Browser monitor (DT docs)</a> — <em>&quot;usage based on the number of synthetic actions executed&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/license/capabilities/real-user-synthetic-monitoring/http-monitor">HTTP monitor (DT docs)</a> — <em>&quot;HTTP Monitor consumption is measured in synthetic requests&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/administer/license/real-user-synthetic-monitoring/browser-monitor-clickpath">Browser monitor (DT docs)</a> — <em>&quot;usage based on the number of synthetic actions executed&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/administer/license/real-user-synthetic-monitoring/http-monitor">HTTP monitor (DT docs)</a> — <em>&quot;HTTP Monitor consumption is measured in synthetic requests&quot;</em></sub></li>
 <li><sub><a href="https://docs.newrelic.com/docs/accounts/accounts-billing/new-relic-one-pricing-billing/new-relic-one-pricing-billing/">Pricing and billing (New Relic docs)</a> — <em>&quot;Your bill is based on Core Compute Capacity Units (Core CCUs) consumed to successfully run actions such as queries, alerts, API calls, and page loads.&quot;</em></sub></li>
 </ul>
 </blockquote>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPIPE-02: Span Processing &amp; Enrichment</h1>
 <blockquote>
-<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
+<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Filtering, Enriching, and Routing Distributed Traces at Ingestion</h2>
 <p>Span data from distributed tracing can be high-volume and noisy. Health check probes, readiness endpoints, and internal synthetic calls generate spans that consume storage but rarely provide troubleshooting value. OpenPipeline's <strong>Spans scope</strong> lets you filter, enrich, and route trace data before it reaches Grail — reducing cost and improving signal-to-noise ratio.</p>
@@ -423,7 +423,7 @@ fetch spans, from:-1h
 <li><strong>SLO tracking</strong>: Extract business events from spans that represent key user transactions</li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/extraction/data-extraction">Data extraction stage (DT docs)</a> — <em>&quot;In the Data extraction stage, you can extract new records from incoming records that match a condition and re-ingest them as a different data type into another pipeline.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/extraction/davis-stage">Davis stage (DT docs)</a> — <em>&quot;In the Davis stage, you can extract Davis events from incoming records that match a condition and send them to root cause analysis.&quot;</em>; <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-351">What's new in SaaS 1.351 (DT docs)</a> — <em>&quot;The Davis stage is now called Alerts stage&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/data-extraction">Data extraction stage (DT docs)</a> — <em>&quot;In the Data extraction stage, you can extract new records from incoming records that match a condition and re-ingest them as a different data type into another pipeline.&quot;</em>; <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/davis-stage">Davis stage (DT docs)</a> — <em>&quot;In the Davis stage, you can extract Davis events from incoming records that match a condition and send them to root cause analysis.&quot;</em>; <a href="https://docs.dynatrace.com/latest/news/saas/sprint-351">What's new in SaaS 1.351 (DT docs)</a> — <em>&quot;The Davis stage is now called Alerts stage&quot;</em>.</sub></p>
 </blockquote>
 <h3>Generation vs. Metric Extraction</h3>
 <table>
@@ -545,7 +545,7 @@ fetch spans, from:-24h
 <h3>Seeing What Was Dropped: Self-Monitoring Metrics</h3>
 <p>Counting stored spans by <code>dt.openpipeline.pipelines</code> cannot, by construction, see records that a drop rule removed or that were never stored — which is exactly what a drop rule produces. OpenPipeline publishes <strong>self-monitoring metrics</strong> for that: <code>dt.sfm.openpipeline.pipelines_out.records</code> counts records leaving each pipeline, split by <code>pipeline_id</code> and <code>bucket_name</code>, and <code>dt.sfm.openpipeline.not_stored.records</code> counts records that were not stored, split by <code>configuration</code> (scope), <code>pipeline_id</code>, and <code>reason</code>.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/self-monitoring-metrics">OpenPipeline self-monitoring metrics (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/reference/self-monitoring-metrics">OpenPipeline self-monitoring metrics (DT docs)</a>.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Records leaving each span pipeline, by destination bucket (self-monitoring)
 timeseries records = sum(dt.sfm.openpipeline.pipelines_out.records), from:-24h,
@@ -581,13 +581,13 @@ timeseries records = sum(dt.sfm.openpipeline.not_stored.records), from:-24h,
 <p><a id="references"></a></p>
 <h2>References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/extraction">Extraction stages in OpenPipeline (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/extraction/data-extraction">Data extraction stage (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/extraction/davis-stage">Davis stage (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/self-monitoring-metrics">OpenPipeline self-monitoring metrics (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/organize-data">Organize your data stored in Grail (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/access-control">Owner-based access control in OpenPipeline (DT docs)</a> — <em>&quot;Owner-based control is available for pipelines and ingest sources, and not routing.&quot;</em></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/extraction">Extraction stages in OpenPipeline (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Processing in OpenPipeline (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/data-extraction">Data extraction stage (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/davis-stage">Davis stage (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/reference/self-monitoring-metrics">OpenPipeline self-monitoring metrics (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/setup">Organize your data stored in Grail (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/access-control">Owner-based access control in OpenPipeline (DT docs)</a> — <em>&quot;Owner-based control is available for pipelines and ingest sources, and not routing.&quot;</em></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

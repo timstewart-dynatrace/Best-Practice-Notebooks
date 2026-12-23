@@ -1,6 +1,6 @@
 # WEBRUM-03: Core Web Vitals
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 3 of 10 | **Created:** March 2026 | **Last Updated:** 12/21/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 3 of 10 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -160,7 +160,7 @@ INP measures the time from when a user interacts (click, tap, keypress) to when 
 
 > **Long Animation Frames (OneAgent 1.349, published 11/05/2026, staged rollout from 11/09/2026).** RUM JavaScript 1.349 captures Long Animation Frames (LoAF). Each one becomes its own event, flagged `characteristics.has_long_animation_frame`, and the frames are also aggregated on summaries. A long animation frame shows main-thread work that delays rendering, so it is the natural next step when INP is high but the slow handler is not obvious. The validation tenant's semantic dictionary lists the flag as `experimental` (read 11/22/2026). Check that your RUM JavaScript is on 1.349 and reports it before relying on it; until then, the bottleneck table above is the working path.
 >
-> <sub>**Sources:** [What's new in OneAgent 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349) — *"LoAFs are now sent as standalone events (characteristics.has_long_animation_frame) and aggregated on summaries."*; re-read 11/11/2026. **Dictionary:** `characteristics.has_long_animation_frame` (`experimental`), read 11/22/2026.</sub>
+> <sub>**Sources:** [What's new in OneAgent 1.349 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-349) — *"LoAFs are now sent as standalone events (characteristics.has_long_animation_frame) and aggregated on summaries."*; re-read 11/11/2026. **Dictionary:** `characteristics.has_long_animation_frame` (`experimental`), read 11/22/2026.</sub>
 
 ### How INP Appears in New RUM
 
@@ -171,7 +171,7 @@ INP lives on page summary events as two fields:
 
 `reported` therefore does **not** mean "slow": a 60 ms interaction is reported and is Good against Google's 200 ms threshold. Score INP on the numeric value, and count `inp.status` on page summaries only — the field also appears on view summaries and user actions, so counting it across all events counts each page several times.
 
-> <sub>**Sources:** [Navigation-related events — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events/navigation-related) — *"INP is not reported because the value is below the threshold of 40 milliseconds."*; [Monitor web performance with DQL (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/analyze-and-alert/rum-dql-web-performance) (takes the p75 of `web_vitals.interaction_to_next_paint` on page summaries).</sub>
+> <sub>**Sources:** [Navigation-related events — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events-navigation-related) — *"INP is not reported because the value is below the threshold of 40 milliseconds."*; [Monitor web performance with DQL (DT docs)](https://docs.dynatrace.com/latest/observe/digital-experience/analyze-and-alert/rum-dql-web-performance) (takes the p75 of `web_vitals.interaction_to_next_paint` on page summaries).</sub>
 
 ```dql
 // INP corrected 10/05/2026. `web_vitals.interaction_to_next_paint` is the numeric INP (a
@@ -383,9 +383,9 @@ In this notebook, we covered:
 ### References
 
 - [Google Core Web Vitals](https://web.dev/articles/vitals)
-- [Experience Vitals (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/experience-vitals)
+- [Experience Vitals (DT docs)](https://docs.dynatrace.com/latest/observe/digital-experience/experience-vitals)
 - [INP Documentation](https://web.dev/articles/inp)
-- [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events) — *"Used for internal optimization when storing the data and not intended for query usage."*
+- [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events) — *"Used for internal optimization when storing the data and not intended for query usage."*
 
 ---
 

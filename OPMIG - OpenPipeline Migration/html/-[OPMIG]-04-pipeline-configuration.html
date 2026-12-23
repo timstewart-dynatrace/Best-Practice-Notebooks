@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-04: OpenPipeline Migration Guide: Part 4</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/18/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Pipeline Configuration Fundamentals</h2>
 <hr />
@@ -250,7 +250,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <blockquote>
 <p><strong>Settings v2 is the right destination for the API move, but not the end of the journey for two of these four schemas.</strong> The sprint-1.337 guidance above is about <em>which API surface</em> to call — and on that axis it stands. On the separate upgrade axis, Dynatrace's list of Settings schemas removed in Latest Dynatrace marks log processing (<code>log-dpp-rules</code>) <em>Replaced by OpenPipeline</em> and log custom attributes <em>Removed</em>, and <em>&quot;None of the schemas on this page are visible in Latest Dynatrace.&quot;</em> The other two schemas are not on that list.</p>
 <p>So: if you are moving automation off the Configuration API <em>today</em>, Settings v2 is the correct target and this table is the mapping. If you are planning the Gen3 migration, do not stop here — retarget log processing onto OpenPipeline rather than rebuilding it as Settings v2 objects you will migrate again; the list names no replacement for log custom attributes. See <strong>OPMIG-05</strong> to <strong>OPMIG-07</strong> for the pipeline equivalents.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas">Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)</a> — <em>&quot;None of the schemas on this page are visible in Latest Dynatrace.&quot;</em>; Log Monitoring table rows <em>&quot;builtin:logmonitoring.log-events Log events Removed&quot;</em>, <em>&quot;builtin:logmonitoring.schemaless-log-metric Log metrics Replaced by OpenPipeline&quot;</em>, <em>&quot;builtin:logmonitoring.log-security-context-rules Log Security Context Replaced by OpenPipeline&quot;</em> and <em>&quot;builtin:logmonitoring.log-buckets-rules Log buckets Replaced by Grail bucket assignment&quot;</em> (re-read 12/08/2026).</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/removed-schemas">Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)</a> — <em>&quot;None of the schemas on this page are visible in Latest Dynatrace.&quot;</em>; Log Monitoring table rows <em>&quot;builtin:logmonitoring.log-events Log events Removed&quot;</em>, <em>&quot;builtin:logmonitoring.schemaless-log-metric Log metrics Replaced by OpenPipeline&quot;</em>, <em>&quot;builtin:logmonitoring.log-security-context-rules Log Security Context Replaced by OpenPipeline&quot;</em> and <em>&quot;builtin:logmonitoring.log-buckets-rules Log buckets Replaced by Grail bucket assignment&quot;</em> (re-read 12/08/2026).</sub></p>
 </blockquote>
 <p>If your migration tooling reaches into the Configuration API for any of these, switch to the Settings v2 endpoints in Environment API v2 (see <strong>AUTOM-02 § Sprint 1.337</strong> for general patterns and <strong>AUTOM-04 (Terraform)</strong> for managing settings with the provider's per-schema resources, such as <code>dynatrace_openpipeline_v2_logs_pipelines</code>).</p>
 <h3>Starting from Your Classic Rules: Translate a Classic Pipeline (Early Access)</h3>
@@ -268,8 +268,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-openpipeline-v1/classic-pipelines-translate-get">Translate a classic pipeline (DT docs)</a> — <em>&quot;You provide the configuration scope to translate, either logs or bizevents, and can optionally include sample data or skip disabled and built-in processing rules.&quot;</em>; <em>&quot;Note: the raw result may not fully pass validation against the Settings API.&quot;</em>; <code>withWarning</code> — <em>&quot;Indicates whether at least one processor couldn't be translated automatically and needs manual review.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-openpipeline-v1">OpenPipeline API (DT docs)</a> — <em>&quot;Operations marked as early adopter or preview may be changed in non-compatible ways, although we try to avoid this.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/reference/platform-openpipeline-v1/classic-pipeline-translate-get">Translate a classic pipeline (DT docs)</a> — <em>&quot;You provide the configuration scope to translate, either logs or bizevents, and can optionally include sample data or skip disabled and built-in processing rules.&quot;</em>; <em>&quot;Note: the raw result may not fully pass validation against the Settings API.&quot;</em>; <code>withWarning</code> — <em>&quot;Indicates whether at least one processor couldn't be translated automatically and needs manual review.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/reference/platform-openpipeline-v1">OpenPipeline API (DT docs)</a> — <em>&quot;Operations marked as early adopter or preview may be changed in non-compatible ways, although we try to avoid this.&quot;</em></sub></li>
 </ul>
 </blockquote>
 <hr />
@@ -363,7 +363,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </ul>
 <blockquote>
 <p><strong>SaaS 1.352 (staged rollout from 12/01/2026): data flow view.</strong> <em>&quot;A new Sankey diagram on each configuration scope page (for example, Logs, Traces, and Events) traces records from the ingest source through routing and the pipeline to the destination&quot;</em>, and you can <em>&quot;Hover over any node or edge to see the exact record count&quot;</em>. Verify the release has reached your tenant; until then, the tabs above remain the working path.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/get-started/tutorial-configure-processing">tutorial-configure-processing (DT docs)</a> — <em>&quot;Go to Settings &gt; Process and contextualize &gt; OpenPipeline and select a configuration scope.&quot;</em>; <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-352">What's new in Dynatrace SaaS 1.352 (DT docs)</a> — <em>&quot;A new Sankey diagram on each configuration scope page&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/get-started/configure-pipeline">tutorial-configure-processing (DT docs)</a> — <em>&quot;Go to Settings &gt; Process and contextualize &gt; OpenPipeline and select a configuration scope.&quot;</em>; <a href="https://docs.dynatrace.com/latest/news/saas/sprint-352">What's new in Dynatrace SaaS 1.352 (DT docs)</a> — <em>&quot;A new Sankey diagram on each configuration scope page&quot;</em></sub></p>
 </blockquote>
 <hr />
 <p><a id="step-by-step-creating-your-first-pipeline"></a></p>
@@ -559,7 +559,7 @@ Alerts stage → <strong>Alerts</strong> processor (named Davis stage → Davis 
 <li><strong>Matching:</strong> <code>level == &quot;ERROR&quot;</code></li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-351">What's new in SaaS 1.351 (DT docs)</a> — <em>&quot;The Davis stage is now called Alerts stage&quot;</em>; <em>&quot;The Davis events processor is now called Alerts processor&quot;</em>; <em>&quot;The change affects names in the UI only.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-351">What's new in SaaS 1.351 (DT docs)</a> — <em>&quot;The Davis stage is now called Alerts stage&quot;</em>; <em>&quot;The Davis events processor is now called Alerts processor&quot;</em>; <em>&quot;The change affects names in the UI only.&quot;</em></sub></p>
 </blockquote>
 <p><strong>Storage:</strong> <code>default_logs</code> (35 days)</p>
 <hr />
@@ -683,13 +683,13 @@ Matching condition: k8s.namespace.name == &quot;kube-system&quot; AND loglevel =
 </table>
 <p>The stage order is fixed; only the processor order <em>within</em> a stage is yours (see OPMIG-02 § Understanding Processing Order).</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a> — stage and processor table. <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-351">What's new in SaaS 1.351 (DT docs)</a> — <em>&quot;The Davis stage is now called Alerts stage&quot;</em>; <em>&quot;The Davis events processor is now called Alerts processor&quot;</em>; <em>&quot;The change affects names in the UI only&quot;</em>. <a href="https://docs.dynatrace.com/latest/news/saas/sprint-345">What's new in SaaS 1.345 (DT docs)</a> — <em>&quot;Accordion-based vertical pipeline UX with clear stage configuration status.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Processing in OpenPipeline (DT docs)</a> — stage and processor table. <a href="https://docs.dynatrace.com/latest/news/saas/sprint-351">What's new in SaaS 1.351 (DT docs)</a> — <em>&quot;The Davis stage is now called Alerts stage&quot;</em>; <em>&quot;The Davis events processor is now called Alerts processor&quot;</em>; <em>&quot;The change affects names in the UI only&quot;</em>. <a href="https://docs.dynatrace.com/latest/news/saas/sprint-345">What's new in SaaS 1.345 (DT docs)</a> — <em>&quot;Accordion-based vertical pipeline UX with clear stage configuration status.&quot;</em></sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Two additions in SaaS 1.345 (August 2026 — staged tenant rollout).</strong> The <strong>Inline lookup</strong> processor maps an attribute to a new value from a lookup table defined inside the processor, with no external system — useful for error-code descriptions, app-ID-to-cost-centre mapping, and deriving <code>dt.security_context</code>. Separately, any field named with the <strong><code>dt.temp.</code></strong> prefix (for example <code>dt.temp.total</code>) is available throughout processing but is <strong>not persisted to Grail</strong>, so intermediate values feeding metric/event/bizevent extraction no longer have to be stored on the record. Inline lookup is listed for logs, generic and SDLC events, security events, business events, spans, metrics, user events and user sessions, not for Davis events or Davis problems. Temporary fields are available to later processors in the same pipeline. Verify each has reached your tenant before designing against it.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a> — Inline lookup: <em>&quot;Maps a source field value to a new or updated value using an inline key-value table and writes the result to a target field. Logs, Events—Generic, Events—SDLC events, Security events (new) 1 , Business events, Spans 1 , Metrics, User events, User sessions&quot;</em>; <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/temporary-fields">Temporary fields in OpenPipeline (DT docs)</a> — <em>&quot;Prefix a field name with <code>dt.temp.</code> to create a temporary field.&quot;</em>; <em>&quot;Temporary fields are available to the subsequent processors within the same pipeline, starting from the processor that defines them.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Processing in OpenPipeline (DT docs)</a> — Inline lookup: <em>&quot;Maps a source field value to a new or updated value using an inline key-value table and writes the result to a target field. Logs, Events—Generic, Events—SDLC events, Security events (new) 1 , Business events, Spans 1 , Metrics, User events, User sessions&quot;</em>; <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/temporary-fields">Temporary fields in OpenPipeline (DT docs)</a> — <em>&quot;Prefix a field name with <code>dt.temp.</code> to create a temporary field.&quot;</em>; <em>&quot;Temporary fields are available to the subsequent processors within the same pipeline, starting from the processor that defines them.&quot;</em></sub></p>
 </blockquote>
 <h3>Processor Configuration Panel</h3>
 <p>When adding a processor, you configure:</p>
@@ -804,7 +804,7 @@ Matching condition: k8s.namespace.name == &quot;kube-system&quot; AND loglevel =
 <h3>Technology Bundle Processor</h3>
 <p>For common formats, add a <strong>Technology bundle</strong> processor instead of writing the pattern yourself. It <em>&quot;matches records for the selected technology and processes them according to predefined context-sensitive processing statements.&quot;</em> The fields each bundle adds are defined by the bundle — run its preview on a sample record before you depend on them downstream.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a> — processor table, <em>Technology bundle</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Processing in OpenPipeline (DT docs)</a> — processor table, <em>Technology bundle</em>.</sub></p>
 </blockquote>
 <hr />
 <p><a id="setting-up-dynamic-routing"></a></p>
@@ -1077,7 +1077,7 @@ fetch logs, from: now() - 1h
 <li>
 <p><strong>Mask Credit Cards</strong> (DQL)</p>
 <ul>
-<li>Matching: <code>true</code> — run the mask on every record. A <code>matchesPhrase(content, &quot;card&quot;)</code> matcher skips <code>cardNumber=…</code> and <code>creditcard: …</code> lines, because <em>&quot;If the query ends with a word character, the succeeding character must be a non-word character.&quot;</em> (<a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/dql-matcher-in-openpipeline">DQL matcher in OpenPipeline (DT docs)</a>)</li>
+<li>Matching: <code>true</code> — run the mask on every record. A <code>matchesPhrase(content, &quot;card&quot;)</code> matcher skips <code>cardNumber=…</code> and <code>creditcard: …</code> lines, because <em>&quot;If the query ends with a word character, the succeeding character must be a non-word character.&quot;</em> (<a href="https://docs.dynatrace.com/latest/ingest/openpipeline/reference/dql-matcher-in-openpipeline">DQL matcher in OpenPipeline (DT docs)</a>)</li>
 <li>Definition: <code>fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;****-****-****-****&quot;)</code> — <code>replacePattern</code> takes a DPL pattern, not a regular expression. The <code>!&lt;&lt;</code> / <code>!&gt;&gt;</code> bounds stop <code>CREDITCARD</code> matching digit runs inside UUIDs, which it otherwise rewrites (OPMIG-08)</li>
 </ul>
 </li>
@@ -1144,10 +1144,10 @@ fetch logs, from: now() - 1h
 <hr />
 <h2>References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/platform/openpipeline/get-started/tutorial-configure-processing">Configure Processing Pipeline</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/processing-examples">Processing Examples</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/openpipeline-dql-functions">DQL Functions in OpenPipeline</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language">Dynatrace Pattern Language</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/get-started/configure-pipeline">Configure Processing Pipeline</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/use-cases/processing-examples">Processing Examples</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/reference/openpipeline-dql-functions">DQL Functions in OpenPipeline</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language">Dynatrace Pattern Language</a></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

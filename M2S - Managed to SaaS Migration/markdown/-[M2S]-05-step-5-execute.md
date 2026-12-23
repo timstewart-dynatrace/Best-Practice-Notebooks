@@ -1,6 +1,6 @@
 # M2S-05: Step 5 — Execute: Migrate Configuration and Agents
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 5 of 9 | **Phase:** Upgrade | **Step:** Execute | **Created:** March 2026 | **Last Updated:** 12/16/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 5 of 9 | **Phase:** Upgrade | **Step:** Execute | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 With your SaaS environment prepared, it is time to execute the migration. This step covers deploying configurations via the SaaS Upgrade Assistant in dependency-ordered waves, redirecting OneAgents from Managed to SaaS, and validating data flow after each wave. By the end of this step, all hosts and services will be reporting to your SaaS tenant.
 
@@ -102,7 +102,7 @@ The SaaS Upgrade Assistant supports **Smart Selective Import**, which allows you
 
 > **Important:** When you edit a configuration in the SaaS Upgrade Assistant, preview the change before you deploy it. The preview shows your edit. The documentation does not describe a comparison against what already exists in your SaaS tenant.
 
-> <sub>**Sources:** [SaaS Upgrade Assistant (DT docs)](https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant) — *"Troubleshoot failed and skipped configurations with ease thanks to error messages"*, *"leverage preview changes to make sure the update is correct"*.</sub>
+> <sub>**Sources:** [SaaS Upgrade Assistant (DT docs)](https://docs.dynatrace.com/managed/best-practices/saas-upgrade-assistant/overview) — *"Troubleshoot failed and skipped configurations with ease thanks to error messages"*, *"leverage preview changes to make sure the update is correct"*.</sub>
 
 <a id="configuration-wave-deployment"></a>
 
@@ -259,7 +259,7 @@ None of these is dual reporting. **A host cannot report to Managed and SaaS at t
 
 > **"Keeps the host install" is not "keeps the entity ID."** Reconfiguring preserves the agent — its installation, host ID source and host tags — so the SaaS tenant recognizes the machine consistently from the first heartbeat. It does **not** carry the classic `HOST-…` entity ID across. Entity IDs are environment-scoped, and the SaaS tenant mints new ones for every entity it discovers. Anything referencing an entity ID — dashboard tiles, SLO definitions, alerting filters, workflow actions — needs remapping; the SaaS Upgrade Assistant handles this for the configuration types it supports and reports `Entity reference not found` for the rest (see [Deploy Results](#saas-upgrade-assistant-deploy-results)). When you reconcile old and new IDs in DQL, note that `id == id_classic` on a Smartscape node is always false — compare `toString(id) == id_classic` instead (FAQ-25 § 4).
 
-> <sub>**Sources:** [Migrate OneAgent (DT Managed docs)](https://docs.dynatrace.com/managed/upgrade/up-execute-upgrade/up-migrate-oa) — *"There are several different ways to do this. Choose the method that works best for your situation."*; *"You can use remote configuration management to modify the communication settings of OneAgents from the same environment in bulk mode"*; *"you trigger it and control it centrally from Deployment Status in the Dynatrace web UI."*</sub>
+> <sub>**Sources:** [Migrate OneAgent (DT Managed docs)](https://docs.dynatrace.com/managed/best-practices/up-execute-upgrade/up-migrate-oa) — *"There are several different ways to do this. Choose the method that works best for your situation."*; *"You can use remote configuration management to modify the communication settings of OneAgents from the same environment in bulk mode"*; *"you trigger it and control it centrally from Deployment Status in the Dynatrace web UI."*</sub>
 
 ### Reconfigure Method (oneagentctl)
 
@@ -286,7 +286,7 @@ sudo /opt/dynatrace/oneagent/agent/tools/oneagentctl \
 
 **Do not omit `--set-tenant`.** A Managed environment and the SaaS tenant have different environment IDs, so pointing the server URL and token at SaaS while the agent keeps its Managed environment ID leaves it unable to connect. Dynatrace's guidance for `--set-tenant` is *"Always use in combination with --set-tenant-token"*. Get the tenant token from the SaaS tenant's Deployment API: `GET /api/v1/deployment/installer/agent/connectioninfo`, authenticated with an access token that has the *PaaS integration - Installer download* scope, returns it in the `tenantToken` field (and the server address in `formattedCommunicationEndpoints`). Leave out `--set-network-zone` if you do not use zones.
 
-> <sub>**Sources:** [OneAgent configuration via command-line interface (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-configuration-via-command-line-interface) — *"Always use in combination with --set-tenant-token"*; example `oneagentctl --set-server=… --set-tenant=… --set-tenant-token=…`; [Tenant token (DT docs)](https://docs.dynatrace.com/classic/administer/access-tokens/rotate-tenant-token) — *"To obtain a tenant token for your environment, execute the GET connectivity information for OneAgent request of the Deployment API. You will find the tenant token in the tenantToken field of the response body."*; [Migrate OneAgent (DT Managed docs)](https://docs.dynatrace.com/managed/best-practices/up-execute-upgrade/up-migrate-oa) — *"Create an access token – scope PaaS integration - Installer download."*; *"You can use formattedCommunicationEndpoints value from the API's response."*</sub>
+> <sub>**Sources:** [OneAgent configuration via command-line interface (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-configuration-via-command-line-interface) — *"Always use in combination with --set-tenant-token"*; example `oneagentctl --set-server=… --set-tenant=… --set-tenant-token=…`; [Tenant token (DT docs)](https://docs.dynatrace.com/classic/administer/access-tokens/rotate-tenant-token) — *"To obtain a tenant token for your environment, execute the GET connectivity information for OneAgent request of the Deployment API. You will find the tenant token in the tenantToken field of the response body."*; [Migrate OneAgent (DT Managed docs)](https://docs.dynatrace.com/managed/best-practices/up-execute-upgrade/up-migrate-oa) — *"Create an access token – scope PaaS integration - Installer download."*; *"You can use formattedCommunicationEndpoints value from the API's response."*</sub>
 
 ### If Using ActiveGate Routing
 
@@ -320,7 +320,7 @@ Plan application restarts as part of your migration wave — coordinate with app
 
 ### Zero-Gap Requirements: Phased Waves, Not Dual Agents
 
-The instinct on a migration this size is to run both agents side by side until the SaaS tenant is proven. **That configuration does not exist.** Dynatrace states the constraint plainly — *"A single OneAgent per host is required to collect all relevant monitoring data—even if your hosts are deployed within Docker containers, microservices architectures, or cloud-based infrastructure."* ([Dynatrace OneAgent (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent)) A single OneAgent cannot be pointed at two environments either; multi-tenant reporting is not supported. Installing a second agent to work around this is not a heavier-but-viable option, it is an unsupported state.
+The instinct on a migration this size is to run both agents side by side until the SaaS tenant is proven. **That configuration does not exist.** Dynatrace states the constraint plainly — *"A single OneAgent per host is required to collect all relevant monitoring data—even if your hosts are deployed within Docker containers, microservices architectures, or cloud-based infrastructure."* ([Dynatrace OneAgent (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent)) A single OneAgent cannot be pointed at two environments either; multi-tenant reporting is not supported. Installing a second agent to work around this is not a heavier-but-viable option, it is an unsupported state.
 
 The overlap you build is therefore **across the estate, not on a single host**:
 
@@ -335,9 +335,9 @@ The overlap you build is therefore **across the estate, not on a single host**:
 
 > **The residual gap is real — plan for it rather than engineering around it.** A reconfigured host is dark for its restart window, and its services stay incomplete until the application processes restart (above). That is the cost of the supported path. Scheduling waves inside existing maintenance windows is what holds a cutover inside a < 15-minute gap target; a second agent is not.
 
-> **Tip — OneAgent Attribute Enrichment (1.333+):** During agent redirect, consider adding primary tags and fields in the same call using `--set-host-tag` (for example `--set-host-tag="dt.cost.costcenter=12345"`). This enriches all telemetry at the source with `primary_tags.environment`, `dt.security_context`, `dt.cost.costcenter`, etc. — eliminating the need for some server-side auto-tagging rules. See [docs](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment).
+> **Tip — OneAgent Attribute Enrichment (1.333+):** During agent redirect, consider adding primary tags and fields in the same call using `--set-host-tag` (for example `--set-host-tag="dt.cost.costcenter=12345"`). This enriches all telemetry at the source with `primary_tags.environment`, `dt.security_context`, `dt.cost.costcenter`, etc. — eliminating the need for some server-side auto-tagging rules. See [docs](https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-attribute-enrichment).
 
-> <sub>**Sources:** [Cross-environment tracing (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability-classic/distributed-traces-classic/analysis/connect-environments) — *"Cross-environment tracing is limited to traces of requests that can transfer information about response headers and trace context from the receiving environment, such as HTTP or synchronous requests."* and *"IBM z/OS (CICS, IMS, and Java) and AWS Lambda don't support cross-environment tracing."*; [Distributed Tracing (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/distributed-tracing) — *"Does the new distributed tracing experience support cross-environment tracing? Not yet."*</sub>
+> <sub>**Sources:** [Cross-environment tracing (DT docs)](https://docs.dynatrace.com/classic/observe/distributed-traces-classic/analysis/connect-environments) — *"Cross-environment tracing is limited to traces of requests that can transfer information about response headers and trace context from the receiving environment, such as HTTP or synchronous requests."* and *"IBM z/OS (CICS, IMS, and Java) and AWS Lambda don't support cross-environment tracing."*; [Distributed Tracing (DT docs)](https://docs.dynatrace.com/latest/observe/distributed-tracing) — *"Does the new distributed tracing experience support cross-environment tracing? Not yet."*</sub>
 
 <a id="redirecting-containerized-and-serverless-workloads"></a>
 
@@ -352,7 +352,7 @@ The `oneagentctl` reconfigure method above applies to **host-based OneAgents** (
 | **Cloud Run — Java / Node.js / Python** (OneAgent) | OneAgent connection parameters (`DT_TENANT`, `DT_TENANTTOKEN`, `DT_CONNECTION_POINT`) are stored in **Secret Manager**: update the secrets for the new tenant and deploy a new revision | The new revision *is* both the redirect and the re-injection |
 | **Cloud Run — other runtimes / OTLP apps** | Repoint the OTLP exporter endpoint and API token, then deploy a new revision | New revision |
 
-> <sub>**Sources:** [Migrate Dynatrace Operator to a new environment (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/migration/migrate-dto-to-tenant) — *"starting with Dynatrace Operator version 1.3.0, editing spec.apiUrl is not allowed"*.</sub>
+> <sub>**Sources:** [Migrate Dynatrace Operator to a new environment (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-guides/migration/migrate-dto-to-tenant) — *"starting with Dynatrace Operator version 1.3.0, editing spec.apiUrl is not allowed"*.</sub>
 
 > **Key difference from VMs:** On containerized and serverless surfaces the redirect and the deep-code re-injection are the **same action** — the rolled pods or the new revision. There is no separate "now also restart your applications" step the way there is on a VM, because the workload is recreated from scratch on every deploy.
 
@@ -532,7 +532,7 @@ deploy-results/
 
 > **Best Practice:** Store deploy result CSVs in your migration project repository alongside your migration runbook. This creates an auditable record of every configuration change.
 
-> <sub>**Sources:** [SaaS Upgrade Assistant (Dynatrace Hub)](https://www.dynatrace.com/hub/detail/saas-upgrade-assistant/) — *"Troubleshoot failed and skipped configurations with ease thanks to error messages"*, *"download the deploy result with configurations' statuses"*, *"Added a warning if the permission upgrade-assistant:environments:write is not present."*; [Update configuration in SaaS Upgrade Assistant (DT docs, Managed)](https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant/sua-update-config) — *"Use edit mode to solve known issues"*, *"Failed to store configuration (Unacceptable space in the configuration name)"*, *"Log matching rules must be converted from LQL to DQL"*.</sub>
+> <sub>**Sources:** [SaaS Upgrade Assistant (Dynatrace Hub)](https://www.dynatrace.com/hub/detail/saas-upgrade-assistant/) — *"Troubleshoot failed and skipped configurations with ease thanks to error messages"*, *"download the deploy result with configurations' statuses"*, *"Added a warning if the permission upgrade-assistant:environments:write is not present."*; [Update configuration in SaaS Upgrade Assistant (DT docs, Managed)](https://docs.dynatrace.com/managed/best-practices/saas-upgrade-assistant/sua-update-config) — *"Use edit mode to solve known issues"*, *"Failed to store configuration (Unacceptable space in the configuration name)"*, *"Log matching rules must be converted from LQL to DQL"*.</sub>
 
 <a id="step-completion-checklist"></a>
 
@@ -562,12 +562,12 @@ Before proceeding to Step 6, confirm that you have completed each item:
 
 ### Additional Resources
 
-- [SaaS Upgrade Assistant Documentation](https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant)
-- [OneAgent Configuration via Command Line](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-configuration-via-command-line-interface)
-- [Migrate Dynatrace Operator to a New Environment](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/migration/migrate-dto-to-tenant)
-- [Monitor Google Cloud Run (Managed)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform-classic/gcp-integrations/cloudrun)
-- [Network Zones Configuration](https://docs.dynatrace.com/docs/manage/network-zones-classic)
-- [Extensions 2.0 Framework](https://docs.dynatrace.com/docs/ingest-from/extensions)
+- [SaaS Upgrade Assistant Documentation](https://docs.dynatrace.com/managed/best-practices/saas-upgrade-assistant/overview)
+- [OneAgent Configuration via Command Line](https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-configuration-via-command-line-interface)
+- [Migrate Dynatrace Operator to a New Environment](https://docs.dynatrace.com/latest/ingest/k8s-guides/migration/migrate-dto-to-tenant)
+- [Monitor Google Cloud Run (Managed)](https://docs.dynatrace.com/classic/ingest/google-cloud-platform-classic/cloudrun)
+- [Network Zones Configuration](https://docs.dynatrace.com/classic/administer/network-zones-classic/network-zones-basic-info)
+- [Extensions 2.0 Framework](https://docs.dynatrace.com/latest/ingest/extensions)
 
 ---
 

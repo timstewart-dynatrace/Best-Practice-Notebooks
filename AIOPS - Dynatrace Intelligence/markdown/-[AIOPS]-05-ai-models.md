@@ -1,6 +1,6 @@
 # AIOPS-05: AI Models — Causal, Predictive, and Generative
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 5 of 8 | **Created:** May 2026 | **Last Updated:** 12/19/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 5 of 8 | **Created:** May 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -57,7 +57,7 @@ Three different model families. Three different architectural approaches. Treat 
 
 > **Rolling out (SaaS 1.353): per-event overrides for the Causal model.** *"You can now set `dt.davis.is_rootcause_relevant`, `dt.davis.is_merging_allowed`, `dt.davis.analysis_time_budget`, and `dt.davis.analysis_trigger_delay` in OpenPipeline processing of Davis events. Davis problem detection uses the modified values, for example to exclude an event from root-cause analysis or from merging into existing problems."* Staged tenant rollout from 12/14/2026 — verify it has reached your tenant before relying on it.
 
-> <sub>**Sources:** [AI models (DT docs)](https://docs.dynatrace.com/docs/shortlink/dynatrace-intelligence-ai-models) — *"Dynatrace Intelligence uses specialized AI models to analyze your environment and provide actionable insights."* It lists causal correlation, predictive AI and seasonal baseline under anomaly detection models, and DQL generation under generative AI models. [Auto-adaptive thresholds (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/auto-adaptive-threshold) — *"Another important parameter for dynamic thresholds is the sliding window that is used to compare current measurements against the calculated threshold."* [What's new in Dynatrace SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352) — *"Define correlation rules to control how alert events group into problems"* [What's new in Dynatrace SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353) — *"Davis problem detection uses the modified values, for example to exclude an event from root-cause analysis or from merging into existing problems."*; the page shows *"Rollout start: December 14, 2026"*</sub>
+> <sub>**Sources:** [AI models (DT docs)](https://docs.dynatrace.com/docs/shortlink/dynatrace-intelligence-ai-models) — *"Dynatrace Intelligence uses specialized AI models to analyze your environment and provide actionable insights."* It lists causal correlation, predictive AI and seasonal baseline under anomaly detection models, and DQL generation under generative AI models. [Auto-adaptive thresholds (DT docs)](https://docs.dynatrace.com/latest/intelligence/auto-adaptive-threshold) — *"Another important parameter for dynamic thresholds is the sliding window that is used to compare current measurements against the calculated threshold."* [What's new in Dynatrace SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352) — *"Define correlation rules to control how alert events group into problems"* [What's new in Dynatrace SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353) — *"Davis problem detection uses the modified values, for example to exclude an event from root-cause analysis or from merging into existing problems."*; the page shows *"Rollout start: December 14, 2026"*</sub>
 
 <a id="causal"></a>
 ## 2. Causal AI Root Cause Analysis
@@ -72,7 +72,7 @@ Causal AI does not run a statistical model over symptom signals to guess at co-o
 
 **Operator's job:** make Smartscape complete. Tag entities, instrument every service, declare custom dependencies where auto-discovery doesn't reach.
 
-> <sub>**Sources:** [Upgrade from Classic problem notification to simple workflows (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — *"root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity, and affected_entity_ids in favor of smartscape.affected_entities"*, [Root cause analysis (DT docs)](https://docs.dynatrace.com/latest/intelligence/root-cause-analysis-concepts) — *"Dynatrace Intelligence root cause analysis uses all related monitoring data to identify interdependencies between the problem and other components"*</sub>
+> <sub>**Sources:** [Upgrade from Classic problem notification to simple workflows (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — *"root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity, and affected_entity_ids in favor of smartscape.affected_entities"*, [Root cause analysis (DT docs)](https://docs.dynatrace.com/latest/intelligence/root-cause-analysis-concepts) — *"Dynatrace Intelligence root cause analysis uses all related monitoring data to identify interdependencies between the problem and other components"*</sub>
 
 <a id="predictive"></a>
 ## 3. Predictive AI — Baselines and Forecasts
@@ -81,7 +81,7 @@ Predictive AI is a **family of statistical models** wrapped as Davis analyzers. 
 
 > **Custom alerts built on these models move to Settings (SaaS 1.344).** *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings. Because Anomaly Detection is deprecated, we highly recommend that you use Settings to access your existing configurations and create new ones."* SaaS 1.344 rolls out to tenants in stages — check your tenant's version before following either path. On earlier versions the **Anomaly Detection** app is where custom alerts are created.
 
-> <sub>**Sources:** [Anomaly Detection (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app) — *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings."*</sub>
+> <sub>**Sources:** [Anomaly Detection (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app) — *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings."*</sub>
 
 | Model | Purpose | MCP tool |
 |-------|---------|----------|
@@ -100,7 +100,7 @@ All five accept a `timeseries` query as input. Their output is a structured anal
 
 Tuning these is the difference between alert fatigue and silent failure. The reference window (how far back is "learned") is not a knob: the model pages give a fixed span, the last seven days for auto-adaptive thresholds and the last 14 days for seasonal baseline.
 
-> <sub>**Sources:** [Auto-adaptive thresholds (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/auto-adaptive-threshold) — *"The reference values for threshold calculation are the metric data values over the last seven days."*, *"You can set the sliding window to a maximum of 60 minutes."*, [Seasonal baseline (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/reference/ai-models/seasonal-baseline) — *"The seasonal baseline model uses the metric values for each minute during the last 14 days as the reference for the baseline calculation."*</sub>
+> <sub>**Sources:** [Auto-adaptive thresholds (DT docs)](https://docs.dynatrace.com/latest/intelligence/auto-adaptive-threshold) — *"The reference values for threshold calculation are the metric data values over the last seven days."*, *"You can set the sliding window to a maximum of 60 minutes."*, [Seasonal baseline (DT docs)](https://docs.dynatrace.com/latest/intelligence/ai-models/seasonal-baseline) — *"The seasonal baseline model uses the metric values for each minute during the last 14 days as the reference for the baseline calculation."*</sub>
 
 <a id="seasonal"></a>
 ## 4. Seasonal Baseline
@@ -142,11 +142,11 @@ Generative AI in Dynatrace is managed by Dynatrace — you do not see or swap th
 **What you can shape:** the responses. Personalization (SaaS 1.344) takes your profile and custom instructions — *"the more specific your profile and custom instructions, the more relevant Assist's answers"* — and the Knowledge Base app (SaaS 1.352, rollout from 12/01/2026; verify it has reached your tenant) *"lets you create and manage skills for Dynatrace Assist"*; *"Assist uses your skills as context when it answers questions and investigates issues."*
 
 > <sub>**Sources:**</sub>
-> - <sub>[Agentic and generative AI data privacy and security (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/agentic-and-generative-ai-data-privacy)</sub>
-> - <sub>[What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346)</sub>
-> - <sub>[What's new in Dynatrace SaaS 1.344 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-344)</sub>
+> - <sub>[Agentic and generative AI data privacy and security (DT docs)](https://docs.dynatrace.com/latest/intelligence/agentic-and-generative-ai-data-privacy)</sub>
+> - <sub>[What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-346)</sub>
+> - <sub>[What's new in Dynatrace SaaS 1.344 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-344)</sub>
 > - <sub>[What's new in Dynatrace SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352)</sub>
-> - <sub>[Get started with agentic and generative AI (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/agentic-and-generative-ai-getting-started) — *"both Dynatrace Assist and embedded conversation starters run in agentic AI mode"*</sub>
+> - <sub>[Get started with agentic and generative AI (DT docs)](https://docs.dynatrace.com/latest/intelligence/agentic-and-generative-ai-getting-started) — *"both Dynatrace Assist and embedded conversation starters run in agentic AI mode"*</sub>
 
 <a id="byo"></a>
 ## 6. Bring Your Own Model — What's Possible

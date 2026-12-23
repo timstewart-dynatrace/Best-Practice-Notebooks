@@ -1,6 +1,6 @@
 # MZ2POL-00: SDK Management Zone Analysis Tool
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 1 of 17 | **Created:** December 2025 | **Last Updated:** 12/08/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 1 of 17 | **Created:** December 2025 | **Last Updated:** 12/22/2026
 
 > **Purpose:** Export every management-zone rule, measure how each zone is used, and check whether the **data** — not just the entities — carries the context the replacements need. The output feeds MZ2POL-03 (classification), MZ2POL-11 (rule translation) and the MZ2POL-14 workshop.
 
@@ -54,7 +54,7 @@ This function reads `builtin:management-zones` through the Settings API and retu
 
 Condition values can be text, an enum, an integer, an entity ID or a tag; the export takes whichever is set. The `propagation` column lists every propagation flag that is switched on — MZ2POL-10 §7 explains what replaces each one.
 
-> <sub>**Sources:** [Management zones settings schema (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-management-zones) — rule `type` enum `ME`, `DIMENSION`, `SELECTOR`; the `ManagementZoneAttributeRule`, `DimensionRule`, `AttributeCondition` and `DimensionCondition` objects.</sub>
+> <sub>**Sources:** [Management zones settings schema (DT docs)](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-management-zones) — rule `type` enum `ME`, `DIMENSION`, `SELECTOR`; the `ManagementZoneAttributeRule`, `DimensionRule`, `AttributeCondition` and `DimensionCondition` objects.</sub>
 
 ```python
 import { settingsObjectsClient } from "@dynatrace-sdk/client-classic-environment-v2";
@@ -357,7 +357,7 @@ fetch dt.entity.host, from:-7d
 
 On the validation tenant (10/13/2026): logs and spans held a string and events an array (Check A); about 44% of logs and 67% of events had no security context (Check B); all 23 hosts had an entity security context matching a zone name (Check C). Re-run 12/08/2026: the same types; 22.0% of logs, no spans and 64.5% of events without a security context; 8 hosts, 7 with a security context, 7 matching a zone name. The fix for Checks A–C is tagging at source — MZ2POL-10.
 
-> <sub>**Sources:** [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-security-context) — *"Logs, spans, metrics, and events powered by Grail that are sent from an entity do not inherit the management zones of that entity."*, [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"Using = , STARTSWITH or IN when the field holds an array will always return false ."*</sub>
+> <sub>**Sources:** [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context) — *"Logs, spans, metrics, and events powered by Grail that are sent from an entity do not inherit the management zones of that entity."*, [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"Using = , STARTSWITH or IN when the field holds an array will always return false ."*</sub>
 
 ---
 
@@ -528,7 +528,7 @@ export default async function () {
 
 > **This tool is an inventory aid, not a converter.** There is **no automatic Management Zone to Segment conversion** in Dynatrace — no button, no API, no wizard. Metric events have an assisted path — the Anomaly Detection app converts metric selectors with a **Transform** action, after which you check by hand that the data and tags are present. Management zones have no such path: every zone must be re-expressed by hand as a segment, an IAM policy or a workflow. The analysis tells you *how much work each zone is*; it does not perform the migration.
 
-> <sub>**Sources:** [Upgrade metric alerting (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/metric-alerting) — *"the check can't detect whether the data from the metric is available or the necessary tags are present."*</sub>
+> <sub>**Sources:** [Upgrade metric alerting (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/metric-alerting) — *"the check can't detect whether the data from the metric is available or the necessary tags are present."*</sub>
 
 ### Based on the analysis above
 
@@ -557,11 +557,11 @@ Priority follows risk, not size — use the P1–P4 scheme in **MZ2POL-03 §4**:
 
 <a id="documentation"></a>
 ## Documentation
-- [Management zones settings schema (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-management-zones)
-- [Management-zone rules (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management-classic/permission-management/management-zones/management-zone-rules)
-- [Upgrade role-based permissions to Dynatrace IAM policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/migrate-roles)
-- [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-security-context)
-- [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail)
+- [Management zones settings schema (DT docs)](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-management-zones)
+- [Management-zone rules (DT docs)](https://docs.dynatrace.com/classic/administer/management-zones/management-zone-rules)
+- [Upgrade role-based permissions to Dynatrace IAM policies (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/advanced/migrate-roles)
+- [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context)
+- [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail)
 
 ---
 

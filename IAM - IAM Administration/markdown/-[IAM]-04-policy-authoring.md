@@ -1,6 +1,6 @@
 # IAM-04: Policy Authoring and Management
 
-> **Series:** IAM — IAM Administration | **Notebook:** 4 of 12 | **Created:** January 2026 | **Last Updated:** 12/21/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 4 of 12 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Mastering Dynatrace Policy Syntax
 Policies are the heart of Dynatrace Gen3 IAM. They define what actions users can perform. This notebook provides a comprehensive guide to policy authoring, from basic syntax to advanced patterns.
@@ -42,10 +42,10 @@ ALLOW storage:user.sessions:read WHERE storage:frontend.name MATCH ("checkout-we
 Use `MATCH` for `user.sessions` where a session can carry more than one frontend: *"If you expect your record filters might contain an array, use the MATCH operator in your IAM statements."* Check each value before binding the policy: *"To find the frontend.name for a frontend, see RUM frontends."*
 
 > <sub>**Sources:**</sub>
-> - <sub>[SaaS 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-337) — *"Statements like ALLOW storage:metrics:read WHERE storage:frontend.name = "mobile_app" let you selectively control access to metrics and Smartscape data at the record- and field level."*</sub>
-> - <sub>[Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"If you expect your record filters might contain an array, use the MATCH operator in your IAM statements."*</sub>
-> - <sub>[RUM permissions (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/permissions) — *"To find the frontend.name for a frontend, see RUM frontends."*</sub>
-> - <sub>[IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)</sub>
+> - <sub>[SaaS 1.337 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-337) — *"Statements like ALLOW storage:metrics:read WHERE storage:frontend.name = "mobile_app" let you selectively control access to metrics and Smartscape data at the record- and field level."*</sub>
+> - <sub>[Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"If you expect your record filters might contain an array, use the MATCH operator in your IAM statements."*</sub>
+> - <sub>[RUM permissions (DT docs)](https://docs.dynatrace.com/latest/observe/digital-experience/permissions) — *"To find the frontend.name for a frontend, see RUM frontends."*</sub>
+> - <sub>[IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)</sub>
 
 ---
 
@@ -55,7 +55,7 @@ Policies define **what actions** users can perform. They're separate from bounda
 
 > **One policy language for all authorization.** Dynatrace's security policies are the single configuration surface for *every* authorization requirement — environment access, Grail data access, and AppEngine capabilities alike. What used to be split between classic *roles* (RBAC — "viewer", "admin") and attribute-based permissions is now unified: classic roles are expressed as `environment:roles:*` permissions inside the same `ALLOW` grammar as `storage:*` and `app-engine:*`. Within policies it is one language, optionally scoped by `WHERE` conditions or boundaries. Role-based permissions have not gone away, though, and boundaries do not reach them: *"Policy boundaries can only be assigned to policies, they are not compatible with role-based permissions."*
 
-> <sub>**Sources:** [Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries) — *"Policy boundaries can only be assigned to policies, they are not compatible with role-based permissions."*</sub>
+> <sub>**Sources:** [Policy boundaries (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries) — *"Policy boundaries can only be assigned to policies, they are not compatible with role-based permissions."*</sub>
 
 ### Policy Scope Levels
 
@@ -144,7 +144,7 @@ ALLOW document:documents:read;
 >
 > **DENY statements behave differently.** *"Boundaries don't apply to DENY statements"*, and in Grail *"Conditional DENY statements are supported only for the buckets:read permission. All other table-level storage permissions do not support conditional DENY."* — so express an exclusion on a table permission by narrowing the `ALLOW`, or as a `DENY storage:buckets:read WHERE storage:bucket-name …`.
 >
-> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `storage:buckets:read` and the Grail DENY rule quoted above; [Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries) — *"Boundaries don't apply to DENY statements"*.</sub>
+> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `storage:buckets:read` and the Grail DENY rule quoted above; [Policy boundaries (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries) — *"Boundaries don't apply to DENY statements"*.</sub>
 
 <a id="services-and-actions-reference"></a>
 ## 3. Services and Actions Reference
@@ -220,7 +220,7 @@ ALLOW storage:logs:read, storage:events:read, storage:metrics:read,
 | `direct-shares` | Direct shares with users and groups | read, write, delete |
 | `environment-shares` | Shares with the whole environment | read, write, delete, claim |
 
-> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — permission list read 09/24/2026; [Default policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies) — Read System Events: *"Grants read access to all Dynatrace system events data."*</sub>
+> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — permission list read 09/24/2026; [Default policies (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/default-policies) — Read System Events: *"Grants read access to all Dynatrace system events data."*</sub>
 
 ### Environment Roles (`environment:roles:*`)
 
@@ -239,7 +239,7 @@ Classic environment roles are expressed as IAM permissions. This is how RBAC fol
 | `environment:roles:view-security-problems` | View security problems |
 | `environment:roles:manage-security-problems` | Manage security problems |
 
-> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `environment:roles:agent-install` and `environment:roles:configure-request-capture-data`.</sub>
+> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `environment:roles:agent-install` and `environment:roles:configure-request-capture-data`.</sub>
 
 > **Privacy / compliance note.** The session-replay pair and `view-sensitive-request-data` are the load-bearing least-privilege controls here — `replay-sessions-without-masking` and `view-sensitive-request-data` expose unmasked end-user data and should be granted narrowly (specific groups, specific management zones), never bundled into a broad editor policy.
 
@@ -265,7 +265,7 @@ WHERE extensions:host-group IN ("payments-prod", "payments-staging");
 
 The `extensions:host`, `extensions:host-group`, `extensions:ag-group` and `extensions:management-zone` conditions accept only `=` and `IN` (no `startsWith`), so list each host group by name.
 
-> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — *"extensions:host-group - A string that uniquely identifies a single host group for monitoring configuration assignment operators: IN , ="*. The same page lists `IN , =` for `extensions:host`, `extensions:ag-group` and `extensions:management-zone`.</sub>
+> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — *"extensions:host-group - A string that uniquely identifies a single host group for monitoring configuration assignment operators: IN , ="*. The same page lists `IN , =` for `extensions:host`, `extensions:ag-group` and `extensions:management-zone`.</sub>
 
 ### AppEngine Service Details (`app-engine:*`)
 
@@ -309,7 +309,7 @@ ALLOW <service>:<resource>:<action> WHERE <condition>;
 
 > **Corrected 09/10/2026 — `contains` is not an IAM condition operator.** An earlier revision of this table listed `contains` (`settings:schemaId contains "custom"`). The IAM policy statement syntax reference gives the operator set as `= != < > IN startsWith NOT IN NOT startsWith MATCH`, and the IAM policy reference lists `IN`, `=`, `!=`, `startsWith` and `NOT startsWith` for `settings:schemaId` — `contains` appears in neither. Use `startsWith` for a prefix, or `MATCH` for a pattern.
 >
-> <sub>**Sources:** [IAM policy statement syntax and examples (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policystatement-syntax), [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements), [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"Using `=`, `STARTSWITH` or `IN` when the field holds an array will always return `false`."*</sub>
+> <sub>**Sources:** [IAM policy statement syntax and examples (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policystatement-syntax), [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements), [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"Using `=`, `STARTSWITH` or `IN` when the field holds an array will always return `false`."*</sub>
 
 ### Common Condition Fields
 
@@ -331,7 +331,7 @@ ALLOW <service>:<resource>:<action> WHERE <condition>;
 | **Bucket** | Data already separated for retention, cost or compliance (e.g. a PCI bucket) | `storage:bucket-name = "team-a-logs"` |
 | **Both** | Defense in depth where a compliance bucket exists | Both conditions in policy + boundary |
 
-> <sub>**Sources:** [Partition data with Grail buckets (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data) — buckets are *"not intended as the primary mechanism for securing or segmenting data access."*</sub>
+> <sub>**Sources:** [Partition data with Grail buckets (DT docs)](https://docs.dynatrace.com/latest/operate/setup/partition-data) — buckets are *"not intended as the primary mechanism for securing or segmenting data access."*</sub>
 
 ### Condition Examples
 
@@ -434,7 +434,7 @@ ALLOW storage:smartscape:read WHERE storage:dt.security_context MATCH('comp:db*'
 
 > **Note:** `storage:entities:read` (classic entities) supports `=`, `IN` and `startsWith` only — Dynatrace documents `startsWith` as evaluating for any matching value of the multi-value entity context. `storage:smartscape:read` and the record tables (`storage:logs:read` etc.) also accept `MATCH`; anchor at the start with a trailing `*` to mimic a prefix match (e.g. `MATCH('comp:db*')`). See **IAM-05** for the corresponding boundary patterns.
 >
-> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements), [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-security-context) — *"the security context of this entity. Can be a multi-value field and startsWith will evaluate for any matching value."*</sub>
+> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements), [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context) — *"the security context of this entity. Can be a multi-value field and startsWith will evaluate for any matching value."*</sub>
 
 <a id="common-policy-patterns"></a>
 ## 5. Common Policy Patterns
@@ -457,7 +457,7 @@ Other common needs (not drawn in the diagram):
 
 The diagram's second question is about record fields such as `dt.security_context`, not segments: segments filter what a query shows and never change what a user may read — *"All queries, with or without segments, always respect data access permissions enforced by IAM policies."*
 
-> <sub>**Sources:** [Segment visibility (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-visibility).</sub>
+> <sub>**Sources:** [Segment visibility (DT docs)](https://docs.dynatrace.com/latest/administer/segments/concepts/segments-concepts-visibility).</sub>
 
 ### Pattern 1: Read-Only Access
 
@@ -503,7 +503,7 @@ ALLOW settings:objects:read, settings:objects:write
   WHERE settings:dt.security_context = "checkout-team";
 ```
 
-> ⚠️ **Events need `MATCH`, and `MATCH` with a parameter is not documented — test before rollout.** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail): *"Using `=`, `STARTSWITH` or `IN` when the field holds an array will always return `false`."* Event records hold `dt.security_context` as an array, so events get their own `MATCH` statement. Bind the template to a test group and confirm a member can `fetch events` for the bound value before rolling it out.
+> ⚠️ **Events need `MATCH`, and `MATCH` with a parameter is not documented — test before rollout.** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail): *"Using `=`, `STARTSWITH` or `IN` when the field holds an array will always return `false`."* Event records hold `dt.security_context` as an array, so events get their own `MATCH` statement. Bind the template to a test group and confirm a member can `fetch events` for the bound value before rolling it out.
 
 Bind the same template to each team with a different `team` value rather than duplicating the policy. See **IAM-10** for binding mechanics.
 
@@ -511,7 +511,7 @@ Bind the same template to each team with a different `team` value rather than du
 
 > **Not the primary isolation mechanism.** Dynatrace: buckets are *"not intended as the primary mechanism for securing or segmenting data access"*; they are *"best used for organizing data by retention time, cost allocation, or query optimization."* Isolate teams with `dt.security_context` (Pattern 2); add bucket conditions when a team's data already sits in its own bucket for one of those reasons.
 >
-> <sub>**Sources:** [Partition data with Grail buckets (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data).</sub>
+> <sub>**Sources:** [Partition data with Grail buckets (DT docs)](https://docs.dynatrace.com/latest/operate/setup/partition-data).</sub>
 
 > **When this pattern fits:** bucket boundaries are well-suited to scenarios where the bucket already exists for a specific reason — compliance separation (PCI/HIPAA), retention isolation, or retention-cost allocation. For general team-scoped access without one of those reasons, **Pattern 2 (`dt.security_context`) is usually the simpler choice**. When the bucket-based scenario does apply, parameterize per-team bucket names via binding parameters (shared bucket statements stay as literals — "shared" is a singleton, not a per-team scope). See **IAM REFERENCE.md § Bucket-Match Overlay** for scenario gating, and **§ Policy Parameterization and Boundary Standardization** for the full pattern.
 
@@ -619,7 +619,7 @@ ALLOW settings:objects:read, settings:objects:write
   WHERE settings:schemaId startsWith "builtin:problem";
 ```
 
-> <sub>**Sources:** [Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas) — *"None of the schemas on this page are visible in Latest Dynatrace."*; [Owner-based access control in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/access-control) — *"Owner-based control is available for pipelines and ingest sources, and not routing."*, *"This policy gives users write permissions to all routes for a configuration scope and should therefore be used with caution."*; [Anomaly detectors schema table (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-davis-anomaly-detectors).</sub>
+> <sub>**Sources:** [Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/removed-schemas) — *"None of the schemas on this page are visible in Latest Dynatrace."*; [Owner-based access control in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/access-control) — *"Owner-based control is available for pipelines and ingest sources, and not routing."*, *"This policy gives users write permissions to all routes for a configuration scope and should therefore be used with caution."*; [Anomaly detectors schema table (DT docs)](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-davis-anomaly-detectors).</sub>
 
 ### Pattern 7: SRE On-Call Access
 
@@ -672,7 +672,7 @@ WHERE environment:management-zone IN ("prod");
 
 This is the canonical app-developer shape: iterate freely in non-prod, observe-only in prod. Add `environment:roles:logviewer` to the prod statement if the team needs production log access without settings rights.
 
-> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `environment:roles:viewer` *"Grants user the Access environment permission"*; `environment:roles:manage-settings` *"Grants user the Change monitoring settings permission"*. The same page lists further `environment:roles:*` permissions (logs, sensitive request data, session replay, security problems), so the dev statement is not full access.</sub>
+> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `environment:roles:viewer` *"Grants user the Access environment permission"*; `environment:roles:manage-settings` *"Grants user the Change monitoring settings permission"*. The same page lists further `environment:roles:*` permissions (logs, sensitive request data, session replay, security problems), so the dev statement is not full access.</sub>
 
 ### Choosing Between Patterns
 
@@ -713,7 +713,7 @@ Commonly used managed policies for Grail and AppEngine onboarding:
 
 **Legacy default policies.** *AppEngine - User*, *AppEngine - Admin*, *AppEngine - Developer access*, *AppEngine - Manage EdgeConnect*, *AutomationEngine - User access*, *AutomationEngine - Admin access*, every *Environment role - …* policy (*Access environment*, *Change monitoring settings*, *View logs*, *Download/install OneAgent*, *Configure capture of sensitive data*, …), *Extensions - Admin access*, *Extensions - User access*, *Settings Reader*, *Settings Writer*, *Storage All System Data Read*, *Storage Default Monitoring Read* and others are now listed as legacy: Dynatrace states they *"are not accessible for new policy assignments, but existing assignments of these policies remain until removed."* Use the role policies and the *Read `<table>`* policies for new bindings; where a legacy policy such as *Settings Writer* has no direct successor, write a custom policy (for example `settings:objects:read`, `settings:objects:write` and `settings:schemas:read`, scoped by `settings:schemaId` or `settings:dt.security_context`). Verify the current catalog in your tenant's Account Management — it evolves.
 
-> <sub>**Sources:** [Default policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies).</sub>
+> <sub>**Sources:** [Default policies (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/default-policies).</sub>
 
 ### When to Use Default Policies
 
@@ -745,7 +745,7 @@ Group: dt-checkout-editors
 
 This provides base access plus targeted write permissions. *Standard User* grants app, document, workflow and settings-read access but no `storage:logs:read`-style table reads, so pair it with a data-access policy.
 
-> <sub>**Sources:** [Default policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies) — *Standard User*, *All Grail data read access* and legacy-policy statements, read 10/13/2026.</sub>
+> <sub>**Sources:** [Default policies (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/default-policies) — *Standard User*, *All Grail data read access* and legacy-policy statements, read 10/13/2026.</sub>
 
 <a id="policy-testing-and-validation"></a>
 ## 7. Policy Testing and Validation
@@ -838,7 +838,7 @@ groups:
 
 > **Binding parameters are not in Monaco's documented account format.** The page documents policies, groups, boundaries and the policy-to-group binding (with boundaries), but not binding `parameters`, so a `${bindParam:team}` template cannot be given its value here. Bind templated policies with parameters through the IAM API or Terraform (`dynatrace_iam_policy_bindings_v2`) — see **IAM-10** and **IAM-95**. The example above keeps the policy unparameterized and scopes it with a per-team boundary instead.
 >
-> <sub>**Sources:** [Monaco account configuration (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/account-configuration) — *"Using Monaco, you can define users, service users, groups, policies, and boundaries as dedicated types in YAML configuration files."*</sub>
+> <sub>**Sources:** [Monaco account configuration (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/configuration/account-configuration) — *"Using Monaco, you can define users, service users, groups, policies, and boundaries as dedicated types in YAML configuration files."*</sub>
 
 ### GitOps Workflow
 
@@ -867,7 +867,7 @@ Use these queries to audit policy-related activity.
 
 > **Group, policy, boundary and binding changes are account-level, and this environment's audit events are not their change log.** *"Dynatrace provides audit logs of changes to your account-level identity and access (IAM) management settings"* — *"Administrators can view these logs in Account Management > Settings > Audit log"*, where they are kept for up to ten years (also queryable through the Account Audits API). The same page says *"The Account Management audit log doesn't yet cover every account-level change. Some IAM configuration and login events aren't recorded."* The query below shows IAM API calls made **through this environment** — useful for spotting automation, not a change log. These events show IAM API calls made through this environment, including environment-level policy-binding changes; scheduled `/lookups/iam_*` file uploads, settings audit events (their base64 object IDs can contain "iam" by chance) and read-only user and group list calls (POST to `…/organizational-levels/…`, which the IAM API documents as *"Get active users from organizational level Required scope: iam:users:read"*) are excluded by the query. Account-level group and policy changes are recorded in the account audit log.
 >
-> <sub>**Sources:** [Account Management audit logs (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/audit-logs), [client-iam SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-iam/).</sub>
+> <sub>**Sources:** [Account Management audit logs (DT docs)](https://docs.dynatrace.com/latest/administer/audit-logs), [client-iam SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-iam/).</sub>
 
 ```dql
 // IAM API activity in this environment (policy changes themselves: account audit log)
@@ -978,9 +978,9 @@ In this notebook, you learned:
 
 ## References
 
-- [Permission Management](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management)
-- [Account Policies](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies)
-- [IAM policy statements reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — authoritative permission + attribute catalog
+- [Permission Management](https://docs.dynatrace.com/latest/administer/access-management)
+- [Account Policies](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies)
+- [IAM policy statements reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — authoritative permission + attribute catalog
 - [Tailored access management, Part 1 — one configuration for all authorization requirements (Dynatrace News)](https://www.dynatrace.com/news/blog/tailored-access-management-for-dynatrace-part-1-one-configuration-for-all-authorization-requirements/)
 - [Tailored access management, Part 2 — onboard users to Grail and AppEngine (Dynatrace News)](https://www.dynatrace.com/news/blog/tailored-access-management-part-2-onboard-users-to-grail-and-appengine/)
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WFLOW-08: JavaScript &amp; HTTP Actions</h1>
 <blockquote>
-<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
+<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Custom Code and API Integration</h2>
 <p>When built-in actions aren't enough, use JavaScript and HTTP requests for custom integrations. This notebook covers the JavaScript SDK, HTTP request patterns, and common integration scenarios.</p>
@@ -196,7 +196,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/security">Workflows security (DT docs)</a> — <em>&quot;If the required permission for a workflow task is missing, an attempt to execute this task results in a 403 Forbidden error.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/security">Workflows security (DT docs)</a> — <em>&quot;If the required permission for a workflow task is missing, an attempt to execute this task results in a 403 Forbidden error.&quot;</em></sub></p>
 </blockquote>
 <p><a id="javascript-action-basics"></a></p>
 <h2>1. JavaScript Action Basics</h2>
@@ -227,7 +227,7 @@ export default async function ({ executionId, actionExecutionId }) {
   return { title: ev['event.name'] };
 }
 </code></pre>
-<p>There is no <code>env</code> object and no <code>event</code> parameter: <em>&quot;The runtime injects workflow and task identifiers into the function parameters&quot;</em>, and <em>&quot;For workflows triggered by an event, retrieve the event payload from the execution&quot;</em>. Secrets come from the Credential Vault: <em>&quot;To use a Credential Vault secret in a script, for example, as an API key in an HTTP request, retrieve it with credentialVaultClient&quot;</em> (<a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/run-javascript-workflow-action">Run JavaScript action (DT docs)</a>). The credential needs the AppEngine scope and <strong>Allow access without app context</strong> turned on, and the workflow actor needs access to it.</p>
+<p>There is no <code>env</code> object and no <code>event</code> parameter: <em>&quot;The runtime injects workflow and task identifiers into the function parameters&quot;</em>, and <em>&quot;For workflows triggered by an event, retrieve the event payload from the execution&quot;</em>. Secrets come from the Credential Vault: <em>&quot;To use a Credential Vault secret in a script, for example, as an API key in an HTTP request, retrieve it with credentialVaultClient&quot;</em> (<a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action">Run JavaScript action (DT docs)</a>). The credential needs the AppEngine scope and <strong>Allow access without app context</strong> turned on, and the workflow actor needs access to it.</p>
 <h3>Task Configuration</h3>
 <pre><code class="language-yaml">name: custom_javascript
 action: dynatrace.automations:run-javascript
@@ -344,11 +344,11 @@ export default async function () {
 <p><strong>Most problems name no root cause.</strong> On the validation tenant over seven days (10/06/2026), 3,348 of 4,241 problems carried neither <code>root_cause_entity_id</code> nor its replacement <code>root_cause.smartscape_entity</code> (7,454 of 8,102 on 12/06/2026), so check the field before you use it. The upgrade guide states that <em>&quot;root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity, and affected_entity_ids in favor of smartscape.affected_entities.&quot;</em> <code>getEntity</code> takes a classic entity ID; WFLOW-07 §1 has a helper that reads the Smartscape field first and falls back to the classic one.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification">Upgrade guide: alert notifications (DT docs)</a> — <em>&quot;Dynatrace Intelligence does not populate a root cause for every problem, particularly early in the lifecycle or for externally ingested events.&quot;</em>; <a href="https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/">client-classic-environment-v2 SDK (Dynatrace Developer)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification">Upgrade guide: alert notifications (DT docs)</a> — <em>&quot;Dynatrace Intelligence does not populate a root cause for every problem, particularly early in the lifecycle or for externally ingested events.&quot;</em>; <a href="https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/">client-classic-environment-v2 SDK (Dynatrace Developer)</a>.</sub></p>
 </blockquote>
 <h3>Add Problem Comment</h3>
 <blockquote>
-<p><strong>Deprecation — Dynatrace API 1.349 (staged tenant rollout from 10/27/2026).</strong> The <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-349">API 1.349 changelog (DT docs)</a> marks the Environment API v2 <code>/problems</code> endpoints deprecated, including <em>&quot;POST /problems/{problemId}/comments Deprecated&quot;</em>, and names no successor. The <a href="https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/">client-classic-environment-v2 SDK (Dynatrace Developer)</a> reference for <code>problemsClient.createComment</code> says <em>&quot;This endpoint is deprecated. Use Annotation events instead.&quot;</em> Verify it has reached your tenant; until then the current guidance remains the working path.</p>
+<p><strong>Deprecation — Dynatrace API 1.349 (staged tenant rollout from 10/27/2026).</strong> The <a href="https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-349">API 1.349 changelog (DT docs)</a> marks the Environment API v2 <code>/problems</code> endpoints deprecated, including <em>&quot;POST /problems/{problemId}/comments Deprecated&quot;</em>, and names no successor. The <a href="https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/">client-classic-environment-v2 SDK (Dynatrace Developer)</a> reference for <code>problemsClient.createComment</code> says <em>&quot;This endpoint is deprecated. Use Annotation events instead.&quot;</em> Verify it has reached your tenant; until then the current guidance remains the working path.</p>
 </blockquote>
 <pre><code class="language-javascript">import { execution, result } from '@dynatrace-sdk/automation-utils';
 import { problemsClient } from '@dynatrace-sdk/client-classic-environment-v2';
@@ -374,7 +374,7 @@ export default async function () {
 <h3>Allow the Host First</h3>
 <p>Every host a task calls must be allow-listed. For a script, <em>&quot;The external endpoint must be added to External requests.&quot;</em> For the HTTP Request action, <em>&quot;All HTTP calls are validated against the global allowlist.&quot;</em> Add the host under <strong>Settings &gt; General &gt; External requests</strong>. The workflow runs in Dynatrace SaaS, so a host on your private network also needs an EdgeConnect host pattern: <em>&quot;When an app function, ad hoc function, or workflow action targets a host that matches a configured host pattern, the Dynatrace runtime forwards the request to EdgeConnect.&quot;</em>. The <strong>WFLOW-94 LAB</strong> sets one up.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/run-javascript-workflow-action">Run JavaScript action (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/http-request-workflow-action">HTTP request action (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/edgeconnect">EdgeConnect (DT docs)</a> — <em>&quot;EdgeConnect securely connects Dynatrace apps and workflows to internal systems by routing requests to configured hosts.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action">Run JavaScript action (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions/http-request-workflow-action">HTTP request action (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/operate/edgeconnect-overview">EdgeConnect (DT docs)</a> — <em>&quot;EdgeConnect securely connects Dynatrace apps and workflows to internal systems by routing requests to configured hosts.&quot;</em></sub></p>
 </blockquote>
 <h3>HTTP Request Action</h3>
 <pre><code class="language-yaml">name: call_external_api
@@ -393,7 +393,7 @@ input:
       &quot;link&quot;: {{ problem_link() | to_json }}
     }
 </code></pre>
-<p>Each value goes through <code>to_json</code>, which <em>&quot;Converts an object to its JSON representation&quot;</em>, so a quote or backslash in a problem title cannot break the JSON. The request body goes in <code>payload</code>; the action has no <code>body</code> input (<em>&quot;Payload : The payload of the HTTP request.&quot;</em>). The HTTP Request action docs also say: <em>&quot;We strictly advise against providing any static Authorization header and therefore, leak a secret. Use the credential vault to store your credentials for Basic or Token authentication&quot;</em> (<a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/http-request-workflow-action">HTTP request action (DT docs)</a>).</p>
+<p>Each value goes through <code>to_json</code>, which <em>&quot;Converts an object to its JSON representation&quot;</em>, so a quote or backslash in a problem title cannot break the JSON. The request body goes in <code>payload</code>; the action has no <code>body</code> input (<em>&quot;Payload : The payload of the HTTP request.&quot;</em>). The HTTP Request action docs also say: <em>&quot;We strictly advise against providing any static Authorization header and therefore, leak a secret. Use the credential vault to store your credentials for Basic or Token authentication&quot;</em> (<a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions/http-request-workflow-action">HTTP request action (DT docs)</a>).</p>
 <h3>Using fetch() in JavaScript</h3>
 <pre><code class="language-javascript">import { execution } from '@dynatrace-sdk/automation-utils';
 import { credentialVaultClient } from '@dynatrace-sdk/client-classic-environment-v2';
@@ -581,7 +581,7 @@ export default async function () {
 <h3>A task waits for all of its predecessors</h3>
 <p>State conditions on several predecessors are combined with AND: <em>&quot;The custom condition of a task is only checked if all the predecessor tasks are finished and fulfilled their state condition.&quot;</em> A failure task with several predecessors in a chain therefore never fires. If the first task fails, the later ones never run, so their conditions are never met. Give each step its own failure task with a single predecessor, which is the pattern the docs use: <em>&quot;This task will only run if the run_tests task ends with an error.&quot;</em></p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build">Build workflows (DT docs)</a> — the page lists the five state-condition options verbatim and shows reading them as a sentence (&quot;Run this task if &lt;predecessor&gt; ended with &lt;state&gt;&quot;); <a href="https://developer.dynatrace.com/develop/sdks/client-automation/">client-automation SDK — TaskConditionOptionStates (Dynatrace Developer)</a>; <a href="https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/AGENTS.md">Dynatrace workflow samples (Dynatrace GitHub)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/build">Build workflows (DT docs)</a> — the page lists the five state-condition options verbatim and shows reading them as a sentence (&quot;Run this task if &lt;predecessor&gt; ended with &lt;state&gt;&quot;); <a href="https://developer.dynatrace.com/develop/sdks/client-automation/">client-automation SDK — TaskConditionOptionStates (Dynatrace Developer)</a>; <a href="https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/AGENTS.md">Dynatrace workflow samples (Dynatrace GitHub)</a>.</sub></p>
 </blockquote>
 <h3>&quot;Else&quot; behaviour</h3>
 <p>When a task's conditions are not met, the <strong>else</strong> behaviour decides what happens next:</p>
@@ -593,7 +593,7 @@ export default async function () {
 <p>For checks beyond predecessor state — inspecting a field on a prior task's result — use a <strong>custom</strong> condition expressed as a Jinja expression that must evaluate to a boolean:</p>
 <pre><code class="language-jinja">{{ result(&quot;problem_details&quot;)[&quot;problem&quot;][&quot;riskAssessment&quot;][&quot;riskScore&quot;] &gt;= 9 }}
 </code></pre>
-<p>The <code>result(&quot;task_name&quot;)</code> function returns the result object of a previously executed task; <code>event()</code> and <code>execution()</code> are also available. See <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/reference">Workflow reference / Jinja expressions (DT docs)</a> for the full expression catalog.</p>
+<p>The <code>result(&quot;task_name&quot;)</code> function returns the result object of a previously executed task; <code>event()</code> and <code>execution()</code> are also available. See <a href="https://docs.dynatrace.com/latest/operate/workflows-reference">Workflow reference / Jinja expressions (DT docs)</a> for the full expression catalog.</p>
 <h3>Task YAML</h3>
 <p>The shape below is the exported workflow format: <code>tasks</code> is a map keyed by task name, and each task's <code>conditions</code> holds <code>states</code>, an optional <code>custom</code> expression and <code>else</code>. If you generate workflows programmatically, export one you built in the editor and compare.</p>
 <pre><code class="language-yaml">tasks:
@@ -726,7 +726,7 @@ export default async function () {
 <li><strong>WFLOW-05: PagerDuty &amp; ServiceNow Integration</strong> — PagerDuty/ServiceNow tasks are commonly chained as on-failure branches off a primary workflow — incident creation runs only if the primary path errored out.</li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build">Build workflows (DT docs)</a> — <em>&quot;Stop means no more tasks are executed on this branch of the workflow graph.&quot;</em>, <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/reference">Workflow reference / Jinja expressions (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/build">Build workflows (DT docs)</a> — <em>&quot;Stop means no more tasks are executed on this branch of the workflow graph.&quot;</em>, <a href="https://docs.dynatrace.com/latest/operate/workflows-reference">Workflow reference / Jinja expressions (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="working-with-data"></a></p>
 <h2>6. Working with Data</h2>
@@ -864,7 +864,7 @@ export default async function () {
 </table>
 <p>The returned payload shape is the same in both contexts; only the invocation differs.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/shortlink/automation-workflow-expression-reference">Workflow expression reference (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/run-javascript-workflow-action">Run JavaScript Workflow Action (DT docs)</a>, <a href="https://developer.dynatrace.com/develop/sdks/automation-utils/v2/">Automation Utils SDK (Dynatrace Developer)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/shortlink/automation-workflow-expression-reference">Workflow expression reference (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action">Run JavaScript Workflow Action (DT docs)</a>, <a href="https://developer.dynatrace.com/develop/sdks/automation-utils/v2/">Automation Utils SDK (Dynatrace Developer)</a>.</sub></p>
 </blockquote>
 <h3>7.2. Result shape by task type</h3>
 <p>The accessor path depends on what the upstream task returned:</p>
@@ -961,7 +961,7 @@ input:
 </code></pre>
 <p>The <code>conditions.custom</code> Jinja expression gates the notification: if <code>transform</code> returned <code>has_errors: false</code>, this task is skipped. Both settings matter. Without the <code>transform</code> predecessor, the task runs straight after the trigger, before <code>transform</code> has a result; without <code>else: SKIP</code>, an unmet condition stops the branch instead (Stop is the default). The Slack action's <code>connection</code> input is required.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build">Build workflows (DT docs)</a> — <em>&quot;As a direct successor of the trigger, no task can define a state condition to a predecessor, as none exists.&quot;</em>; <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/slack/automation-workflows-slack-actions">Slack Connector actions (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/build">Build workflows (DT docs)</a> — <em>&quot;As a direct successor of the trigger, no task can define a state condition to a predecessor, as none exists.&quot;</em>; <a href="https://docs.dynatrace.com/latest/operate/slack/automation-workflows-slack-actions">Slack Connector actions (DT docs)</a>.</sub></p>
 </blockquote>
 <h3>7.4. Object passing — arrays, nested objects, flatten vs nested</h3>
 <p>JSON-serializable values pass cleanly between tasks: primitives, arrays, plain objects, nested combinations. There is no special encoding step.</p>
@@ -1077,7 +1077,7 @@ input:
 <h3>7.7. When this pattern doesn't fit</h3>
 <p>For long-running multi-step orchestrations where intermediate state must persist <em>outside</em> a single workflow run (resumable workflows, cross-workflow handoffs), workflow <code>result()</code> is the wrong tool — it lives only for the duration of one execution. Persistent state belongs in <strong>Document Service</strong> (for structured documents) or <strong>Settings 2.0</strong> (for configuration-shaped state).</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/shortlink/automation-workflow-expression-reference">Workflow expression reference (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/run-javascript-workflow-action">Run JavaScript Workflow Action (DT docs)</a> — <em>&quot;A task can reference only the outputs of its direct predecessors in the workflow graph.&quot;</em>, <a href="https://developer.dynatrace.com/develop/sdks/automation-utils/v2/">Automation Utils SDK (Dynatrace Developer)</a>., <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/http-request-workflow-action">HTTP request action (DT docs)</a> — result <code>status_code</code>, <em>&quot;the HTTP response status code&quot;</em>. <strong>Derived:</strong> the §7.2 result-shape table combines the <code>records</code> loop example in the expression reference, the JavaScript action's return-value section and the HTTP action's result fields.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/shortlink/automation-workflow-expression-reference">Workflow expression reference (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action">Run JavaScript Workflow Action (DT docs)</a> — <em>&quot;A task can reference only the outputs of its direct predecessors in the workflow graph.&quot;</em>, <a href="https://developer.dynatrace.com/develop/sdks/automation-utils/v2/">Automation Utils SDK (Dynatrace Developer)</a>., <a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions/http-request-workflow-action">HTTP request action (DT docs)</a> — result <code>status_code</code>, <em>&quot;the HTTP response status code&quot;</em>. <strong>Derived:</strong> the §7.2 result-shape table combines the <code>records</code> loop example in the expression reference, the JavaScript action's return-value section and the HTTP action's result fields.</sub></p>
 </blockquote>
 <p><a id="integration-examples"></a></p>
 <h2>8. Integration Examples</h2>
@@ -1340,7 +1340,7 @@ try {
 <p><strong>Rule of thumb.</strong> Raise timeouts only after narrowing scope. A task that needs 10 minutes of DQL is almost always a task that needs a pre-aggregation upstream — fix that first.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build">Build workflows — Adapt timeout (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/run-javascript-workflow-action">Run JavaScript action (DT docs)</a>, <a href="https://developer.dynatrace.com/develop/sdks/client-query/">Grail DQL query API — client-query (Dynatrace Developer)</a> — <em>&quot;If the query succeeded, the result will be included. Otherwise the response will contain a request token to reference the query in future polling requests.&quot;</em>; <code>queryPoll</code>: <em>&quot;Retrieves query status and final result from Grail.&quot;</em> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build">Build workflows — Wait before (DT docs)</a> — <em>&quot;The Wait before option controls how long a task stays in the waiting state before being run.&quot;</em>; <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/slack/automation-workflows-slack-actions">Slack Connector actions (DT docs)</a> — <em>&quot;Configure the timeout in the action's Options tab.&quot;</em> <strong>Derived:</strong> the three-timeout interaction model in <em>On <code>run-javascript</code></em> and the decision table combine the cited per-field documentation; no single source presents them together.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/build">Build workflows — Adapt timeout (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action">Run JavaScript action (DT docs)</a>, <a href="https://developer.dynatrace.com/develop/sdks/client-query/">Grail DQL query API — client-query (Dynatrace Developer)</a> — <em>&quot;If the query succeeded, the result will be included. Otherwise the response will contain a request token to reference the query in future polling requests.&quot;</em>; <code>queryPoll</code>: <em>&quot;Retrieves query status and final result from Grail.&quot;</em> <a href="https://docs.dynatrace.com/latest/operate/build">Build workflows — Wait before (DT docs)</a> — <em>&quot;The Wait before option controls how long a task stays in the waiting state before being run.&quot;</em>; <a href="https://docs.dynatrace.com/latest/operate/slack/automation-workflows-slack-actions">Slack Connector actions (DT docs)</a> — <em>&quot;Configure the timeout in the action's Options tab.&quot;</em> <strong>Derived:</strong> the three-timeout interaction model in <em>On <code>run-javascript</code></em> and the decision table combine the cited per-field documentation; no single source presents them together.</sub></p>
 </blockquote>
 <h3>Monitor JavaScript Task Performance</h3>
 <pre><code class="language-dql">// JavaScript task execution times
@@ -1420,7 +1420,7 @@ fetch dt.system.events, from:-24h
 <p><strong>Hands-on build:</strong> the complete step-by-step walkthrough — build it in the Workflows editor, both scripts, customization, the loop/condition wiring, the safety model, and an import-ready YAML skeleton — is in the <strong>WFLOW-95 LAB: CMDB-Driven Host Tag Enrichment</strong>.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/remote-configuration/oneagent/post-config-job">OneAgent remote configuration management API — POST a configuration job (DT docs)</a> — <em>&quot;Required scope: fleet-management:oneagents:write&quot;</em> (platform token / OAuth), read 09/28/2026, <a href="https://docs.dynatrace.com/docs/platform/grail/lookup-data">Lookup data in Grail (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent#ingest-enrichment-configuration">OneAgent tag setup — Ingest enrichment configuration (DT docs)</a> — <em>&quot;No agent restart is needed.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/oneagent/oneagents-remote-configuration-management-post">OneAgent remote configuration management API — POST a configuration job (DT docs)</a> — <em>&quot;Required scope: fleet-management:oneagents:write&quot;</em> (platform token / OAuth), read 09/28/2026, <a href="https://docs.dynatrace.com/latest/operate/setup/lookup-data">Lookup data in Grail (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent#h-3-ingest-enrichment-configuration">OneAgent tag setup — Ingest enrichment configuration (DT docs)</a> — <em>&quot;No agent restart is needed.&quot;</em></sub></p>
 </blockquote>
 <h2>Next Steps</h2>
 <p>With custom integrations ready, learn governance:</p>
@@ -1455,12 +1455,12 @@ fetch dt.system.events, from:-24h
 <hr />
 <h2>References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/run-javascript-workflow-action">Run JavaScript action (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/http-request-workflow-action">HTTP request action (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/reference">Workflow reference / Jinja expressions (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language">Dynatrace Query Language reference (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/remote-configuration/oneagent/post-config-job">OneAgent remote configuration management API — POST a configuration job (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/lookup-data">Lookup data in Grail (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action">Run JavaScript action (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions/http-request-workflow-action">HTTP request action (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/workflows-reference">Workflow reference / Jinja expressions (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language">Dynatrace Query Language reference (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/oneagent/oneagents-remote-configuration-management-post">OneAgent remote configuration management API — POST a configuration job (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/setup/lookup-data">Lookup data in Grail (DT docs)</a></li>
 <li><a href="https://developer.dynatrace.com/develop/sdks/">Dynatrace SDK (Dynatrace Developer)</a></li>
 <li><a href="https://developer.dynatrace.com/develop/">Dynatrace Developer Portal (Dynatrace)</a></li>
 </ul>

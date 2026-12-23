@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-03: Monaco Configuration-as-Code</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 3 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 3 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <p>Monaco (Monitoring as Code) is Dynatrace's official CLI tool for configuration management. It uses YAML files to define configurations and supports version control, CI/CD integration, and multi-environment deployments.</p>
 <hr />
@@ -192,7 +192,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/monaco-manage-resources">Monaco manifest and resources (DT docs)</a> — <code>app-engine:apps:run</code>: <em>&quot;This permission is required to access Dynatrace Platform metadata endpoints.&quot;</em>; <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/monaco-api-support-and-access-handling">Monaco API support and access handling (DT docs)</a> — per-type scopes; <a href="https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/pkg/client/clientset.go">client set (Dynatrace GitHub)</a>. <strong>Derived:</strong> Settings 2.0 through the platform credential is read from that file at v2.30.0, which builds the classic settings client only when no platform credential is configured.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/monaco/configuration/monaco-manage-resources">Monaco manifest and resources (DT docs)</a> — <code>app-engine:apps:run</code>: <em>&quot;This permission is required to access Dynatrace Platform metadata endpoints.&quot;</em>; <a href="https://docs.dynatrace.com/latest/operate/monaco/monaco-api-support-and-access-handling">Monaco API support and access handling (DT docs)</a> — per-type scopes; <a href="https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/pkg/client/clientset.go">client set (Dynatrace GitHub)</a>. <strong>Derived:</strong> Settings 2.0 through the platform credential is read from that file at v2.30.0, which builds the classic settings client only when no platform credential is configured.</sub></p>
 </blockquote>
 <hr />
 <h2>Learning Objectives</h2>
@@ -275,7 +275,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/yaml-configuration-saas">Monaco configuration YAML reference (DT docs)</a> — <em>&quot;The name property isn't used to identify Dynatrace objects. Instead, the configuration's coordinate, a combination of project, type, and configuration ID, or originObjectId, if present, is used.&quot;</em>; <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/objects/post-object">Settings API — POST an object (DT docs)</a> — <em>&quot;the request runs only validation of the submitted settings objects, without saving them.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/monaco/configuration/yaml-configuration-saas">Monaco configuration YAML reference (DT docs)</a> — <em>&quot;The name property isn't used to identify Dynatrace objects. Instead, the configuration's coordinate, a combination of project, type, and configuration ID, or originObjectId, if present, is used.&quot;</em>; <a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-post">Settings API — POST an object (DT docs)</a> — <em>&quot;the request runs only validation of the submitted settings objects, without saving them.&quot;</em></sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Already a Terraform shop?</strong> See <strong>AUTOM-01 §5: When a Terraform Shop Should Add Monaco</strong> for the four patterns where Monaco still earns its place — most commonly bulk download from an existing tenant, multi-tenant identical-config deployment, and app-team self-service without state management.</p>
@@ -306,7 +306,7 @@ export DT_PLATFORM_TOKEN=&quot;&lt;your-platform-token&gt;&quot;   # SLOs, workf
 <p>With a platform token or OAuth client in play, the URL must be the <strong>platform</strong> (<code>.apps.</code>) URL: Monaco first asks it for the environment's classic URL (that lookup is what needs <code>app-engine:apps:run</code>) and sends access-token calls there itself. A <code>.live.</code> URL fails with <em>&quot;make sure you are using a Dynatrace Platform URL and not a Dynatrace Classic URL when authenticating with an OAuth client or platform token&quot;</em>. Only a run with an access token alone takes the classic URL directly.</p>
 <p>Monaco never takes a secret on the command line. Both the manifest and the <code>--token</code> download flag take the <strong>name</strong> of the environment variable that holds the token (<code>DT_API_TOKEN</code>), not its value.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/pkg/client/metadata/metadata.go">metadata client (Dynatrace GitHub)</a> — the error quoted above; <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/monaco-manage-resources">Monaco manifest and resources (DT docs)</a> — every manifest example uses <code>.apps.dynatrace.com</code>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/pkg/client/metadata/metadata.go">metadata client (Dynatrace GitHub)</a> — the error quoted above; <a href="https://docs.dynatrace.com/latest/operate/monaco/configuration/monaco-manage-resources">Monaco manifest and resources (DT docs)</a> — every manifest example uses <code>.apps.dynatrace.com</code>.</sub></p>
 </blockquote>
 <hr />
 <h3>Your First Download</h3>
@@ -482,11 +482,11 @@ environmentGroups:
 </table>
 <p><strong>Download a workflow or segment before you author one.</strong> A workflow template is the full Automation API payload (trigger, tasks, positions) and a segment template is the segment editor's JSON filter tree — neither is sensible to hand-write. Build one in the app, <code>monaco download --only-automation</code> / <code>--only-segments</code>, and parameterize the result.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/yaml-configuration-saas-type-fields">Monaco YAML configuration — type fields (DT docs)</a> — the type blocks and version gates in the table; <a href="https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/main/test/commands/testdata/integration-download-configs-platform/project/slo-v2/custom-sli.json"><code>slo-v2</code> test template (Dynatrace GitHub)</a> — payload shape, read 09/28/2026; <a href="https://github.com/Dynatrace/dynatrace-configuration-as-code/releases/tag/v2.22.0">Monaco v2.22.0 release notes (Dynatrace GitHub)</a> — <em>&quot;Support for service-level objectives leveraging Grail&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/monaco/configuration/yaml-configuration-saas-type-fields">Monaco YAML configuration — type fields (DT docs)</a> — the type blocks and version gates in the table; <a href="https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/main/test/commands/testdata/integration-download-configs-platform/project/slo-v2/custom-sli.json"><code>slo-v2</code> test template (Dynatrace GitHub)</a> — payload shape, read 09/28/2026; <a href="https://github.com/Dynatrace/dynatrace-configuration-as-code/releases/tag/v2.22.0">Monaco v2.22.0 release notes (Dynatrace GitHub)</a> — <em>&quot;Support for service-level objectives leveraging Grail&quot;</em>.</sub></p>
 </blockquote>
 <h3>Classic Configuration — existing estates on unupgraded tenants</h3>
 <blockquote>
-<p><strong>Dynatrace Classic — maintain, don't author.</strong> Management zones, auto-tagging and alerting profiles are the configurations most existing Monaco projects contain, so their shape is kept below. All three are marked <strong>Blocked at upgrade</strong> in AUTOM-02's Settings 2.0 catalog and are on Dynatrace's published <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas">Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)</a> — <em>&quot;None of the schemas on this page are visible in Latest Dynatrace.&quot;</em></p>
+<p><strong>Dynatrace Classic — maintain, don't author.</strong> Management zones, auto-tagging and alerting profiles are the configurations most existing Monaco projects contain, so their shape is kept below. All three are marked <strong>Blocked at upgrade</strong> in AUTOM-02's Settings 2.0 catalog and are on Dynatrace's published <a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/removed-schemas">Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)</a> — <em>&quot;None of the schemas on this page are visible in Latest Dynatrace.&quot;</em></p>
 <p>That matters more for Monaco than for the raw API. Monaco resolves a schema before writing objects, so once a schema is removed, <code>monaco deploy</code> fails for every config that references it — and it fails at deploy time, in your pipeline, not at edit time. Successors: management zone → <code>segment</code> (filtering) + IAM policies (access); alerting profile → <code>automation</code> workflow; auto-tagging → primary fields/tags set at ingest (FAQ-02).</p>
 </blockquote>
 <h4>Management Zone Example (classic)</h4>
@@ -573,7 +573,7 @@ environmentGroups:
 </code></pre>
 <p>Both templates use the Settings 2.0 rule shape these schemas accept — rule <code>type</code> <code>ME</code> with an <code>attributeRule</code> holding the entity type, the propagation flags and one to 30 <code>conditions</code>. The classic Configuration API shape — rule <code>type</code> <code>SERVICE</code>, <code>key: {type, attribute}</code> plus <code>comparisonInfo</code> — is not accepted. AUTOM-02 §4 explains the field rules and how to check a payload with <code>validateOnly=true</code> before you deploy it.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-management-zones">Management zones schema table (DT docs)</a> — rule <code>type</code> enum <em>&quot;<code>ME</code> Monitored entity, <code>DIMENSION</code> Dimensional data, <code>SELECTOR</code> Entity selector&quot;</em>; <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-tags-auto-tagging">Auto-tagging schema table (DT docs)</a> — rule <code>type</code> enum <em>&quot;<code>ME</code> Monitored entity, <code>SELECTOR</code> Entity selector&quot;</em>; schema definitions vendored in the Terraform provider v1.109.0 (Dynatrace GitHub): <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/v1.109.0/dynatrace/api/builtin/managementzones/schema.json"><code>builtin:management-zones</code></a>, <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/v1.109.0/dynatrace/api/builtin/tags/autotagging/schema.json"><code>builtin:tags.auto-tagging</code></a> — <code>conditions</code> <code>minObjects</code> 1, <code>tag</code> required for <code>*_TAGS</code> keys, read 12/05/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-management-zones">Management zones schema table (DT docs)</a> — rule <code>type</code> enum <em>&quot;<code>ME</code> Monitored entity, <code>DIMENSION</code> Dimensional data, <code>SELECTOR</code> Entity selector&quot;</em>; <a href="https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-tags-auto-tagging">Auto-tagging schema table (DT docs)</a> — rule <code>type</code> enum <em>&quot;<code>ME</code> Monitored entity, <code>SELECTOR</code> Entity selector&quot;</em>; schema definitions vendored in the Terraform provider v1.109.0 (Dynatrace GitHub): <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/v1.109.0/dynatrace/api/builtin/managementzones/schema.json"><code>builtin:management-zones</code></a>, <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/v1.109.0/dynatrace/api/builtin/tags/autotagging/schema.json"><code>builtin:tags.auto-tagging</code></a> — <code>conditions</code> <code>minObjects</code> 1, <code>tag</code> required for <code>*_TAGS</code> keys, read 12/05/2026.</sub></p>
 </blockquote>
 <h3>Using Variables</h3>
 <p>Monaco v2 reads environment variables through <strong><code>environment</code> parameters</strong>, declared under <code>parameters:</code> with a <code>name</code> (the variable) and an optional <code>default</code>. The template then refers to the parameter by its key — there is no <code>{{ .Env.X }}</code> syntax in v2:</p>
@@ -627,7 +627,7 @@ environmentGroups:
 </code></pre>
 <p>Every non-classic entry needs <strong><code>project</code> and <code>id</code> together</strong> (the Monaco config coordinate) or an <code>objectId</code> on its own; Monaco's delete-file loader rejects an entry with <code>id</code> and no <code>project</code>. The <code>type</code> is the config type (<code>slo-v2</code>, <code>segment</code>, <code>workflow</code>, <code>document</code>, <code>bucket</code>) or, for Settings 2.0, the schema ID.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/reference/commands-saas">Monaco commands reference (DT docs)</a> — <em>&quot;As input, the delete command requires two YAML files: The manifest file that specifies the relevant Dynatrace environments. The deletefile that specifies the relevant configurations.&quot;</em>; <a href="https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/cmd/monaco/delete/command.go">delete command (Dynatrace GitHub)</a> — flags <code>--manifest</code>, <code>--file</code>, <code>--group</code>, <code>--environment</code> only.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/monaco/monaco-reference/commands-saas">Monaco commands reference (DT docs)</a> — <em>&quot;As input, the delete command requires two YAML files: The manifest file that specifies the relevant Dynatrace environments. The deletefile that specifies the relevant configurations.&quot;</em>; <a href="https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/cmd/monaco/delete/command.go">delete command (Dynatrace GitHub)</a> — flags <code>--manifest</code>, <code>--file</code>, <code>--group</code>, <code>--environment</code> only.</sub></p>
 </blockquote>
 <hr />
 <p><a id="using-a-download-as-a-backup"></a></p>
@@ -712,7 +712,7 @@ monaco account download \
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/reference/commands-saas">Monaco commands — Filtering of downloaded files (DT docs)</a> — <em>&quot;Typically, these types contain secrets that must not be exported&quot;</em>; <em>&quot;Read-only configurations are also excluded.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/operate/monaco/monaco-reference/commands-saas">Monaco commands — Filtering of downloaded files (DT docs)</a> — <em>&quot;Typically, these types contain secrets that must not be exported&quot;</em>; <em>&quot;Read-only configurations are also excluded.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/classic/operate/monaco/configuration/yaml-configuration-type-fields-classic">Monaco YAML configuration — type fields (DT docs)</a> — <em>&quot;Monaco does not download Ready-made documents.&quot;</em>; <em>&quot;existing commands like monaco deploy ignore any account configuration&quot;</em>; <a href="https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.1/pkg/client/dtclient/settings_client.go">Monaco settings client, v2.30.1 (Dynatrace GitHub)</a> — <em>&quot;AdminAccess requests resources of all owners for owner-based OpenPipeline schemas&quot;</em></sub></li>
 <li><sub><a href="https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/pkg/resource/settings/filter.go">Default settings download filters (Dynatrace GitHub)</a> — <em>&quot;builtin:host.monitoring.mode is not reliable during download&quot;</em></sub></li>
 <li><sub><a href="https://github.com/Dynatrace/dynatrace-configuration-as-code/releases/tag/v2.30.0">Monaco v2.30.0 release notes (Dynatrace GitHub)</a> — <em>&quot;Requires <code>settings:objects:admin</code>.&quot;</em></sub></li>
@@ -964,13 +964,13 @@ monaco deploy manifest.yaml --project web-application --group production
 </table>
 <h3>Additional Resources</h3>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/reference/commands-saas">Monaco commands reference (DT docs)</a> — <em>&quot;A dry-run doesn't connect to Dynatrace and can't validate the content of the JSON sent to Dynatrace.&quot;</em></li>
-<li><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/yaml-configuration-saas">Monaco configuration YAML reference (DT docs)</a> — parameters (<code>environment</code>, <code>reference</code>), <code>skip</code>, <code>environmentOverrides</code> / <code>groupOverrides</code></li>
-<li><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/monaco-manage-resources">Monaco manifest and resources (DT docs)</a> — <em>&quot;the name value is the name of the environment variable that holds the secret, not the secret itself.&quot;</em></li>
-<li><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/installation/download-monaco">Install Monaco (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/monaco/monaco-reference/commands-saas">Monaco commands reference (DT docs)</a> — <em>&quot;A dry-run doesn't connect to Dynatrace and can't validate the content of the JSON sent to Dynatrace.&quot;</em></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/monaco/configuration/yaml-configuration-saas">Monaco configuration YAML reference (DT docs)</a> — parameters (<code>environment</code>, <code>reference</code>), <code>skip</code>, <code>environmentOverrides</code> / <code>groupOverrides</code></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/monaco/configuration/monaco-manage-resources">Monaco manifest and resources (DT docs)</a> — <em>&quot;the name value is the name of the environment variable that holds the secret, not the secret itself.&quot;</em></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/monaco/installation/download-monaco">Install Monaco (DT docs)</a></li>
 <li><a href="https://github.com/dynatrace/dynatrace-configuration-as-code">Monaco Documentation</a></li>
 <li><a href="https://github.com/Dynatrace/community-examples/tree/main/configuration-as-code">Configuration-as-code samples (Dynatrace GitHub)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas">Configuration Schema Reference</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/settings-api/available-schemas">Configuration Schema Reference</a></li>
 </ul>
 <hr />
 <h2>Summary</h2>
@@ -1026,7 +1026,7 @@ monaco deploy manifest.yaml --project web-application --group production
 <tbody>
 <tr>
 <td><code>basic-templates-monaco</code></td>
-<td>Alerting, app detection, synthetic, maintenance window, management zones, ownership, notifications, SLOs — 8 of its 12 configs use schemas on the <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas">removed in Latest Dynatrace (DT docs)</a> list (management zone, alerting profile, problem notification, maintenance window, classic SLO); use them as Monaco syntax examples, not as templates for a latest-Dynatrace tenant</td>
+<td>Alerting, app detection, synthetic, maintenance window, management zones, ownership, notifications, SLOs — 8 of its 12 configs use schemas on the <a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/removed-schemas">removed in Latest Dynatrace (DT docs)</a> list (management zone, alerting profile, problem notification, maintenance window, classic SLO); use them as Monaco syntax examples, not as templates for a latest-Dynatrace tenant</td>
 </tr>
 <tr>
 <td><code>learn-monaco-auto-tag</code></td>
@@ -1089,7 +1089,7 @@ monaco deploy manifest.yaml --project web-application --group production
 </tbody>
 </table>
 <blockquote>
-<p><strong>Note:</strong> Monaco v1 (<code>dynatrace-oss/dynatrace-monitoring-as-code</code>) is no longer supported. Current Monaco releases have no conversion command: <em>&quot;The last Monaco version to support the convert command is Monaco version 2.19.0.&quot;</em> Either run Monaco 2.19.0's <code>convert</code> per the <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/guides/migrating-to-v2">migrating to v2 guide (DT docs)</a>, or re-run <code>monaco download</code> against the source tenant.</p>
+<p><strong>Note:</strong> Monaco v1 (<code>dynatrace-oss/dynatrace-monitoring-as-code</code>) is no longer supported. Current Monaco releases have no conversion command: <em>&quot;The last Monaco version to support the convert command is Monaco version 2.19.0.&quot;</em> Either run Monaco 2.19.0's <code>convert</code> per the <a href="https://docs.dynatrace.com/latest/operate/monaco/monaco-guides/migrating-to-v2">migrating to v2 guide (DT docs)</a>, or re-run <code>monaco download</code> against the source tenant.</p>
 </blockquote>
 <hr />
 <hr />

@@ -1,6 +1,6 @@
 # OTEL-06: Logs and Events
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 6 of 8 | **Created:** January 2026 | **Last Updated:** 12/15/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 6 of 8 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Integrating Logs with OpenTelemetry
 OpenTelemetry logs bridge traditional logging with distributed tracing, enabling correlation between log events and traces. This notebook covers log instrumentation, correlation, and best practices.
@@ -25,7 +25,7 @@ OpenTelemetry logs bridge traditional logging with distributed tracing, enabling
 |-------------|----------|
 | **Knowledge** | OTEL-01 and OTEL-04 |
 | **Environment** | Collector with logs pipeline |
-| **Grail read permissions** | To run the DQL cells: `storage:logs:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
+| **Grail read permissions** | To run the DQL cells: `storage:logs:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="otel-logs-overview"></a>
 ## 1. OTel Logs Overview
@@ -383,7 +383,7 @@ In this notebook, you learned:
 
 - [OTel Logs Specification](https://opentelemetry.io/docs/specs/otel/logs/)
 - [Filelog Receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/filelogreceiver)
-- [Dynatrace OTel Log Ingest](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/ingest-logs)
+- [Dynatrace OTel Log Ingest](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/ingest-logs)
 
 ---
 

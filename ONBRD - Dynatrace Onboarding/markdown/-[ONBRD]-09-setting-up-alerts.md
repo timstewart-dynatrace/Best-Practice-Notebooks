@@ -1,6 +1,6 @@
 # ONBRD-09: Setting Up Alerts
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 9 of 10 | **Created:** December 2025 | **Last Updated:** 12/11/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 9 of 10 | **Created:** December 2025 | **Last Updated:** 12/22/2026
 
 ## Getting Notified When Things Go Wrong
 Dynatrace's DAVIS AI automatically detects problems, but you need to configure where those alerts go. This notebook covers the Workflows app for modern alerting and notification routing.
@@ -87,7 +87,7 @@ Workflows are event-driven automations that can:
 >
 > One caveat does bite: an alerting profile scoped by a **Management Zone** is only as durable as that zone. The MZ filter has no successor in the alerting model, so teams retiring Management Zones must rebuild those profiles as problem-triggered workflows first. See MZ2POL-01 §5.
 
-> <sub>**Sources:** [Problem alerting profiles (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications-classic/alerting-profiles) — the two quotes above, [Upgrade guide: alert notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — *"A workflow's Problem trigger filters problems directly with DQL matchers on the problem."* and *"They continue to work and are not being removed on a published schedule, but they'll not receive new capabilities."*</sub>
+> <sub>**Sources:** [Problem alerting profiles (DT docs)](https://docs.dynatrace.com/classic/operate/alerting-profiles) — the two quotes above, [Upgrade guide: alert notifications (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — *"A workflow's Problem trigger filters problems directly with DQL matchers on the problem."* and *"They continue to work and are not being removed on a published schedule, but they'll not receive new capabilities."*</sub>
 
 <a id="creating-your-first-workflow"></a>
 ## 3. Creating Your First Workflow
@@ -154,7 +154,7 @@ Action:        Slack Connector, Send message to #alerts
 | **Actor** | The user whose permissions the tasks run with. *"We highly recommend using service users as actors for all workflows that are worked on collaboratively and serve a production grade use case."* |
 | **State** | Enabled/Disabled |
 
-> <sub>**Sources:** [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger) — the Problem trigger options and quotes in Steps 2–3; [Upgrade guide: alert notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — simple vs standard workflows, the AND rule, the maintenance-window filter and the manual test run; [Manage workflow permissions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/security) — Owner and Actor.</sub>
+> <sub>**Sources:** [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger) — the Problem trigger options and quotes in Steps 2–3; [Upgrade guide: alert notifications (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — simple vs standard workflows, the AND rule, the maintenance-window filter and the manual test run; [Manage workflow permissions (DT docs)](https://docs.dynatrace.com/latest/operate/security) — Owner and Actor.</sub>
 
 <a id="notification-actions"></a>
 ## 4. Notification Actions
@@ -196,7 +196,7 @@ Use Jinja2 templates for dynamic messages:
 *Link:* {{ problem_link() }}
 ```
 
-> **Template fields come from the problem record.** The Problem trigger's `event()` is the `dt.davis.problems` record — run `fetch dt.davis.problems, from:-24h | limit 1` to see every field a template can read. It has no `title` or `problem_url` field (0 of 3,209 problem records on a validation tenant, 09/24/2026): the title is `event.name`, the kind of problem is `event.category`, and the link is `{{ problem_link() }}`, which *"evaluates correctly in workflows with Davis problem event triggers only."* ([Jinja expressions for Workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/reference), [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger))
+> **Template fields come from the problem record.** The Problem trigger's `event()` is the `dt.davis.problems` record — run `fetch dt.davis.problems, from:-24h | limit 1` to see every field a template can read. It has no `title` or `problem_url` field (0 of 3,209 problem records on a validation tenant, 09/24/2026): the title is `event.name`, the kind of problem is `event.category`, and the link is `{{ problem_link() }}`, which *"evaluates correctly in workflows with Davis problem event triggers only."* ([Jinja expressions for Workflows (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-reference), [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger))
 
 ### Setting Up Email Notifications
 
@@ -216,7 +216,7 @@ Mail is sent from `no-reply@apps.dynatrace.com`, and *"Trial environments are pr
 3. For **Create an incident** and the other actions, create a connection under **Settings → Connections → PagerDuty** with a PagerDuty **API key**.
 4. Add the action to the workflow and map Dynatrace severity to PagerDuty severity.
 
-> <sub>**Sources:** [Upgrade guide: alert notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — the connector mapping, including *"Custom integration (generic webhook) HTTP Request"*; [Connectors and actions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions); [Set up Slack Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/slack/automation-workflows-slack-setup); [Email (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/email); [Set up PagerDuty Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/pagerduty/pagerduty-workflows-setup); [SaaS 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349) — *"Rollout start: October 27, 2026"*.</sub>
+> <sub>**Sources:** [Upgrade guide: alert notifications (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — the connector mapping, including *"Custom integration (generic webhook) HTTP Request"*; [Connectors and actions (DT docs)](https://docs.dynatrace.com/latest/operate/connectors-overview); [Set up Slack Connector (DT docs)](https://docs.dynatrace.com/latest/operate/slack/automation-workflows-slack-setup); [Email (DT docs)](https://docs.dynatrace.com/latest/operate/email); [Set up PagerDuty Connector (DT docs)](https://docs.dynatrace.com/latest/operate/pagerduty/pagerduty-workflows-setup); [SaaS 1.349 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-349) — *"Rollout start: October 27, 2026"*.</sub>
 
 <a id="routing-alerts-to-teams"></a>
 ## 5. Routing Alerts to Teams
@@ -234,14 +234,14 @@ Use workflow conditions to route alerts to the right teams.
 
 ### Routing by Entity Name
 
-Entity IDs never contain names, so match on `affected_entity_names`. In a DQL matcher, `matchesValue` *"works with multi-value attributes (matching any value), and supports wildcards"* ([DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/dql-matcher-in-openpipeline)). On a validation tenant (09/24/2026) `matchesValue(affected_entity_names, "*payment*")` matched 268 problems; searching the entity IDs for `payment` matched none.
+Entity IDs never contain names, so match on `affected_entity_names`. In a DQL matcher, `matchesValue` *"works with multi-value attributes (matching any value), and supports wildcards"* ([DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/dql-matcher-in-openpipeline)). On a validation tenant (09/24/2026) `matchesValue(affected_entity_names, "*payment*")` matched 268 problems; searching the entity IDs for `payment` matched none.
 
 ```text
 // Additional custom filter query — route checkout team alerts
 matchesValue(affected_entity_names, "*checkout*")
 ```
 
-> **Deprecated field.** The semantic dictionary marks `affected_entity_names` as deprecated: *"This field is deprecated and will be removed in the future. Use smartscape.affected_entities instead."* ([Dynatrace Intelligence semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/davis)). On the validation tenant (12/08/2026, last 7 days) the classic field was still set on every problem, and `smartscape.affected_entities` on about 37% of them. Check both fields on your own problems before you move a routing filter to the new one.
+> **Deprecated field.** The semantic dictionary marks `affected_entity_names` as deprecated: *"This field is deprecated and will be removed in the future. Use smartscape.affected_entities instead."* ([Dynatrace Intelligence semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/davis)). On the validation tenant (12/08/2026, last 7 days) the classic field was still set on every problem, and `smartscape.affected_entities` on about 37% of them. Check both fields on your own problems before you move a routing filter to the new one.
 
 ### Routing by Problem Category
 
@@ -301,7 +301,7 @@ Built-in resource detection already raises CPU problems, so routing them needs o
    In the problem record the category is `RESOURCE_CONTENTION` (there is no `RESOURCE` category) and the problem title is `event.name`. On a validation tenant (7 days to 09/24/2026), `event.category == "RESOURCE_CONTENTION" and matchesPhrase(event.name, "CPU")` matched 1,385 of 1,464 resource-contention problems; `event.category == "RESOURCE"` matched none.
 3. Add the Slack notification action
 
-> <sub>**Sources:** [Anomaly Detection (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app) — the SaaS 1.344 quote; [Upgrade guide: alert notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — selecting categories in Event category.</sub>
+> <sub>**Sources:** [Anomaly Detection (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app) — the SaaS 1.344 quote; [Upgrade guide: alert notifications (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — selecting categories in Event category.</sub>
 
 ```dql
 // Recent problems
@@ -366,7 +366,7 @@ For a standard workflow, open it in the Workflows app and select **Executions** 
 
 For a simple workflow that page is not available: *"Execution logs for simple workflows are visible only for a limited time, and the Executions page does not display their history."* Every execution is also recorded in Grail, which works for both types. The query below counts runs by final state; each execution also writes a `RUNNING` record when it starts, so leaving the state filter out counts every run twice. It needs `storage:system:read`.
 
-> <sub>**Sources:** [Upgrade guide: alert notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — the simple-workflow caveat and the execution-event query this is based on.</sub>
+> <sub>**Sources:** [Upgrade guide: alert notifications (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — the simple-workflow caveat and the execution-event query this is based on.</sub>
 
 ```dql
 // Workflow runs by final state (last 7 days)
@@ -422,17 +422,17 @@ In this notebook, you learned:
 
 ## References
 
-- [Root cause analysis (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/root-cause-analysis)
-- [Workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows)
-- [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger)
-- [Upgrade guide: alert notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification)
-- [Connectors and actions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions)
-- [Slack Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/slack)
-- [Set up Slack Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/slack/automation-workflows-slack-setup)
-- [PagerDuty Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/pagerduty)
-- [Set up PagerDuty Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/pagerduty/pagerduty-workflows-setup)
-- [Email (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/email)
-- [Manage workflow permissions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/security)
+- [Root cause analysis (DT docs)](https://docs.dynatrace.com/latest/intelligence/root-cause-analysis-concepts)
+- [Workflows (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-overview)
+- [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger)
+- [Upgrade guide: alert notifications (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification)
+- [Connectors and actions (DT docs)](https://docs.dynatrace.com/latest/operate/connectors-overview)
+- [Slack Connector (DT docs)](https://docs.dynatrace.com/latest/operate/slack)
+- [Set up Slack Connector (DT docs)](https://docs.dynatrace.com/latest/operate/slack/automation-workflows-slack-setup)
+- [PagerDuty Connector (DT docs)](https://docs.dynatrace.com/latest/operate/pagerduty)
+- [Set up PagerDuty Connector (DT docs)](https://docs.dynatrace.com/latest/operate/pagerduty/pagerduty-workflows-setup)
+- [Email (DT docs)](https://docs.dynatrace.com/latest/operate/email)
+- [Manage workflow permissions (DT docs)](https://docs.dynatrace.com/latest/operate/security)
 
 ---
 

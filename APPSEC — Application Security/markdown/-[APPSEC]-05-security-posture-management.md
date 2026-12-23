@@ -1,6 +1,6 @@
 # APPSEC-05: Security Posture Management
 
-> **Series:** APPSEC — Application Security | **Notebook:** 5 of 10 | **Created:** June 2026 | **Last Updated:** 12/11/2026
+> **Series:** APPSEC — Application Security | **Notebook:** 5 of 10 | **Created:** June 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -53,7 +53,7 @@ SPM's scope is broader than the application — it covers the platform the appli
 
 Container-image vulnerabilities are **not** SPM — they are RVA findings (APPSEC-06 § 2). The exact catalog of checks lives in the SPM product surface and evolves per release.
 
-> <sub>**Sources:** [Security Posture Management (DT docs)](https://docs.dynatrace.com/docs/secure/application-security/spm) — *"Security Posture Management provides comprehensive visibility into the security posture of your Kubernetes, cloud, and VMware environments."* and *"Analyzed data originates from the Kubernetes API Server and the Kubernetes Node Configuration Collector via ActiveGate."*; [Application Security (DT docs)](https://docs.dynatrace.com/docs/secure/application-security) — *"Dynatrace Security Posture Management (SPM) works independently of monitoring modes."* (re-read 09/18/2026).</sub>
+> <sub>**Sources:** [Security Posture Management (DT docs)](https://docs.dynatrace.com/latest/secure/spm) — *"Security Posture Management provides comprehensive visibility into the security posture of your Kubernetes, cloud, and VMware environments."* and *"Analyzed data originates from the Kubernetes API Server and the Kubernetes Node Configuration Collector via ActiveGate."*; [Application Security (DT docs)](https://docs.dynatrace.com/latest/secure/application-security-overview) — *"Dynatrace Security Posture Management (SPM) works independently of monitoring modes."* (re-read 09/18/2026).</sub>
 
 <a id="frameworks"></a>
 ## 2. Compliance Frameworks
@@ -62,7 +62,7 @@ SPM findings are grouped by compliance standard so a single misconfiguration sho
 
 A single finding (e.g., "S3 bucket without encryption") often maps to controls in multiple frameworks. Don't double-count by framework when measuring posture; pick a primary framework for governance reporting and let the others be a secondary view.
 
-> <sub>**Sources:** [Security Posture Management (DT docs)](https://docs.dynatrace.com/docs/secure/application-security/spm) — the *Compliance standards* table (re-read 09/18/2026). **Softened:** the pick-one-primary-framework recommendation is community practice.</sub>
+> <sub>**Sources:** [Security Posture Management (DT docs)](https://docs.dynatrace.com/latest/secure/spm) — the *Compliance standards* table (re-read 09/18/2026). **Softened:** the pick-one-primary-framework recommendation is community practice.</sub>
 
 <a id="dql-spm"></a>
 ## 3. DQL: SPM Findings
@@ -71,7 +71,7 @@ SPM results are `COMPLIANCE_FINDING` records with `product.name == "Security Pos
 
 > **SaaS 1.351 (rollout start 11/11/2026, staged tenant rollout): a Findings page for KSPM.** *"Security Posture Management now includes a dedicated Findings page that consolidates compliance findings from Kubernetes (KSPM)."* *"The Findings page also integrates with the Kubernetes, enabling direct navigation from Kubernetes resources to related compliance findings."* Check that the release has reached your tenant. Until it arrives, the query below remains the working path.
 >
-> <sub>**Sources:** [SaaS 1.351 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"Rollout start: November 11, 2026"*.</sub>
+> <sub>**Sources:** [SaaS 1.351 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-351) — *"Rollout start: November 11, 2026"*.</sub>
 
 ```dql
 // Currently failing compliance rules by standard and severity (latest result per object + rule)
@@ -85,7 +85,7 @@ fetch security.events, from:-7d
 
 ```
 
-> <sub>**Sources:** [Compliance (Semantic Dictionary) (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/security-events/compliance) — `compliance.result.status.level` (*"Result status of the given resource object as evaluated by a scan."*, values `FAILED ; PASSED ; MANUAL ; NOT_RELEVANT`), `compliance.rule.id`, `object.id` (re-read 10/02/2026); the same page: *"Both Dynatrace-generated and third-party ingested data are supported."* **Dictionary (docs page):** `compliance.rule.id`, `compliance.standard.short_name`, `compliance.rule.severity.level`, `object.id` (all `experimental`), read 10/02/2026. **Live-verified 09/18/2026, re-run 10/02/2026** against a tenant with KSPM enabled (last scan 08/28/2026, so it was run at `from:-60d` at the time of verification): of 313,391 `COMPLIANCE_FINDING` records, 302,281 were `NOT_RELEVANT`, 8,320 `PASSED`, 1,191 `MANUAL`, and only 1,599 `FAILED`. After keeping the latest result per object and rule, the query above returns 60 current failures — CIS CRITICAL 1 · HIGH 3 · MEDIUM 47 · LOW 9. Counting every record for the same state reports CIS CRITICAL 107,841 · MEDIUM 152,839 · HIGH 44,359 · LOW 8,352: always filter on `compliance.result.status.level` and deduplicate to the latest scan. If scans have stopped, the `-7d` window returns nothing — widen it before concluding the environment is compliant. An earlier revision of this entry filtered `event.type == "POSTURE_FINDING"` and grouped by `compliance.framework` / `finding.severity`; **all three identifiers were wrong** and returned nothing. That is the failure mode SPM queries are most prone to: a wrong identifier — or a wrong grain — is valid DQL, executes cleanly, and returns a result that looks plausible.</sub>
+> <sub>**Sources:** [Compliance (Semantic Dictionary) (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/security-events/compliance) — `compliance.result.status.level` (*"Result status of the given resource object as evaluated by a scan."*, values `FAILED ; PASSED ; MANUAL ; NOT_RELEVANT`), `compliance.rule.id`, `object.id` (re-read 10/02/2026); the same page: *"Both Dynatrace-generated and third-party ingested data are supported."* **Dictionary (docs page):** `compliance.rule.id`, `compliance.standard.short_name`, `compliance.rule.severity.level`, `object.id` (all `experimental`), read 10/02/2026. **Live-verified 09/18/2026, re-run 10/02/2026** against a tenant with KSPM enabled (last scan 08/28/2026, so it was run at `from:-60d` at the time of verification): of 313,391 `COMPLIANCE_FINDING` records, 302,281 were `NOT_RELEVANT`, 8,320 `PASSED`, 1,191 `MANUAL`, and only 1,599 `FAILED`. After keeping the latest result per object and rule, the query above returns 60 current failures — CIS CRITICAL 1 · HIGH 3 · MEDIUM 47 · LOW 9. Counting every record for the same state reports CIS CRITICAL 107,841 · MEDIUM 152,839 · HIGH 44,359 · LOW 8,352: always filter on `compliance.result.status.level` and deduplicate to the latest scan. If scans have stopped, the `-7d` window returns nothing — widen it before concluding the environment is compliant. An earlier revision of this entry filtered `event.type == "POSTURE_FINDING"` and grouped by `compliance.framework` / `finding.severity`; **all three identifiers were wrong** and returned nothing. That is the failure mode SPM queries are most prone to: a wrong identifier — or a wrong grain — is valid DQL, executes cleanly, and returns a result that looks plausible.</sub>
 
 <a id="lifecycle"></a>
 ## 4. Finding Lifecycle
@@ -97,7 +97,7 @@ In community practice, two patterns follow — verify both against your own find
 1. **Fix and let the next scan close it** — there is nothing to acknowledge in the product.
 2. **Record accepted deviations outside the product** — many failing rules reflect legitimate architectural choices (a public-facing bucket holding intentionally-public assets). Without a per-finding mute, keep a register of accepted deviations with a documented reason, and exclude them in your reporting query.
 
-> <sub>**Sources:** [Compliance (Semantic Dictionary) (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/security-events/compliance) — the result values are *"FAILED ; PASSED ; MANUAL ; NOT_RELEVANT"*, and the page defines no mute or status field (read 10/02/2026); [Security Posture Management (DT docs)](https://docs.dynatrace.com/docs/secure/application-security/spm) — *"For Dynatrace Kubernetes Security Posture Management (KSPM) , you can manage compliance standards in the Dynatrace Settings , see Configure assessment scope ."* **Softened:** the deviation-register pattern is community practice.</sub>
+> <sub>**Sources:** [Compliance (Semantic Dictionary) (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/security-events/compliance) — the result values are *"FAILED ; PASSED ; MANUAL ; NOT_RELEVANT"*, and the page defines no mute or status field (read 10/02/2026); [Security Posture Management (DT docs)](https://docs.dynatrace.com/latest/secure/spm) — *"For Dynatrace Kubernetes Security Posture Management (KSPM) , you can manage compliance standards in the Dynatrace Settings , see Configure assessment scope ."* **Softened:** the deviation-register pattern is community practice.</sub>
 
 <a id="next"></a>
 ## 5. Next Steps
@@ -112,9 +112,9 @@ In community practice, two patterns follow — verify both against your own find
 
 | Source | Coverage |
 |--------|----------|
-| [Application Security (DT docs)](https://docs.dynatrace.com/docs/secure/application-security) | SPM as the third pillar; independent of monitoring modes |
-| [Security Posture Management (DT docs)](https://docs.dynatrace.com/docs/secure/application-security/spm) | KSPM / CSPM / VSPM flavors and supported compliance standards |
-| [Compliance (Semantic Dictionary) (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/security-events/compliance) | `COMPLIANCE_FINDING` fields |
+| [Application Security (DT docs)](https://docs.dynatrace.com/latest/secure/application-security-overview) | SPM as the third pillar; independent of monitoring modes |
+| [Security Posture Management (DT docs)](https://docs.dynatrace.com/latest/secure/spm) | KSPM / CSPM / VSPM flavors and supported compliance standards |
+| [Compliance (Semantic Dictionary) (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/security-events/compliance) | `COMPLIANCE_FINDING` fields |
 
 ---
 

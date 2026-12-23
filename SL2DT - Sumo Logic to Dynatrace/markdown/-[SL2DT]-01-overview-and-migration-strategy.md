@@ -1,6 +1,6 @@
 # SL2DT-01: Overview & Migration Strategy
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 1 of 11 | **Created:** April 2026 | **Last Updated:** 12/21/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 1 of 11 | **Created:** April 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -16,10 +16,10 @@ Three sprint-1.337 changes simplify the Sumo Logic → Dynatrace migration:
 
 1. **Primary fields on AWS Lambda (OneAgent 1.337).** Primary fields set via `DT_TAGS` are now added to logs and spans in AWS Lambda deployments of OneAgent, along with `aws.arn`, `aws.region` and `aws.account.id`. If Sumo collected Lambda logs, that enrichment can come from the agent instead of an OpenPipeline processor. The change is specific to Lambda; it does not change how primary fields reach host-level logs.
 
-   > <sub>**Sources:** [What's new in OneAgent 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-337) — *"are now added to logs and spans in AWS Lambda deployments of OneAgent."*</sub>
+   > <sub>**Sources:** [What's new in OneAgent 1.337 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-337) — *"are now added to logs and spans in AWS Lambda deployments of OneAgent."*</sub>
 2. **OpenPipeline extraction processor recommended-field suggestions.** When converting Sumo Field Extraction Rules (FERs) to OpenPipeline DPL processors (SL2DT-03), extraction processors now supply a recommended set of fields to extract, covering permission- and cost-relevant fields, Smartscape identifiers and Grail primary tags, which *"helps avoid misconfiguration and exposing sensitive data."*
 
-   > <sub>**Sources:** [What's new in SaaS 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-337) — *"OpenPipeline extraction processors now supply a recommended set of fields to be extracted, which helps avoid misconfiguration and exposing sensitive data."*</sub>
+   > <sub>**Sources:** [What's new in SaaS 1.337 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-337) — *"OpenPipeline extraction processors now supply a recommended set of fields to be extracted, which helps avoid misconfiguration and exposing sensitive data."*</sub>
 3. **Configuration API → Settings v2 acceleration + Platform tokens.** New automation (SL2DT-08) should target Settings v2 paths and use Platform tokens (`dt0s16`, `Authorization: Bearer`). Classic `dt0c01` still works for legacy paths but is not the default for new pipelines.
 
 These changes reinforce — they don't change — the Gen3-first migration baseline documented in this series.
@@ -211,7 +211,7 @@ Sumo's FERs parse at ingest. Teams sometimes skip this step in DT and use `parse
 
 Neither path builds an index — *"Grail doesn't need any index, removing the costly overhead and inflexibility of predefined schemas."* The difference is where the parsing work is paid for.
 
-> <sub>**Sources:** [Dynatrace Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-grail).</sub>
+> <sub>**Sources:** [Dynatrace Grail (DT docs)](https://docs.dynatrace.com/latest/operate/dynatrace-grail).</sub>
 
 **Fix:** SL2DT-03 + SL2DT-04 — FER equivalents go into OpenPipeline.
 
@@ -273,12 +273,12 @@ If you're just here for a specific question:
 ## 9. References
 
 ### Dynatrace platform overview
-- [Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail)
-- [DQL Reference (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language)
-- [OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline)
-- [Workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows)
-- [Anomaly detection (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection)
-- [Identity and access management (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management)
+- [Grail (DT docs)](https://docs.dynatrace.com/latest/operate/dynatrace-grail)
+- [DQL Reference (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language)
+- [OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow)
+- [Workflows (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-overview)
+- [Anomaly detection (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-overview)
+- [Identity and access management (DT docs)](https://docs.dynatrace.com/latest/administer/iam-overview)
 
 ### Sumo Logic platform reference
 - [Sumo Logic search operators (Sumo Logic docs)](https://www.sumologic.com:443/help/docs/search/search-query-language/search-operators/)

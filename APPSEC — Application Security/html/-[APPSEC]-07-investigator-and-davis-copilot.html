@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>APPSEC-07: Investigations and Dynatrace Assist for Security</h1>
 <blockquote>
-<p><strong>Series:</strong> APPSEC — Application Security | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> APPSEC — Application Security | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>When a vulnerability opens or RAP reports an attack, an analyst's job is to follow the chain: which entities are affected, what else changed in the topology around that time, what's the most likely remediation? Dynatrace gives you two complementary surfaces for this work — the <strong>Investigations</strong> app (evidence-driven investigation over Grail data — queries, evidence, history, IP enrichment; earlier revisions of this series called it <em>Security Investigator</em>) and <strong>Dynatrace Assist</strong>, Dynatrace Intelligence's generative AI (natural language to DQL; formerly <em>Davis CoPilot</em>).</p>
@@ -211,7 +211,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </ul>
 <p>A flat list of events is a triage queue; a query path with evidence is an investigation.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/secure/investigations">Investigations (DT docs)</a> — <em>&quot;Define and execute queries while combining functionalities.&quot;</em>, <em>&quot;Attach relevant findings as evidence, while preserving the investigation context.&quot;</em>, <em>&quot;Add reputation context to IP addresses with IP enrichment powered by third-party threat intelligence.&quot;</em> and <em>&quot;Create and use lookup tables to enrich investigations with contextual data.&quot;</em> (re-read 10/02/2026).</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/secure/investigations-overview">Investigations (DT docs)</a> — <em>&quot;Define and execute queries while combining functionalities.&quot;</em>, <em>&quot;Attach relevant findings as evidence, while preserving the investigation context.&quot;</em>, <em>&quot;Add reputation context to IP addresses with IP enrichment powered by third-party threat intelligence.&quot;</em> and <em>&quot;Create and use lookup tables to enrich investigations with contextual data.&quot;</em> (re-read 10/02/2026).</sub></p>
 </blockquote>
 <p><a id="copilot"></a></p>
 <h2>2. Dynatrace Assist for Security Questions</h2>
@@ -223,7 +223,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </ul>
 <p>Assist is most useful when you can verbalize the question but the DQL is non-obvious — exactly the situation a security analyst hits often. Treat the generated DQL as a starting point; review and refine before pinning to a dashboard.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai">Agentic and generative AI (DT docs)</a> — <em>&quot;Dynatrace Intelligence agentic and generative AI takes your prompt and translates it to DQL, and is capable of auto-executing generated DQL queries.&quot;</em> (re-read 10/02/2026). <strong>Softened:</strong> the example prompts are illustrative — verify the generated DQL in your tenant. The AIOPS series covers Dynatrace Assist in depth.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/intelligence/agentic-and-generative-ai-overview">Agentic and generative AI (DT docs)</a> — <em>&quot;Dynatrace Intelligence agentic and generative AI takes your prompt and translates it to DQL, and is capable of auto-executing generated DQL queries.&quot;</em> (re-read 10/02/2026). <strong>Softened:</strong> the example prompts are illustrative — verify the generated DQL in your tenant. The AIOPS series covers Dynatrace Assist in depth.</sub></p>
 </blockquote>
 <p><a id="dql-export"></a></p>
 <h2>3. DQL Generated On Demand</h2>
@@ -254,7 +254,7 @@ fetch security.events, from:-7d
 </ol>
 <p>This is more discipline than tooling. Both surfaces support it; the question is whether the team commits to using them this way.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/secure/investigations">Investigations (DT docs)</a> — <em>&quot;Attach relevant findings as evidence, while preserving the investigation context.&quot;</em> and <em>&quot;view your investigation history&quot;</em> (re-read 09/28/2026).</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/secure/investigations-overview">Investigations (DT docs)</a> — <em>&quot;Attach relevant findings as evidence, while preserving the investigation context.&quot;</em> and <em>&quot;view your investigation history&quot;</em> (re-read 09/28/2026).</sub></p>
 </blockquote>
 <p><a id="next"></a></p>
 <h2>5. Next Steps</h2>
@@ -265,7 +265,7 @@ fetch security.events, from:-7d
 <li>Read <strong>APPSEC-09</strong> — Assist can only run queries against data the user has IAM access to; the policy model bounds the assistant's reach.</li>
 </ol>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/agentic-and-generative-ai-faq">Agentic and generative AI FAQ (DT docs)</a> — <em>&quot;Dynatrace Intelligence agentic and generative AI respects user privileges, and it may provide different responses to different users based on their access rights.&quot;</em> (re-read 11/30/2026).</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/intelligence/agentic-and-generative-ai-faq">Agentic and generative AI FAQ (DT docs)</a> — <em>&quot;Dynatrace Intelligence agentic and generative AI respects user privileges, and it may provide different responses to different users based on their access rights.&quot;</em> (re-read 11/30/2026).</sub></p>
 </blockquote>
 <p><a id="references"></a></p>
 <h2>References</h2>
@@ -278,15 +278,15 @@ fetch security.events, from:-7d
 </thead>
 <tbody>
 <tr>
-<td><a href="https://docs.dynatrace.com/docs/secure/investigations">Investigations (DT docs)</a></td>
+<td><a href="https://docs.dynatrace.com/latest/secure/investigations-overview">Investigations (DT docs)</a></td>
 <td>The investigation app: queries, evidence, history, collaboration</td>
 </tr>
 <tr>
-<td><a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/security-events/vulnerability">Vulnerability events (DT semantic dictionary)</a></td>
+<td><a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/security-events/vulnerability">Vulnerability events (DT semantic dictionary)</a></td>
 <td>Exposure and risk fields used in § 3</td>
 </tr>
 <tr>
-<td><a href="https://docs.dynatrace.com/docs/secure/application-security">Application Security (DT docs)</a></td>
+<td><a href="https://docs.dynatrace.com/latest/secure/application-security-overview">Application Security (DT docs)</a></td>
 <td>AppSec hub</td>
 </tr>
 </tbody>

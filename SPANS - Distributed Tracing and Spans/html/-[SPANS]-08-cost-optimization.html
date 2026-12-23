@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SPANS-08: Cost-Efficient DQL Queries</h1>
 <blockquote>
-<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Optimizing Span Queries for Performance and Cost Efficiency</h2>
 <p>This notebook covers best practices for writing cost-efficient DQL queries, minimizing query consumption while maintaining effective observability.</p>
@@ -231,7 +231,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </table>
 <p>All figures: one hour of spans on the validation tenant, 10/02/2026.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/dql-best-practices">DQL best practices (DT docs)</a> — <em>&quot;A shorter analysis window provides better performance based on identical data sets.&quot;</em>, <a href="https://docs.dynatrace.com/docs/license/capabilities/traces">Traces (DT docs)</a> — <em>&quot;Distributed Tracing and Services generate no query consumption—their usage is included with Dynatrace.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/best-practices/reference/dql-best-practices">DQL best practices (DT docs)</a> — <em>&quot;A shorter analysis window provides better performance based on identical data sets.&quot;</em>, <a href="https://docs.dynatrace.com/latest/administer/license/telemetry/traces">Traces (DT docs)</a> — <em>&quot;Distributed Tracing and Services generate no query consumption—their usage is included with Dynatrace.&quot;</em></sub></p>
 </blockquote>
 <hr />
 <p><a id="filter-early-pattern"></a></p>
@@ -315,7 +315,7 @@ fetch spans, from:-1h
 <p>💡 <strong>Tip:</strong> <code>trace.id</code> is a <code>uid</code>, not a string. <code>trace.id == &quot;abc…&quot;</code> is <strong>always false</strong> — Grail says so in an INFO and a SEVERE notification, but returns zero rows rather than an error. Write <code>trace.id == toUid(&quot;abc…&quot;)</code>.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-grail/architecture">Dynatrace Grail architecture (DT docs)</a>. <strong>Dictionary:</strong> <code>trace.id</code> (<code>stable</code>, <code>uid</code>), read 10/02/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/introduction/architecture">Dynatrace Grail architecture (DT docs)</a>. <strong>Dictionary:</strong> <code>trace.id</code> (<code>stable</code>, <code>uid</code>), read 10/02/2026.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// ✅ FAST: Filters first, right after fetch
 fetch spans, from:-1h
@@ -607,9 +607,9 @@ fetch spans, from:-1h                      // 1. Appropriate time range
 <hr />
 <h2>References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/dql-best-practices">DQL best practices (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-grail/architecture">Dynatrace Grail architecture (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/data-source-commands">Data source commands — fetch (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/best-practices/reference/dql-best-practices">DQL best practices (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/introduction/architecture">Dynatrace Grail architecture (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/data-source-commands">Data source commands — fetch (DT docs)</a></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

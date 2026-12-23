@@ -247,7 +247,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><strong>On SaaS</strong>, management zones are replaced by segments and IAM policies; the MZ2POL series covers that migration. On Managed, management zones remain the access mechanism inside an environment.</p>
 <p><strong>Resource attributes in rules (Managed 1.350).</strong> Managed 1.350 makes <em>&quot;Resource attributes available as part of the topology model, management zones, and auto-tagging rules&quot;</em>: <em>&quot;You can define Monitored Entities rules and Auto-Tagging rules based on resource attributes.&quot;</em> They are <em>&quot;available for hosts, processes, process groups, containers, and container groups&quot;</em>, and you set your own <em>&quot;on monitored hosts and in Kubernetes Clusters via the dt_metadata.properties custom property file.&quot;</em> Once the cluster reaches 1.350, zone and tag rules can key on metadata set where the workload is deployed, instead of on host or process names.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/manage/identity-access-management-classic/permission-management/management-zones">Management zones (Dynatrace Classic) (DT docs)</a> — <em>&quot;Management zones may overlap, just as team responsibilities might overlap.&quot;</em>, <a href="https://docs.dynatrace.com/managed/managed-cluster/operation/manage-your-monitoring-environments">Manage your monitoring environments (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/whats-new/managed/sprint-350">Managed 1.350 release notes (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/administer/management-zones">Management zones (Dynatrace Classic) (DT docs)</a> — <em>&quot;Management zones may overlap, just as team responsibilities might overlap.&quot;</em>, <a href="https://docs.dynatrace.com/managed/cluster/environments-and-licensing/manage-your-monitoring-environments">Manage your monitoring environments (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/news/managed/sprint-350">Managed 1.350 release notes (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="environment-limits"></a></p>
 <h2>3. Set Each Environment's Limits Deliberately</h2>
@@ -282,7 +282,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><strong>Overload prevention and the ingest limit</strong> are on the same page and are covered in DTM-15 §6. Revisit them after every hardware change.</li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/operation/manage-your-monitoring-environments">Manage your monitoring environments (DT docs)</a> — <em>&quot;On the configuration page, you can set the total as well as the monthly and annual quotas for your environment.&quot;</em>, <a href="https://docs.dynatrace.com/managed/news/managed/sprint-352">Managed 1.352 release notes (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/cluster/environments-and-licensing/manage-your-monitoring-environments">Manage your monitoring environments (DT docs)</a> — <em>&quot;On the configuration page, you can set the total as well as the monthly and annual quotas for your environment.&quot;</em>, <a href="https://docs.dynatrace.com/managed/news/managed/sprint-352">Managed 1.352 release notes (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="identity-source"></a></p>
 <h2>4. Choose an Identity Source</h2>
@@ -304,9 +304,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/managed/manage/identity-access-management/user-and-group-management/manage-users-and-groups-with-ldap">Manage users and groups via LDAP (DT docs)</a></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/managed/manage/identity-access-management/user-and-group-management/manage-users-and-groups-with-saml">Manage users and groups with SAML in Dynatrace Managed (DT docs)</a> — <em>&quot;SAML can use either HTTP POST (preferred) or HTTP Redirect bindings.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/managed/manage/identity-access-management/user-and-group-management/manage-users-and-groups-with-openid">Manage users and groups with OpenID in Dynatrace Managed (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/administer/user-and-group-management/manage-users-and-groups-with-ldap">Manage users and groups via LDAP (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/administer/user-and-group-management/manage-users-and-groups-with-saml">Manage users and groups with SAML in Dynatrace Managed (DT docs)</a> — <em>&quot;SAML can use either HTTP POST (preferred) or HTTP Redirect bindings.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/administer/user-and-group-management/manage-users-and-groups-with-openid">Manage users and groups with OpenID in Dynatrace Managed (DT docs)</a></sub></li>
 </ul>
 </blockquote>
 <p><a id="admin-account"></a></p>
@@ -319,7 +319,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li>If you choose the <em>SSO</em> login page (§4), confirm how the administrator account would sign in during an identity-provider outage before you rely on it. The docs don't describe that path (§8).</li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/manage/identity-access-management/user-and-group-management/user-groups-and-permissions">User groups, permissions, and policies (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/manage/identity-access-management/user-and-group-management/manage-users-and-groups-with-ldap">Manage users and groups via LDAP (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/administer/user-and-group-management/user-groups-and-permissions">User groups, permissions, and policies (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/administer/user-and-group-management/manage-users-and-groups-with-ldap">Manage users and groups via LDAP (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="permissions"></a></p>
 <h2>6. Keep Permissions Narrow</h2>
@@ -355,7 +355,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><strong>Management-zone permissions — use them to restrict, because the environment level wins.</strong> <em>&quot;Any permission you provide at the environment level supersedes and adds to those at the management-zone level. In other words, management-zone permissions cannot be used to limit permissions already provided at the environment level.&quot;</em> So a group that should see only part of an environment gets its permissions on the zone, not on the environment. The docs recommend it directly: <em>&quot;If you wish to provide a permission to users accessing a management zone, we recommend that you use the management-zone-level permissions .&quot;</em></p>
 <p><strong>Group membership adds up.</strong> <em>&quot;Users can belong to more than one group and inherit the permissions of the groups that they belong to.&quot;</em> Review a user's effective access across all their groups, not one group at a time.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/manage/identity-access-management/user-and-group-management/user-groups-and-permissions">User groups, permissions, and policies (DT docs)</a> — <em>&quot;A group cannot be assigned if no permissions are specified for the group.&quot;</em>, <a href="https://docs.dynatrace.com/managed/news/managed/sprint-352">Managed 1.352 release notes (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/administer/user-and-group-management/user-groups-and-permissions">User groups, permissions, and policies (DT docs)</a> — <em>&quot;A group cannot be assigned if no permissions are specified for the group.&quot;</em>, <a href="https://docs.dynatrace.com/managed/news/managed/sprint-352">Managed 1.352 release notes (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="iam-policies"></a></p>
 <h2>7. IAM Policies on Managed</h2>
@@ -364,7 +364,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </code></pre>
 <p><strong>They add; they don't subtract.</strong> <em>&quot;Policies do not restrict classic role-based permissions&quot;</em>: <em>&quot;role-based permissions and security policies are additive.&quot;</em> A user who still holds an environment permission through a classic group keeps access to the whole environment, whatever their policies say. When moving a group to policies, remove its classic environment permissions in the same change, or the narrower policy has no effect.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/manage/identity-access-management-classic/permission-management/manage-user-permissions-policies/advanced/migrate-roles-classic">Upgrade role-based permissions to Dynatrace IAM policies (Dynatrace Classic) (DT docs)</a> — <em>&quot;the environment permission still grants access to a whole environment, including all management zones.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/administer/advanced/migrate-roles-classic">Upgrade role-based permissions to Dynatrace IAM policies (Dynatrace Classic) (DT docs)</a> — <em>&quot;the environment permission still grants access to a whole environment, including all management zones.&quot;</em></sub></p>
 </blockquote>
 <p><a id="doc-gaps"></a></p>
 <h2>8. What the Documentation Does Not Say</h2>
@@ -393,7 +393,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </table>
 <p><strong>Old pages.</strong> The user-group, LDAP, SAML and OpenID pages carry publication dates from 2017 and 2018 and no later update date. The environment page was updated 10/22/2026 and the IAM policy page 11/16/2026. Check the CMC itself where a page and the console disagree.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/operation/manage-your-monitoring-environments">Manage your monitoring environments (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/manage/identity-access-management/user-and-group-management/user-groups-and-permissions">User groups, permissions, and policies (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/manage/identity-access-management-classic/permission-management/manage-user-permissions-policies/advanced/migrate-roles-classic">Upgrade role-based permissions to Dynatrace IAM policies (Dynatrace Classic) (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/manage/data-privacy-and-security/data-privacy/data-retention-periods">Data retention periods (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/cluster/environments-and-licensing/manage-your-monitoring-environments">Manage your monitoring environments (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/administer/user-and-group-management/user-groups-and-permissions">User groups, permissions, and policies (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/administer/advanced/migrate-roles-classic">Upgrade role-based permissions to Dynatrace IAM policies (Dynatrace Classic) (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/administer/data-privacy/data-retention-periods">Data retention periods (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="recommendation"></a></p>
 <h2>9. Recommended Approach</h2>

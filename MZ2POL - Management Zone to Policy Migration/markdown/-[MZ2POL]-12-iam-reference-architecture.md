@@ -1,6 +1,6 @@
 # MZ2POL-12: IAM Reference Architecture for a Former Management-Zone Estate
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 13 of 17 | **Created:** October 2026 | **Last Updated:** 12/16/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 13 of 17 | **Created:** October 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -94,11 +94,11 @@ Two consequences shape the whole architecture:
 - **No `primary_tags` condition exists.** The team tag that drives segments and alert routing (MZ2POL-10 §4) cannot drive IAM; the same value must also be written to `dt.security_context`.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"Permissions can be assigned at the bucket, table, record, and field level. Without permissions, your users can't query data from Grail."*</sub>
-> - <sub>[SaaS 1.350 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-350) — *"The storage:smartscape:read permission now supports storage:type as a condition field, letting administrators scope Smartscape node access by node type."*</sub>
-> - <sub>[Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries) — *"Grail does not support management zones but uses the storage: fields for record level access control."*</sub>
-> - <sub>[Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-security-context) — *"will not filter related metrics, logs, or traces."*</sub>
-> - <sub>[Policy templating (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policy-templating) — *"Parameterized policies can be managed only via REST API."*</sub>
+> - <sub>[Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"Permissions can be assigned at the bucket, table, record, and field level. Without permissions, your users can't query data from Grail."*</sub>
+> - <sub>[SaaS 1.350 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-350) — *"The storage:smartscape:read permission now supports storage:type as a condition field, letting administrators scope Smartscape node access by node type."*</sub>
+> - <sub>[Policy boundaries (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries) — *"Grail does not support management zones but uses the storage: fields for record level access control."*</sub>
+> - <sub>[Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context) — *"will not filter related metrics, logs, or traces."*</sub>
+> - <sub>[Policy templating (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/advanced/iam-policy-templating) — *"Parameterized policies can be managed only via REST API."*</sub>
 
 <a id="what-changes"></a>
 ## 2. What Changes from Zone-Based Access
@@ -113,7 +113,7 @@ Two consequences shape the whole architecture:
 
 That last row is easy to miss on a real tenant. The Grail Security Context schema states that *"By default, Grail uses the management zones to set the dt.security_context."* On the validation tenant (10/13/2026), **every one of 23 classic host entities** had a security context matching one of its management-zone names. Of the 15 that sent logs in the same hour, **none** had a log record whose security context matched any zone name — the entity and its data were scoped by unrelated values. Re-run 12/06/2026: 7 of 8 classic host entities had a security context matching a zone name, and none of the 9 hosts that sent logs in the hour had a log record whose security context matched one of its zones.
 
-> <sub>**Sources:** [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-security-context) — *"Logs, spans, metrics, and events powered by Grail that are sent from an entity do not inherit the management zones of that entity."*, [Upgrade role-based permissions to Dynatrace IAM policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/migrate-roles) — *"Make use of default policies whenever possible and define your business-specific access conditions in policy boundaries."*, [Management-zone rules (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management-classic/permission-management/management-zones/management-zone-rules), [builtin:monitoredentities.grail.security.context schema (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-monitoredentities-grail-security-context) — *"By default, Grail uses the management zones to set the dt.security_context."*</sub>
+> <sub>**Sources:** [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context) — *"Logs, spans, metrics, and events powered by Grail that are sent from an entity do not inherit the management zones of that entity."*, [Upgrade role-based permissions to Dynatrace IAM policies (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/advanced/migrate-roles) — *"Make use of default policies whenever possible and define your business-specific access conditions in policy boundaries."*, [Management-zone rules (DT docs)](https://docs.dynatrace.com/classic/administer/management-zones/management-zone-rules), [builtin:monitoredentities.grail.security.context schema (DT docs)](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-monitoredentities-grail-security-context) — *"By default, Grail uses the management zones to set the dt.security_context."*</sub>
 
 <a id="evaluation"></a>
 ## 3. How a Request Is Evaluated
@@ -149,9 +149,9 @@ The rules, with Dynatrace's wording:
 The "one unscoped grant wins" rule is the most common post-migration finding. A team group bound to *Read Logs* with a boundary is correctly scoped — until the same users are also in a broad "all developers" group that was given *Read Logs* without one.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries) — *"Only conditions added to service configuration will be applied to relative permissions."*</sub>
-> - <sub>[Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"If there is an unconditional table permission in any other policy available for a user, the WHERE clause is irrelevant and the user will always be able to view all records from that table."*</sub>
-> - <sub>[IAM policy statement syntax and examples (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policystatement-syntax) — *"Conditional DENY statements involving Grail table permissions are not supported"*</sub>
+> - <sub>[Policy boundaries (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries) — *"Only conditions added to service configuration will be applied to relative permissions."*</sub>
+> - <sub>[Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"If there is an unconditional table permission in any other policy available for a user, the WHERE clause is irrelevant and the user will always be able to view all records from that table."*</sub>
+> - <sub>[IAM policy statement syntax and examples (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policystatement-syntax) — *"Conditional DENY statements involving Grail table permissions are not supported"*</sub>
 
 <a id="boundary-pitfalls"></a>
 ## 4. Boundary Pitfalls That Widen Access
@@ -210,11 +210,11 @@ The reverse mistake exists too. A boundary that holds only `storage:` and `setti
 > **Unverified — test with a dry run before relying on it.** `settings:objects:read` and `settings:objects:write` accept both `environment:management-zone` and `settings:dt.security_context`, so in the transitional boundary both lines land on the same settings statements. The boundary page says what *repeated* condition names do — *"each policy statement is multiplied by such conditions"* — but not what two *different* names on one permission do. If they combine with AND, a settings object has to match the zone **and** the security context. Once the scoped-settings change makes zone conditions *"never match"* (§5), every settings grant under the boundary stops — including the settings read that *Standard User* and *Pro User* carry. Before rolling the boundary out, resolve a pilot user's settings permissions with `POST /iam/resolution/{level-type}/{level-id}/effectivepermissions:dry-run`. It takes the bindings with their boundaries before you apply them (§10). The alternative that avoids the question is to keep the zone line out of this boundary: bind `environment:roles:viewer` in its own classic-only policy, under a boundary that holds only the `environment:management-zone` line.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries) — *"In certain configurations this may cause unintended unconditional access."* and *"Be aware that the management zones referenced in your boundaries only apply to policy statements that support management zones."*</sub>
-> - <sub>[Dynatrace default policies reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies) — *Read Logs*, *Standard User*, *Pro User* and *Admin User* policy statements</sub>
-> - <sub>[IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `storage:entities:read` conditions: `storage:entity.type`, `storage:dt.security_context`</sub>
-> - <sub>[IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `settings:objects:read` / `settings:objects:write` conditions include `environment:management-zone` and `settings:dt.security_context`</sub>
-> - <sub>[Upgrade your security policies for scoped settings access (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-scoped-settings-objects) — *"Because management zones no longer exist, these conditions never match."*</sub>
+> - <sub>[Policy boundaries (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries) — *"In certain configurations this may cause unintended unconditional access."* and *"Be aware that the management zones referenced in your boundaries only apply to policy statements that support management zones."*</sub>
+> - <sub>[Dynatrace default policies reference (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/default-policies) — *Read Logs*, *Standard User*, *Pro User* and *Admin User* policy statements</sub>
+> - <sub>[IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `storage:entities:read` conditions: `storage:entity.type`, `storage:dt.security_context`</sub>
+> - <sub>[IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `settings:objects:read` / `settings:objects:write` conditions include `environment:management-zone` and `settings:dt.security_context`</sub>
+> - <sub>[Upgrade your security policies for scoped settings access (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-scoped-settings-objects) — *"Because management zones no longer exist, these conditions never match."*</sub>
 > - <sub>**Derived:** the effective statements follow from applying the boundary page's service-scoping rule to the default policies' published statements.</sub>
 
 <a id="scoped-settings"></a>
@@ -232,8 +232,8 @@ Treat this as rolling out: the guide asks you to review policies *"before this c
 **For the architecture:** `settings:dt.security_context` is the documented replacement, and it only works where the security context was set at the source — the MZ2POL-10 readiness gate again. Where a settings scope has no edge-set security context (the guide names process groups as having *"no direct replacement"*), use `settings:schemaId` to limit *which kinds* of settings a team may edit, and accept that the scope is coarser.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Upgrade your security policies for scoped settings access (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-scoped-settings-objects) — *"Because management zones no longer exist, these conditions never match."*, *"DENY statements stop blocking access."* and *"if you want IAM conditions to match based on security context, security context must be set at the edge."*</sub>
-> - <sub>[What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349) — *"must be addressed by their string-based identifier on both the environment API and in IAM policies."* and *"This update affects only environments belonging to Group 3 (Enhanced)."* (rollout from 10/27/2026, read 10/27/2026)</sub>
+> - <sub>[Upgrade your security policies for scoped settings access (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-scoped-settings-objects) — *"Because management zones no longer exist, these conditions never match."*, *"DENY statements stop blocking access."* and *"if you want IAM conditions to match based on security context, security context must be set at the edge."*</sub>
+> - <sub>[What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-349) — *"must be addressed by their string-based identifier on both the environment API and in IAM policies."* and *"This update affects only environments belonging to Group 3 (Enhanced)."* (rollout from 10/27/2026, read 10/27/2026)</sub>
 
 <a id="reference-architecture"></a>
 ## 6. Reference Architecture
@@ -267,11 +267,11 @@ For environments where SVG doesn't render
 7. **Templates when teams exceed a handful.** The same boundary shape becomes one parameterized policy bound per team (MZ2POL-08) — managed via REST API.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Upgrade role-based permissions to Dynatrace IAM policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/migrate-roles) — *"Build your own custom policies only when provided default policies don't fit your requirements or when you want to further limit default policies."*</sub>
-> - <sub>[Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"you must use the MATCH operator to get "for any value" set semantic."* and *"If you expect your record filters might contain an array, use the MATCH operator in your IAM statements."*</sub>
-> - <sub>[Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries) — *"Only 10 restrictions per boundary, to keep them manageable."*</sub>
-> - <sub>[Dynatrace default policies reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies) — legacy default policies: *"They are not accessible for new policy assignments, but existing assignments of these policies remain until removed."*</sub>
-> - <sub>[Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-security-context) — *"Can be a multi-value field and startsWith will evaluate for any matching value."*; [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — operators per permission</sub>
+> - <sub>[Upgrade role-based permissions to Dynatrace IAM policies (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/advanced/migrate-roles) — *"Build your own custom policies only when provided default policies don't fit your requirements or when you want to further limit default policies."*</sub>
+> - <sub>[Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"you must use the MATCH operator to get "for any value" set semantic."* and *"If you expect your record filters might contain an array, use the MATCH operator in your IAM statements."*</sub>
+> - <sub>[Policy boundaries (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries) — *"Only 10 restrictions per boundary, to keep them manageable."*</sub>
+> - <sub>[Dynatrace default policies reference (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/default-policies) — legacy default policies: *"They are not accessible for new policy assignments, but existing assignments of these policies remain until removed."*</sub>
+> - <sub>[Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context) — *"Can be a multi-value field and startsWith will evaluate for any matching value."*; [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — operators per permission</sub>
 > - <sub>**Derived:** principles 3, 4 and 6 apply the evaluation rules in §3 and §4 to the default policies.</sub>
 
 <a id="personas"></a>
@@ -294,7 +294,7 @@ Three things the table makes visible:
 - **The support-engineer row is a real gap.** Fieldset access is not record-scoped in the default policy, so the zone that limited *View sensitive request data* to one team has no exact equivalent. Decide per case whether the data-access boundary is sufficient, or grant a custom `storage:fieldsets:read WHERE storage:fieldset-name = "…"` statement.
 - **Segments are on every row as convenience, never as control.** They change the view, not the permission.
 
-> <sub>**Sources:** [Dynatrace default policies reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies) — *"Read Sensitive Data Grants unconditional permissions to read sensitive data in Dynatrace."* and *"Read System Events Grants read access to all Dynatrace system events data."* and *"Grants permissions to users who will manage (create/modify/delete) cloud connections in the Fleet Management app."*, [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail). **Derived:** each row combines the default-policy contents with the boundary rules in §3–§4.</sub>
+> <sub>**Sources:** [Dynatrace default policies reference (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/default-policies) — *"Read Sensitive Data Grants unconditional permissions to read sensitive data in Dynatrace."* and *"Read System Events Grants read access to all Dynatrace system events data."* and *"Grants permissions to users who will manage (create/modify/delete) cloud connections in the Fleet Management app."*, [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail). **Derived:** each row combines the default-policy contents with the boundary rules in §3–§4.</sub>
 
 <a id="mapping-classic-permissions"></a>
 ## 8. Mapping Classic Zone Permissions
@@ -315,9 +315,9 @@ Each classic RBAC role has an `environment:roles:*` permission. Dynatrace's role
 The two "all management zones" rows matter for the inventory: a group holding either role already sees every zone on classic pages, whatever its zone assignments say. Its zone scoping was never as narrow as it looked — and a `WHERE environment:management-zone` on either permission scopes nothing, because neither accepts the condition.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Upgrade role-based permissions to Dynatrace IAM policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/migrate-roles) — RBAC role table (logviewer, manage-settings, view-sensitive-request-data, replay and security-problem roles) and the `environment:roles:viewer` example; *"This guide does not cover how to migrate your use of management zones into Grail permissions."*</sub>
-> - <sub>[IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `environment:roles:agent-install`: *"Users who have this permission assigned are also able to view monitoring data for all management zones."* (the same sentence is on `configure-request-capture-data`); neither permission lists a condition</sub>
-> - <sub>[Dynatrace default policies reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies) — *Read User Replays*, *Read Security Events*, *Read Sensitive Data* statements; the *Environment role - Download/install OneAgent* and *- Configure capture of sensitive data* policies: *"Management zones not supported."*</sub>
+> - <sub>[Upgrade role-based permissions to Dynatrace IAM policies (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/advanced/migrate-roles) — RBAC role table (logviewer, manage-settings, view-sensitive-request-data, replay and security-problem roles) and the `environment:roles:viewer` example; *"This guide does not cover how to migrate your use of management zones into Grail permissions."*</sub>
+> - <sub>[IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `environment:roles:agent-install`: *"Users who have this permission assigned are also able to view monitoring data for all management zones."* (the same sentence is on `configure-request-capture-data`); neither permission lists a condition</sub>
+> - <sub>[Dynatrace default policies reference (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/default-policies) — *Read User Replays*, *Read Security Events*, *Read Sensitive Data* statements; the *Environment role - Download/install OneAgent* and *- Configure capture of sensitive data* policies: *"Management zones not supported."*</sub>
 > - <sub>**Derived:** the Grail-equivalent column pairs each classic intent with the default policy that grants the same data, scoped by the record fields in §1.</sub>
 
 <a id="transition"></a>
@@ -337,7 +337,7 @@ Two operational notes:
 - **Boundary edits apply immediately.** *"A change in the boundary will have an immediate effect on the user permissions that are assigned with this boundary."* Removing the zone line in state 3 needs no rebinding — and a mistaken edit hits every group at once. Test on a copy bound to a pilot group first.
 - **State 0 may already be a leak.** If any group today has a default data policy bound with a zone-only boundary, it already reads all of that table in Grail. Find these first: they are the migration's highest-risk items, and they exist before you change anything.
 
-> <sub>**Sources:** [Upgrade role-based permissions to Dynatrace IAM policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/migrate-roles) — *"Consider deploying your changes in batches rather than all at once."*, [Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries) — *"A change in the boundary will have an immediate effect on the user permissions that are assigned with this boundary."*</sub>
+> <sub>**Sources:** [Upgrade role-based permissions to Dynatrace IAM policies (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/advanced/migrate-roles) — *"Consider deploying your changes in batches rather than all at once."*, [Policy boundaries (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries) — *"A change in the boundary will have an immediate effect on the user permissions that are assigned with this boundary."*</sub>
 
 <a id="verifying"></a>
 ## 10. Verifying the Design
@@ -431,7 +431,7 @@ On the validation tenant (10/13/2026): containers 53%, Kubernetes pods 42%, proc
 
 > **Never trust a zero here on its own.** A 0% may mean the producer is not enriched, or that the window had no data of that type. Widen the window once, and confirm with a control (a node type or table you know is enriched) before acting on it.
 
-> <sub>**Sources:** [Upgrade role-based permissions to Dynatrace IAM policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/migrate-roles) — effective-permissions endpoint, [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `iam:effective-permissions:read`, [Platform management SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-platform-management-service/) — *"Get the effective permissions of the calling user"*, [Dynatrace API changelog 1.332 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-332) — *"POST /iam/resolution/{level-type}/{level-id}/effectivepermissions:dry-run"*, [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail). All four queries executed on the validation tenant, 10/13/2026.</sub>
+> <sub>**Sources:** [Upgrade role-based permissions to Dynatrace IAM policies (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/advanced/migrate-roles) — effective-permissions endpoint, [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `iam:effective-permissions:read`, [Platform management SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-platform-management-service/) — *"Get the effective permissions of the calling user"*, [Dynatrace API changelog 1.332 (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-332) — *"POST /iam/resolution/{level-type}/{level-id}/effectivepermissions:dry-run"*, [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail). All four queries executed on the validation tenant, 10/13/2026.</sub>
 
 <a id="checklist"></a>
 ## 11. Design Review Checklist
@@ -483,14 +483,14 @@ On the validation tenant (10/13/2026): containers 53%, Kubernetes pods 42%, proc
 
 ## Additional Resources
 
-- [Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries)
-- [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail)
-- [Upgrade role-based permissions to Dynatrace IAM policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/migrate-roles)
-- [Upgrade your security policies for scoped settings access (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-scoped-settings-objects)
-- [Dynatrace default policies reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies)
-- [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)
-- [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-security-context)
-- [Policy templating (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policy-templating)
+- [Policy boundaries (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries)
+- [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail)
+- [Upgrade role-based permissions to Dynatrace IAM policies (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/advanced/migrate-roles)
+- [Upgrade your security policies for scoped settings access (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-scoped-settings-objects)
+- [Dynatrace default policies reference (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/default-policies)
+- [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)
+- [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context)
+- [Policy templating (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/advanced/iam-policy-templating)
 
 ---
 

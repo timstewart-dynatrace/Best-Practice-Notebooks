@@ -1,6 +1,6 @@
 # OTEL-07: Dynatrace OTLP Integration
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 7 of 8 | **Created:** January 2026 | **Last Updated:** 12/17/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 7 of 8 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Complete Setup for OpenTelemetry with Dynatrace
 This notebook provides end-to-end configuration for sending OpenTelemetry data to Dynatrace, including authentication, endpoints, and verification.
@@ -28,7 +28,7 @@ This notebook provides end-to-end configuration for sending OpenTelemetry data t
 | **Dynatrace Environment** | SaaS or Managed with OTLP enabled |
 | **Permissions** | Token creation access |
 | **Knowledge** | OTEL-01 through OTEL-06 |
-| **Grail read permissions** | To run the DQL cells: `storage:spans:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
+| **Grail read permissions** | To run the DQL cells: `storage:spans:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 ### SaaS 1.337: OpenTelemetry-relevant changes
 
@@ -41,7 +41,7 @@ This notebook provides end-to-end configuration for sending OpenTelemetry data t
 2. **OneAgent + OpenTelemetry-injector coexistence matrix** — documented in **K8S-11 § 2a**. Covers double-instrumentation symptoms, init-container ordering, `LD_PRELOAD`/`JAVA_TOOL_OPTIONS` clobber, trace-context conflicts, and a per-namespace decision flow. Read it before planning OTel auto-instrumentation where OneAgent is also deployed.
 3. **SDv2 for AWS Lambda (Early Access).** *"It provides a single unified ruleset for both OpenTelemetry and OneAgent instrumentation."* See **CLOUD-04 § Sprint 1.337**.
 
-> <sub>**Sources:** [SaaS 1.337 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-337).</sub>
+> <sub>**Sources:** [SaaS 1.337 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-337).</sub>
 
 ---
 
@@ -58,7 +58,7 @@ Dynatrace supports **OTLP/HTTP only** for native ingest, with binary Protocol Bu
 | Metrics | `https://{env-id}.live.dynatrace.com/api/v2/otlp/v1/metrics` |
 | Logs | `https://{env-id}.live.dynatrace.com/api/v2/otlp/v1/logs` |
 
-> **Important:** gRPC is **not supported** for direct Dynatrace ingest. If your SDKs use gRPC, route through a Collector with an `otlp` gRPC receiver and `otlphttp` exporter. See [Transform OTLP gRPC](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector-use-cases/grpc).
+> **Important:** gRPC is **not supported** for direct Dynatrace ingest. If your SDKs use gRPC, route through a Collector with an `otlp` gRPC receiver and `otlphttp` exporter. See [Transform OTLP gRPC](https://docs.dynatrace.com/latest/ingest/opentelemetry/collector-use-cases/grpc).
 
 ### ActiveGate Endpoints
 
@@ -76,13 +76,13 @@ Dynatrace provides its own **Collector distribution** with verified, production-
 |--------|--------|
 | Image | `ghcr.io/dynatrace/dynatrace-otel-collector/dynatrace-otel-collector` |
 | Features | Pre-configured for Dynatrace, upstream-compatible components |
-| Docs | [Dynatrace Collector](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector) |
+| Docs | [Dynatrace Collector](https://docs.dynatrace.com/latest/ingest/opentelemetry/collector) |
 
 > **Tip:** Use the Dynatrace Collector distribution for production. Its x86-64 and ARM64 builds *"are supported by the Dynatrace Support team"*. For Core, Contrib and Builder setups Dynatrace gives limited support, and *"This support covers only the components and their versions that are included in the Dynatrace OTel Collector."* Contrib is for test setups: *"Dynatrace recommends using the Contrib distribution only for testing purposes."*
 >
 > If you need a component the Dynatrace distribution does not ship, the same page lists the OpenTelemetry Collector Builder for building your own Collector — *"When you need to fully customize the Collector instance and only run the components required for your use case."* A Builder setup gets the same limited support, so components outside the Dynatrace distribution are not covered.
 
-> <sub>**Sources:** [Dynatrace OTel Collector (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector) — *"Dynatrace provides limited support for Core, Contrib, and Builder setups."*, [OTLP API (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api) — *"gRPC is not supported. API calls need to use HTTP."*, *"Binary format must be used."*</sub>
+> <sub>**Sources:** [Dynatrace OTel Collector (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/collector) — *"Dynatrace provides limited support for Core, Contrib, and Builder setups."*, [OTLP API (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api) — *"gRPC is not supported. API calls need to use HTTP."*, *"Binary format must be used."*</sub>
 
 ### Environment ID
 
@@ -151,7 +151,7 @@ Authorization: Bearer dt0s16.XXXXXXXX...
 
 Using the wrong scheme returns **401 Unauthorized** even when the token has the correct scopes — a frequent first-deployment failure mode. Platform Tokens are preferred in Gen3 environments because they support fine-grained scopes via IAM policies. For OTLP ingest both token types work, with different scopes: a Platform Token needs `openpipeline:traces:ingest`, `openpipeline:metrics:ingest` and `openpipeline:logs:ingest`; a classic token needs the scopes in the table above.
 
-> <sub>**Sources:** [OTLP API (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api) — *"To authenticate, use a platform token with `Bearer` in the `Authorization` HTTP header."* *"The required scopes are `openpipeline:logs:ingest`, `openpipeline:metrics:ingest`, and `openpipeline:traces:ingest`."*; [API authentication (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/basics/dynatrace-api-authentication) — `openTelemetryTrace.ingest`: *"Grants permission to ingest OpenTelemetry traces."* *"dt0s16 Platform Token enabling programmatic access to Dynatrace platform services."*</sub>
+> <sub>**Sources:** [OTLP API (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api) — *"To authenticate, use a platform token with `Bearer` in the `Authorization` HTTP header."* *"The required scopes are `openpipeline:logs:ingest`, `openpipeline:metrics:ingest`, and `openpipeline:traces:ingest`."*; [API authentication (DT docs)](https://docs.dynatrace.com/latest/reference/api-basics/api-authentication) — `openTelemetryTrace.ingest`: *"Grants permission to ingest OpenTelemetry traces."* *"dt0s16 Platform Token enabling programmatic access to Dynatrace platform services."*</sub>
 
 <a id="collector-configuration"></a>
 ## 3. Collector Configuration
@@ -339,7 +339,7 @@ sdk.start();
 | `k8s.namespace.name` | K8s namespace | Links to K8s entities |
 | `k8s.pod.name` | K8s pod | Links to the pod |
 
-For the exact attributes Dynatrace uses to map OTLP data to entities, see the enrichment and resource-attribute guidance on the [OTLP API (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api) page — *"make sure your traces have the correct mapping resource attributes set."*
+For the exact attributes Dynatrace uses to map OTLP data to entities, see the enrichment and resource-attribute guidance on the [OTLP API (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api) page — *"make sure your traces have the correct mapping resource attributes set."*
 
 ### Essential Resource Attributes
 
@@ -376,8 +376,8 @@ OTEL_RESOURCE_ATTRIBUTES="primary_tags.team=bravo,primary_tags.application=payme
 - **Infrastructure context may already be there.** Telemetry that arrives through OneAgent injection or the Dynatrace Operator is enriched with primary Grail fields such as `dt.host_group.id`, `k8s.cluster.name` and `k8s.namespace.name` automatically.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Upgrade classic OpenTelemetry tagging to primary Grail tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/migrate/upgrade-from-opentelemetry-tagging-classic) — *"Resource attributes that follow the primary_tags.* convention are recognized as primary Grail tags directly on spans, metrics, and logs, without needing an entity to carry the context first."*; *"Auto-tagging rules and management zones built from resource-attribute-derived entity tags are not evaluated for Grail data and are not used in any app."*; *"A central primary Grail tag configuration for standalone OpenTelemetry resource attributes isn't available yet."*; *"an OpenPipeline-derived value takes precedence over a Collector-level resource attribute, which takes precedence over an SDK-level resource attribute."*</sub>
-> - <sub>[Enrich OpenTelemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-otel) — *"Resource attributes that don't follow this convention remain regular attributes and are available on the emitting signal but aren't automatically propagated across signal types or to Davis events and problems."*</sub>
+> - <sub>[Upgrade classic OpenTelemetry tagging to primary Grail tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/migrate/upgrade-from-opentelemetry-tagging-classic) — *"Resource attributes that follow the primary_tags.* convention are recognized as primary Grail tags directly on spans, metrics, and logs, without needing an entity to carry the context first."*; *"Auto-tagging rules and management zones built from resource-attribute-derived entity tags are not evaluated for Grail data and are not used in any app."*; *"A central primary Grail tag configuration for standalone OpenTelemetry resource attributes isn't available yet."*; *"an OpenPipeline-derived value takes precedence over a Collector-level resource attribute, which takes precedence over an SDK-level resource attribute."*</sub>
+> - <sub>[Enrich OpenTelemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-otel) — *"Resource attributes that don't follow this convention remain regular attributes and are available on the emitting signal but aren't automatically propagated across signal types or to Davis events and problems."*</sub>
 
 <a id="span-attributes-for-dynatrace"></a>
 ## 6. Span Attributes for Dynatrace
@@ -413,7 +413,7 @@ with tracer.start_as_current_span("checkout") as span:
 
 ### Complex attribute types (SaaS 1.344)
 
-**SaaS 1.344+** (staged tenant rollout from 07/29/2026). Per the release notes, *"Dynatrace now preserves complex attribute values on ingested OTLP spans. Nested key-value list attributes (maps) are now supported, keeping their structure intact."* ([SaaS 1.344 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-344))
+**SaaS 1.344+** (staged tenant rollout from 07/29/2026). Per the release notes, *"Dynatrace now preserves complex attribute values on ingested OTLP spans. Nested key-value list attributes (maps) are now supported, keeping their structure intact."* ([SaaS 1.344 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-344))
 
 **Verify the release has reached your tenant before you start exporting nested attributes.** How a pre-1.344 tenant treats a nested attribute is not something to discover from production trace data; send one span from a test service and confirm the structure arrives intact.
 
@@ -441,7 +441,7 @@ Before enabling it, list the dimensions your SLOs, alerts and dashboards filter 
 
 With Advanced OTLP metric dimensions on, *"Meter name and version are always added as dimensions (otel.scope.name and otel.scope.version) for Grail-ingested metrics, regardless of the Add Meter name and version as metric dimensions setting."* With it off, the **Add Meter name and version as metric dimensions** setting controls them.
 
-> <sub>**Sources:** [Configure OTLP metrics ingestion (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/configure-otlp-metrics), [About OTLP metrics ingest (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/about-metrics-ingest) — instrument mapping table.</sub>
+> <sub>**Sources:** [Configure OTLP metrics ingestion (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/configure-otlp-metrics), [About OTLP metrics ingest (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/about-metrics-ingest) — instrument mapping table.</sub>
 
 ### OTLP Auto-Configuration for Kubernetes
 
@@ -452,11 +452,11 @@ Dynatrace Operator (v1.8+) supports **automatic OTLP exporter configuration** fo
 | **Auto-injection** | Environment variables injected into application pods at startup |
 | **Routing** | Traffic routes through in-cluster ActiveGate if available |
 | **Control** | Per-pod opt-in/out via `otlp-exporter-configuration.dynatrace.com/inject` annotation |
-| **Docs** | [OTLP Auto-Config](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/extend-observability-k8s/otlp-auto-config) |
+| **Docs** | [OTLP Auto-Config](https://docs.dynatrace.com/latest/ingest/extend-observability-k8s/otlp-auto-config) |
 
-For more details, see [Configure OTLP Metrics Ingestion](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/configure-otlp-metrics).
+For more details, see [Configure OTLP Metrics Ingestion](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/configure-otlp-metrics).
 
-> **SaaS 1.348 and ActiveGate 1.349 — breaking change:** the [SaaS 1.348 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) list it as a platform breaking change, *"OTLP metric dimensions now retain their original types"* (SaaS 1.348 rollout start 10/12/2026, staged tenant rollout), and the [ActiveGate 1.349 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/activegate/sprint-349) (rollout from 11/09/2026) carry the same text: *"We have updated OTLP metric ingestion so that dimension values represented as String for Long and Boolean retain their original type. Exact comparisons that rely on the previous behavior might break and need adjustment."* Both give the same remediation: *"Use DQL's toString on Boolean or Integer comparison values used in OTLP metric queries, or set up OpenPipeline rules to convert selected dimensions back to Long or Boolean on ingest."* Check your tenant version as well as the version of the ActiveGates that receive your OTLP metrics before changing comparisons; until the change reaches them, current behavior applies.
+> **SaaS 1.348 and ActiveGate 1.349 — breaking change:** the [SaaS 1.348 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-348) list it as a platform breaking change, *"OTLP metric dimensions now retain their original types"* (SaaS 1.348 rollout start 10/12/2026, staged tenant rollout), and the [ActiveGate 1.349 release notes (DT docs)](https://docs.dynatrace.com/latest/news/activegate/sprint-349) (rollout from 11/09/2026) carry the same text: *"We have updated OTLP metric ingestion so that dimension values represented as String for Long and Boolean retain their original type. Exact comparisons that rely on the previous behavior might break and need adjustment."* Both give the same remediation: *"Use DQL's toString on Boolean or Integer comparison values used in OTLP metric queries, or set up OpenPipeline rules to convert selected dimensions back to Long or Boolean on ingest."* Check your tenant version as well as the version of the ActiveGates that receive your OTLP metrics before changing comparisons; until the change reaches them, current behavior applies.
 
 ```dql
 // Verify OTel traces are arriving over OTLP
@@ -514,7 +514,7 @@ fetch spans, from:-1h
 | Request rejected over payload format | JSON payload — *"Binary format must be used"* | Send binary protobuf (`OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf`) |
 | Partial data | Network timeout | Check batch size, retry config |
 
-> <sub>**Sources:** [OTLP API (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api) — *"Binary format must be used."*; [Platform tokens (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens) — *"The platform token management operations listed below are all performed using the Account Management pages."*</sub>
+> <sub>**Sources:** [OTLP API (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api) — *"Binary format must be used."*; [Platform tokens (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens) — *"The platform token management operations listed below are all performed using the Account Management pages."*</sub>
 
 <a id="hybrid-with-oneagent"></a>
 ## 9. Coexistence with OneAgent and DynaKube
@@ -661,14 +661,14 @@ Practical notes:
 > - <sub>[propagate/__init__.py (OpenTelemetry Python GitHub)](https://raw.githubusercontent.com/open-telemetry/opentelemetry-python/main/opentelemetry-api/src/opentelemetry/propagate/__init__.py) — *"setting OTEL_PROPAGATORS to tracecontext,baggage (which is the default value)"*; `TraceContextTextMapPropagator` is in `opentelemetry/trace/propagation/tracecontext.py`, `W3CBaggagePropagator` in `opentelemetry/baggage/propagation`</sub>
 > - <sub>[k8sattributes processor (OpenTelemetry Collector Contrib GitHub)](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/k8sattributesprocessor)</sub>
 > - <sub>[Cumulative to Delta processor (OpenTelemetry Collector Contrib GitHub)](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/cumulativetodeltaprocessor) — *"Non-monotonic sums are excluded."*</sub>
-> - <sub>[Configure OTLP Metrics (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/configure-otlp-metrics)</sub>
+> - <sub>[Configure OTLP Metrics (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/configure-otlp-metrics)</sub>
 > - <sub>[Dynatrace Operator (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator)</sub>
 > - <sub>[k8s-enrich (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/collector-use-cases/k8s-enrich) — *"Dynatrace Operator enriches OpenTelemetry data from Kubernetes pods with metadata.dynatrace.com annotations"*, *"allows Dynatrace to correctly map the provided telemetry data to the appropriate entities within Dynatrace"*; the `annotations:` rules and `merge_maps` statement in §9.2 are from its demo configuration</sub>
 > - <sub>[Kubernetes metadata telemetry enrichment (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-guides/metadata-automation/k8s-metadata-telemetry-enrichment) — *"manually added pod annotations do not provide full enrichment"*, *"They will not enrich Kubernetes metrics, Kubernetes events, or entities"*</sub>
 > - <sub>[Metadata enrichment overview (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-guides/metadata-automation/enrichment-overview) — the `dt.security_context` annotation</sub>
-> - <sub>[About OTLP metrics ingest (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/about-metrics-ingest) — *"The Dynatrace backend exclusively works with delta values and requires the respective aggregation temporality."*; *"Cumulative histograms aren't ingested (similarly to cumulative counters)."*</sub>
-> - <sub>[Bindplane (DT docs)](https://docs.dynatrace.com/docs/ingest-from/bindplane) — *"Bindplane is a telemetry pipeline management solution for centralizing collection, transformation, and routing of metrics, logs, and traces into Dynatrace and other destinations."*; *"Collectors can send data to multiple backends simultaneously, including Dynatrace and Splunk."*; *"Bindplane uses the Dynatrace Bindplane OTel Collector by default, or you can bring your own OpAMP-compatible OTel Collector."*</sub>
-> - <sub>[Dynatrace OTel Collector (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector) — *"This support covers only the components and their versions that are included in the Dynatrace OTel Collector."*</sub>
+> - <sub>[About OTLP metrics ingest (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/about-metrics-ingest) — *"The Dynatrace backend exclusively works with delta values and requires the respective aggregation temporality."*; *"Cumulative histograms aren't ingested (similarly to cumulative counters)."*</sub>
+> - <sub>[Bindplane (DT docs)](https://docs.dynatrace.com/latest/ingest/bindplane) — *"Bindplane is a telemetry pipeline management solution for centralizing collection, transformation, and routing of metrics, logs, and traces into Dynatrace and other destinations."*; *"Collectors can send data to multiple backends simultaneously, including Dynatrace and Splunk."*; *"Bindplane uses the Dynatrace Bindplane OTel Collector by default, or you can bring your own OpAMP-compatible OTel Collector."*</sub>
+> - <sub>[Dynatrace OTel Collector (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/collector) — *"This support covers only the components and their versions that are included in the Dynatrace OTel Collector."*</sub>
 > - <sub>[Dynatrace OTel Collector manifest (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-otel-collector/blob/main/manifest.yaml)</sub>
 > - <sub>[Dynatrace Bindplane OTel Collector manifest v1.2.0 (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-bindplane-otel-collector/blob/v1.2.0/manifests/dynatrace-bindplane-otel-collector/manifest.yaml)</sub>
 > - <sub>[metricstatsprocessor v1.2.0 (Dynatrace GitHub)](https://github.com/dynatrace/dynatrace-bindplane-otel-contrib/blob/v1.2.0/processor/metricstatsprocessor/processor.go#L282-L284)</sub>
@@ -676,9 +676,9 @@ Practical notes:
 > - <sub>**Code read (10/29/2026):** `metricstatsprocessor/processor.go` L282–284 sets `AggregationTemporalityCumulative` on every sum it emits; `metricextractprocessor/processor_ottl.go` L110–111 creates a sum for `counter_*` types with no temporality call; `cumulativetodeltaprocessor/processor.go` (contrib v0.163.0) skips any sum whose temporality is not cumulative. The Dynatrace Bindplane OTel Collector manifest (v1.2.0) lists both processors; the Dynatrace OTel Collector manifest (v0.59.0) lists neither and does list `cumulativetodeltaprocessor`.</sub>
 > - <sub>**Derived:** §9.6 support boundary combines the Dynatrace OTel Collector support statement with the two manifests.</sub>
 > - <sub>[Dynatrace to acquire Bindplane (Dynatrace press release, 04/08/2026)](https://www.dynatrace.com/news/press-release/dynatrace-to-acquire-bindplane/) — *"today announced it has signed a definitive agreement to acquire Bindplane"*</sub>
-> - <sub>[What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346) — *"The `dt.bindplane.*` namespace is now reserved exclusively for Bindplane."*</sub>
-> - <sub>[OpenTelemetry Host Monitoring extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/opentelemetry-host-monitoring) — *"This extension automatically generates entities for hosts and their running processes."* and *"To generate Smartscape nodes, set up an OpenPipeline dynamic route."*</sub>
-> - <sub>[Prometheus data source (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extensions/develop-your-extensions/data-sources/prometheus-extensions) — *"For high-volume Prometheus scraping in Kubernetes, and for new deployments, consider the OpenTelemetry Collector"*</sub>
+> - <sub>[What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-346) — *"The `dt.bindplane.*` namespace is now reserved exclusively for Bindplane."*</sub>
+> - <sub>[OpenTelemetry Host Monitoring extension (DT docs)](https://docs.dynatrace.com/latest/observe/extensions/opentelemetry-host-monitoring) — *"This extension automatically generates entities for hosts and their running processes."* and *"To generate Smartscape nodes, set up an OpenPipeline dynamic route."*</sub>
+> - <sub>[Prometheus data source (DT docs)](https://docs.dynatrace.com/latest/ingest/extension-data-sources/prometheus) — *"For high-volume Prometheus scraping in Kubernetes, and for new deployments, consider the OpenTelemetry Collector"*</sub>
 
 ---
 
@@ -702,13 +702,13 @@ In this notebook, you learned:
 
 ## References
 
-- [Dynatrace OpenTelemetry](https://docs.dynatrace.com/docs/ingest-from/opentelemetry)
-- [OTLP API Endpoints](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api)
-- [Dynatrace Collector](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector)
-- [Configure OTLP Metrics](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/configure-otlp-metrics)
-- [OTLP Auto-Config for K8s](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/extend-observability-k8s/otlp-auto-config)
-- [Ensure Success with OTel](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/troubleshooting)
-- [Bindplane](https://docs.dynatrace.com/docs/ingest-from/bindplane)
+- [Dynatrace OpenTelemetry](https://docs.dynatrace.com/latest/ingest/opentelemetry)
+- [OTLP API Endpoints](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api)
+- [Dynatrace Collector](https://docs.dynatrace.com/latest/ingest/opentelemetry/collector)
+- [Configure OTLP Metrics](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/configure-otlp-metrics)
+- [OTLP Auto-Config for K8s](https://docs.dynatrace.com/latest/ingest/extend-observability-k8s/otlp-auto-config)
+- [Ensure Success with OTel](https://docs.dynatrace.com/latest/ingest/opentelemetry/troubleshooting)
+- [Bindplane](https://docs.dynatrace.com/latest/ingest/bindplane)
 
 ---
 

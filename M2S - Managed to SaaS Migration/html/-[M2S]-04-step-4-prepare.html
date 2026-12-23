@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-04: Step 4 — Prepare: Readiness and Pre-Migration</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 4 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Prepare | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 4 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Prepare | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <p>With the target architecture designed, it is time to prepare everything needed for migration execution. This step ensures your SaaS tenant is provisioned, identity is configured, ActiveGates are deployed in parallel, and rollback procedures are tested—so that when you flip the switch in Step 5, there are no surprises.</p>
 <blockquote>
@@ -319,7 +319,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>DPS for Hybrid</strong></td>
-<td>If the Managed account is on DPS, one DPS license can cover both accounts. The page lists <em>&quot;You want to migrate your Managed deployment to SaaS.&quot;</em> as a case it fits (<a href="https://docs.dynatrace.com/docs/license/dps-for-hybrid">DPS for Hybrid (DT docs)</a>)</td>
+<td>If the Managed account is on DPS, one DPS license can cover both accounts. The page lists <em>&quot;You want to migrate your Managed deployment to SaaS.&quot;</em> as a case it fits (<a href="https://docs.dynatrace.com/latest/administer/license/dps-for-hybrid">DPS for Hybrid (DT docs)</a>)</td>
 </tr>
 <tr>
 <td><strong>Budget impact</strong></td>
@@ -336,7 +336,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </blockquote>
 <blockquote>
 <p><strong>Complimentary overlap licensing:</strong> Dynatrace may provide, on request, additional SaaS licenses at no charge during the upgrade. They cover only the workloads and settings being migrated, and only for the upgrade period, up to six months. Confirm the scope and duration with your account team when you plan the dual-run window above.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/upgrade/up-plan">Plan deployment upgrade (DT docs, Managed)</a> — <em>&quot;Dynatrace may provide, upon request, additional licenses for Dynatrace SaaS that can be used at no charge during your upgrade process.&quot;</em>; <em>&quot;SaaS licenses can only be used for the workloads and settings that are being migrated and are provided only during the period of the upgrade, up to six months.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/best-practices/up-plan/overview">Plan deployment upgrade (DT docs, Managed)</a> — <em>&quot;Dynatrace may provide, upon request, additional licenses for Dynatrace SaaS that can be used at no charge during your upgrade process.&quot;</em>; <em>&quot;SaaS licenses can only be used for the workloads and settings that are being migrated and are provided only during the period of the upgrade, up to six months.&quot;</em></sub></p>
 </blockquote>
 <h3>1.2 DPS (Dynatrace Platform Subscription)</h3>
 <p>SaaS uses the DPS consumption model. Key differences from Managed licensing:</p>
@@ -469,7 +469,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </blockquote>
 <blockquote>
 <p><strong>Marketplace and DPS for Hybrid:</strong> the DPS for Hybrid page lists, under <em>When DPS for Hybrid is not for you</em>: <em>&quot;You have purchased one of your DPS licenses via a marketplace&quot;</em>, and <em>&quot;DPS for Hybrid can't share license information between accounts on different marketplaces.&quot;</em> Before you pair Azure Native billing with the § 1.1 DPS for Hybrid overlap, confirm with your Dynatrace account team how the two licenses fit.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/license/dps-for-hybrid">DPS for Hybrid (DT docs)</a> — <em>&quot;DPS for Hybrid can't share license information between accounts on different marketplaces.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/license/dps-for-hybrid">DPS for Hybrid (DT docs)</a> — <em>&quot;DPS for Hybrid can't share license information between accounts on different marketplaces.&quot;</em></sub></p>
 </blockquote>
 <h3>2.3 Initial Tenant Configuration</h3>
 <p>After the tenant is provisioned, configure these baseline settings:</p>
@@ -500,11 +500,11 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/account-management/settings">Account Management settings (DT docs)</a> — <em>&quot;The time zone setting here is informational and does not affect any Dynatrace functionality other than report generation for dashboard subscriptions&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/data-retention-periods">Data retention periods (DT docs)</a> — <em>&quot;Select the desired retention period for your logs in the bucket configuration.&quot;</em>, <em>&quot;Select the desired retention period for your traces in the bucket configuration.&quot;</em>; <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/faq">Metrics powered by Grail FAQ (DT docs)</a> — <em>&quot;Grail metrics come with 15 months of included retention at 1-minute granularity by default. This retention can be increased to up to 10 years.&quot;</em>; <a href="https://docs.dynatrace.com/docs/license/capabilities/telemetry/dps-metrics">Metrics (DPS) (DT docs)</a> — <em>&quot;Metrics retention is configured at the bucket level.&quot;</em>, <em>&quot;Only data you keep beyond day 462 generates Metrics Retain consumption.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/account-management-settings">Account Management settings (DT docs)</a> — <em>&quot;The time zone setting here is informational and does not affect any Dynatrace functionality other than report generation for dashboard subscriptions&quot;</em>; <a href="https://docs.dynatrace.com/latest/administer/data-privacy/data-retention-periods">Data retention periods (DT docs)</a> — <em>&quot;Select the desired retention period for your logs in the bucket configuration.&quot;</em>, <em>&quot;Select the desired retention period for your traces in the bucket configuration.&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/metrics/faq">Metrics powered by Grail FAQ (DT docs)</a> — <em>&quot;Grail metrics come with 15 months of included retention at 1-minute granularity by default. This retention can be increased to up to 10 years.&quot;</em>; <a href="https://docs.dynatrace.com/latest/administer/license/telemetry/metrics">Metrics (DPS) (DT docs)</a> — <em>&quot;Metrics retention is configured at the bucket level.&quot;</em>, <em>&quot;Only data you keep beyond day 462 generates Metrics Retain consumption.&quot;</em></sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Decide Grail bucket strategy before any logs flow — it is largely irreversible.</strong> The <strong>Data retention</strong> row above is set per bucket. For a log-heavy migration the higher-leverage decision is your <strong>custom Grail bucket layout</strong>: which log sources land in which buckets, each bucket's retention, and its query-billing model. Records cannot be moved between buckets after ingest, and a bucket's name and class (live/historic) are fixed at creation, while retention and the query-billing model can be changed later — so this must be designed <em>before</em> Step 5 redirects high-volume log sources (otherwise everything lands in <code>default_logs</code> and cannot be re-bucketed later). Design it now against <strong>ORGNZ-03: Bucket Strategy and Design</strong> and <strong>OPLOGS-04: Buckets &amp; Data Governance</strong>, and plan to route logs via the OpenPipeline <strong>Storage</strong> stage.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data">Use Grail buckets to partition data (DT docs)</a> — <em>&quot;you can't move data between buckets once it's been ingested&quot;</em>; <a href="https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-storage-management-v1/bucket-definitions-post">Create a bucket (DT docs)</a> — <em>&quot;The bucket name can't be edited or changed at a later time.&quot;</em>; <a href="https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-storage-management-v1/bucket-definitions-bucket-name-put">Update a bucket (DT docs)</a> — <code>bucketClass</code>: <em>&quot;The class of the bucket. Read-only after creation.&quot;</em>; <code>includedQueryLimitDays</code>: <em>&quot;The period in days in which queries from the bucket are included in the pricing model.&quot;</em>; <code>retentionDays</code> is an updatable field.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/setup/partition-data">Use Grail buckets to partition data (DT docs)</a> — <em>&quot;you can't move data between buckets once it's been ingested&quot;</em>; <a href="https://docs.dynatrace.com/latest/reference/storage/platform-storage-management-v1/bucket-post">Create a bucket (DT docs)</a> — <em>&quot;The bucket name can't be edited or changed at a later time.&quot;</em>; <a href="https://docs.dynatrace.com/latest/reference/storage/platform-storage-management-v1/bucket-id-put">Update a bucket (DT docs)</a> — <code>bucketClass</code>: <em>&quot;The class of the bucket. Read-only after creation.&quot;</em>; <code>includedQueryLimitDays</code>: <em>&quot;The period in days in which queries from the bucket are included in the pricing model.&quot;</em>; <code>retentionDays</code> is an updatable field.</sub></p>
 </blockquote>
 <h3>2.4 Verify Tenant Access</h3>
 <p>Confirm all migration team members can access the new tenant:</p>
@@ -537,7 +537,7 @@ curl -s &quot;https://{tenant-id}.live.dynatrace.com/api/v1/time&quot; \
 <h3>2.5 Request Feature Flags (if needed)</h3>
 <p>Some SaaS capabilities are gated behind <strong>feature flags</strong> that Dynatrace enables per tenant on request. If your target design depends on a feature that is not visible in the freshly provisioned tenant, raise a Dynatrace Support request during preparation so it is enabled before Step 5 (Execute) — do not wait until cutover to discover a gap.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/iam-limits">IAM limits (DT docs)</a> — <em>&quot;The following limits are system-wide and non-adjustable.&quot;</em>; <a href="https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services-classic/azure-native-integration">Azure Native Dynatrace Service (DT docs)</a> — <em>&quot;The integration will create a new Dynatrace environment and account; it can't run on an existing Dynatrace SaaS environment.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/iam-limits">IAM limits (DT docs)</a> — <em>&quot;The following limits are system-wide and non-adjustable.&quot;</em>; <a href="https://docs.dynatrace.com/latest/adopt/azure-marketplace">Azure Native Dynatrace Service (DT docs)</a> — <em>&quot;The integration will create a new Dynatrace environment and account; it can't run on an existing Dynatrace SaaS environment.&quot;</em></sub></p>
 </blockquote>
 <hr />
 <p><a id="sso-and-identity-setup"></a></p>
@@ -545,7 +545,7 @@ curl -s &quot;https://{tenant-id}.live.dynatrace.com/api/v1/time&quot; \
 <p>Dynatrace documents SAML 2.0 federation for SaaS single sign-on. If your Managed environment uses LDAP, this is the point where you transition to SAML.</p>
 <blockquote>
 <p><strong>Before you turn on federation, create a fallback account.</strong> The documented SAML setup starts with it: a non-federated user (an email address on a different domain from the one you are federating) in a group that has <em>View and manage users and groups</em> permission. If sign-in breaks mid-migration, that account signs in and fixes or disables the configuration.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml">SAML (DT docs)</a> — <em>&quot;Your fallback account must be a non-federated user account belonging to a group that has View and manage users and groups permission and isn't covered by the federated sign-in.&quot;</em>; <em>&quot;If you experience trouble, use the fallback user account you created earlier to sign in and change the configuration or disable federation.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/saml">SAML (DT docs)</a> — <em>&quot;Your fallback account must be a non-federated user account belonging to a group that has View and manage users and groups permission and isn't covered by the federated sign-in.&quot;</em>; <em>&quot;If you experience trouble, use the fallback user account you created earlier to sign in and change the configuration or disable federation.&quot;</em></sub></p>
 </blockquote>
 <h3>3.1 SAML 2.0 Configuration Requirements</h3>
 <table>
@@ -584,7 +584,7 @@ curl -s &quot;https://{tenant-id}.live.dynatrace.com/api/v1/time&quot; \
 </table>
 <blockquote>
 <p><strong>Critical:</strong> If the IdP signs only the SAML assertion (not the full message), sign-in fails with <code>400 Bad Request</code>. <strong>Microsoft Entra ID signs only the assertion by default</strong> for most gallery applications — set the enterprise application's signing option to <strong>Sign SAML response and assertion</strong>. For other IdPs (Okta, PingFederate, ADFS), verify the equivalent setting explicitly.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml">SAML (DT docs)</a> — <em>&quot;The entire SAML message must be signed (signing only SAML assertions is insufficient and generates a 400 Bad Request response).&quot;</em>; <em>&quot;The NameIdFormat must be urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress&quot;</em>; <a href="https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/certificate-signing-options">Advanced certificate signing options in a SAML token (Microsoft Learn)</a> — <em>&quot;This default option is set for most of the gallery applications.&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/saml">SAML (DT docs)</a> — <em>&quot;The entire SAML message must be signed (signing only SAML assertions is insufficient and generates a 400 Bad Request response).&quot;</em>; <em>&quot;The NameIdFormat must be urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress&quot;</em>; <a href="https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/certificate-signing-options">Advanced certificate signing options in a SAML token (Microsoft Learn)</a> — <em>&quot;This default option is set for most of the gallery applications.&quot;</em>.</sub></p>
 </blockquote>
 <h3>3.2 Azure Entra ID Configuration</h3>
 <p>For organizations using Azure Entra ID as their IdP:</p>
@@ -665,7 +665,7 @@ curl -s &quot;https://{tenant-id}.live.dynatrace.com/api/v1/time&quot; \
 <li>Verify you land in the Dynatrace tenant with correct permissions</li>
 </ol>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml">SAML (DT docs)</a> — <em>&quot;To test an Account or Environment federation, go to the tenant URL first, because that's how Dynatrace SSO gets the context&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/saml">SAML (DT docs)</a> — <em>&quot;To test an Account or Environment federation, go to the tenant URL first, because that's how Dynatrace SSO gets the context&quot;</em>.</sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Tip:</strong> Test with at least one user from each IAM group to confirm group-based policy assignment works correctly.</p>
@@ -705,7 +705,7 @@ curl -s &quot;https://{tenant-id}.live.dynatrace.com/api/v1/time&quot; \
 </table>
 <p>Bind a data policy as well — default policies grant feature access; data policies <em>&quot;control access to data types in Grail&quot;</em>.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies">Default policies (DT docs)</a> — Admin User: <em>&quot;Grants administrative access across all Platform Services.&quot;</em>; Pro User: <em>&quot;Grants advanced permissions to build, deploy, and run fully featured Dynatrace Apps and automated workflows&quot;</em>; Standard User: <em>&quot;Grants access to Dynatrace environment and run Dynatrace Apps.&quot;</em>; <em>&quot;control access to data types in Grail&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/access-management/default-policies">Default policies (DT docs)</a> — Admin User: <em>&quot;Grants administrative access across all Platform Services.&quot;</em>; Pro User: <em>&quot;Grants advanced permissions to build, deploy, and run fully featured Dynatrace Apps and automated workflows&quot;</em>; Standard User: <em>&quot;Grants access to Dynatrace environment and run Dynatrace Apps.&quot;</em>; <em>&quot;control access to data types in Grail&quot;</em>.</sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Note:</strong> These are starting groups. Refine IAM after migration is complete in Step 6 (Integrate). The goal here is to have enough access for migration activities.</p>
@@ -758,7 +758,7 @@ sudo /bin/sh Dynatrace-ActiveGate-Linux.sh \
 </code></pre>
 <blockquote>
 <p><strong>Deprecation note (SaaS 1.343, rollout start 07/14/2026):</strong> this classic ActiveGate deployment API (<code>/api/v1/deployment/installer/gateway/...</code>) is <strong>deprecated</strong> in favor of the Latest Dynatrace deployment API. Its new ActiveGate deployment endpoints accept platform tokens and use fine-grained permission scopes. Verify that your tenant runs SaaS 1.343 or later before relying on them. The classic endpoint still works during the deprecation period — use it for in-flight migrations, but point new automation at the new deployment API.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-343">SaaS 1.343 release notes (DT docs)</a> — <em>&quot;We've deprecated the ActiveGate deployment API, which includes endpoints such as /api/v1/deployment/installer/gateway&quot;</em>, <em>&quot;Use the latest Dynatrace deployment API instead.&quot;</em>; <em>&quot;You can now use platform tokens to authenticate against ActiveGate and OneAgent fleet management API endpoints, including new ActiveGate deployment APIs.&quot;</em>; <em>&quot;The new deployment endpoints also use fine-grained permission scopes for better auditability.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-343">SaaS 1.343 release notes (DT docs)</a> — <em>&quot;We've deprecated the ActiveGate deployment API, which includes endpoints such as /api/v1/deployment/installer/gateway&quot;</em>, <em>&quot;Use the latest Dynatrace deployment API instead.&quot;</em>; <em>&quot;You can now use platform tokens to authenticate against ActiveGate and OneAgent fleet management API endpoints, including new ActiveGate deployment APIs.&quot;</em>; <em>&quot;The new deployment endpoints also use fine-grained permission scopes for better auditability.&quot;</em></sub></p>
 </blockquote>
 <h3>4.3 Network Zone Assignment</h3>
 <p>Assign each AG to the correct network zone during installation:</p>
@@ -879,7 +879,7 @@ smartscapeNodes &quot;ACTIVEGATE&quot;
 <hr />
 <p><a id="saas-upgrade-assistant-setup"></a></p>
 <h2>5. SaaS Upgrade Assistant Setup</h2>
-<p>The <a href="https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant">SaaS Upgrade Assistant</a> is a Dynatrace app that automates configuration migration from Managed to SaaS. Install and connect it now so it is ready for Step 5 (Execute).</p>
+<p>The <a href="https://docs.dynatrace.com/managed/best-practices/saas-upgrade-assistant/overview">SaaS Upgrade Assistant</a> is a Dynatrace app that automates configuration migration from Managed to SaaS. Install and connect it now so it is ready for Step 5 (Execute).</p>
 <h3>5.1 Prerequisites</h3>
 <table>
 <thead>
@@ -975,7 +975,7 @@ smartscapeNodes &quot;ACTIVEGATE&quot;
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/upgrade/up-plan">up-plan (DT Managed docs)</a>, <a href="https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant">SaaS Upgrade Assistant (DT Managed docs)</a> — export from the CMC <em>Environments</em> page, then import, review, edit and deploy in the app; <a href="https://www.dynatrace.com/hub/detail/saas-upgrade-assistant/">SaaS Upgrade Assistant (Dynatrace Hub)</a> — <em>&quot;the required token's scope was extended to &quot;Read network zones&quot;, &quot;Write network zones&quot;, and &quot;Capture request data&quot;&quot;</em>; <em>&quot;Select the Create token to auto-generate an authorization token or provide the one you created.&quot;</em>; 1.6.3: <em>&quot;Add Application Protection API and Security Problems API scopes to the token.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/best-practices/up-plan/overview">up-plan (DT Managed docs)</a>, <a href="https://docs.dynatrace.com/managed/best-practices/saas-upgrade-assistant/overview">SaaS Upgrade Assistant (DT Managed docs)</a> — export from the CMC <em>Environments</em> page, then import, review, edit and deploy in the app; <a href="https://www.dynatrace.com/hub/detail/saas-upgrade-assistant/">SaaS Upgrade Assistant (Dynatrace Hub)</a> — <em>&quot;the required token's scope was extended to &quot;Read network zones&quot;, &quot;Write network zones&quot;, and &quot;Capture request data&quot;&quot;</em>; <em>&quot;Select the Create token to auto-generate an authorization token or provide the one you created.&quot;</em>; 1.6.3: <em>&quot;Add Application Protection API and Security Problems API scopes to the token.&quot;</em></sub></p>
 </blockquote>
 <h3>5.4 Verify the Import</h3>
 <p>After the upload, confirm the app lists configurations for the environment you exported, and that the archive came from a Managed version aligned with the SaaS tenant (§ 5.1).</p>
@@ -1079,7 +1079,7 @@ smartscapeNodes &quot;ACTIVEGATE&quot;
 <p>Create any zone the archive did not carry.</p>
 <p><strong>Turn network zones on first:</strong> go to <strong>Settings &gt; Preferences &gt; Network zones</strong> and turn on <strong>Enable network zones in this environment</strong>. Then create zones with the Settings 2.0 API below, and review them under <strong>Deployment Status &gt; Network zones</strong>.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/network-zones-classic/network-zones-basic-info">Network zones basic information (DT docs)</a> — <em>&quot;To activate network zones Go to Settings and select Preferences &gt; Network zones. Turn on Enable network zones in this environment.&quot;</em>; <em>&quot;To get an overview of network zones, use the Settings API or go to Deployment Status and select Network zones.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/administer/network-zones-classic/network-zones-basic-info">Network zones basic information (DT docs)</a> — <em>&quot;To activate network zones Go to Settings and select Preferences &gt; Network zones. Turn on Enable network zones in this environment.&quot;</em>; <em>&quot;To get an overview of network zones, use the Settings API or go to Deployment Status and select Network zones.&quot;</em></sub></p>
 </blockquote>
 <blockquote>
 <p><strong>API 1.339 deprecation (May 2026):</strong> the <code>/api/v2/networkZones</code> endpoints are deprecated in favor of the Settings 2.0 schema <code>builtin:networkzones.zones</code>. Prefer the Settings 2.0 form below for new automation; the legacy endpoint still works during the deprecation period.</p>
@@ -1112,7 +1112,7 @@ curl -X PUT &quot;https://{tenant-id}.live.dynatrace.com/api/v2/networkZones/dat
   }'
 </code></pre>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/network-zones-classic/manage-via-settings-api">Network zones - Settings API (DT docs)</a> — <code>fallbackMode</code> <em>&quot;Valid values: ANY_ACTIVE_GATE (default), ONLY_DEFAULT_ZONE, NONE&quot;</em>; <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/network-zones/put-network-zone">PUT a network zone (DT docs)</a>; <a href="https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-339">Dynatrace API 1.339 (DT docs)</a> — <em>&quot;The <code>/networkZones</code> endpoints are deprecated.&quot;</em>; <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/configuration/configure-activegate">Configure ActiveGate (DT docs)</a> — <code>networkZone</code> <em>&quot;Defines the network zone to which the ActiveGate belongs.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/administer/network-zones-classic/manage-via-settings-api">Network zones - Settings API (DT docs)</a> — <code>fallbackMode</code> <em>&quot;Valid values: ANY_ACTIVE_GATE (default), ONLY_DEFAULT_ZONE, NONE&quot;</em>; <a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/network-zones/network-zones-id-put">PUT a network zone (DT docs)</a>; <a href="https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-339">Dynatrace API 1.339 (DT docs)</a> — <em>&quot;The <code>/networkZones</code> endpoints are deprecated.&quot;</em>; <a href="https://docs.dynatrace.com/latest/ingest/dynatrace-activegate/configuration/configure-activegate">Configure ActiveGate (DT docs)</a> — <code>networkZone</code> <em>&quot;Defines the network zone to which the ActiveGate belongs.&quot;</em></sub></p>
 </blockquote>
 <h3>6.3 Assign ActiveGates to Zones</h3>
 <p>If you deployed AGs with <code>--set-network-zone</code> during installation (Section 4), they are already assigned. Otherwise, update the assignment:</p>
@@ -1178,7 +1178,7 @@ smartscapeNodes &quot;ACTIVEGATE&quot;
 </table>
 <blockquote>
 <p><strong>Important:</strong> Plan at least two ActiveGates per network zone for high availability. The Managed upgrade plan states a minimum per data center — <em>&quot;Dynatrace best practices dictate at least two ActiveGates per data center, with additional instances added based on capacity requirements.&quot;</em> — and applying it per network zone is community practice. With one, an outage of that ActiveGate leaves the zone to its alternative zones and fallback mode, and under fallback mode <em>None</em>: <em>&quot;If no ActiveGate in those zones is available, OneAgents don't send data to another zone.&quot;</em> Verify each zone's ActiveGate count and fallback mode before proceeding.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/network-zones-classic/network-zones-basic-info">Network zones (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/upgrade/up-plan">Plan deployment upgrade (DT docs)</a> — <em>&quot;Dynatrace best practices dictate at least two ActiveGates per data center, with additional instances added based on capacity requirements.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/administer/network-zones-classic/network-zones-basic-info">Network zones (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/best-practices/up-plan/overview">Plan deployment upgrade (DT docs)</a> — <em>&quot;Dynatrace best practices dictate at least two ActiveGates per data center, with additional instances added based on capacity requirements.&quot;</em></sub></p>
 </blockquote>
 <hr />
 <p><a id="configuration-freeze"></a></p>
@@ -1264,7 +1264,7 @@ curl -s -G &quot;https://{managed}/e/{env-id}/api/v2/auditlogs&quot; \
 <p>The token needs the <code>auditLogs.read</code> scope.</p>
 <p><strong>On SaaS (the target), use DQL.</strong> Changes made directly in the SaaS tenant after the Upgrade Assistant run drift away from what was migrated. Settings changes are recorded as platform audit events in <code>dt.system.events</code>:</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/dynatrace-api/environment-api/audit-logs/get-log">Audit logs API - GET audit log (DT Managed docs)</a> — <em>&quot;you need an access token with auditLogs.read scope&quot;</em>; <a href="https://docs.dynatrace.com/managed/manage/data-privacy-and-security/configuration/audit-logs-api">Audit logs API (DT Managed docs)</a> — <em>&quot;Turn on Log all audit-related system events.&quot;</em>; <em>&quot;Dynatrace retains audit logs for 30 days and automatically deletes them afterwards.&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/data-privacy-and-security/configuration/audit-logs-grail">Audit logs (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/reference/api-environment-v2/audit-logs/auditlogs-get">Audit logs API - GET audit log (DT Managed docs)</a> — <em>&quot;you need an access token with auditLogs.read scope&quot;</em>; <a href="https://docs.dynatrace.com/managed/administer/configuration/audit-logs-api">Audit logs API (DT Managed docs)</a> — <em>&quot;Turn on Log all audit-related system events.&quot;</em>; <em>&quot;Dynatrace retains audit logs for 30 days and automatically deletes them afterwards.&quot;</em>; <a href="https://docs.dynatrace.com/latest/administer/data-security/audit-logs-grail">Audit logs (DT docs)</a>.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// SaaS target: configuration changes in the last 24 h (Settings and document audit events)
 // Do not run this on Managed — Grail and DQL are SaaS-only; use the audit log API shown above there
@@ -1328,7 +1328,7 @@ sudo /opt/dynatrace/oneagent/agent/tools/oneagentctl \
 </code></pre>
 <p>Changing <code>--set-server</code> alone is not enough: the agent would keep the SaaS environment ID and token and fail to authenticate against Managed. Dynatrace's own guidance for <code>--set-tenant</code> is <em>&quot;Always use in combination with --set-tenant-token&quot;</em>. Take the exact server URL from the Managed OneAgent deployment page, or from <code>oneagentctl --get-server</code> on a host before you redirect it.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-configuration-via-command-line-interface">OneAgent configuration via command-line interface (DT docs)</a> — <em>&quot;Always use in combination with --set-tenant-token&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-configuration-via-command-line-interface">OneAgent configuration via command-line interface (DT docs)</a> — <em>&quot;Always use in combination with --set-tenant-token&quot;</em>.</sub></p>
 </blockquote>
 <h3>8.3 Pre-Migration Rollback Test</h3>
 <p>Test rollback on a non-production host <strong>before</strong> the production migration:</p>
@@ -1590,7 +1590,7 @@ sudo /opt/dynatrace/oneagent/agent/tools/oneagentctl \
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/upgrade/up-execute-upgrade/up-migrate-cfg">Migrate configuration (DT docs, Managed)</a> — <em>&quot;If you have simple detection rules, advanced detection rules, or declarative process grouping rules on Dynatrace Managed, you need to migrate them to Process Grouping Rules before upgrading to SaaS.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/best-practices/up-execute-upgrade/up-migrate-cfg">Migrate configuration (DT docs, Managed)</a> — <em>&quot;If you have simple detection rules, advanced detection rules, or declarative process grouping rules on Dynatrace Managed, you need to migrate them to Process Grouping Rules before upgrading to SaaS.&quot;</em></sub></p>
 </blockquote>
 <h3>Network Zones</h3>
 <table>
@@ -1722,14 +1722,14 @@ sudo /opt/dynatrace/oneagent/agent/tools/oneagentctl \
 </table>
 <h3>Preparation Resources</h3>
 <ul>
-<li><a href="https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant">SaaS Upgrade Assistant Documentation</a></li>
+<li><a href="https://docs.dynatrace.com/managed/best-practices/saas-upgrade-assistant/overview">SaaS Upgrade Assistant Documentation</a></li>
 <li><a href="https://www.dynatrace.com/hub/detail/saas-upgrade-assistant/">SaaS Upgrade Assistant on Dynatrace Hub</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/installation">ActiveGate Installation</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/network-zones-classic">Network Zones Configuration</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml">SAML SSO Setup</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management">IAM Documentation</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oa-requirements">OneAgent requirements (CPU and memory)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services-classic/azure-native-integration">Azure Native Dynatrace Service</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/dynatrace-activegate/installation">ActiveGate Installation</a></li>
+<li><a href="https://docs.dynatrace.com/classic/administer/network-zones-classic/network-zones-basic-info">Network Zones Configuration</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/saml">SAML SSO Setup</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/iam-overview">IAM Documentation</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/oneagent/oa-requirements">OneAgent requirements (CPU and memory)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/adopt/azure-marketplace">Azure Native Dynatrace Service</a></li>
 </ul>
 <hr />
 <h2>Summary</h2>

@@ -1,6 +1,6 @@
 # MZ2POL-95 LAB: Migrating a Sample Zone Estate End to End
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Reference:** 95 — End-to-End Migration LAB | **Created:** October 2026 | **Last Updated:** 12/08/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Reference:** 95 — End-to-End Migration LAB | **Created:** October 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -193,7 +193,7 @@ metadata:
 
 **API-ingested logs** — no host, so none of the above reaches them. The integration owner adds `dt.security_context` and `primary_tags.team` to the payload, or, in OpenPipeline, a primary Grail tag rule fills `primary_tags.team` (with an `isNull(primary_tags.team)` guard) and a *Set security context* processor sets `dt.security_context` (FAQ-26 §5.8).
 
-> <sub>**Sources:** [Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent) — *"Ingest enrichment configuration requires OneAgent version 1.343+ ."*; its conditions accept `matchesValue`, which takes `*` wildcards — MZ2POL-11 §4 explains why the begins-with and contains here are not `matchesPhrase`, [Best practice examples: from Management Zones to Segments (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/upgrade-guide-segments) — for processes on shared hosts: *"Set DT_TAGS and OTEL_RESOURCE_ATTRIBUTES on each process with the same metadata fields used for dedicated infrastructure"*, a list that starts with `dt.security_context=<value>`, [Enrich Kubernetes telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-k8s) — `metadata.dynatrace.com/primary_tags.<key>` and `metadata.dynatrace.com/dt.security_context` annotation format, [Set primary Grail tag rules in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/get-started/primary-grail-tags) — *"In the Primary Grail tag field name, enter a key after the fixed prefix primary_tags."*, [Configure security context (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-security-context) — *"define dt.security_context in OpenPipeline using dedicated Set security context processors. These are available for spans, logs, and metrics."*</sub>
+> <sub>**Sources:** [Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent) — *"Ingest enrichment configuration requires OneAgent version 1.343+ ."*; its conditions accept `matchesValue`, which takes `*` wildcards — MZ2POL-11 §4 explains why the begins-with and contains here are not `matchesPhrase`, [Best practice examples: from Management Zones to Segments (DT docs)](https://docs.dynatrace.com/latest/best-practices/foundations/upgrade-guide-segments) — for processes on shared hosts: *"Set DT_TAGS and OTEL_RESOURCE_ATTRIBUTES on each process with the same metadata fields used for dedicated infrastructure"*, a list that starts with `dt.security_context=<value>`, [Enrich Kubernetes telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-k8s) — `metadata.dynatrace.com/primary_tags.<key>` and `metadata.dynatrace.com/dt.security_context` annotation format, [Set primary Grail tag rules in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/primary-grail-tags) — *"In the Primary Grail tag field name, enter a key after the fixed prefix primary_tags."*, [Configure security context (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-security-context) — *"define dt.security_context in OpenPipeline using dedicated Set security context processors. These are available for spans, logs, and metrics."*</sub>
 
 <a id="step-4"></a>
 ## 5. Step 4 — Run the Readiness Gate
@@ -254,7 +254,7 @@ The access design, following MZ2POL-12 §6 — one group per team and role, curr
 
 *Settings Writer* and *Storage Default Monitoring Read* would once have filled the last two rows. Both are now legacy default policies, which are *"not accessible for new policy assignments"*, so a new design uses a custom settings policy and the current data-access policies instead.
 
-> <sub>**Sources:** [Dynatrace default policies reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies) — legacy default policies: *"They are not accessible for new policy assignments, but existing assignments of these policies remain until removed."*, [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `settings:objects:write` accepts `settings:dt.security_context`, *"applicable to any settings object that is allowed on the scope of an entity that can have a security context assigned"*.</sub>
+> <sub>**Sources:** [Dynatrace default policies reference (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/default-policies) — legacy default policies: *"They are not accessible for new policy assignments, but existing assignments of these policies remain until removed."*, [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `settings:objects:write` accepts `settings:dt.security_context`, *"applicable to any settings object that is allowed on the scope of an entity that can have a security context assigned"*.</sub>
 
 ```text
 // Boundary "team-payments" — parallel-run version
@@ -302,7 +302,7 @@ Three findings, each one a trap from the series:
 2. **The segment shows one payments log, not two** — `Payments` is a different value. Segments compare exactly; the boundary did not care, because the security context was spelled correctly. Drift hides in the layer you test least.
 3. **Two logs have no security context** — the legacy host and the API integration. No user scoped by security context will see them; only an unscoped grant, or a boundary on another field they carry (`host.name` or `dt.host_group.id` for the legacy host, `log.source` for the API integration), reaches them.
 
-> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"This is because matchesValue used in DQL queries, performs better when word separators are present."* (the guidance on `MATCH` wildcards) and *"Using = , STARTSWITH or IN when the field holds an array will always return false ."*; [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — the `storage:logs:read` conditions include *"storage:dt.host_group.id - Id of the host group."* and *"storage:log.source - The location where the log comes from."*</sub>
+> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"This is because matchesValue used in DQL queries, performs better when word separators are present."* (the guidance on `MATCH` wildcards) and *"Using = , STARTSWITH or IN when the field holds an array will always return false ."*; [IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — the `storage:logs:read` conditions include *"storage:dt.host_group.id - Id of the host group."* and *"storage:log.source - The location where the log comes from."*</sub>
 
 <a id="step-6"></a>
 ## 7. Step 6 — Segments and the Pushed-Down Exclusion
@@ -421,10 +421,10 @@ Batches follow priority (Step 1). Each batch moves through the states in MZ2POL-
 
 ## Additional Resources
 
-- [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail)
-- [Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent)
-- [Enrich Kubernetes telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-k8s)
-- [Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries)
+- [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail)
+- [Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent)
+- [Enrich Kubernetes telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-k8s)
+- [Policy boundaries (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries)
 
 ---
 

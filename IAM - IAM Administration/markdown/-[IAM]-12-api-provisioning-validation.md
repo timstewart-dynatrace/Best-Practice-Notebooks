@@ -1,6 +1,6 @@
 # IAM-12: API Provisioning & Validation Scripts
 
-> **Series:** IAM — IAM Administration | **Notebook:** 12 of 12 | **Created:** March 2026 | **Last Updated:** 12/21/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 12 of 12 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -33,7 +33,7 @@ It is the companion to **IAM-11: Policy Persona Workshop**, which designs the pe
 | **OAuth Scopes** | `account-idm-read`, `account-idm-write`, `iam-policies-management`, `iam:policies:read`, `iam:policies:write`, `iam:bindings:read`, `iam:bindings:write` |
 | **Tools** | `curl`, `jq` (install with `brew install jq` on macOS) |
 | **Prior Reading** | **IAM-10** (Templated Policies), **IAM-11** (Persona Workshop) |
-| **Grail read permissions** | To run the DQL cells: `storage:logs:read`, `storage:system:read` (`dt.system.events`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
+| **Grail read permissions** | To run the DQL cells: `storage:logs:read`, `storage:system:read` (`dt.system.events`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="prerequisites"></a>
 
@@ -560,14 +560,14 @@ All customizable values live in the **CONFIGURATION** block at the top of the sc
 
 **Re-running is safe.** The script looks up groups and policies by name before creating them and reuses any that exist, so a second run does not fail on *"Duplicate entry"*. A binding that already exists returns HTTP 400 *"Policy binding cannot be created, such binding already exists"*, which the script reports as converged. Real failures are counted and the script exits 1 at the end. A reused policy keeps its existing statement — edit it in place (or delete it) when you change a statement here.
 
-> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `storage:buckets:read`: *"Required additionally to a table permission."*, [List all groups (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/group-management-api/get-all-groups) — response `GroupListDto` with `count` and `items`.</sub>
+> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `storage:buckets:read`: *"Required additionally to a table permission."*, [List all groups (DT docs)](https://docs.dynatrace.com/latest/reference/account-management-api/group-management/iam-v1-accounts-account-uuid-groups-get) — response `GroupListDto` with `count` and `items`.</sub>
 
 **Adapting for your organization:**
 - **Add a persona** — append to all parallel arrays (`PERSONA_LABELS`, `GROUP_NAMES`, `GROUP_DESCRIPTIONS`, `UI_POLICIES`, `CONFIG_POLICIES`) and the execution loop handles it automatically
 - **Change visible apps** — edit `STANDARD_APPS` or `POWER_APPS`, or modify `UI_POLICIES` entries directly
 - **Change writable schemas** — edit `POWER_SCHEMAS` or `SRE_SCHEMAS` arrays; the `_build_config_policy` function generates the policy statement. `builtin:alerting.profile` and `builtin:problem.notifications` exist only on **Dynatrace Classic** — they are not visible in Latest Dynatrace, where problem notifications are workflows (`automation:workflows:*`, IAM-04 Pattern 6), not a settings schema. Remove them once every target environment runs Latest Dynatrace.
 
-> <sub>**Sources:** [Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas) — *"None of the schemas on this page are visible in Latest Dynatrace."*</sub>
+> <sub>**Sources:** [Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/removed-schemas) — *"None of the schemas on this page are visible in Latest Dynatrace."*</sub>
 - **Add teams** — append to the `TEAMS` array
 - **Per-team SRE groups** — create separate groups (`DT-SRE-Checkout`, `DT-SRE-Payments`) and adjust the Phase 4 loop to bind each team to its own group
 - **Bucket isolation** — add `AND storage:bucket-name = "${bindParam:bucket}"` to `TPL_DATA_STATEMENT` and change its `ALLOW storage:buckets:read;` to `ALLOW storage:buckets:read WHERE storage:bucket-name = "${bindParam:bucket}";` (see **IAM-10** Pattern 4)
@@ -917,7 +917,7 @@ These DQL queries let you audit your IAM configuration directly from a Dynatrace
 
 > **Group, policy, boundary and binding changes are account-level, and this environment's audit events are not their change log.** *"Dynatrace provides audit logs of changes to your account-level identity and access (IAM) management settings"* — *"Administrators can view these logs in Account Management > Settings > Audit log"*, where they are kept for up to ten years (also queryable through the Account Audits API). The same page says *"The Account Management audit log doesn't yet cover every account-level change. Some IAM configuration and login events aren't recorded."* *"To view the **Audit logs** page, you need the **View and manage account and billing information** permission (`account-company-info`)."*; API access needs an OAuth client with the `account-audit-logs-read` scope as well. The query below shows IAM API calls made **through this environment** — useful for spotting automation, not a change log. These events show IAM API calls made through this environment, including environment-level policy-binding changes; scheduled `/lookups/iam_*` file uploads and read-only user and group list calls (POST to `…/organizational-levels/…`, which the IAM API documents as *"Get active users from organizational level Required scope: iam:users:read"*) are excluded by the query. Account-level group and policy changes are recorded in the account audit log.
 >
-> <sub>**Sources:** [Account Management audit logs (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/audit-logs), [client-iam SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-iam/).</sub>
+> <sub>**Sources:** [Account Management audit logs (DT docs)](https://docs.dynatrace.com/latest/administer/audit-logs), [client-iam SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-iam/).</sub>
 
 ```dql
 // IAM API activity in this environment (last 7 days)

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2D-03: SPL to DQL Translation</h1>
 <blockquote>
-<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 3 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
+<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 3 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook provides a comprehensive guide for translating Splunk SPL (Search Processing Language) queries to Dynatrace DQL (Dynatrace Query Language). While both languages share similar concepts, their syntax and capabilities differ significantly.</p>
@@ -265,7 +265,7 @@ For environments where SVG doesn't render
 <tr>
 <td><code>dedup field</code></td>
 <td><code>dedup field</code></td>
-<td>Keeps one record per value. DQL chooses it at random unless you add <code>sort:</code> (<a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/filtering-commands">filtering commands (DT docs)</a>: <em>&quot;by default the sequence of records that are chosen during deduplication is random.&quot;</em>). Splunk returns events in search order, most recent first (<a href="https://help.splunk.com/en/splunk-enterprise/search/spl-search-reference/10.6/search-commands/dedup">dedup (Splunk docs)</a>: <em>&quot;For historical searches, the most recent events are searched first.&quot;</em>), so use <code>dedup field, sort:{timestamp desc}</code> to keep the most recent event. Nulls differ: DQL keeps one record for null values, while Splunk drops them by default (<a href="https://help.splunk.com/en/splunk-enterprise/search/spl-search-reference/10.6/search-commands/dedup">dedup (Splunk docs)</a>: <em>&quot;Default: false. All events where any of the selected fields are null are dropped.&quot;</em>)</td>
+<td>Keeps one record per value. DQL chooses it at random unless you add <code>sort:</code> (<a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/filtering-commands">filtering commands (DT docs)</a>: <em>&quot;by default the sequence of records that are chosen during deduplication is random.&quot;</em>). Splunk returns events in search order, most recent first (<a href="https://help.splunk.com/en/splunk-enterprise/search/spl-search-reference/10.6/search-commands/dedup">dedup (Splunk docs)</a>: <em>&quot;For historical searches, the most recent events are searched first.&quot;</em>), so use <code>dedup field, sort:{timestamp desc}</code> to keep the most recent event. Nulls differ: DQL keeps one record for null values, while Splunk drops them by default (<a href="https://help.splunk.com/en/splunk-enterprise/search/spl-search-reference/10.6/search-commands/dedup">dedup (Splunk docs)</a>: <em>&quot;Default: false. All events where any of the selected fields are null are dropped.&quot;</em>)</td>
 </tr>
 </tbody>
 </table>
@@ -553,9 +553,9 @@ fetch logs, from:-24h
 <li><a href="https://docs.dynatrace.com/docs/shortlink/dql-reference">DQL Reference</a></li>
 <li><a href="https://docs.dynatrace.com/docs/shortlink/dql-functions">DQL Functions</a></li>
 <li><a href="https://docs.dynatrace.com/docs/shortlink/lma-log-ingest-rules">Log ingest rules (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-via-api/lma-log-data-transformation">Log data transformation (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/extraction-and-parsing-commands">DQL extraction and parsing commands (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/functions/string-functions">DQL string functions (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-logs/lma-log-data-transformation">Log data transformation (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/extraction-and-parsing-commands">DQL extraction and parsing commands (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language/functions/string-functions">DQL string functions (DT docs)</a></li>
 <li><a href="https://help.splunk.com/en/splunk-enterprise/search/search-manual/10.6/search-primer/use-case-and-term-to-match-phrases">Use CASE() and TERM() to match phrases (Splunk docs)</a></li>
 <li><a href="https://help.splunk.com/en/splunk-enterprise/search/search-manual/10.6/expressions-and-predicates/difference-between-and-not">Difference between != and NOT (Splunk docs)</a></li>
 <li><a href="https://help.splunk.com/en/splunk-enterprise/search/spl-search-reference/10.6/search-commands/where">where command (Splunk docs)</a></li>

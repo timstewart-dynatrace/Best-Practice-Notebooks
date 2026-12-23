@@ -1,6 +1,6 @@
 # DASH-04: Operations Dashboards
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 12/19/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -70,7 +70,7 @@ fetch spans, from:-1h
 
 Error rate as a percentage shows which services are degraded. Display as a categorical chart sorted by error rate descending.
 
-> <sub>**Sources:** [Categorical chart (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar-categorical) — *"compare their aggregated values rather than see them over time"*; [Bar chart (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar) — *"When you want to show the frequency of a single or a few (2-3) different categories over time."*</sub>
+> <sub>**Sources:** [Categorical chart (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar-categorical) — *"compare their aggregated values rather than see them over time"*; [Bar chart (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar) — *"When you want to show the frequency of a single or a few (2-3) different categories over time."*</sub>
 
 ### Current Error Rate Table
 
@@ -208,7 +208,7 @@ Deployments are the most common cause of production issues. Overlaying deploymen
 
 Deployment events arrive in two shapes: classic Events-API deployments (`event.type == "CUSTOM_DEPLOYMENT"`) and SDLC deployment task events, where `event.kind` is always `SDLC_EVENT`, `event.category` is `task` and `event.type` is `deployment`. The query below catches both. The SDLC branch follows the semantic dictionary's model; it executes, but the validation tenant (09/28/2026) held no deployment events of either shape over 365 days, so it has not been checked against live SDLC data — confirm it returns your pipeline's deployments before putting it on a dashboard.
 
-> <sub>**Sources:** [SDLC events (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/sdlc-events) — `event.kind`: *"Automatically and unconditionally set to value `SDLC_EVENT`."* **Dictionary:** models `sdlc.task.deployment.started.event` and `sdlc.task.deployment.finished.event` (`data_object` `events`), read 09/28/2026; no model uses the kind `DEPLOYMENT_EVENT` that an earlier version of this cell filtered on.</sub>
+> <sub>**Sources:** [SDLC events (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/sdlc-events) — `event.kind`: *"Automatically and unconditionally set to value `SDLC_EVENT`."* **Dictionary:** models `sdlc.task.deployment.started.event` and `sdlc.task.deployment.finished.event` (`data_object` `events`), read 09/28/2026; no model uses the kind `DEPLOYMENT_EVENT` that an earlier version of this cell filtered on.</sub>
 
 ```dql
 // Recent deployment events — classic (Events API) and SDLC deployment events

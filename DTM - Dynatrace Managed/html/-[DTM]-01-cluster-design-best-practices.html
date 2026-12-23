@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DTM-01: Cluster Design Best Practices</h1>
 <blockquote>
-<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 01 — Cluster Design Best Practices | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 01 — Cluster Design Best Practices | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Dynatrace Classic only.</strong> This series applies to <strong>Dynatrace Managed</strong>, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.</p>
@@ -238,7 +238,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><strong>Check both per-node limits.</strong> Each node size has a host-unit limit and a Full-Stack OneAgent limit, and <em>&quot;Both columns are limits, so check which one your environment reaches first.&quot;</em> Many small hosts reach the OneAgent limit first. The sizing table and worked examples are in DTM-15 §2.</li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements">Hardware requirements (DT docs)</a> — <em>&quot;Plan to scale along these dimensions&quot;</em>, <a href="https://docs.dynatrace.com/managed/whats-new/managed/sprint-348">Managed 1.348 (DT docs)</a> — <em>&quot;Previously, a Managed Cluster was limited to 30 nodes (15 nodes per data center with Premium High Availability). Existing Managed Clusters receive the higher limits automatically after you upgrade.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements">Hardware requirements (DT docs)</a> — <em>&quot;Plan to scale along these dimensions&quot;</em>, <a href="https://docs.dynatrace.com/managed/news/managed/sprint-348">Managed 1.348 (DT docs)</a> — <em>&quot;Previously, a Managed Cluster was limited to 30 nodes (15 nodes per data center with Premium High Availability). Existing Managed Clusters receive the higher limits automatically after you upgrade.&quot;</em></sub></p>
 </blockquote>
 <p><a id="node-placement"></a></p>
 <h2>3. Node Count and Placement</h2>
@@ -279,9 +279,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements">Hardware requirements (DT docs)</a> — <em>&quot;Turn off CPU power-saving mode.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/single-cluster-high-availability">Single-cluster high availability (DT docs)</a> — <em>&quot;Deploy a minimum of three Cluster nodes.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/installation/operating-system-requirements">Operating system requirements (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements">Hardware requirements (DT docs)</a> — <em>&quot;Turn off CPU power-saving mode.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/cluster/single-cluster-high-availability">Single-cluster high availability (DT docs)</a> — <em>&quot;Deploy a minimum of three Cluster nodes.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/cluster/prerequisites/operating-system-requirements">Operating system requirements (DT docs)</a></sub></li>
 </ul>
 </blockquote>
 <p><a id="availability-model"></a></p>
@@ -336,10 +336,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/single-cluster-high-availability">Single-cluster high availability (DT docs)</a></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/rack-awareness">Rack awareness (DT docs)</a> — <em>&quot;Each rack holds at least three nodes.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/multi-data-centers">Multi-data center high availability (DT docs)</a> — <em>&quot;Deploy at least six nodes, with three nodes per DC.&quot;</em>, <em>&quot;Deploy no more than 42 nodes, with no more than 21 nodes per DC.&quot;</em>, <em>&quot;Encrypt the connections between nodes in different DCs. Dynatrace Managed doesn't create or install the required certificates.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/managed/whats-new/managed/sprint-348">Managed 1.348 (DT docs)</a> — <em>&quot;You can now scale out your Managed Cluster to 42 nodes (21 nodes per data center with Premium High Availability)&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/cluster/single-cluster-high-availability">Single-cluster high availability (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/cluster/rack-awareness/overview">Rack awareness (DT docs)</a> — <em>&quot;Each rack holds at least three nodes.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/cluster/premium-high-availability/multi-data-centers">Multi-data center high availability (DT docs)</a> — <em>&quot;Deploy at least six nodes, with three nodes per DC.&quot;</em>, <em>&quot;Deploy no more than 42 nodes, with no more than 21 nodes per DC.&quot;</em>, <em>&quot;Encrypt the connections between nodes in different DCs. Dynatrace Managed doesn't create or install the required certificates.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/news/managed/sprint-348">Managed 1.348 (DT docs)</a> — <em>&quot;You can now scale out your Managed Cluster to 42 nodes (21 nodes per data center with Premium High Availability)&quot;</em></sub></li>
 <li><sub><strong>Derived:</strong> the &quot;9+ nodes per data center&quot; figure combines rack awareness's three racks with its three-nodes-per-rack recommendation.</sub></li>
 </ul>
 </blockquote>
@@ -357,7 +357,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><strong>What kind of storage.</strong> <em>&quot;Use fast local storage suitable for database workloads.&quot;</em> Encryption is fine when it is transparent: <em>&quot;Dynatrace Managed also supports encrypted file systems when disk IOPS meet the requirements and encryption is transparent at the operating system level.&quot;</em> Network file systems are not: <em>&quot;High-latency remote volumes such as NFS or CIFS are not supported for primary storage; NFS is sufficient for backups only.&quot;</em> And on AWS: <em>&quot;Amazon Elastic File System (EFS) is not supported as primary storage for Elasticsearch, because it might lead to index corruption.&quot;</em></p>
 <p><strong>Grow with nodes, not ever-larger disks.</strong> <em>&quot;Keep the Long-term Metrics Store data below 2 TB per node.&quot;</em> When more storage is needed, <em>&quot;add another node to reduce the per-node requirement.&quot;</em> The 2 TB and 4 TB events are covered in DTM-12 §3.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements">Hardware requirements (DT docs)</a> — <em>&quot;Persistent storage growth degrades Managed Cluster performance, resilience, and availability, and causes issues when adding nodes.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements">Hardware requirements (DT docs)</a> — <em>&quot;Persistent storage growth degrades Managed Cluster performance, resilience, and availability, and causes issues when adding nodes.&quot;</em></sub></p>
 </blockquote>
 <p><a id="hosts-os-cloud"></a></p>
 <h2>6. Hosts, Operating Systems and Cloud</h2>
@@ -400,7 +400,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p>The list moves with every release, so read the page when you provision, not this table. A cluster of identical nodes (§3) also means <strong>one operating system version across all nodes</strong>; in community practice, mixing versions makes later upgrades harder to plan.</p>
 <p><strong>In the cloud,</strong> use the memory-optimized families the docs list (AWS <code>r6i</code>, Azure <code>E…as v6</code>, Google Cloud <code>n4-highmem</code>) and keep the documented ratio: <em>&quot;Maintain a vCPU to random access memory ratio of 1:8 to optimize performance.&quot;</em> The node minimum still applies: <em>&quot;Hosts must have at least 32 GB RAM.&quot;</em></p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/installation/operating-system-requirements">Operating system requirements (DT docs)</a> — <em>&quot;The following operating systems are no longer supported since 01 November 2026&quot;</em>, <em>&quot;The following operating systems will no longer be supported starting 01 January 2027&quot;</em>, <em>&quot;will no longer be supported starting 01 July 2027&quot;</em>, <a href="https://docs.dynatrace.com/managed/managed-cluster/installation/managed-cloud-requirements">Hardware requirements for cloud deployments (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements">Hardware requirements (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/cluster/prerequisites/operating-system-requirements">Operating system requirements (DT docs)</a> — <em>&quot;The following operating systems are no longer supported since 01 November 2026&quot;</em>, <em>&quot;The following operating systems will no longer be supported starting 01 January 2027&quot;</em>, <em>&quot;will no longer be supported starting 01 July 2027&quot;</em>, <a href="https://docs.dynatrace.com/managed/cluster/cloud-deployment/managed-cloud-requirements">Hardware requirements for cloud deployments (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements">Hardware requirements (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="doc-gaps"></a></p>
 <h2>7. What the Documentation Does Not Say</h2>
@@ -426,7 +426,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><strong>Conflicts on one page.</strong> The multi-data-center page says, for a cluster spanning data centers, <em>&quot;The Managed Cluster maintains two copies of this data&quot;</em>, and later <em>&quot;PHA stores three copies of all configuration data, metrics, and user sessions in each DC.&quot;</em> This notebook follows the second, more specific statement and the single-cluster page's three copies.</p>
 <p><strong>An example that isn't on the supported list.</strong> The same page's PHA requirements give <em>&quot;for example Red Hat Enterprise Linux 7 or CentOS 7&quot;</em> as operating systems that meet the cgroups and systemd condition. Neither appears on the current operating system requirements page. Choose from the supported list (§6).</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/multi-data-centers">Multi-data center high availability (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/installation/operating-system-requirements">Operating system requirements (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/cluster/premium-high-availability/multi-data-centers">Multi-data center high availability (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/prerequisites/operating-system-requirements">Operating system requirements (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="recommendation"></a></p>
 <h2>8. Recommended Approach</h2>

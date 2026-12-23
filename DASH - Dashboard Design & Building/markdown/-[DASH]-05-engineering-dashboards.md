@@ -1,6 +1,6 @@
 # DASH-05: Engineering Dashboards
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 12/19/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -41,7 +41,7 @@ Every query in this section selects a transaction kind by hand, with `filter spa
 >
 > The practical effect is on the scoping round-trip, not on the tile. Narrowing to "the messaging services in this stack" used to mean writing a query, reading it, adjusting the filter, and re-running — before you knew which services you were even building a tile for. Now that pass happens in the app: scope there interactively, confirm the shape of the result, then carry the confirmed filter into the tile query. `span.kind` remains how the tile expresses it either way, so nothing below needs rewriting — and if you have not switched to the Explorer (Early Access) view, the DQL-first exploratory loop is unchanged and still works.
 >
-> <sub>**Sources:** [SaaS 1.344 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-344) — *"Finding the services you care about in the new Explorer (Early Access) view for Services just got easier"*; *"Transaction kind: HTTP, RPC, Messaging, or Database queries"*; *"The new Explorer (Early Access) view in Services now filters and segments by primary Grail fields and primary Grail tags"*; *"As of August 3, the default Explorer view in Services rolled back to the previous Explorer view"*; *"The new Explorer (Early Access) view is available as an opt-in experience"*.</sub>
+> <sub>**Sources:** [SaaS 1.344 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-344) — *"Finding the services you care about in the new Explorer (Early Access) view for Services just got easier"*; *"Transaction kind: HTTP, RPC, Messaging, or Database queries"*; *"The new Explorer (Early Access) view in Services now filters and segments by primary Grail fields and primary Grail tags"*; *"As of August 3, the default Explorer view in Services rolled back to the previous Explorer view"*; *"The new Explorer (Early Access) view is available as an opt-in experience"*.</sub>
 
 ### Service Throughput and Latency
 
@@ -257,7 +257,7 @@ fetch spans, from:-1h
 - **Table tiles over charts** — engineers often need exact values, not visual trends
 - **Document queries** — add markdown tiles explaining what each section shows and how to interpret it
 
-> <sub>**Sources:** [Dashboard variables (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new/components/dashboard-component-variable) — *"How you edit a variable depends on the Type . For details and examples, see: DQL variable List variable Code variable Free Text variable"*; *"Filters stay in place when you change the timeframe or segments"*</sub>
+> <sub>**Sources:** [Dashboard variables (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new/dashboard-component-variable) — *"How you edit a variable depends on the Type . For details and examples, see: DQL variable List variable Code variable Free Text variable"*; *"Filters stay in place when you change the timeframe or segments"*</sub>
 
 <a id="summary-and-next-steps"></a>
 

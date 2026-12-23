@@ -1,6 +1,6 @@
 # ONBRD-08: Your First Queries
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 8 of 10 | **Created:** December 2025 | **Last Updated:** 12/15/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 8 of 10 | **Created:** December 2025 | **Last Updated:** 12/22/2026
 
 ## Learning DQL Fundamentals
 Dynatrace Query Language (DQL) is how you access data in Grail. This notebook introduces the core concepts and patterns you'll use daily.
@@ -127,7 +127,7 @@ Use `filter` to narrow results. Filter as early as possible for performance.
 
 > **`loglevel` vs `status` on logs.** `loglevel` holds the detected severity — `ERROR`, but also `SEVERE`, `CRITICAL`, `ALERT`, `EMERGENCY`, and so on. Dynatrace adds a derived `status` field that groups `SEVERE`, `ERROR`, `CRITICAL`, `ALERT`, `FATAL`, and `EMERGENCY` into `ERROR`. To find every error-class record, filter `status == "ERROR"`: on one tenant over one hour, `loglevel == "ERROR"` matched about 64,000 records and `status == "ERROR"` about 118,000. Both fields use uppercase values.
 >
-> <sub>**Sources:** [Automatic log enrichment (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-via-oa/lma-log-data-transformation-oa) — *"a status attribute is created with a value that is a sum of loglevel values"*.</sub>
+> <sub>**Sources:** [Automatic log enrichment (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/lma-log-ingestion-via-oa/lma-log-data-transformation-oa) — *"a status attribute is created with a value that is a sum of loglevel values"*.</sub>
 
 ```dql
 // Filter by equality - loglevel values are UPPERCASE ("ERROR", "WARN", "INFO");
@@ -282,7 +282,7 @@ fetch spans, from: now() - 1h
 
 > **Span errors are not the service failure rate.** This example counts server spans whose `span.status_code` is `"error"`. The Dynatrace docs say *"Errors and failures are distinct: a transaction counts as failed only when failure detection marks it as such"*, and that the service request metrics *"include throughput, failure count, and response time."* To report a service's failure rate, read `dt.service.request.count` and `dt.service.request.failure_count`, as **ONBRD-10** does. On one tenant over one hour (11/20/2026) the span version read 0.41 % and the service metrics 4.11 %.
 >
-> <sub>**Sources:** [Service-related concepts (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/services-concepts).</sub>
+> <sub>**Sources:** [Service-related concepts (DT docs)](https://docs.dynatrace.com/latest/observe/services/services-concepts).</sub>
 
 ### Common Aggregation Functions
 
@@ -470,11 +470,11 @@ In this notebook, you learned:
 
 ## References
 
-- [DQL Reference](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language)
-- [DQL Functions](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/functions)
-- [DQL Commands](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands)
-- [Dynatrace Query Language (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language)
-- [Automatic log enrichment (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-via-oa/lma-log-data-transformation-oa)
+- [DQL Reference](https://docs.dynatrace.com/latest/reference/dynatrace-query-language)
+- [DQL Functions](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/functions)
+- [DQL Commands](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands)
+- [Dynatrace Query Language (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language)
+- [Automatic log enrichment (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/lma-log-ingestion-via-oa/lma-log-data-transformation-oa)
 
 ---
 

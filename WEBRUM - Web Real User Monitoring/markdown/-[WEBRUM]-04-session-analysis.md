@@ -1,6 +1,6 @@
 # WEBRUM-04: Session Analysis
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 4 of 10 | **Created:** March 2026 | **Last Updated:** 12/21/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 4 of 10 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -56,7 +56,7 @@ Dynatrace automatically captures standard session properties and allows you to d
 
 These are the New RUM names the queries below use. The classic names (`sessionId`, `userType`, `userActionCount`, `totalErrorCount`, `osFamily`, `browserFamily`) read null on New RUM data, so a query copied with them returns nothing and raises no error. Web RUM has no connection-type field: `network.connection.type` is documented as *"Only supported by OneAgent for Mobile."*
 
-> <sub>**Sources:** [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events) — *"The internet connection type. Only supported by OneAgent for Mobile."* **Dictionary:** model `rum.user_session` lists `start_time`, `end_time`, `duration`, `user_action_count`, `navigation_count`, `error.count`, `dt.rum.session.id`, `dt.rum.user_type`, `geo.country.iso_code`, `os.name`, `browser.name`, `browser.window.width` / `.height` and no `timestamp`, read 10/05/2026.</sub>
+> <sub>**Sources:** [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events) — *"The internet connection type. Only supported by OneAgent for Mobile."* **Dictionary:** model `rum.user_session` lists `start_time`, `end_time`, `duration`, `user_action_count`, `navigation_count`, `error.count`, `dt.rum.session.id`, `dt.rum.user_type`, `geo.country.iso_code`, `os.name`, `browser.name`, `browser.window.width` / `.height` and no `timestamp`, read 10/05/2026.</sub>
 
 ### Custom Session Properties
 
@@ -67,7 +67,7 @@ On New RUM, report custom session properties from your code with `sendSessionPro
 - `session_properties.cart_value` — Shopping cart total
 - `session_properties.ab_variant` — A/B test variant
 
-> <sub>**Sources:** [User sessions — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-sessions) — *"Contains the value for the session property named"*; [Event and session properties for web frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/web-frontends/additional-configuration/event-and-session-properties) — *"To prevent unconfigured properties from being dropped during ingest, you must add each property to the allow list."*, *"In the Settings tab, select Capture properties."*, *"When sending or adding a session property, always include the session_properties. prefix."*; [Define user action and session properties, RUM Classic (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/web-applications/additional-configuration/define-user-action-and-session-properties) — *"From the application settings, select Capturing > Session and action properties."*</sub>
+> <sub>**Sources:** [User sessions — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-sessions) — *"Contains the value for the session property named"*; [Event and session properties for web frontends (DT docs)](https://docs.dynatrace.com/latest/observe/digital-experience/web-frontends/event-and-session-properties) — *"To prevent unconfigured properties from being dropped during ingest, you must add each property to the allow list."*, *"In the Settings tab, select Capture properties."*, *"When sending or adding a session property, always include the session_properties. prefix."*; [Define user action and session properties, RUM Classic (DT docs)](https://docs.dynatrace.com/classic/observe/rum/configure/define-user-action-and-session-properties) — *"From the application settings, select Capturing > Session and action properties."*</sub>
 
 ```dql
 // Session/performance field vocabulary corrected 08/12/2026 (New RUM). Classic camelCase RUM
@@ -234,7 +234,7 @@ Dynatrace's own definition: *"A session with only one user action or navigation 
 
 The public Semantic Dictionary (1.353) has a session field for Dynatrace's rule, `characteristics.is_bounce` (`experimental`): when true, *"the user session contains exactly one user action or standalone navigation"*. It is *"Not available for live sessions"*. On the validation tenant on 12/03/2026 no session carried it (0 of 22,931 sessions over 7 days). Check that it is populated on your tenant before switching to it; until then, `user_action_count == 1` remains the working rule in this series. The same dictionary entry adds that *"Bounce sessions may be dropped before storage if the tenant is configured to do so."* If your tenant is configured that way, those sessions are missing from `user.sessions` and the bounce rate below reads low.
 
-> <sub>**Sources:** [User sessions in web frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/web-frontends/concepts/user-sessions-web) — *"A session with only one user action or navigation is tagged as bounced."*, [User sessions — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-sessions) — *"the user session contains exactly one user action or standalone navigation"*, *"Not available for live sessions"*, *"Bounce sessions may be dropped before storage if the tenant is configured to do so."* **Tenant:** `fetch user.sessions, from:-7d`, `countIf(isNotNull(characteristics.is_bounce))` = 0 of 22,931, run 12/03/2026.</sub>
+> <sub>**Sources:** [User sessions in web frontends (DT docs)](https://docs.dynatrace.com/latest/observe/digital-experience/web-frontends/user-sessions-web) — *"A session with only one user action or navigation is tagged as bounced."*, [User sessions — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-sessions) — *"the user session contains exactly one user action or standalone navigation"*, *"Not available for live sessions"*, *"Bounce sessions may be dropped before storage if the tenant is configured to do so."* **Tenant:** `fetch user.sessions, from:-7d`, `countIf(isNotNull(characteristics.is_bounce))` = 0 of 22,931, run 12/03/2026.</sub>
 
 ```dql
 // Bounce rate by application
@@ -265,7 +265,7 @@ RUM data includes geographic information derived from the user's IP address. Thi
 
 > **Geography fields need SaaS 1.348 (rollout from 10/12/2026, staged).** `geo.country.name` and `geo.city.name` arrive with SaaS 1.348. Verify they have reached your tenant before relying on the queries below. Until then, `geo.country.iso_code` is the existing country field to group by.
 >
-> <sub>**Sources:** [What's new in SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"The following new attributes are available across all RUM events and sessions"*, *"along with the existing geo.country.iso_code and client.isp"*; re-read 11/29/2026.</sub>
+> <sub>**Sources:** [What's new in SaaS 1.348 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-348) — *"The following new attributes are available across all RUM events and sessions"*, *"along with the existing geo.country.iso_code and client.isp"*; re-read 11/29/2026.</sub>
 
 ```dql
 // Sessions by country — top 15 countries by volume
@@ -352,9 +352,9 @@ In this notebook, we covered:
 
 ### References
 
-- [Define user action and session properties (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/web-applications/additional-configuration/define-user-action-and-session-properties)
-- [USQL — custom session queries (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/session-segmentation/custom-queries-segmentation-and-aggregation-of-session-data)
-- [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events) — *"Used for internal optimization when storing the data and not intended for query usage."*
+- [Define user action and session properties (DT docs)](https://docs.dynatrace.com/classic/observe/rum/configure/define-user-action-and-session-properties)
+- [USQL — custom session queries (DT docs)](https://docs.dynatrace.com/classic/observe/rum/session-segmentation/custom-queries-segmentation-and-aggregation-of-session-data)
+- [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events) — *"Used for internal optimization when storing the data and not intended for query usage."*
 
 ---
 

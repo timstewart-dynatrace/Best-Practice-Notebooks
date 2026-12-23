@@ -1,6 +1,6 @@
 # SL2DT-09: Cutover, Validation & Decommission
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 9 of 11 | **Created:** April 2026 | **Last Updated:** 12/15/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 9 of 11 | **Created:** April 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -34,7 +34,7 @@ The work here is mostly procedural: follow the runbook, execute gates, document 
 | **Dynatrace access** | Full write on all tenants; on-call access for alerts |
 | **Sumo access** | Admin (needed for decommission + data export) |
 | **Prior reading** | All preceding SL2DT notebooks |
-| **Grail read permissions** | To run the DQL cells: `storage:logs:read`, `storage:events:read` (`dt.davis.problems`), `storage:system:read` (`dt.system.events`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
+| **Grail read permissions** | To run the DQL cells: `storage:logs:read`, `storage:events:read` (`dt.davis.problems`), `storage:system:read` (`dt.system.events`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="outputs"></a>
 ## 1. What You'll Produce
@@ -160,7 +160,7 @@ Each migration wave (SL2DT-01 §3) had entry/exit criteria. Validate them cumula
 >
 > This event stream is **generally available and on by default** for Grail environments (OneAgent 1.339+, SaaS 1.340+) and **opt-in** only for Log Monitoring Classic (the OneAgent log module must be enabled to send self-monitoring events; its content folds into the built-in *Log ingest Overview* dashboard for Dynatrace **1.339+** — verify it is flowing in your tenant before relying on it). See **FAQ-08** (Recommended Approach) for the full file-status × ingest-status coverage matrix and the `fetch logs` fallback for tenants where it is not flowing.
 >
-> <sub>**Sources:** [Monitor log source health with SFM events (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-via-oa/lma-log-agent-sfm) — *"The functionality is generally available and turned on by default in OneAgent version 1.339+ and SaaS version 1.340+."*; [OneAgent 1.339 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-339) — *"Enabled by default for Grail; available as opt-in for Log Monitoring Classic (LMv2)."*</sub>
+> <sub>**Sources:** [Monitor log source health with SFM events (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/lma-log-ingestion-via-oa/lma-log-agent-sfm) — *"The functionality is generally available and turned on by default in OneAgent version 1.339+ and SaaS version 1.340+."*; [OneAgent 1.339 release notes (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-339) — *"Enabled by default for Grail; available as opt-in for Log Monitoring Classic (LMv2)."*</sub>
 
 ```dql
 // Log-source coverage from the OneAgent log-module self-monitoring events.
@@ -367,11 +367,11 @@ aws s3 cp sumo-final-archive.tar.gz s3://compliance-archive/sumo/
 ## 10. References
 
 ### Dynatrace migration validation surfaces
-- [OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline)
-- [DQL Reference (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language)
-- [Anomaly detection (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection)
-- [Problems app (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app)
-- [Maintenance windows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications-classic/maintenance-windows)
+- [OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow)
+- [DQL Reference (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language)
+- [Anomaly detection (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-overview)
+- [Problems app (DT docs)](https://docs.dynatrace.com/latest/intelligence/introduction-problems-app)
+- [Maintenance windows (DT docs)](https://docs.dynatrace.com/classic/operate/maintenance-windows)
 
 ### Sumo Logic decommission references (source)
 - [Sumo Logic API (Sumo Logic docs)](https://www.sumologic.com:443/help/docs/api/)

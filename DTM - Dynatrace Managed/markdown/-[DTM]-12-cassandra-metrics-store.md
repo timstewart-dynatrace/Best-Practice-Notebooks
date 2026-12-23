@@ -1,6 +1,6 @@
 # DTM-12: Cassandra Metrics Store Health
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 12 — Cassandra Metrics Store Health | **Created:** September 2026 | **Last Updated:** 12/14/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 12 — Cassandra Metrics Store Health | **Created:** September 2026 | **Last Updated:** 12/22/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -59,7 +59,7 @@ This notebook is layer 2 of the DTM-10 health model, for Cassandra. It covers wh
 - **Adding a node doesn't shrink the others.** Run `cleanup` on the existing nodes, and only after the last new node has joined.
 - **A daily backup is not a full copy.** It excludes 1-minute and 5-minute data and the most frequently changing column families (~80% of storage). Plan restores around that.
 
-> <sub>**Sources:** [Data retention periods (DT docs)](https://docs.dynatrace.com/managed/manage/data-privacy-and-security/data-privacy/data-retention-periods), [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference), [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster).</sub>
+> <sub>**Sources:** [Data retention periods (DT docs)](https://docs.dynatrace.com/managed/administer/data-privacy/data-retention-periods), [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/cluster-event-notifications-reference), [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster).</sub>
 
 <a id="what-it-holds"></a>
 ## 2. What Cassandra Holds and How It Is Replicated
@@ -75,7 +75,7 @@ Some pages call it *"Cassandra-based Hypercube storage"*. That is the same store
 
 **What three replicas buy.** With a replication factor of three, each piece of metrics data lives on three nodes. That is why one node can fail without data loss, and why losing two can make some data unavailable (DTM-10 §4). It is also the reason the docs give for spacing node removals: *"it takes up to 24 hours for the long-term metrics replicas to be automatically redistributed on the remaining nodes"* (§7.2).
 
-> <sub>**Sources:** [Data retention periods (DT docs)](https://docs.dynatrace.com/managed/manage/data-privacy-and-security/data-privacy/data-retention-periods), [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements), [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster), [Install a Managed Cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/install-managed-cluster), [Cluster node ports (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/cluster-node-ports), [Remove a cluster node (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/remove-a-cluster-node).</sub>
+> <sub>**Sources:** [Data retention periods (DT docs)](https://docs.dynatrace.com/managed/administer/data-privacy/data-retention-periods), [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements), [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster), [Install a Managed Cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/installation/install-managed-cluster), [Cluster node ports (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/cluster-node-ports), [Remove a cluster node (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-nodes/remove-a-cluster-node).</sub>
 
 <a id="size-ceilings"></a>
 ## 3. Size Ceilings
@@ -111,7 +111,7 @@ By the time an email arrives, the store is already past the supported limit. Wat
 
 **Compression (Managed 1.314+).** Managed 1.314 changed how Cassandra compresses metrics: *"the used compression format of timeseries data in Cassandra will be switched from LZ4 to ZSTD"*. The saving builds up slowly: *"reduction in disk usage will not be instant, but rather will happen gradually over the course of one month"*. Any cluster on 1.314 or later already has it, so it is not a lever left to pull.
 
-> <sub>**Sources:** [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference), [Configure Cluster event notifications (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-event-notifications), [Add a cluster node (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/add-cluster-node), [Managed 1.314 release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-314), [Managed 1.344 (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-344), [Managed 1.350 (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-350), [Dynatrace Managed release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed) (read 11/10/2026). **Derived:** "add nodes before the ceiling" combines the growth warning with the add-node remedy.</sub>
+> <sub>**Sources:** [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/cluster-event-notifications-reference), [Configure Cluster event notifications (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/configure-cluster-event-notifications), [Add a cluster node (DT docs)](https://docs.dynatrace.com/managed/cluster/installation/add-cluster-node), [Managed 1.314 release notes (DT docs)](https://docs.dynatrace.com/managed/news/managed), [Managed 1.344 (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-344), [Managed 1.350 (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-350), [Dynatrace Managed release notes (DT docs)](https://docs.dynatrace.com/managed/news/managed) (read 11/10/2026). **Derived:** "add nodes before the ceiling" combines the growth warning with the add-node remedy.</sub>
 
 <a id="retention"></a>
 ## 4. Retention and Resolution
@@ -140,7 +140,7 @@ For environments where SVG doesn't render
 
 **Retention is not a size lever.** Other rows on the retention page say *Configurable*; the metrics row doesn't, and no metric-retention setting is documented. Adaptive data retention, which shortens retention automatically when the disk is full or an environment exceeds its storage quota, applies only to *"transaction storage, Session Replay storage, and Log Monitoring data"*. For metrics, disk pressure has to be solved with nodes or with fewer metrics (§3), not with a shorter look-back.
 
-> <sub>**Sources:** [Data retention periods (DT docs)](https://docs.dynatrace.com/managed/manage/data-privacy-and-security/data-privacy/data-retention-periods), [Adaptive data retention (DT docs)](https://docs.dynatrace.com/managed/manage/data-privacy-and-security/data-privacy/adaptive-data-retention), [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster). **Observed 09/28/2026:** the retention page's Metrics row reads *5 years* where other rows read *Configurable*, and no metric-retention setting appears in the 140 pages under `/managed/managed-cluster/` and `/managed/dynatrace-api/cluster-api/`.</sub>
+> <sub>**Sources:** [Data retention periods (DT docs)](https://docs.dynatrace.com/managed/administer/data-privacy/data-retention-periods), [Adaptive data retention (DT docs)](https://docs.dynatrace.com/managed/administer/data-privacy/adaptive-data-retention), [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster). **Observed 09/28/2026:** the retention page's Metrics row reads *5 years* where other rows read *Configurable*, and no metric-retention setting appears in the 140 pages under `/managed/managed-cluster/` and `/managed/dynatrace-api/cluster-api/`.</sub>
 
 <a id="health-checks"></a>
 ## 5. Health Checks
@@ -184,7 +184,7 @@ None of these email you. They appear in CMC Events and Mission Control only:
 
 The Cassandra *process* is covered by DTM-11: `dynatrace-cassandra.service` in `dynatrace.sh status`, port `9042` in `dynatrace.sh check`, and the generic *"<component name> is down."* event. Mission Control also receives Cassandra details in the cluster heartbeat, including *"Cassandra version, Cassandra data files, Cassandra partitions"*.
 
-> <sub>**Sources:** [Add a cluster node (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/add-cluster-node), [Start/stop/restart a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/start-stop-restart-cluster), [Migrate a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/migrate-a-cluster), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference), [Mission Control data exchange (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/mission-control-data-exchange).</sub>
+> <sub>**Sources:** [Add a cluster node (DT docs)](https://docs.dynatrace.com/managed/cluster/installation/add-cluster-node), [Start/stop/restart a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-nodes/start-stop-restart-cluster), [Migrate a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/migration-and-removal/migrate-a-cluster), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/cluster-event-notifications-reference), [Mission Control data exchange (DT docs)](https://docs.dynatrace.com/managed/cluster/data-privacy/mission-control-data-exchange).</sub>
 
 <a id="disk"></a>
 ## 6. Disk and Storage Location
@@ -224,7 +224,7 @@ Run it on each node and compare against the 2 TB line. That catches growth befor
 
 Stopping one node with `dynatrace.sh` matches the documented single-node maintenance pattern (DTM-11 §5.1). Confirm every other node is `UN` before you start.
 
-> <sub>**Sources:** [Change storage location (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/change-storage-location), [Managed Cluster installation parameters (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-cluster-installation-parameters), [Estimating cluster backup size (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/estimating-cluster-backup-size), [Rack awareness — replication (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/rack-aware-replication), [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements).</sub>
+> <sub>**Sources:** [Change storage location (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-nodes/change-storage-location), [Managed Cluster installation parameters (DT docs)](https://docs.dynatrace.com/managed/cluster/installation/managed-cluster-installation-parameters), [Estimating cluster backup size (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/estimating-cluster-backup-size), [Rack awareness — replication (DT docs)](https://docs.dynatrace.com/managed/cluster/rack-awareness/rack-aware-replication), [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements).</sub>
 
 <a id="add-remove"></a>
 ## 7. Adding and Removing Nodes
@@ -247,7 +247,7 @@ Time it right. The docs say *"To avoid rewriting the data several times, run the
 
 *"Remove no more than one node at a time. To avoid data loss, allow 24 hours before removing any subsequent nodes. This is because it takes up to 24 hours for the long-term metrics replicas to be automatically redistributed on the remaining nodes."* The survivors grow to absorb the removed node's share, so check that they have the disk for it before you start. Two further waits apply: before removing a node, *"it's recommended that you wait for at least the duration of the transaction storage data retention period (up to 35 days)"*; afterwards, *"you must wait 72 hours before installing a new node on a host that shares the same IP"*.
 
-> <sub>**Sources:** [Add a cluster node (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/add-cluster-node), [Remove a cluster node (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/remove-a-cluster-node). **Derived:** "survivors grow" and "nothing is relieved until cleanup" follow from the redistribution and no-automatic-rebalance statements.</sub>
+> <sub>**Sources:** [Add a cluster node (DT docs)](https://docs.dynatrace.com/managed/cluster/installation/add-cluster-node), [Remove a cluster node (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-nodes/remove-a-cluster-node). **Derived:** "survivors grow" and "nothing is relieved until cleanup" follow from the redistribution and no-automatic-rebalance statements.</sub>
 
 <a id="repair"></a>
 ## 8. Repair
@@ -266,7 +266,7 @@ sudo /opt/dynatrace-managed/utils/repair-cassandra-data.sh
 
 **Single data center.** No automatic repair is documented for a single data center (observed 09/28/2026). In community practice, a manual repair is planned once a node that has been down for an extended period is back and `UN` — confirm with Dynatrace support first.
 
-> <sub>**Sources:** [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster), [Multi-data center failover (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/failover), [Managed 1.318 release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-318).</sub>
+> <sub>**Sources:** [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster), [Multi-data center failover (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/failover), [Managed 1.318 release notes (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-318).</sub>
 
 <a id="backup"></a>
 ## 9. Backup — the Cassandra Part
@@ -290,8 +290,8 @@ sudo /opt/dynatrace-managed/utils/restore-cassandra-data.sh <path-to-backup>/<UU
 Then wait for every node to show *Status = Up / State = Normal* in `cassandra-nodetool.sh status`, and optionally run the repair (§8).
 
 > <sub>**Sources:**</sub>
-> - <sub>[Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster), [Estimating cluster backup size (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/estimating-cluster-backup-size)</sub>
-> - <sub>[Migrate a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/migrate-a-cluster), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference)</sub>
+> - <sub>[Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster), [Estimating cluster backup size (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/estimating-cluster-backup-size)</sub>
+> - <sub>[Migrate a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/migration-and-removal/migrate-a-cluster), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/cluster-event-notifications-reference)</sub>
 > - <sub>**Derived:** "the 1-/5-minute history is not restored" applies the backup exclusion to the resolution tiers in §4</sub>
 
 <a id="racks-versions"></a>
@@ -318,7 +318,7 @@ Cassandra is upgraded as part of normal Managed updates, so your Cassandra versi
 
 In both cases *"No manual user intervention or downtime is required"*: the upgrade happens through rolling updates. Keeping Managed within its supported releases (DTM-16) is how you keep Cassandra patched.
 
-> <sub>**Sources:** [Rack awareness (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/rack-awareness), [Rack awareness — replication (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/rack-aware-replication), [Managed 1.338 (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-338), [Managed 1.344 (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-344) release notes.</sub>
+> <sub>**Sources:** [Rack awareness (DT docs)](https://docs.dynatrace.com/managed/cluster/rack-awareness/overview), [Rack awareness — replication (DT docs)](https://docs.dynatrace.com/managed/cluster/rack-awareness/rack-aware-replication), [Managed 1.338 (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-338), [Managed 1.344 (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-344) release notes.</sub>
 
 <a id="doc-gaps"></a>
 ## 11. What the Documentation Does Not Say
@@ -338,7 +338,7 @@ Searched for in the Managed documentation on 09/28/2026 and **not found**:
 
 **A naming oddity.** The restore procedure's configuration-only option runs `repair-cassandra-data.sh 1`, not `restore-cassandra-data.sh`. It is quoted exactly as the docs print it. Confirm with Dynatrace support before relying on it.
 
-> <sub>**Sources:** [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster), [Add a cluster node (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/add-cluster-node), [Multi-data center failover (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/failover). **Observed 09/28/2026:** none of the first five gaps is filled in the 140 pages under `/managed/managed-cluster/` and `/managed/dynatrace-api/cluster-api/`, the 23 Managed release-note pages linked from the release-notes index and the data-privacy pages (crawled and searched for `nodetool` status codes, `dsfm:` keys, metric-retention settings and Cassandra recovery procedures). The rest of `/managed/` was not searched.</sub>
+> <sub>**Sources:** [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster), [Add a cluster node (DT docs)](https://docs.dynatrace.com/managed/cluster/installation/add-cluster-node), [Multi-data center failover (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/failover). **Observed 09/28/2026:** none of the first five gaps is filled in the 140 pages under `/managed/managed-cluster/` and `/managed/dynatrace-api/cluster-api/`, the 23 Managed release-note pages linked from the release-notes index and the data-privacy pages (crawled and searched for `nodetool` status codes, `dsfm:` keys, metric-retention settings and Cassandra recovery procedures). The rest of `/managed/` was not searched.</sub>
 
 <a id="recommendation"></a>
 ## 12. Recommended Approach

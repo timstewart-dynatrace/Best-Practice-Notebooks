@@ -1,6 +1,6 @@
 # IAM-97: IAM Permission Reference — What Each Permission Actually Does
 
-> **Series:** IAM — IAM Administration | **Reference:** 97 — IAM Permission Reference | **Created:** October 2026 | **Last Updated:** 12/04/2026
+> **Series:** IAM — IAM Administration | **Reference:** 97 — IAM Permission Reference | **Created:** October 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -88,7 +88,7 @@ A manifest entry shows that an app **may** call an API, not that every screen do
 **This reference:** 104 permissions — 65 from the docs *Standard User* policy (✅) and 39 reader-persona or companion permissions that are not in it (➕). **Basis:** 72 Docs, 24 Tested, 5 Inference, 3 Unknown.
 <a id="generated-stamp-end"></a>
 
-> <sub>**Sources:** [Add permission scopes (Dynatrace Developer)](https://developer.dynatrace.com/develop/guides/security/add-permission-scopes-to-use-dynatrace-apis/); [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements); [Default policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies).</sub>
+> <sub>**Sources:** [Add permission scopes (Dynatrace Developer)](https://developer.dynatrace.com/develop/guides/security/add-permission-scopes-to-use-dynatrace-apis/); [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements); [Default policies (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/default-policies).</sub>
 
 <a id="method"></a>
 ## 2. Finding Out What a Permission Does
@@ -158,8 +158,8 @@ Two permissions are easy to confuse here:
 > <sub>**Sources:**</sub>
 > - <sub>[Add permission scopes (Dynatrace Developer)](https://developer.dynatrace.com/develop/guides/security/add-permission-scopes-to-use-dynatrace-apis/)</sub>
 > - <sub>[App Engine registry SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-app-engine-registry/)</sub>
-> - <sub>[Manage users, groups, and permissions (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/identity-access-management)</sub>
-> - <sub>[Upgrade role-based permissions to IAM (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/migrate-roles) — effective-permissions API path</sub>
+> - <sub>[Manage users, groups, and permissions (DT docs)](https://docs.dynatrace.com/latest/administer/identity-access-management)</sub>
+> - <sub>[Upgrade role-based permissions to IAM (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/advanced/migrate-roles) — effective-permissions API path</sub>
 > - <sub>[Platform management SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-platform-management-service/) — *"Get the effective permissions of the calling user"*</sub>
 > - <sub>**Derived:** § 2.3 and § 2.4 combine the spec mapping in § 2.2 with standard browser and test-account practice</sub>
 
@@ -196,7 +196,7 @@ The trap in the docs *Standard User* policy is `state-management:user-app-states
 | `state-management:app-states:delete` | Admins. | Everyone else. | `dynatrace.hub` | `DELETE /{appId}/app-states (/platform/state-management/v1)` |
 <a id="generated-group-states-end"></a>
 
-> <sub>**Sources:** [Store app and user states (Dynatrace Developer)](https://developer.dynatrace.com/develop/data/state/) — *"internal global states or user-specific states"*; [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements).</sub>
+> <sub>**Sources:** [Store app and user states (Dynatrace Developer)](https://developer.dynatrace.com/develop/data/state/) — *"internal global states or user-specific states"*; [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements).</sub>
 
 <a id="documents"></a>
 ## 4. Documents
@@ -242,7 +242,7 @@ Dashboards, notebooks and launchpads are documents. Access follows ownership and
 | `document:trash.documents:delete` | Authors. | Readers — keeps deletions recoverable. | `dynatrace.dashboards`, `dynatrace.documents`, `dynatrace.launcher`, `dynatrace.notebooks` | `DELETE /trash/documents/{id} (/platform/document/v1)` |
 <a id="generated-group-documents-end"></a>
 
-> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements).</sub>
+> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements).</sub>
 
 <a id="apps-and-ui"></a>
 ## 5. Apps, functions and the UI shell
@@ -271,7 +271,7 @@ Dashboards, notebooks and launchpads are documents. Access follows ownership and
 | `platform-management:environments:read` | Always. | — | none declare it | `GET /environment (/platform/management/v1)`<br>`GET /environment/license (/platform/management/v1)`<br>`GET /environment/license/settings (/platform/management/v1)`<br>+1 more |
 <a id="generated-group-appengine-end"></a>
 
-> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements); [Platform management SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-platform-management-service/).</sub>
+> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements); [Platform management SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-platform-management-service/).</sub>
 
 <a id="grail-definitions"></a>
 ## 6. Grail definitions and segments
@@ -300,7 +300,7 @@ Definitions describe *where* data lives and how it is filtered; they return no r
 | `storage:filter-segments:admin` | Admins. | Everyone else. | `dynatrace.segments.management` | no published operation declares it |
 <a id="generated-group-grail-config-end"></a>
 
-> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements).</sub>
+> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements).</sub>
 
 <a id="grail-data"></a>
 ## 7. Grail data (record tables)
@@ -345,7 +345,7 @@ These are **not** in the docs *Standard User* policy; a reader persona needs som
 
 > **Note:** The docs disagree on `storage:smartscape:read` in *Standard User*. The Synthetic access-control page says it *"is included in all default Dynatrace access policies, including Standard User"*; the *Standard User* policy text on the default-policies page does not list it, so this table follows that page. Check the *Standard User* policy in your account.
 
-> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"Using =, STARTSWITH or IN when the field holds an array will always return false."*; [Default policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies); [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements); [SaaS 1.350 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-350) — *"The storage:smartscape:read permission now supports storage:type as a condition field"*; [Access control — Synthetic (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-access-control) — *"is included in all default Dynatrace access policies, including Standard User"*.</sub>
+> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"Using =, STARTSWITH or IN when the field holds an array will always return false."*; [Default policies (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/default-policies); [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements); [SaaS 1.350 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-350) — *"The storage:smartscape:read permission now supports storage:type as a condition field"*; [Access control — Synthetic (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-access-control) — *"is included in all default Dynatrace access policies, including Standard User"*.</sub>
 
 <a id="settings"></a>
 ## 8. Settings and app settings
@@ -382,7 +382,7 @@ Owner-based schemas give each object to the user who first stores it; `*:objects
 | `app-settings:objects:admin` | Admins. | Everyone else. | `dynatrace.azure.connector`, `dynatrace.github.connector`, `dynatrace.gitlab.connector`, `dynatrace.jenkins.connector`, `dynatrace.jira`, `dynatrace.jsm.connector`, +8 more | no published operation declares it |
 <a id="generated-group-settings-end"></a>
 
-> <sub>**Sources:** [Store app settings (Dynatrace Developer)](https://developer.dynatrace.com/develop/data/app-settings/) — *"By default, only the owner can access these objects"*; [Upgrade security policies for scoped settings (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-scoped-settings-objects); [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements).</sub>
+> <sub>**Sources:** [Store app settings (Dynatrace Developer)](https://developer.dynatrace.com/develop/data/app-settings/) — *"By default, only the owner can access these objects"*; [Upgrade security policies for scoped settings (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-scoped-settings-objects); [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements).</sub>
 
 <a id="notifications"></a>
 ## 9. Email and notifications
@@ -411,7 +411,7 @@ The generated *API operations* column flags any API whose own spec on the tenant
 | `notification:notifications:write` | Team leads and alert owners. | Readers. | `dynatrace.automations`, `dynatrace.davis.problems`, `dynatrace.hub` | `DELETE /event-notifications/{id} (/platform/notification/v2)`<br>`DELETE /resource-notifications/{id} (/platform/notification/v2)`<br>`DELETE /resource-notifications/{notificationType}/{resourceId} (/platform/notification/v2)`<br>+4 more |
 <a id="generated-group-notifications-end"></a>
 
-> <sub>**Sources:** [APIs for latest Dynatrace (Dynatrace Developer)](https://developer.dynatrace.com/develop/reference/apis/latest-apis/) — Notification: *"This API was deprecated on 9 Jul 2025"*; [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements).</sub>
+> <sub>**Sources:** [APIs for latest Dynatrace (Dynatrace Developer)](https://developer.dynatrace.com/develop/reference/apis/latest-apis/) — Notification: *"This API was deprecated on 9 Jul 2025"*; [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements).</sub>
 
 <a id="workflows"></a>
 ## 10. Workflows (AutomationEngine)
@@ -438,7 +438,7 @@ IAM has no condition on a workflow's owner. Who sees and edits which workflow co
 | `automation:rules:read` | Always. | — | `dynatrace.automations`, `dynatrace.dashboards`, `dynatrace.maintenancewindows`, `dynatrace.notebooks` | `GET /scheduling-rules (/platform/automation/v1)`<br>`GET /scheduling-rules/{id} (/platform/automation/v1)`<br>`GET /scheduling-rules/{id}/history (/platform/automation/v1)`<br>+1 more |
 <a id="generated-group-automation-end"></a>
 
-> <sub>**Sources:** [Workflow security (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/security) — *"Transfer ownership to a group"*; [Simple workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/simple-workflow).</sub>
+> <sub>**Sources:** [Workflow security (DT docs)](https://docs.dynatrace.com/latest/operate/security) — *"Transfer ownership to a group"*; [Simple workflows (DT docs)](https://docs.dynatrace.com/latest/operate/build/simple-workflow).</sub>
 
 <a id="davis"></a>
 ## 11. Davis analyzers and Copilot
@@ -465,7 +465,7 @@ IAM has no condition on a workflow's owner. Who sees and edits which workflow co
 | `ai:operator:execute` | Users and workflow actors that run Assist agents; the workflow action also needs `mcp-gateway:servers:invoke`, `mcp-gateway:servers:read` and `document:documents:read`. | Where generative or agentic AI is not approved; the DPS license must include AI Units. | `dynatrace.davis.copilot`, `dynatrace.davis.problems`, `dynatrace.davis.workflow.actions`, `dynatrace.kubernetes` | no published operation declares it |
 <a id="generated-group-davis-end"></a>
 
-> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements).</sub>
+> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements).</sub>
 
 <a id="openpipeline"></a>
 ## 12. OpenPipeline
@@ -484,7 +484,7 @@ The two rows share a prefix and nothing else: one reads pipeline configuration, 
 | `openpipeline:events.davis:ingest` | Users who may comment on or close problems. | Readers, if commenting is a write you don't allow. Not needed to view problems. | `dynatrace.davis.problems` | no published operation declares it |
 <a id="generated-group-openpipeline-end"></a>
 
-> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements).</sub>
+> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements).</sub>
 
 <a id="synthetic"></a>
 ## 13. Synthetic monitoring
@@ -523,7 +523,7 @@ Two facts from the same page that the tables can't show:
 | `synthetic:environment-configuration:write` | Synthetic admins. | Everyone else. | none declare it | `PUT /configuration (/platform/synthetic/v1)` *(early adopter)* |
 <a id="generated-group-synthetic-end"></a>
 
-> <sub>**Sources:** [Access control — Synthetic (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-access-control) — as quoted; [PUT synthetic location — platform API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-synthetic-v1/locations-location-id-put) — *"for public locations you can only change the location status"*; [PUT a synthetic location (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/synthetic-v2/synthetic-locations-v2/put-a-location); [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements).</sub>
+> <sub>**Sources:** [Access control — Synthetic (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-access-control) — as quoted; [PUT synthetic location — platform API (DT docs)](https://docs.dynatrace.com/latest/reference/platform-synthetic-v1/location-id-put) — *"for public locations you can only change the location status"*; [PUT a synthetic location (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/synthetic/synthetic-locations-location-id-put); [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements).</sub>
 
 <a id="credential-vault"></a>
 ## 14. Credential vault
@@ -544,7 +544,7 @@ IAM decides whether a user reaches the vault; each credential then has its own o
 | `credential-vault:entries:admin` | Admins. | Everyone else. | none declare it | no published operation declares it |
 <a id="generated-group-credentials-end"></a>
 
-> <sub>**Sources:** [Credential vault (DT docs)](https://docs.dynatrace.com/docs/manage/credential-vault); [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements).</sub>
+> <sub>**Sources:** [Credential vault (DT docs)](https://docs.dynatrace.com/latest/administer/credential-vault); [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements).</sub>
 
 <a id="security"></a>
 ## 15. Security
@@ -563,7 +563,7 @@ IAM decides whether a user reaches the vault; each credential then has its own o
 | `environment:roles:view-security-problems` | Security teams on classic pages. | General readers. | none declare it | no published operation declares it |
 <a id="generated-group-security-end"></a>
 
-> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements).</sub>
+> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements).</sub>
 
 <a id="live-debugger"></a>
 ## 16. Live Debugger
@@ -582,7 +582,7 @@ Breakpoints capture runtime state, and the snapshots land in `application.snapsh
 | `dev-obs:breakpoints:manage` | Admins. | Everyone else. | `dynatrace.devobs.debugger` | no published operation declares it |
 <a id="generated-group-devobs-end"></a>
 
-> <sub>**Sources:** [Live Debugger (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/live-debugger).</sub>
+> <sub>**Sources:** [Live Debugger (DT docs)](https://docs.dynatrace.com/latest/observe/live-debugger).</sub>
 
 <a id="classic-roles"></a>
 ## 17. Classic roles
@@ -597,14 +597,14 @@ Breakpoints capture runtime state, and the snapshots land in `application.snapsh
 | `environment:roles:viewer` | While users still work in classic pages; scope with `environment:management-zone`. | Unscoped grants. | none declare it | no published operation declares it |
 <a id="generated-group-classic-end"></a>
 
-> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements).</sub>
+> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements).</sub>
 
 <a id="other-services"></a>
 ## 18. Other services
 
 **External dashboard sharing has no generated row yet.** The *Share a dashboard externally* page names three permissions that the policy reference (modified 10/08/2026) does not list — it lists only `public-access:shares:admin` — so this appendix cannot generate rows for them: `public-access:shares:read` and `public-access:shares:write` to create external links, and `public-access:shares.ip-allowlist:write` to switch the environment IP allowlist off for a single link. None is assigned to users by default. Treat the IP-allowlist permission as high risk: a link with no passcode, embedding on and the allowlist off can be framed by anyone on the internet.
 
-> <sub>**Sources:** [Share a dashboard externally (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/share-dashboard-externally) — *"You need the public-access:shares:read and public-access:shares:write permissions to create external links."*; *"External link permissions aren't assigned to users by default."*; *"this makes the dashboard embeddable by anyone on the internet."*</sub>
+> <sub>**Sources:** [Share a dashboard externally (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/share-dashboard-externally) — *"You need the public-access:shares:read and public-access:shares:write permissions to create external links."*; *"External link permissions aren't assigned to users by default."*; *"this makes the dashboard embeddable by anyone on the internet."*</sub>
 
 <a id="generated-group-other-begin"></a>
 | Permission | Std User | Reference says *(generated)* | Conditions *(generated)* | What it really grants | Scope | Risk | Basis |
@@ -634,7 +634,7 @@ Breakpoints capture runtime state, and the snapshots land in `application.snapsh
 | `iam:effective-permissions:read` | Admins and access-review automation. | Confusing it with `platform-management:effective-permissions:resolve`. | none declare it | no published operation declares it |
 <a id="generated-group-other-end"></a>
 
-> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements).</sub>
+> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements).</sub>
 
 <a id="persona-matrix"></a>
 ## 19. Persona Matrix
@@ -820,18 +820,18 @@ python3 scripts/generate_iam_permission_reference.py --check
 <a id="references"></a>
 ## 22. References
 
-- [IAM policy statements reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)
-- [Default policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies)
-- [Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries)
-- [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail)
-- [Upgrade security policies for scoped settings (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-scoped-settings-objects)
-- [Workflow security (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/security)
-- [Simple workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/simple-workflow)
-- [Credential vault (DT docs)](https://docs.dynatrace.com/docs/manage/credential-vault)
-- [Live Debugger (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/live-debugger)
-- [PUT a synthetic location (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/synthetic-v2/synthetic-locations-v2/put-a-location)
-- [Manage users, groups, and permissions (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/identity-access-management)
-- [Upgrade role-based permissions to IAM (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/migrate-roles)
+- [IAM policy statements reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)
+- [Default policies (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/default-policies)
+- [Policy boundaries (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries)
+- [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail)
+- [Upgrade security policies for scoped settings (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-scoped-settings-objects)
+- [Workflow security (DT docs)](https://docs.dynatrace.com/latest/operate/security)
+- [Simple workflows (DT docs)](https://docs.dynatrace.com/latest/operate/build/simple-workflow)
+- [Credential vault (DT docs)](https://docs.dynatrace.com/latest/administer/credential-vault)
+- [Live Debugger (DT docs)](https://docs.dynatrace.com/latest/observe/live-debugger)
+- [PUT a synthetic location (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/synthetic/synthetic-locations-location-id-put)
+- [Manage users, groups, and permissions (DT docs)](https://docs.dynatrace.com/latest/administer/identity-access-management)
+- [Upgrade role-based permissions to IAM (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/advanced/migrate-roles)
 - [Store app and user states (Dynatrace Developer)](https://developer.dynatrace.com/develop/data/state/)
 - [Store app settings (Dynatrace Developer)](https://developer.dynatrace.com/develop/data/app-settings/)
 - [Add permission scopes (Dynatrace Developer)](https://developer.dynatrace.com/develop/guides/security/add-permission-scopes-to-use-dynatrace-apis/)

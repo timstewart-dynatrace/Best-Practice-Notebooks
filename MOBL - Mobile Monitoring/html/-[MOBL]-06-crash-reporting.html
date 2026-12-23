@@ -148,12 +148,12 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-06: Crash Reporting &amp; ANR Detection</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 6 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 6 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Mobile app crashes are the single most damaging event for user retention and app store ratings. Dynatrace automatically captures, symbolizes, and groups crashes across iOS and Android -- including Application Not Responding (ANR) events on Android and iOS. This notebook explains how crash reporting works end-to-end, how to configure symbolication for readable stack traces, and how to query crash data with DQL to identify trends and prioritize fixes.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-07-error-and-crash-reporting">Error and crash reporting for iOS (DT docs)</a> — <em>&quot;On iOS, ANRs are detected when the main thread is blocked for longer than the configured timeout interval (default: 2 seconds).&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/mobile/ios/07-error-and-crash-reporting">Error and crash reporting for iOS (DT docs)</a> — <em>&quot;On iOS, ANRs are detected when the main thread is blocked for longer than the configured timeout interval (default: 2 seconds).&quot;</em></sub></p>
 </blockquote>
 <hr />
 <h2>Table of Contents</h2>
@@ -244,7 +244,7 @@ For environments where SVG doesn't render
 <p><strong>Correction (09/28/2026).</strong> Earlier revisions said crash beacons are always stored and sent &quot;on the next launch&quot;. The Android documentation says they are generally sent immediately; on iOS they are sent when the app restarts.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-plugin/monitoring-capabilities">Configure monitoring capabilities (DT docs)</a> — <em>&quot;In general, the crash details are sent immediately after the crash, so the user doesn’t have to relaunch the application. However, in some cases, the application should be reopened within 10 minutes so that the crash report is sent.&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-07-error-and-crash-reporting">Error and crash reporting — iOS (DT docs)</a> — <em>&quot;Crash reports are sent only when the app is restarted after a crash.&quot;</em>; <em>&quot;Crash detection is automatically disabled when a debugger is attached to avoid interference during development.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/observe/mobile/android-gradle-plugin/monitoring-capabilities">Configure monitoring capabilities (DT docs)</a> — <em>&quot;In general, the crash details are sent immediately after the crash, so the user doesn’t have to relaunch the application. However, in some cases, the application should be reopened within 10 minutes so that the crash report is sent.&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/mobile/ios/07-error-and-crash-reporting">Error and crash reporting — iOS (DT docs)</a> — <em>&quot;Crash reports are sent only when the app is restarted after a crash.&quot;</em>; <em>&quot;Crash detection is automatically disabled when a debugger is attached to avoid interference during development.&quot;</em></sub></p>
 </blockquote>
 <p><a id="ios-symbolication"></a></p>
 <h2>2. iOS Symbolication (dSYM)</h2>
@@ -286,7 +286,7 @@ For environments where SVG doesn't render
 </table>
 <blockquote>
 <p><strong>Latest Dynatrace RUM (updated 11/11/2026).</strong> The REST route above is the classic Mobile Symbolication API. For frontends on the new RUM experience, Dynatrace points to the platform <strong>Deobfuscation API</strong> (<code>PUT /platform/rum/deobfuscation/v1/symbol-files/mobile/{platform}/{dtRumAppId}/{packageName}/{versionCode}/{versionName}</code>, platform token or OAuth token with <code>deobfuscation:symbol-files:write</code>). MOBL-03 §6 shows the Android call.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/configuration-api/mobile-symbolication-api">Mobile Symbolication API (DT docs)</a> — <em>&quot;To manage symbol and mapping files for the new RUM experience, see the Deobfuscation API.&quot;</em>; <a href="https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-rum-deobfuscation-v1/symbol-files-mobile-platform-dt-rum-app-id-package-name-version-5acf4e-put">Upload a mobile symbol file — Deobfuscation API (DT docs)</a> — <em>&quot;you need a platform token or OAuth access token with deobfuscation:symbol-files:write scope&quot;</em>, <em>&quot;For iOS and tvOS, only the zip variants are allowed.&quot;</em>; re-read 11/11/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/api-config-v1/rum">Mobile Symbolication API (DT docs)</a> — <em>&quot;To manage symbol and mapping files for the new RUM experience, see the Deobfuscation API.&quot;</em>; <a href="https://docs.dynatrace.com/latest/reference/platform-services/platform-rum-deobfuscation-v1/symbol-files-mobile-platform-dt-rum-app-id-package-name-version-code-version-name-put">Upload a mobile symbol file — Deobfuscation API (DT docs)</a> — <em>&quot;you need a platform token or OAuth access token with deobfuscation:symbol-files:write scope&quot;</em>, <em>&quot;For iOS and tvOS, only the zip variants are allowed.&quot;</em>; re-read 11/11/2026.</sub></p>
 </blockquote>
 <h3>DSSClient Example</h3>
 <ol>
@@ -306,7 +306,7 @@ For environments where SVG doesn't render
 <p><strong>Correction (10/02/2026).</strong> Earlier revisions showed <code>DTXDssClient -ApiToken … -DtApplicationID … -Server …</code> flags. The documented syntax is <code>key=value</code> pairs after <code>-upload</code>, as above.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/analyze-and-use/upload-and-manage-symbol-files">Upload and manage symbol files (DT docs)</a> — <em>&quot;For iOS or tvOS symbolication, you need to preprocess dSYM files using the DSSClient before you can upload them to Dynatrace.&quot;</em>; <em>&quot;Symbolication of system library stack trace lines is not supported.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/observe/mobile/analyze/upload-and-manage-symbol-files">Upload and manage symbol files (DT docs)</a> — <em>&quot;For iOS or tvOS symbolication, you need to preprocess dSYM files using the DSSClient before you can upload them to Dynatrace.&quot;</em>; <em>&quot;Symbolication of system library stack trace lines is not supported.&quot;</em></sub></p>
 </blockquote>
 <h3>Bitcode Considerations</h3>
 <p>If your app uses Bitcode (now deprecated in Xcode 14+), Apple recompiles the binary on their servers before distributing to users. This means the dSYM you generate locally does <strong>not</strong> match the binary users actually run. You must download the App Store-generated dSYMs from App Store Connect (or via Xcode Organizer) and upload those to Dynatrace instead.</p>
@@ -371,7 +371,7 @@ For environments where SVG doesn't render
 </table>
 <p>OneAgent for Android reports ANRs only on Android 11 and later, and sends an ANR only if the user restarts the app within 10 minutes, so Dynatrace ANR counts can be lower than the platform's own.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-07-error-and-crash-reporting">Error and crash reporting — Android (DT docs)</a> — <em>&quot;OneAgent only reports ANR errors on devices with Android 11 or higher. On older Android versions, the ANR Error event is not available.&quot;</em>; <em>&quot;These events are sent only if the mobile app is restarted within a timeframe of 10 minutes by the user.&quot;</em> (stated for ANRs and for native crashes); <em>&quot;OneAgent only reports native crashes on devices with Android 11 or higher.&quot;</em> <strong>Derived:</strong> lower counts follow from both limits.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/mobile/android/07-error-and-crash-reporting">Error and crash reporting — Android (DT docs)</a> — <em>&quot;OneAgent only reports ANR errors on devices with Android 11 or higher. On older Android versions, the ANR Error event is not available.&quot;</em>; <em>&quot;These events are sent only if the mobile app is restarted within a timeframe of 10 minutes by the user.&quot;</em> (stated for ANRs and for native crashes); <em>&quot;OneAgent only reports native crashes on devices with Android 11 or higher.&quot;</em> <strong>Derived:</strong> lower counts follow from both limits.</sub></p>
 </blockquote>
 <h3>ANR Detection in Detail</h3>
 <p>An ANR occurs when the Android system detects that the main (UI) thread has been unresponsive for more than 5 seconds. Common causes include:</p>
@@ -397,7 +397,7 @@ For environments where SVG doesn't render
 <p><strong>Correction (10/02/2026).</strong> Earlier revisions showed a Gradle <code>symbols { apitoken '…' }</code> block that uploads mapping files during the build. That block is not documented; the upload routes are the four above.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/analyze-and-use/upload-and-manage-symbol-files">Upload and manage symbol files (DT docs)</a> — <em>&quot;The Dynatrace platform supports four different ways of uploading Android mapping files and iOS or tvOS symbol extract files&quot;</em>; <em>&quot;For Dynatrace SaaS, the maximum storage size for source maps and symbol files is 1 GiB.&quot;</em>; <a href="https://docs.dynatrace.com/docs/dynatrace-api/configuration-api/mobile-symbolication-api/put-files-app-version">Mobile Symbolication API — PUT (DT docs)</a> — <em>&quot;you need an access token with DssFileManagement scope&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/observe/mobile/analyze/upload-and-manage-symbol-files">Upload and manage symbol files (DT docs)</a> — <em>&quot;The Dynatrace platform supports four different ways of uploading Android mapping files and iOS or tvOS symbol extract files&quot;</em>; <em>&quot;For Dynatrace SaaS, the maximum storage size for source maps and symbol files is 1 GiB.&quot;</em>; <a href="https://docs.dynatrace.com/latest/reference/api-config-v1/rum/symfiles-application-id-package-name-os-version-code-version-name-put">Mobile Symbolication API — PUT (DT docs)</a> — <em>&quot;you need an access token with DssFileManagement scope&quot;</em>.</sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Important:</strong> Upload mapping files for every release build. If a mapping file is missing for a specific app version, crashes from that version will show obfuscated stack traces.</p>

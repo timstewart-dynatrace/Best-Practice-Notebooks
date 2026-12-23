@@ -1,6 +1,6 @@
 # S2S-08: Step 8 — Enable: Parallel Operation and Stakeholder Handover
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 8 of 9 | **Phase:** Run | **Step:** Enable | **Created:** March 2026 | **Last Updated:** 12/17/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 8 of 9 | **Phase:** Run | **Step:** Enable | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -37,7 +37,7 @@ With data pipelines, SLOs, and alerting configured in the target tenant (Step 7)
 | **Both Tenants Active** | Source and target tenants both receiving data for validation |
 | **Stakeholder List** | Identified audiences for migration communication |
 | **Training Environment** | Target tenant accessible for user training and exploration |
-| **Permissions** | To run the DQL cells: `storage:entities:read`, `storage:smartscape:read`, `storage:events:read`, `storage:logs:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
+| **Permissions** | To run the DQL cells: `storage:entities:read`, `storage:smartscape:read`, `storage:events:read`, `storage:logs:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="parallel-operation-strategy"></a>
 
@@ -325,10 +325,10 @@ In Step 8, you:
 
 ### Additional Resources
 
-- [Dynatrace Intelligence Anomaly Detection](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection)
-- [Service-level objectives (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives)
-- [Dynatrace Notifications and Alerting](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications-classic)
-- [Dynatrace Platform Subscription (DT docs)](https://docs.dynatrace.com/docs/license)
+- [Dynatrace Intelligence Anomaly Detection](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-overview)
+- [Service-level objectives (DT docs)](https://docs.dynatrace.com/latest/operate/service-level-objectives-overview)
+- [Dynatrace Notifications and Alerting](https://docs.dynatrace.com/classic/operate/alerting-profiles)
+- [Dynatrace Platform Subscription (DT docs)](https://docs.dynatrace.com/latest/administer/license/concepts)
 
 ---
 

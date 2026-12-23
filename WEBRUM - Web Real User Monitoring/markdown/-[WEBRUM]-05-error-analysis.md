@@ -1,6 +1,6 @@
 # WEBRUM-05: Error Analysis
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 5 of 10 | **Created:** March 2026 | **Last Updated:** 12/21/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 5 of 10 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -44,7 +44,7 @@ Dynatrace captures several categories of browser-side errors:
 | **CSP violation** | Content Security Policy blocking a resource | `Refused to load script from 'http://evil.com'` |
 | **Resource error** | Failed resource loading (images, scripts, stylesheets) | `Failed to load /assets/app.js` |
 
-> <sub>**Sources:** [New RUM JavaScript API (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/web-frontends/new-javascript-api) — *"Send custom exception/error events using sendExceptionEvent"*</sub>
+> <sub>**Sources:** [New RUM JavaScript API (DT docs)](https://docs.dynatrace.com/latest/observe/digital-experience/web-frontends/new-javascript-api) — *"Send custom exception/error events using sendExceptionEvent"*</sub>
 
 ### Error Data Model
 
@@ -61,11 +61,11 @@ Error events are `user.events` records with `characteristics.has_error == true`:
 
 The classic names `error.message`, `action.name` and `sessionId` read null on New RUM data.
 
-> <sub>**Sources:** [Errors — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events/errors) — *"The error reason. RUM JavaScript reports a pre-defined set of values."*</sub>
+> <sub>**Sources:** [Errors — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events-errors) — *"The error reason. RUM JavaScript reports a pre-defined set of values."*</sub>
 
 > **Synthetic and bot traffic.** These queries count every user event, including synthetic monitors and bots (`dt.rum.user_type` = `synthetic` / `robot`). To limit them to real users, add `| filter dt.rum.user_type == "real_user"` after the `fetch`.
 >
-> <sub>**Sources:** [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events) — *"The user event was produced by a bot user."*, *"The user event was produced by a synthetic test."*</sub>
+> <sub>**Sources:** [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events) — *"The user event was produced by a bot user."*, *"The user event was produced by a synthetic test."*</sub>
 
 ```dql
 // Error / navigation vocabulary corrected 08/12/2026 (New RUM):
@@ -170,7 +170,7 @@ Error messages often contain variable data (stack traces, URLs, IDs). Grouping b
 
 > **Error grouping changed in SaaS 1.348 (rollout from 10/12/2026, staged).** The grouping logic for RUM errors, pages, views and user actions now follows an updated specification. Existing error groups may be reorganized after the upgrade. `error.display_name` is no longer written for web or mobile, and for mobile events an `error.name` reported through the API now drives grouping. The queries below group by `error.type`, `exception.message` and `error.reason`, so they are not affected. Review your own dashboards, alerts and queries that filter on specific error-group names or on `error.display_name`. If the new grouping does not fit, the same release adds OpenPipeline custom grouping processors for the error, page, view and user_action namespaces.
 >
-> <sub>**Sources:** [What's new in SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"Additionally error.display_name won’t be written for web and mobile anymore."*, *"Existing error groups may be reorganized after the upgrade, because volatile or previously restricted name fields are now processed differently."*; re-read 11/11/2026.</sub>
+> <sub>**Sources:** [What's new in SaaS 1.348 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-348) — *"Additionally error.display_name won’t be written for web and mobile anymore."*, *"Existing error groups may be reorganized after the upgrade, because volatile or previously restricted name fields are now processed differently."*; re-read 11/11/2026.</sub>
 
 ```dql
 // Top 15 errors by frequency — the most common error messages
@@ -326,9 +326,9 @@ In this notebook, we covered:
 
 ### References
 
-- [Configure error detection for web applications (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/web-applications/additional-configuration/configure-errors)
-- [User actions in RUM Classic (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/rum-concepts/user-actions)
-- [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events) — *"Used for internal optimization when storing the data and not intended for query usage."*
+- [Configure error detection for web applications (DT docs)](https://docs.dynatrace.com/classic/observe/rum/configure/configure-errors)
+- [User actions in RUM Classic (DT docs)](https://docs.dynatrace.com/classic/observe/rum/rum-concepts/user-actions)
+- [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events) — *"Used for internal optimization when storing the data and not intended for query usage."*
 
 ---
 

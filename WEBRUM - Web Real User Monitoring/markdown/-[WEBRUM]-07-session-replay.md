@@ -1,6 +1,6 @@
 # WEBRUM-07: Session Replay
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 7 of 10 | **Created:** March 2026 | **Last Updated:** 12/21/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 7 of 10 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -53,7 +53,7 @@ Resource capture stores stylesheets with the recording (images and fonts aren't 
 
 > **SaaS 1.343 (rollout from 07/14/2026) — Session Replay reaches general availability on Grail.** Replay data is stored natively in the Grail data lakehouse (`fetch user.replays`), with the video player, timeline, and multi-platform support built on that storage. On Grail-based tenants, the default retention time for a user replay recording is 35 days. The classic model remains current for tenants that have not yet received 1.343 or still store replay in the classic surface — verify which model your tenant uses before planning retention.
 
-> <sub>**Sources:** [Configure Session Replay Classic for web applications (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/configure-session-replay-web) — *"Resource capture for Session Replay is enabled by default."*; *"Images and fonts aren't captured."*; *"Dynatrace captures resources for up to 0.1% of user sessions recorded with Session Replay."*; *"a resource captured for one session is reused for all other sessions."*; [Configure resource capture (DT docs)](https://docs.dynatrace.com/latest/observe/session-replay/resource-capture) — *"Resource capture for Session Replay is activated by default."*; *"The default retention time for captured resources is 35 days."*; [SaaS 1.343 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-343) — *"Session Replay is now generally available for all Dynatrace SaaS customers using Digital Experience Monitoring (DEM) on Grail. Session recordings are natively stored in the Grail data lakehouse"*; [Data retention periods (DT docs)](https://docs.dynatrace.com/latest/administer/data-privacy/data-retention-periods) — *"The default retention time for a user replay recording is 35 days."*</sub>
+> <sub>**Sources:** [Configure Session Replay Classic for web applications (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay/configure-session-replay-web) — *"Resource capture for Session Replay is enabled by default."*; *"Images and fonts aren't captured."*; *"Dynatrace captures resources for up to 0.1% of user sessions recorded with Session Replay."*; *"a resource captured for one session is reused for all other sessions."*; [Configure resource capture (DT docs)](https://docs.dynatrace.com/latest/observe/session-replay/resource-capture) — *"Resource capture for Session Replay is activated by default."*; *"The default retention time for captured resources is 35 days."*; [SaaS 1.343 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-343) — *"Session Replay is now generally available for all Dynatrace SaaS customers using Digital Experience Monitoring (DEM) on Grail. Session recordings are natively stored in the Grail data lakehouse"*; [Data retention periods (DT docs)](https://docs.dynatrace.com/latest/administer/data-privacy/data-retention-periods) — *"The default retention time for a user replay recording is 35 days."*</sub>
 
 <a id="data-privacy"></a>
 
@@ -101,8 +101,8 @@ From the application settings, go to **General settings > Data privacy > Session
 > **Warning:** Always err on the side of over-masking. It is better to mask non-sensitive content than to accidentally capture PII. Conduct a privacy review before enabling Session Replay in production.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Configure Session Replay Classic for web applications (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/configure-session-replay-web) — *"Mask user input is the default masking option."*; *"you can use data-dt-mask instead of data-dtrum-mask"*; *"General settings > Data privacy > Session Replay"*</sub>
-> - <sub>[Session Replay for strong privacy requirements (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/session-replay-latest/configure-session-replay-web/session-replay-strong-privacy-req-web) — *"Each HTML element that contains only allowed content can be marked with the attribute data-dtrum-allow"*</sub>
+> - <sub>[Configure Session Replay Classic for web applications (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay/configure-session-replay-web) — *"Mask user input is the default masking option."*; *"you can use data-dt-mask instead of data-dtrum-mask"*; *"General settings > Data privacy > Session Replay"*</sub>
+> - <sub>[Session Replay for strong privacy requirements (DT docs)](https://docs.dynatrace.com/latest/observe/session-replay/session-replay-strong-privacy-req-web) — *"Each HTML element that contains only allowed content can be marked with the attribute data-dtrum-allow"*</sub>
 
 <a id="configuration"></a>
 
@@ -117,10 +117,10 @@ The share of sessions recorded is the RUM cost and traffic control multiplied by
 Session Replay's documented configuration options do not include error-, conversion- or frustration-triggered capture. To record only chosen sessions, use **opt-in mode**: recording starts only when your code calls `dtrum.enableSessionReplay(ignoreCostControl)` — for example after login, for chosen customers, or on chosen pages — so nothing before that call is recorded. Use **URL exclusion** to stop recording on pages you don't need.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Configure Session Replay Classic for web applications (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/configure-session-replay-web) — *"The following sections describe all possible configuration options:"*; *"Opt-in mode to decide which parts of a user session should be recorded"*; *"URL exclusion to exclude pages and views from recording"*; *"As soon as any user logs in"*; *"Only for certain customers so that you can offer them premium support"*; *"Only for certain pages of your application"*</sub>
+> - <sub>[Configure Session Replay Classic for web applications (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay/configure-session-replay-web) — *"The following sections describe all possible configuration options:"*; *"Opt-in mode to decide which parts of a user session should be recorded"*; *"URL exclusion to exclude pages and views from recording"*; *"As soon as any user logs in"*; *"Only for certain customers so that you can offer them premium support"*; *"Only for certain pages of your application"*</sub>
 > - <sub>[Session Replay configuration for web frontends (DT docs)](https://docs.dynatrace.com/latest/observe/session-replay/configure-session-replay)</sub>
 > - <sub>[Configure opt-in mode (DT docs)](https://docs.dynatrace.com/latest/observe/session-replay/opt-in-mode) — *"Use opt-in mode to decide which parts of a user session are recorded and when recording is permitted."*</sub>
-> - <sub>[Session Replay (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/session-replay-latest) — *"For error drill-down, you don't need to have all sessions recorded."*; *"If the error to be analyzed isn't too sporadic, it can be detected even if only 20% of sessions are recorded."*; *"For customer complaint resolution, it's ideal that all sessions be recorded."*</sub>
+> - <sub>[Session Replay (DT docs)](https://docs.dynatrace.com/latest/observe/session-replay) — *"For error drill-down, you don't need to have all sessions recorded."*; *"If the error to be analyzed isn't too sporadic, it can be detected even if only 20% of sessions are recorded."*; *"For customer complaint resolution, it's ideal that all sessions be recorded."*</sub>
 
 ### Storage Considerations
 
@@ -221,11 +221,11 @@ The queries above filter for `characteristics.has_replay == true`. A `false` —
 That order also sorts by what you can act on — 1 and 2 are configuration you control, 3 is a platform constraint, 4 is a budget decision.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Dynatrace SaaS release notes 1.344 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-344) — Session Replay unavailability details in Users & Sessions</sub>
-> - <sub>[Configure Session Replay Classic for web applications (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/configure-session-replay-web) — *"Actual percentage of sessions recorded with SR = cost and traffic control for RUM × cost and traffic control for Session Replay"*; *"If Session Replay is enabled and no URL exclusion rules are defined, all pages are recorded with Session Replay by default."*; *"sessions are not recorded until the dtrum.enableSessionReplay(ignoreCostControl: boolean) method is called from the application."*</sub>
-> - <sub>[Technical restrictions for Session Replay Classic for web applications (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/session-replay-restrictions-web)</sub>
+> - <sub>[Dynatrace SaaS release notes 1.344 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-344) — Session Replay unavailability details in Users & Sessions</sub>
+> - <sub>[Configure Session Replay Classic for web applications (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay/configure-session-replay-web) — *"Actual percentage of sessions recorded with SR = cost and traffic control for RUM × cost and traffic control for Session Replay"*; *"If Session Replay is enabled and no URL exclusion rules are defined, all pages are recorded with Session Replay by default."*; *"sessions are not recorded until the dtrum.enableSessionReplay(ignoreCostControl: boolean) method is called from the application."*</sub>
+> - <sub>[Technical restrictions for Session Replay Classic for web applications (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay/session-replay-restrictions-web)</sub>
 > - <sub>[User sessions — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-sessions) — *"Omitted when no replay status was received."*, *"and the list can grow"*</sub>
-> - <sub>[User sessions — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-sessions) — `replay.status`: *"Omitted when no replay status was received."*</sub>
+> - <sub>[User sessions — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-sessions) — `replay.status`: *"Omitted when no replay status was received."*</sub>
 
 <a id="correlating-data"></a>
 
@@ -316,7 +316,7 @@ LogRocket.getSessionURL(function(sessionURL) {
 2. Configure a custom string session property in Dynatrace for `logrocket_url`
 3. Query sessions with the third-party URL for cross-referencing
 
-> <sub>**Sources:** [New RUM JavaScript API (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/web-frontends/new-javascript-api) — *"Attach data that applies to the whole session—for example, the subscription tier—with sendSessionPropertyEvent"*</sub>
+> <sub>**Sources:** [New RUM JavaScript API (DT docs)](https://docs.dynatrace.com/latest/observe/digital-experience/web-frontends/new-javascript-api) — *"Attach data that applies to the whole session—for example, the subscription tier—with sendSessionPropertyEvent"*</sub>
 
 > **Note:** Dynatrace's native Session Replay has the advantage of being fully integrated with the performance waterfall, backend traces, and Dynatrace Intelligence — third-party tools typically lack this correlation.
 
@@ -341,10 +341,10 @@ In this notebook, we covered:
 
 ### References
 
-- [Session Replay (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic)
-- [Session Replay with strong privacy requirements (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/session-replay-latest/configure-session-replay-web/session-replay-strong-privacy-req-web)
-- [Configure Session Replay for web applications (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/configure-session-replay-web)
-- [Technical restrictions for Session Replay Classic for web applications (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/session-replay-restrictions-web)
+- [Session Replay (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay)
+- [Session Replay with strong privacy requirements (DT docs)](https://docs.dynatrace.com/latest/observe/session-replay/session-replay-strong-privacy-req-web)
+- [Configure Session Replay for web applications (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay/configure-session-replay-web)
+- [Technical restrictions for Session Replay Classic for web applications (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay/session-replay-restrictions-web)
 
 ---
 

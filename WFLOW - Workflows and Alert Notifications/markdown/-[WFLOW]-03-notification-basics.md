@@ -64,7 +64,7 @@ The most common workflow use case is sending alert notifications to Slack, Micro
 
 The Slack Send message, Teams, Email, ServiceNow, Jira and HTTP Request identifiers were checked against Dynatrace's published workflow samples and connector templates (10/02/2026, re-checked 10/06/2026). The PagerDuty and Slack Request approval identifiers do not appear there, so copy them from the action picker rather than typing them. Once an action has run, the platform records its app and function in `dt.system.events` (`dt.automation_engine.action.app` / `.action.function`), so a tenant can confirm them too. The YAML in this series uses these identifiers and the actions' real input names (`message`, `content`, `payload`, `connectionId`). It is simplified in two places: connection names stand in for connection IDs, and named `conditions:` lists stand in for each task's `conditions` (`states` / `custom`). Export a workflow built in the editor to get the exact document shape.
 
-> <sub>**Sources:** [threat-detection-notification-sender.yaml (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/security/threat%20detection/threat-detection-notification-sender.yaml) — *"action: dynatrace.slack:slack-send-message"*, *"action: dynatrace.msteams:send-message"*; [wftpl_sample_servicenow_incident_man.yaml (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/Messaging%20and%20Incident%20Management/wftpl_sample_servicenow_incident_man.yaml) — *"action: dynatrace.servicenow:snow-create-incident"*; [Workflow samples action catalog (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/AGENTS.md); [PagerDuty Connector actions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/pagerduty/pagerduty-workflows-actions) — *"Trigger, acknowledge, or resolve an alert in PagerDuty using the Events API v2"*; [Email (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/email).</sub>
+> <sub>**Sources:** [threat-detection-notification-sender.yaml (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/security/threat%20detection/threat-detection-notification-sender.yaml) — *"action: dynatrace.slack:slack-send-message"*, *"action: dynatrace.msteams:send-message"*; [wftpl_sample_servicenow_incident_man.yaml (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/Messaging%20and%20Incident%20Management/wftpl_sample_servicenow_incident_man.yaml) — *"action: dynatrace.servicenow:snow-create-incident"*; [Workflow samples action catalog (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/AGENTS.md); [PagerDuty Connector actions (DT docs)](https://docs.dynatrace.com/latest/operate/pagerduty/pagerduty-workflows-actions) — *"Trigger, acknowledge, or resolve an alert in PagerDuty using the Events API v2"*; [Email (DT docs)](https://docs.dynatrace.com/latest/operate/email).</sub>
 
 <a id="setting-up-connections"></a>
 ## 2. Setting Up Connections
@@ -110,7 +110,7 @@ The Slack connection takes a bot token from a Slack app you create: *"Your Dynat
 
 > **There is no webhook option on the Slack connection.** If you must post through a Slack incoming webhook, that is an HTTP Request task (`dynatrace.automations:http-function`) to the webhook URL, outside the Slack connector, with the webhook host allowed under External requests.
 
-> <sub>**Sources:** [Set up Slack Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/slack/automation-workflows-slack-setup) — the External requests and Authorization settings steps and the minimal manifest; [Slack Connector actions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/slack/automation-workflows-slack-actions) — scopes per action.</sub>
+> <sub>**Sources:** [Set up Slack Connector (DT docs)](https://docs.dynatrace.com/latest/operate/slack/automation-workflows-slack-setup) — the External requests and Authorization settings steps and the minimal manifest; [Slack Connector actions (DT docs)](https://docs.dynatrace.com/latest/operate/slack/automation-workflows-slack-actions) — scopes per action.</sub>
 
 ### Basic Slack Message Task
 
@@ -162,7 +162,7 @@ input:
 
 The expressions resolve before the JSON reaches Slack, so a problem title that contains a double quote breaks the payload. Build the layout in Slack's Block Kit Builder and send one test message before you rely on it.
 
-> <sub>**Sources:** [Slack Connector actions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/slack/automation-workflows-slack-actions) — *"If messageFormat is slack_format , Slack Markdown or Slack Block Kit inputs are processed."*; [Workflow samples action catalog (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/AGENTS.md) — *"Slack messages can be plain text/Slack Markdown, or a JSON Block Kit payload"*.</sub>
+> <sub>**Sources:** [Slack Connector actions (DT docs)](https://docs.dynatrace.com/latest/operate/slack/automation-workflows-slack-actions) — *"If messageFormat is slack_format , Slack Markdown or Slack Block Kit inputs are processed."*; [Workflow samples action catalog (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/AGENTS.md) — *"Slack messages can be plain text/Slack Markdown, or a JSON Block Kit payload"*.</sub>
 
 <a id="microsoft-teams-notifications"></a>
 ## 4. Microsoft Teams Notifications
@@ -224,7 +224,7 @@ input:
 
 Use Dynatrace expressions for the dynamic values, as above. The docs say *"We don't support Adaptive Cards Template Language templating"*.
 
-> <sub>**Sources:** [Microsoft Teams Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/microsoft-teams) — setup steps, `messageFormat` (*"Must be msteams_format or dynatrace_markdown"*) and `selectTemplate`; [Retirement of Office 365 connectors within Microsoft Teams (Microsoft 365 Developer Blog)](https://devblogs.microsoft.com/microsoft365dev/retirement-of-office-365-connectors-within-microsoft-teams/); [threat-detection-notification-sender.yaml (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/security/threat%20detection/threat-detection-notification-sender.yaml) — *"action: dynatrace.msteams:send-message"*; [Workflow samples action catalog (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/AGENTS.md).</sub>
+> <sub>**Sources:** [Microsoft Teams Connector (DT docs)](https://docs.dynatrace.com/latest/operate/microsoft-teams) — setup steps, `messageFormat` (*"Must be msteams_format or dynatrace_markdown"*) and `selectTemplate`; [Retirement of Office 365 connectors within Microsoft Teams (Microsoft 365 Developer Blog)](https://devblogs.microsoft.com/microsoft365dev/retirement-of-office-365-connectors-within-microsoft-teams/); [threat-detection-notification-sender.yaml (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/security/threat%20detection/threat-detection-notification-sender.yaml) — *"action: dynatrace.msteams:send-message"*; [Workflow samples action catalog (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/AGENTS.md).</sub>
 
 <a id="email-notifications"></a>
 ## 5. Email Notifications
@@ -297,7 +297,7 @@ input:
     [View in Dynatrace]({{ problem_link() }})
 ```
 
-> <sub>**Sources:** [Email (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/email) — *"It doesn't offer support for HTML."*; [threat-detection-notification-sender.yaml (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/security/threat%20detection/threat-detection-notification-sender.yaml) — *"action: dynatrace.email:send-email"*.</sub>
+> <sub>**Sources:** [Email (DT docs)](https://docs.dynatrace.com/latest/operate/email) — *"It doesn't offer support for HTML."*; [threat-detection-notification-sender.yaml (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/security/threat%20detection/threat-detection-notification-sender.yaml) — *"action: dynatrace.email:send-email"*.</sub>
 
 <a id="message-formatting"></a>
 ## 6. Message Formatting
@@ -315,7 +315,7 @@ input:
 
 > **Deprecated problem fields.** The upgrade guide marks the classic entity fields deprecated: *"root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity , and affected_entity_ids in favor of smartscape.affected_entities . Build new payloads against the Smartscape fields."* `affected_entity_ids` still works and is the better-populated field: over 7 days on a validation tenant (10/14/2026) it was set on 5,014 of 5,014 problem records and `smartscape.affected_entities` on 4,056, so the templates in this notebook read `smartscape.affected_entities` first and fall back to it, as in the email template in §5. **WFLOW-02 §8** maps every payload field and **WFLOW-05 §3** has the population counts.
 >
-> <sub>**Sources:** [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — *"smartscape.affected_entities Record array; each element has id , type , name"*.</sub>
+> <sub>**Sources:** [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — *"smartscape.affected_entities Record array; each element has id , type , name"*.</sub>
 
 `event.severity` is `stable` in the semantic dictionary (read 11/11/2026) and is a 1–5 scale; the problem record carries no `CRITICAL`/`HIGH` strings. `int(5)` treats a missing severity as least severe — see WFLOW-04 §3 for why that default matters from SaaS 1.348.
 
@@ -341,7 +341,7 @@ input:
 | 3 (Minor) | `:large_yellow_circle:` | `Accent` |
 | 4 (Warning) | `:large_blue_circle:` | `Good` |
 
-Level names follow the Davis severity scale (see WFLOW-04 § 3); Warning and Informational events never open a problem on their own, so a problem-triggered workflow normally sees levels 1–3; a Davis event processor (shown as **Alerts processor** in OpenPipeline from [SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351), staged rollout from 11/11/2026) that sets a default severity can put 4 or 5 on a problem (SaaS 1.350, WFLOW-04 § 3).
+Level names follow the Davis severity scale (see WFLOW-04 § 3); Warning and Informational events never open a problem on their own, so a problem-triggered workflow normally sees levels 1–3; a Davis event processor (shown as **Alerts processor** in OpenPipeline from [SaaS 1.351 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-351), staged rollout from 11/11/2026) that sets a default severity can put 4 or 5 on a problem (SaaS 1.350, WFLOW-04 § 3).
 
 ### Inline Severity Mapping
 
@@ -438,7 +438,7 @@ All three tasks have no predecessor, so they start in parallel when the trigger 
 
 Three tasks make this a **standard** workflow, which consumes workflow hours for as long as it exists (WFLOW-01 §3.5). For a single destination, a simple workflow with one task costs no workflow hours. The upgrade guide keeps standard workflows for cases like this one, *"when one filter must fan out to several destinations in a single configuration."*
 
-> <sub>**Sources:** [Monitor workflow executions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/running); [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification); [Automation Workflow consumption (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/automation/automation).</sub>
+> <sub>**Sources:** [Monitor workflow executions (DT docs)](https://docs.dynatrace.com/latest/operate/running); [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification); [Automation Workflow consumption (DT docs)](https://docs.dynatrace.com/latest/administer/license/automation/automation-consumption).</sub>
 
 ### Monitor Your Notification Workflows
 
@@ -573,15 +573,15 @@ In this notebook, you learned:
 
 ## References
 
-- [Notification actions umbrella (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions)
-- [Slack action (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/slack)
-- [Set up Slack Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/slack/automation-workflows-slack-setup)
+- [Notification actions umbrella (DT docs)](https://docs.dynatrace.com/latest/operate/connectors-overview)
+- [Slack action (DT docs)](https://docs.dynatrace.com/latest/operate/slack)
+- [Set up Slack Connector (DT docs)](https://docs.dynatrace.com/latest/operate/slack/automation-workflows-slack-setup)
 - [Retirement of Office 365 connectors within Microsoft Teams (Microsoft 365 Developer Blog)](https://devblogs.microsoft.com/microsoft365dev/retirement-of-office-365-connectors-within-microsoft-teams/)
-- [Microsoft Teams action (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/microsoft-teams)
-- [Email action (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/email)
-- [PagerDuty action (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/pagerduty)
-- [Workflow reference / Jinja expressions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/reference)
-- [Alerting and notifications umbrella (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications)
+- [Microsoft Teams action (DT docs)](https://docs.dynatrace.com/latest/operate/microsoft-teams)
+- [Email action (DT docs)](https://docs.dynatrace.com/latest/operate/email)
+- [PagerDuty action (DT docs)](https://docs.dynatrace.com/latest/operate/pagerduty)
+- [Workflow reference / Jinja expressions (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-reference)
+- [Alerting and notifications umbrella (DT docs)](https://docs.dynatrace.com/latest/operate/alerting-and-notifications-overview)
 
 ---
 

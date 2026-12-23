@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-01: Overview &amp; Migration Strategy</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 1 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 1 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this notebook:</strong> establish the strategy, mental model, and vocabulary for migrating from Sumo Logic to Dynatrace. Every decision in the following ten notebooks ladders up to a choice made here.</p>
@@ -160,13 +160,13 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li>
 <p><strong>Primary fields on AWS Lambda (OneAgent 1.337).</strong> Primary fields set via <code>DT_TAGS</code> are now added to logs and spans in AWS Lambda deployments of OneAgent, along with <code>aws.arn</code>, <code>aws.region</code> and <code>aws.account.id</code>. If Sumo collected Lambda logs, that enrichment can come from the agent instead of an OpenPipeline processor. The change is specific to Lambda; it does not change how primary fields reach host-level logs.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-337">What's new in OneAgent 1.337 (DT docs)</a> — <em>&quot;are now added to logs and spans in AWS Lambda deployments of OneAgent.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/oneagent/sprint-337">What's new in OneAgent 1.337 (DT docs)</a> — <em>&quot;are now added to logs and spans in AWS Lambda deployments of OneAgent.&quot;</em></sub></p>
 </blockquote>
 </li>
 <li>
 <p><strong>OpenPipeline extraction processor recommended-field suggestions.</strong> When converting Sumo Field Extraction Rules (FERs) to OpenPipeline DPL processors (SL2DT-03), extraction processors now supply a recommended set of fields to extract, covering permission- and cost-relevant fields, Smartscape identifiers and Grail primary tags, which <em>&quot;helps avoid misconfiguration and exposing sensitive data.&quot;</em></p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-337">What's new in SaaS 1.337 (DT docs)</a> — <em>&quot;OpenPipeline extraction processors now supply a recommended set of fields to be extracted, which helps avoid misconfiguration and exposing sensitive data.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-337">What's new in SaaS 1.337 (DT docs)</a> — <em>&quot;OpenPipeline extraction processors now supply a recommended set of fields to be extracted, which helps avoid misconfiguration and exposing sensitive data.&quot;</em></sub></p>
 </blockquote>
 </li>
 <li>
@@ -522,7 +522,7 @@ For environments where SVG doesn't render
 </ul>
 <p>Neither path builds an index — <em>&quot;Grail doesn't need any index, removing the costly overhead and inflexibility of predefined schemas.&quot;</em> The difference is where the parsing work is paid for.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-grail">Dynatrace Grail (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/dynatrace-grail">Dynatrace Grail (DT docs)</a>.</sub></p>
 </blockquote>
 <p><strong>Fix:</strong> SL2DT-03 + SL2DT-04 — FER equivalents go into OpenPipeline.</p>
 <h3>6.4 Dashboard Sprawl</h3>
@@ -611,12 +611,12 @@ For environments where SVG doesn't render
 <h2>9. References</h2>
 <h3>Dynatrace platform overview</h3>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail">Grail (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language">DQL Reference (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/openpipeline">OpenPipeline (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows">Workflows (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection">Anomaly detection (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management">Identity and access management (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/dynatrace-grail">Grail (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language">DQL Reference (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow">OpenPipeline (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/workflows-overview">Workflows (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/intelligence/anomaly-detection-overview">Anomaly detection (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/iam-overview">Identity and access management (DT docs)</a></li>
 </ul>
 <h3>Sumo Logic platform reference</h3>
 <ul>

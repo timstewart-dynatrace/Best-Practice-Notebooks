@@ -1,6 +1,6 @@
 # S2S-02: Step 2 — Strategize: Define Your Migration Approach
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 2 of 9 | **Phase:** Plan | **Step:** Strategize | **Created:** March 2026 | **Last Updated:** 12/17/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 2 of 9 | **Phase:** Plan | **Step:** Strategize | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 With your discovery complete, it's time to turn inventory into action. This notebook helps you select a migration approach, sequence your operations, assess risks, and build a timeline that earns stakeholder confidence.
 
@@ -32,7 +32,7 @@ With your discovery complete, it's time to turn inventory into action. This note
 | **Stakeholder Access** | Ability to engage infrastructure, security, and application teams |
 | **Dynatrace Account Team** | Contact established for licensing and migration support |
 | **Risk Tolerance Understood** | Organizational appetite for parallel operation duration and cost |
-| **Permissions** | To run the DQL cells: `storage:entities:read`, `storage:smartscape:read`, `storage:events:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
+| **Permissions** | To run the DQL cells: `storage:entities:read`, `storage:smartscape:read`, `storage:events:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="three-phase-framework"></a>
 
@@ -242,7 +242,7 @@ Both tenants are cloud-hosted, which makes parallel operation easier than M2S bu
 | **Double licensing** | Both tenants consume DPS during parallel period — coordinate with Dynatrace account team |
 | **Duration** | Per wave: from a wave's cutover until its hosts have enough history in the target (measure it — **FAQ-25** §5); the source stays readable for its bucket retention |
 | **Agent dual-reporting** | OneAgent cannot report to two tenants — use phased waves, not dual-send |
-| **Cloud integrations** | Each environment needs its own connection and credentials. For Azure, do **not** leave the same subscription on two connections: *"Do not onboard Azure subscriptions already monitored by the classic Azure integration, and avoid monitoring the same subscription across multiple Azure connections—both increase the risk of API throttling and service interruptions."* ([Create your first Azure connection (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/create-your-first-connection/introduction-create-an-azure-connection)) — plan a switch per subscription, not a long overlap |
+| **Cloud integrations** | Each environment needs its own connection and credentials. For Azure, do **not** leave the same subscription on two connections: *"Do not onboard Azure subscriptions already monitored by the classic Azure integration, and avoid monitoring the same subscription across multiple Azure connections—both increase the risk of API throttling and service interruptions."* ([Create your first Azure connection (DT docs)](https://docs.dynatrace.com/latest/ingest/microsoft-azure-services/create-your-first-connection)) — plan a switch per subscription, not a long overlap |
 
 ### Items That Cannot Be Exported
 

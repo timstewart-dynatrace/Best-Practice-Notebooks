@@ -258,8 +258,8 @@ For environments where SVG doesn't render
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform">Google Cloud integration (DT docs)</a></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform/gcp-onboarding">GCP Cloud Platform Monitoring (DT docs)</a> — changelog 10/29/2026: <em>&quot;GCP Cloud Platform Monitoring is now generally available.&quot;</em>; logs: <em>&quot;Log sinks that you create route logs to a Pub/Sub topic. From there, a Dataflow job in your Google Cloud project forwards them to Dynatrace.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/google-cloud-platform">Google Cloud integration (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/google-cloud-platform">GCP Cloud Platform Monitoring (DT docs)</a> — changelog 10/29/2026: <em>&quot;GCP Cloud Platform Monitoring is now generally available.&quot;</em>; logs: <em>&quot;Log sinks that you create route logs to a Pub/Sub topic. From there, a Dataflow job in your Google Cloud project forwards them to Dynatrace.&quot;</em></sub></li>
 <li><sub><a href="https://github.com/dynatrace-oss/dynatrace-gcp-monitor">dynatrace-gcp-monitor README (Dynatrace GitHub)</a> — <em>&quot;This integration is in maintenance mode. A new GCP poller is under active development.&quot;</em></sub></li>
 <li><sub><a href="https://github.com/dynatrace-oss/dynatrace-gcp-monitor/blob/master/k8s/helm-chart/dynatrace-gcp-monitor/values.yaml">dynatrace-gcp-monitor Helm values (Dynatrace GitHub)</a> — <em>&quot;Metrics polling interval in minutes. Allowed values: 1 - 10&quot;</em></sub></li>
 </ul>
@@ -302,10 +302,10 @@ For environments where SVG doesn't render
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform/create-your-first-connection/via-cli">Create GCP connection via gcloud CLI and dtctl (DT docs)</a> — <em>&quot;<code>roles/browser</code> at folder scope lets the service account list all folders and projects within that folder.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform/create-your-first-connection/via-settings-app">Create a GCP connection via Settings app (DT docs)</a> — <em>&quot;Grant the Dynatrace principal <code>roles/iam.serviceAccountTokenCreator</code> on the new service account (impersonation trust).&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/google-cloud-platform/create-your-first-connection/via-cli">Create GCP connection via gcloud CLI and dtctl (DT docs)</a> — <em>&quot;<code>roles/browser</code> at folder scope lets the service account list all folders and projects within that folder.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/google-cloud-platform/create-your-first-connection/via-settings-app">Create a GCP connection via Settings app (DT docs)</a> — <em>&quot;Grant the Dynatrace principal <code>roles/iam.serviceAccountTokenCreator</code> on the new service account (impersonation trust).&quot;</em></sub></li>
 <li><sub><a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/gcp_connection.md">dynatrace_gcp_connection (Dynatrace GitHub)</a> — <em>&quot;This resource uses service account impersonation, which requires the Dynatrace GCP Principal to be granted the <code>roles/iam.serviceAccountTokenCreator</code> role on the impersonated service account.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform-classic/gcp-integrations/gcp-guide/deploy-k8">dynatrace-gcp-monitor on GKE (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/classic/ingest/google-cloud-platform-classic/deploy-k8">dynatrace-gcp-monitor on GKE (DT docs)</a></sub></li>
 <li><sub><a href="https://github.com/dynatrace-oss/dynatrace-gcp-monitor/blob/master/k8s/helm-chart/dynatrace-gcp-monitor/values.yaml">dynatrace-gcp-monitor Helm values (Dynatrace GitHub)</a></sub></li>
 </ul>
 </blockquote>
@@ -354,7 +354,7 @@ For environments where SVG doesn't render
 </blockquote>
 <p><strong>Metric latency</strong> is bounded by the polling interval (§1) plus Cloud Monitoring's own publication delay, which varies by metric — Google documents the sampling and visibility delay on each metric's reference entry.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://github.com/dynatrace-oss/dynatrace-gcp-monitor/blob/master/k8s/helm-chart/dynatrace-gcp-monitor/values.yaml">dynatrace-gcp-monitor Helm values (Dynatrace GitHub)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform">Google Cloud integration (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://github.com/dynatrace-oss/dynatrace-gcp-monitor/blob/master/k8s/helm-chart/dynatrace-gcp-monitor/values.yaml">dynatrace-gcp-monitor Helm values (Dynatrace GitHub)</a>, <a href="https://docs.dynatrace.com/latest/ingest/google-cloud-platform">Google Cloud integration (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="querying-entities"></a></p>
 <h2>4. Querying GCP Resources</h2>
@@ -438,7 +438,7 @@ fetch dt.entity.cloud_application, from:-7d
 <h2>5. GCP Metrics with DQL</h2>
 <p>Cloud Monitoring metrics land in Grail under <code>cloud.gcp.*</code>. For <code>dynatrace-gcp-monitor</code>, the key is built from the Google metric type: <code>compute.googleapis.com/instance/cpu/utilization</code> becomes <code>cloud.gcp.compute_googleapis_com.instance.cpu.utilization</code> (dots in the service domain become underscores; <code>/</code> becomes <code>.</code>). For the Clouds-app GCP connection the key also carries the monitored-resource type: <em>&quot;cloud.gcp.&lt;resource_type&gt;.&lt;metric_domain_dots_as_underscores&gt;.&lt;metric_path_slashes_as_dots&gt;&quot;</em>, so the same metric is <code>cloud.gcp.gce_instance.compute_googleapis_com.instance.cpu.utilization</code> — use that key in the CPU query below on that path. Discover what your tenant actually holds before building on a key — a <code>timeseries</code> against a key that does not exist returns an empty result, not an error.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://github.com/dynatrace-oss/dynatrace-gcp-monitor/blob/master/HACKING.md">dynatrace-gcp-monitor HACKING.md (Dynatrace GitHub)</a> — <em>&quot;timeseries avg(cloud.gcp.compute_googleapis_com.instance.cpu.utilization)&quot;</em>; <a href="https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform-classic/gcp-integrations/google-compute-engine/compute-engine-monitoring">Compute Engine monitoring (DT docs)</a> lists the source metric <code>compute.googleapis.com/instance/cpu/utilization</code>. <a href="https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform/ingest-telemetry/gcp-cloud-monitoring-metrics">GCP Cloud Monitoring metrics (DT docs)</a> — <em>&quot;cloud.gcp.gce_instance.compute_googleapis_com.instance.cpu.utilization&quot;</em>. <strong>Derived:</strong> the <code>dynatrace-gcp-monitor</code> naming rule follows from the two forms side by side.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://github.com/dynatrace-oss/dynatrace-gcp-monitor/blob/master/HACKING.md">dynatrace-gcp-monitor HACKING.md (Dynatrace GitHub)</a> — <em>&quot;timeseries avg(cloud.gcp.compute_googleapis_com.instance.cpu.utilization)&quot;</em>; <a href="https://docs.dynatrace.com/classic/ingest/google-cloud-platform-classic/google-compute-engine/compute-engine-monitoring">Compute Engine monitoring (DT docs)</a> lists the source metric <code>compute.googleapis.com/instance/cpu/utilization</code>. <a href="https://docs.dynatrace.com/latest/ingest/google-cloud-platform/ingest-telemetry/gcp-cloud-monitoring-metrics">GCP Cloud Monitoring metrics (DT docs)</a> — <em>&quot;cloud.gcp.gce_instance.compute_googleapis_com.instance.cpu.utilization&quot;</em>. <strong>Derived:</strong> the <code>dynatrace-gcp-monitor</code> naming rule follows from the two forms side by side.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Discover the GCP metric keys present in this tenant (note: no comma before from:)
 metrics from:now()-2h
@@ -541,9 +541,9 @@ fetch logs, from:-24h
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform/ingest-telemetry/gcp-logs-and-events">GCP logs and events (DT docs)</a> — <em>&quot;gcp.log.id == &quot;cloudaudit.googleapis.com/data_access&quot;&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/google-cloud-platform/ingest-telemetry/gcp-logs-and-events">GCP logs and events (DT docs)</a> — <em>&quot;gcp.log.id == &quot;cloudaudit.googleapis.com/data_access&quot;&quot;</em></sub></li>
 <li><sub><a href="https://github.com/dynatrace-oss/dynatrace-gcp-monitor/blob/master/docs/k8s.md">dynatrace-gcp-monitor architecture (Dynatrace GitHub)</a> — <em>&quot;Pub/Sub messages with log entries are polled by containerized <code>dynatrace-gcp-monitor</code>, processed, batched and sent to Dynatrace Log Ingest API.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform-classic/gcp-integrations/gcp-guide/set-up-gcp-integration-logs-only">Set up GCP log integration — logs only (DT docs)</a> — <em>&quot;Autoscaling is recommended only when you have a minimum of 450 MB/min throughput and can provide a 4vCPU 4Gi RAM machine.&quot;</em> The sizing table above is reproduced from this page.</sub></li>
+<li><sub><a href="https://docs.dynatrace.com/classic/ingest/google-cloud-platform-classic/gcp-guide/set-up-gcp-integration-logs-only">Set up GCP log integration — logs only (DT docs)</a> — <em>&quot;Autoscaling is recommended only when you have a minimum of 450 MB/min throughput and can provide a 4vCPU 4Gi RAM machine.&quot;</em> The sizing table above is reproduced from this page.</sub></li>
 <li><sub><a href="https://docs.cloud.google.com/logging/docs/audit">Cloud Audit Logs overview (Google Cloud)</a> — <em>&quot;Except for BigQuery, Data Access audit logs are disabled by default because they can generate large volumes of data.&quot;</em></sub></li>
 <li><sub><a href="https://docs.cloud.google.com/logging/docs/reference/v2/rest/v2/projects.sinks">LogSink REST reference (Google Cloud)</a> — <em>&quot;Until you grant this identity write-access to the destination, log entry exports from this sink will fail.&quot;</em></sub></li>
 <li><sub><a href="https://docs.cloud.google.com/logging/docs/routing/overview">Routing and storage overview (Google Cloud)</a> — <em>&quot;You can't modify or delete the _Required log sink.&quot;</em></sub></li>
@@ -641,7 +641,7 @@ fetch events, from:-6h
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/supported-technologies">Kubernetes supported technologies (DT docs)</a> — <em>&quot;If you deploy Dynatrace in <code>classicFullStack</code> or <code>hostMonitoring</code> without Dynatrace Operator CSI driver, additional configuration is required.&quot;</em>, <em>&quot;For GKE Autopilot, you can install Dynatrace for Application observability.&quot;</em> and <em>&quot;Fully supported on GKE Autopilot since Dynatrace Operator version 1.4.2.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/setup-on-k8s/deployment/supported-technologies">Kubernetes supported technologies (DT docs)</a> — <em>&quot;If you deploy Dynatrace in <code>classicFullStack</code> or <code>hostMonitoring</code> without Dynatrace Operator CSI driver, additional configuration is required.&quot;</em>, <em>&quot;For GKE Autopilot, you can install Dynatrace for Application observability.&quot;</em> and <em>&quot;Fully supported on GKE Autopilot since Dynatrace Operator version 1.4.2.&quot;</em></sub></li>
 <li><sub><a href="https://docs.cloud.google.com/kubernetes-engine/docs/how-to/control-plane-metrics">Control plane metrics (Google Cloud)</a> — <em>&quot;The cluster must have system metrics enabled.&quot;</em></sub></li>
 <li><sub><a href="https://github.com/Dynatrace/dynatrace-operator/blob/main/config/helm/chart/default/templates/Common/operator/allowlistsynchronizer.yaml">AllowlistSynchronizer template (Dynatrace GitHub)</a></sub></li>
 </ul>
@@ -739,7 +739,7 @@ fetch events, from:-6h
 <li><sub><a href="https://docs.cloud.google.com/run/docs/configuring/request-timeout">Request timeout (Google Cloud)</a> — <em>&quot;The timeout is set by default to 5 minutes (300 seconds) and can be extended up to 60 minutes (3600 seconds).&quot;</em></sub></li>
 <li><sub><a href="https://docs.cloud.google.com/run/docs/configuring/task-timeout">Task timeout (Google Cloud)</a> — <em>&quot;For tasks using GPUs, the maximum available timeout is 12 hours (preview).&quot;</em></sub></li>
 <li><sub><a href="https://docs.cloud.google.com/run/docs/about-concurrency">About concurrency (Google Cloud)</a> — <em>&quot;You can increase this to a maximum of 1,000.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349">OneAgent 1.349 release notes (DT docs)</a> — <em>&quot;OneAgent now supports Python applications on Google Cloud Run.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/news/oneagent/sprint-349">OneAgent 1.349 release notes (DT docs)</a> — <em>&quot;OneAgent now supports Python applications on Google Cloud Run.&quot;</em></sub></li>
 </ul>
 </blockquote>
 <h3>Cloud Run Monitoring: OneAgent Coverage and Caveats</h3>
@@ -778,7 +778,7 @@ fetch events, from:-6h
 <p><strong>Migration note:</strong> because the connection parameters live in Secret Manager, redirecting a Cloud Run workload to a new Dynatrace tenant means updating those secrets and deploying a new revision — see <strong>M2S-05: Step 5 — Execute</strong> for the full serverless/container redirect matrix.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Source:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform-classic/gcp-integrations/cloudrun">Monitor Google Cloud Run managed (DT docs)</a> — <em>&quot;Retrieve and store connection credentials in Secret Manager.&quot;</em></sub></p>
+<p><sub><strong>Source:</strong> <a href="https://docs.dynatrace.com/classic/ingest/google-cloud-platform-classic/cloudrun">Monitor Google Cloud Run managed (DT docs)</a> — <em>&quot;Retrieve and store connection credentials in Secret Manager.&quot;</em></sub></p>
 </blockquote>
 <pre><code class="language-dql">// Cloud Run service spans in the last hour
 //
@@ -803,7 +803,7 @@ fetch spans, from:-1h
 </ul>
 <p>Without either, producer and consumer spans appear as disconnected traces. See the <strong>SPANS</strong> series for span and trace-context fundamentals.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/application-observability/distributed-tracing/tracking-transactions">Span and trace context propagation (DT docs)</a>; <a href="https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/docs/supported-libraries.md">OpenTelemetry Java supported libraries (OpenTelemetry GitHub)</a>; <a href="https://github.com/googleapis/java-pubsub/releases/tag/v1.133.0">java-pubsub v1.133.0 release (Google GitHub)</a> — <em>&quot;Add OpenTelemetry tracing to the Publisher and Subscriber&quot;</em>; <a href="https://github.com/GoogleCloudPlatform/opentelemetry-cloud-run">OpenTelemetry Collector on Cloud Run (Google Cloud GitHub)</a></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/distributed-tracing/tracking-transactions">Span and trace context propagation (DT docs)</a>; <a href="https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/docs/supported-libraries.md">OpenTelemetry Java supported libraries (OpenTelemetry GitHub)</a>; <a href="https://github.com/googleapis/java-pubsub/releases/tag/v1.133.0">java-pubsub v1.133.0 release (Google GitHub)</a> — <em>&quot;Add OpenTelemetry tracing to the Publisher and Subscriber&quot;</em>; <a href="https://github.com/GoogleCloudPlatform/opentelemetry-cloud-run">OpenTelemetry Collector on Cloud Run (Google Cloud GitHub)</a></sub></p>
 </blockquote>
 <p><a id="entity-mapping"></a></p>
 <h2>9. Project, Folder and Label Governance</h2>
@@ -866,12 +866,12 @@ fetch spans, from:-1h
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-visibility">Visibility of segments (DT docs)</a> — <em>&quot;Regardless of configured visibility, any segment can be accessed with storage:filter-segments:read permission.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/segments/concepts/segments-concepts-visibility">Visibility of segments (DT docs)</a> — <em>&quot;Regardless of configured visibility, any segment can be accessed with storage:filter-segments:read permission.&quot;</em></sub></p>
 </blockquote>
 <h3>Tagging this producer — primary Grail tags</h3>
 <p>Google Cloud has labels and tags, and <em>&quot;Both can be promoted to primary Grail fields and tags.&quot;</em> The pattern is the AWS one in CLOUD-02: a <strong>GCP label</strong> or <strong>GCP tag</strong> rule at project scope forwards the value as <code>gcp.labels.&lt;key&gt;</code> or <code>gcp.tags.&lt;tag-id&gt;</code> (the tag id <code>payroll/app</code> becomes <code>gcp.tags.payroll.app</code>), and an OpenPipeline primary Grail tag rule promotes it with two sources — <code>gcp.labels.&lt;key&gt;</code> for telemetry and <code>`tags:gcp_labels`[&lt;key&gt;]</code> for Smartscape nodes — under an <code>isNull(primary_tags.&lt;key&gt;)</code> condition. <code>gcp.project.id</code> is set automatically. Central configuration for cloud tags is a SaaS 1.348+ capability on new cloud connections; <em>&quot;The toggle for existing connections is available starting with Dynatrace version 1.349.&quot;</em></p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-gcp">Enrich Google Cloud telemetry with primary Grail fields and tags (DT docs)</a> — <em>&quot;Both can be promoted to primary Grail fields and tags.&quot;</em> and <em>&quot;The toggle for existing connections is available starting with Dynatrace version 1.349.&quot;</em>, <em>&quot;This page applies to new cloud connections only.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/tags/tags-domain-gcp">Enrich Google Cloud telemetry with primary Grail fields and tags (DT docs)</a> — <em>&quot;Both can be promoted to primary Grail fields and tags.&quot;</em> and <em>&quot;The toggle for existing connections is available starting with Dynatrace version 1.349.&quot;</em>, <em>&quot;This page applies to new cloud connections only.&quot;</em></sub></p>
 </blockquote>
 <p><a id="summary"></a></p>
 <h2>10. Summary and Next Steps</h2>

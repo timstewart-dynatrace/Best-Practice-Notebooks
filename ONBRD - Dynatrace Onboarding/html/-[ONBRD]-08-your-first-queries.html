@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-08: Your First Queries</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Learning DQL Fundamentals</h2>
 <p>Dynatrace Query Language (DQL) is how you access data in Grail. This notebook introduces the core concepts and patterns you'll use daily.</p>
@@ -318,7 +318,7 @@ fetch dt.davis.problems, from:-24h
 <p>Use <code>filter</code> to narrow results. Filter as early as possible for performance.</p>
 <blockquote>
 <p><strong><code>loglevel</code> vs <code>status</code> on logs.</strong> <code>loglevel</code> holds the detected severity — <code>ERROR</code>, but also <code>SEVERE</code>, <code>CRITICAL</code>, <code>ALERT</code>, <code>EMERGENCY</code>, and so on. Dynatrace adds a derived <code>status</code> field that groups <code>SEVERE</code>, <code>ERROR</code>, <code>CRITICAL</code>, <code>ALERT</code>, <code>FATAL</code>, and <code>EMERGENCY</code> into <code>ERROR</code>. To find every error-class record, filter <code>status == &quot;ERROR&quot;</code>: on one tenant over one hour, <code>loglevel == &quot;ERROR&quot;</code> matched about 64,000 records and <code>status == &quot;ERROR&quot;</code> about 118,000. Both fields use uppercase values.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-via-oa/lma-log-data-transformation-oa">Automatic log enrichment (DT docs)</a> — <em>&quot;a status attribute is created with a value that is a sum of loglevel values&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/oneagent/lma-log-ingestion-via-oa/lma-log-data-transformation-oa">Automatic log enrichment (DT docs)</a> — <em>&quot;a status attribute is created with a value that is a sum of loglevel values&quot;</em>.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Filter by equality - loglevel values are UPPERCASE (&quot;ERROR&quot;, &quot;WARN&quot;, &quot;INFO&quot;);
 // a lowercase &quot;error&quot; matches nothing and raises no error. loglevel is the raw
@@ -500,7 +500,7 @@ fetch spans, from: now() - 1h
 </code></pre>
 <blockquote>
 <p><strong>Span errors are not the service failure rate.</strong> This example counts server spans whose <code>span.status_code</code> is <code>&quot;error&quot;</code>. The Dynatrace docs say <em>&quot;Errors and failures are distinct: a transaction counts as failed only when failure detection marks it as such&quot;</em>, and that the service request metrics <em>&quot;include throughput, failure count, and response time.&quot;</em> To report a service's failure rate, read <code>dt.service.request.count</code> and <code>dt.service.request.failure_count</code>, as <strong>ONBRD-10</strong> does. On one tenant over one hour (11/20/2026) the span version read 0.41 % and the service metrics 4.11 %.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/application-observability/services/services-concepts">Service-related concepts (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/services/services-concepts">Service-related concepts (DT docs)</a>.</sub></p>
 </blockquote>
 <h3>Common Aggregation Functions</h3>
 <table>
@@ -707,11 +707,11 @@ fetch dt.entity.host, from:-7d
 <hr />
 <h2>References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language">DQL Reference</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/functions">DQL Functions</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands">DQL Commands</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language">Dynatrace Query Language (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-via-oa/lma-log-data-transformation-oa">Automatic log enrichment (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language">DQL Reference</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language/functions">DQL Functions</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands">DQL Commands</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language">Dynatrace Query Language (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/oneagent/lma-log-ingestion-via-oa/lma-log-data-transformation-oa">Automatic log enrichment (DT docs)</a></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

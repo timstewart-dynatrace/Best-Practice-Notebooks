@@ -1,6 +1,6 @@
 # NRLC-08: Validation, Diff & Rollback
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 8 of 9 | **Created:** April 2026 | **Last Updated:** 12/16/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 8 of 9 | **Created:** April 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -104,7 +104,7 @@ The registry does not cover these, so check them by hand:
 
 > **Note — OpenPipeline API deprecation:** The direct `GET` / `POST /platform/openpipeline/v1/configurations/{id}` endpoints were deprecated in SaaS 1.327 and reached end of life on **June 29, 2026**. Read and manage OpenPipeline configuration through Settings 2.0 with the `builtin:openpipeline.<scope>.routing`, `builtin:openpipeline.<scope>.pipelines`, and `builtin:openpipeline.<scope>.ingest-sources` schemas. The current OpenPipeline API reference still documents **List configuration identifiers** (`GET /platform/openpipeline/v1/configurations`, scope `openpipeline:configurations:read`), which lists configuration identifiers only. The SaaS 1.327 and 1.342 release notes in the Sources below record the deprecation and the end-of-life date.
 >
-> <sub>**Sources:** [SaaS 1.327 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-327) — *"are marked as deprecated."*, [SaaS 1.342 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-342) — *"On June 29, 2026, we will deactivate the legacy Configurations API and migrate all environments to the new configuration based on the Settings API."*, [List configuration identifiers (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-openpipeline-v1/configurations-get) — *"you need a platform token or OAuth access token with openpipeline:configurations:read scope"*.</sub>
+> <sub>**Sources:** [SaaS 1.327 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-327) — *"are marked as deprecated."*, [SaaS 1.342 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-342) — *"On June 29, 2026, we will deactivate the legacy Configurations API and migrate all environments to the new configuration based on the Settings API."*, [List configuration identifiers (DT docs)](https://docs.dynatrace.com/latest/reference/platform-openpipeline-v1/configurations-get) — *"you need a platform token or OAuth access token with openpipeline:configurations:read scope"*.</sub>
 
 Common failures caught here:
 

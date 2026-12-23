@@ -1,6 +1,6 @@
 # IAM-95 LAB: Terraform IAM Provisioning — Groups, Policies, Boundaries, Bindings
 
-> **Series:** IAM — IAM Administration | **Reference:** 95 — Terraform IAM Provisioning LAB | **Created:** July 2026 | **Last Updated:** 12/21/2026
+> **Series:** IAM — IAM Administration | **Reference:** 95 — Terraform IAM Provisioning LAB | **Created:** July 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -284,7 +284,7 @@ EOF
 
 > **`mz_scoped_config_template` and `gen2_mz_boundary_query_example` stop working in Latest Dynatrace.** Both scope on `environment:management-zone`. Dynatrace's scoped-settings upgrade guide: *"Because management zones no longer exist, these conditions never match."* — and for grants, *"ALLOW statements stop granting access."* Keep them only while the environment is still on Dynatrace Classic. The same guide shows scoping by schema instead (`WHERE settings:schemaId = "builtin:alerting.profile"`), and a `settings:dt.security_context` condition, which matches only where *"security context must be set at the edge"*.
 >
-> <sub>**Sources:** [Upgrade your security policies for scoped settings access (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-scoped-settings-objects) — *"Because management zones no longer exist, these conditions never match."*, *"ALLOW statements stop granting access. Users who previously had access through a management zone or entity scope condition lose that access."*</sub>
+> <sub>**Sources:** [Upgrade your security policies for scoped settings access (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-scoped-settings-objects) — *"Because management zones no longer exist, these conditions never match."*, *"ALLOW statements stop granting access. Users who previously had access through a management zone or entity scope condition lose that access."*</sub>
 
 **`modules/iam_groups/main.tf`** — `dynatrace_iam_group` — persona and team groups.
 
@@ -350,7 +350,7 @@ EOF
 cat > modules/iam_policies/main.tf <<'EOF'
 # IAM Policies Module
 # Manages Dynatrace IAM policies using official permission syntax.
-# Reference: https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management
+# Reference: https://docs.dynatrace.com/latest/administer/access-management
 #
 # Schema verified against dynatrace-oss/dynatrace v1.100.0:
 #   dynatrace_iam_policy supports: name (required), statement_query (required),

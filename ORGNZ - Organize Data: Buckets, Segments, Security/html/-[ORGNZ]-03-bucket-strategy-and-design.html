@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ORGNZ-03: Bucket Strategy and Design</h1>
 <blockquote>
-<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 3 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/18/2026</p>
+<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 3 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>A well-defined bucket strategy optimizes query performance, controls costs, and ensures compliance. This notebook covers naming conventions, retention planning, organizational alignment, and common bucket design patterns.</p>
@@ -461,7 +461,7 @@ Cost allocation: dt.cost.costcenter set at the source (the bucket sets retention
 <h3>Cost Attribution Strategy</h3>
 <p>Dynatrace cost allocation is field-based, not bucket-based: <em>&quot;Tags applied at the OneAgent, Kubernetes, or telemetry-ingest layer flow through Grail as dt.cost.costcenter and dt.cost.product attributes&quot;</em>, and enrichment <em>&quot;is possible for all supported ingest methods, whether logs, traces, metrics, or events.&quot;</em> Before SaaS 1.349 metrics could not go into custom buckets at all; a cost field covers every signal on every tenant version. Use buckets for retention and access; use the cost fields for attribution.</p>
 <blockquote>
-<p><strong>SaaS 1.349+ (rollout start 10/27/2026):</strong> <em>&quot;Metrics now supports custom buckets.&quot;</em> — <em>&quot;You can optionally route subsets of metrics into custom buckets using configuration rules&quot;</em> (<a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-349">What's new in Dynatrace SaaS 1.349 (DT docs)</a>). The release lists cost control among the reasons; attribution still belongs on the cost fields, which work the same way for every signal.</p>
+<p><strong>SaaS 1.349+ (rollout start 10/27/2026):</strong> <em>&quot;Metrics now supports custom buckets.&quot;</em> — <em>&quot;You can optionally route subsets of metrics into custom buckets using configuration rules&quot;</em> (<a href="https://docs.dynatrace.com/latest/news/saas/sprint-349">What's new in Dynatrace SaaS 1.349 (DT docs)</a>). The release lists cost control among the reasons; attribution still belongs on the cost fields, which work the same way for every signal.</p>
 </blockquote>
 <table>
 <thead>
@@ -491,7 +491,7 @@ Cost allocation: dt.cost.costcenter set at the source (the bucket sets retention
 </table>
 <p>Reporting on allocated cost is covered in the FINOPS series.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage-your-costs/allocate/plan-and-set-up">Set up Cost Allocation (DT docs)</a> — as quoted, <a href="https://docs.dynatrace.com/docs/manage/tags/tags-cost-allocation">Configure cost allocation (DT docs)</a> — <em>&quot;map deployment-level primary Grail fields such as dt.host_group.id or host.name to dt.cost.costcenter and dt.cost.product via the Cost Allocation stage in OpenPipeline&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/manage-your-costs/allocate/plan-and-set-up">Set up Cost Allocation (DT docs)</a> — as quoted, <a href="https://docs.dynatrace.com/latest/administer/tags/tags-cost-allocation">Configure cost allocation (DT docs)</a> — <em>&quot;map deployment-level primary Grail fields such as dt.host_group.id or host.name to dt.cost.costcenter and dt.cost.product via the Cost Allocation stage in OpenPipeline&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="analyzing-bucket-usage"></a></p>
 <h2>Analyzing Bucket Usage</h2>
@@ -578,7 +578,7 @@ Platform: Access to all buckets
 <p><strong>Docs differ (read 10/14/2026).</strong> <em>Use Grail buckets to partition data</em> (updated 06/17/2026) says <em>&quot;We recommend splitting up buckets that receive more than 2 TB of daily ingest.&quot;</em> <em>Best practices for a logs bucket strategy</em> (published 08/24/2026) is newer and specific to logs: <em>&quot;Design your bucket strategy so that each bucket receives between 1 TB and 3 TB of log data per day.&quot;</em> This table follows the newer page for logs.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/data-partitioning">Best practices for data partitioning (DT docs)</a> — 250 GB rows as quoted, <a href="https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/logs-bucket-strategy">Best practices for a logs bucket strategy (DT docs)</a> — <em>&quot;Split log buckets by line of business rather than by individual application.&quot;</em>, <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data">Use Grail buckets to partition data (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-05-partition-data/data-partitioning">Best practices for data partitioning (DT docs)</a> — 250 GB rows as quoted, <a href="https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-05-partition-data/logs-bucket-strategy">Best practices for a logs bucket strategy (DT docs)</a> — <em>&quot;Split log buckets by line of business rather than by individual application.&quot;</em>, <a href="https://docs.dynatrace.com/latest/operate/setup/partition-data">Use Grail buckets to partition data (DT docs)</a>.</sub></p>
 </blockquote>
 <h3>Data Immutability</h3>
 <table>
@@ -608,7 +608,7 @@ Platform: Access to all buckets
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/record-deletion-in-grail">Record deletion in Grail via API (DT docs)</a> — <em>&quot;You can delete records from Grail using the API by leveraging DQL&quot;</em>; <em>&quot;The maximum timeframe for a record deletion request is 24 hours.&quot;</em>; <em>&quot;There's no pre-defined policy that grants these permissions&quot;</em>; <em>&quot;Record deletion is final and can't be undone.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/record-deletion-in-grail">Record deletion in Grail via API (DT docs)</a> — <em>&quot;You can delete records from Grail using the API by leveraging DQL&quot;</em>; <em>&quot;The maximum timeframe for a record deletion request is 24 hours.&quot;</em>; <em>&quot;There's no pre-defined policy that grants these permissions&quot;</em>; <em>&quot;Record deletion is final and can't be undone.&quot;</em></sub></p>
 </blockquote>
 <p><a id="routing-data-to-buckets"></a></p>
 <h2>Routing Data to Buckets</h2>
@@ -669,7 +669,7 @@ Platform: Access to all buckets
 <p>Logs from official Dynatrace database extensions already have a built-in bucket, <code>default_database_monitoring</code>, which keeps them out of <code>default_logs</code> for faster queries and tighter IAM scoping. The <code>default_</code> and <code>dt_</code> prefixes are reserved — a custom bucket name cannot start with either.</p>
 <p><strong>Smartscape Ownership integration.</strong> Smartscape entities now carry ownership information that Dynatrace Workflows can read directly — useful when bucket-routing decisions depend on which team owns the producing host or service. See <strong>WFLOW</strong> for the routing-on-ownership pattern.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/dql-matcher-in-openpipeline">DQL matcher in OpenPipeline (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data">Use Grail buckets to partition data (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags">Primary Grail fields and tags (DT docs)</a>. Matchers executed as DQL filters on a live tenant 09/24/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Processing in OpenPipeline (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/reference/dql-matcher-in-openpipeline">DQL matcher in OpenPipeline (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/operate/setup/partition-data">Use Grail buckets to partition data (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/administer/tags/primary-tags">Primary Grail fields and tags (DT docs)</a>. Matchers executed as DQL filters on a live tenant 09/24/2026.</sub></p>
 </blockquote>
 <p><a id="bucket-design-checklist"></a></p>
 <h2>Bucket Design Checklist</h2>
@@ -727,14 +727,14 @@ Platform: Access to all buckets
 </ul>
 <h2>References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data">Grail Buckets</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/data-retention-periods">Data Retention</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/openpipeline">OpenPipeline Routing</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/setup/partition-data">Grail Buckets</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/data-privacy/data-retention-periods">Data Retention</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow">OpenPipeline Routing</a></li>
 <li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines">Pipelines in OpenPipeline (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/latest/administer/license/log-analytics">Log Analytics (DPS) (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/data-partitioning">Best practices for data partitioning (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/logs-bucket-strategy">Best practices for a logs bucket strategy (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage-your-costs/allocate/plan-and-set-up">Set up Cost Allocation (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-05-partition-data/data-partitioning">Best practices for data partitioning (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-05-partition-data/logs-bucket-strategy">Best practices for a logs bucket strategy (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/manage-your-costs/allocate/plan-and-set-up">Set up Cost Allocation (DT docs)</a></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from Dynatrace documentation and enterprise best practices. It is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

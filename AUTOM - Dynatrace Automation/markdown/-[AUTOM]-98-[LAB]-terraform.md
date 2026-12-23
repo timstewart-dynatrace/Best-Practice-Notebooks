@@ -1,6 +1,6 @@
 # AUTOM-98 LAB: Terraform for Dynatrace
 
-> **Series:** AUTOM — Dynatrace Automation | **Reference:** 98 — Terraform Hands-On LAB | **Created:** April 2026 | **Last Updated:** 12/17/2026
+> **Series:** AUTOM — Dynatrace Automation | **Reference:** 98 — Terraform Hands-On LAB | **Created:** April 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -99,7 +99,7 @@ terraform {
 
 ### Authentication Method 1: Platform Token (default for most new resources)
 
-Best for Settings 2.0 and most Gen3 resources (workflows, documents, segments, Davis anomaly detectors). The OpenPipeline v2 resources also accept it — the provider recommends platform credentials there because they set the settings object's owner — and Grail buckets go through the same platform client as documents. IAM needs an OAuth client instead (Method 3). `dynatrace_platform_slo` takes either: its resource page documents an OAuth client, while the SLO API accepts a platform token and the provider uses the Platform Token first when both are set, so give the token `slo:slos:read` / `slo:slos:write` (AUTOM-04 § 4). Mint it in the Dynatrace UI under **My platform tokens** (`myaccount.dynatrace.com/platformTokens`), choosing the service user the token is for, with the scopes the resource requires ([Platform tokens (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens)).
+Best for Settings 2.0 and most Gen3 resources (workflows, documents, segments, Davis anomaly detectors). The OpenPipeline v2 resources also accept it — the provider recommends platform credentials there because they set the settings object's owner — and Grail buckets go through the same platform client as documents. IAM needs an OAuth client instead (Method 3). `dynatrace_platform_slo` takes either: its resource page documents an OAuth client, while the SLO API accepts a platform token and the provider uses the Platform Token first when both are set, so give the token `slo:slos:read` / `slo:slos:write` (AUTOM-04 § 4). Mint it in the Dynatrace UI under **My platform tokens** (`myaccount.dynatrace.com/platformTokens`), choosing the service user the token is for, with the scopes the resource requires ([Platform tokens (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens)).
 
 ```hcl
 provider "dynatrace" {
@@ -162,7 +162,7 @@ With both tokens configured, also set `export DYNATRACE_HTTP_OAUTH_PREFERENCE=tr
 
 ### Authentication Method 3: OAuth Client Credentials (IAM, platform SLOs)
 
-Required for `dynatrace_iam_*` resources (groups, policies, bindings); an alternative to the Platform Token for `dynatrace_platform_slo`. The provider docs state that *"Platform tokens can't be used for IAM (Account Management) or classic resources"*. For platform SLOs, the SLO API accepts *"a platform token or OAuth access token with slo:slos:write scope"* ([Create a service-level objective (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-slo-v1/slos-post)). The argument names are `client_id`, `client_secret` and `account_id` — there are no `dt_`-prefixed variants ([provider schema (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md)).
+Required for `dynatrace_iam_*` resources (groups, policies, bindings); an alternative to the Platform Token for `dynatrace_platform_slo`. The provider docs state that *"Platform tokens can't be used for IAM (Account Management) or classic resources"*. For platform SLOs, the SLO API accepts *"a platform token or OAuth access token with slo:slos:write scope"* ([Create a service-level objective (DT docs)](https://docs.dynatrace.com/latest/reference/platform-slo-v1/slo-post)). The argument names are `client_id`, `client_secret` and `account_id` — there are no `dt_`-prefixed variants ([provider schema (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md)).
 
 ```hcl
 provider "dynatrace" {
@@ -293,7 +293,7 @@ terraform show
 
 Open the **Notebooks** app and look for *Terraform LAB - first notebook*. Now edit its markdown section in the app, run `terraform plan` again, and watch Terraform report the edit as a change it wants to revert — that is drift detection (§10) in miniature.
 
-> **Classic equivalent — earlier versions of this LAB.** This step used to create an alerting profile (`dynatrace_alerting`). That resource still works on a tenant that has not been upgraded, but it is Dynatrace Classic: `builtin:alerting.profile` is on the [removed-schemas list (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas), and its Gen3 successor is a problem-triggered `dynatrace_automation_workflow` (AUTOM-04 §4, §6). If your tenant still runs alerting profiles and you need to manage them until the upgrade, this is the shape (the same plan → apply → show loop applies):
+> **Classic equivalent — earlier versions of this LAB.** This step used to create an alerting profile (`dynatrace_alerting`). That resource still works on a tenant that has not been upgraded, but it is Dynatrace Classic: `builtin:alerting.profile` is on the [removed-schemas list (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/removed-schemas), and its Gen3 successor is a problem-triggered `dynatrace_automation_workflow` (AUTOM-04 §4, §6). If your tenant still runs alerting profiles and you need to manage them until the upgrade, this is the shape (the same plan → apply → show loop applies):
 >
 > ```hcl
 > # Dynatrace Classic — unupgraded tenants only; classic API token (settings.read / settings.write)
@@ -366,7 +366,7 @@ https://<env-id>.apps.dynatrace.com/ui/settings/builtin:ownership.teams
                                                 This is the schema
 ```
 
-Before choosing a schema for new automation, check it is not on the [removed-schemas list (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas); `builtin:kubernetes.generic.metadata.enrichment`, used in earlier versions of this LAB, is a deprecated singleton whose rule fields differ from what was shown here.
+Before choosing a schema for new automation, check it is not on the [removed-schemas list (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/removed-schemas); `builtin:kubernetes.generic.metadata.enrichment`, used in earlier versions of this LAB, is a deprecated singleton whose rule fields differ from what was shown here.
 
 Alternatively, use the Settings API:
 
@@ -423,7 +423,7 @@ terraform plan
 terraform apply
 ```
 
-> **Note:** Both the policy and the binding take `account` — your Dynatrace account UUID, found under **Account Management > Account settings** (passed here as `var.dt_account_id`, declared in §2). `environment:roles:viewer` *"Grants user the Access environment permission"* ([IAM policy statements reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) — the policy name says what it grants. A policy needs exactly one of `account` / `environment` (environment-level policies are deprecated). The v2 binding takes one `group` and one `policy { id = … }` block per bound policy, and it **re-assigns every policy on that group** — list all of them.
+> **Note:** Both the policy and the binding take `account` — your Dynatrace account UUID, found under **Account Management > Account settings** (passed here as `var.dt_account_id`, declared in §2). `environment:roles:viewer` *"Grants user the Access environment permission"* ([IAM policy statements reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) — the policy name says what it grants. A policy needs exactly one of `account` / `environment` (environment-level policies are deprecated). The v2 binding takes one `group` and one `policy { id = … }` block per bound policy, and it **re-assigns every policy on that group** — list all of them.
 
 ---
 
@@ -432,7 +432,7 @@ terraform apply
 
 If you already have Dynatrace resources configured manually, you can bring them under Terraform management without recreating them.
 
-> **Bootstrapping from an existing tenant in bulk?** Use the provider's built-in **`-export` utility** rather than running `terraform import` per-resource. From a downloaded provider binary: `./terraform-provider-dynatrace -export -ref -id` (canonical form per [Terraform CLI commands (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/terraform/terraform-cli-commands) — `-ref` emits inter-resource references rather than hardcoded IDs, `-id` adds commented IDs for traceability; supply credentials via env vars per AUTOM-04 §3). Generates `.tf` files for the tenant's configuration, except what the export leaves out by default: *"Dashboards ( dynatrace_json_dashboard ) and other resources are excluded from the export unless the resource is directly specified."* Run `./terraform-provider-dynatrace -export -list-exclusions` for the full list, and name any excluded resource you need. The per-resource flow below is right when you only need to onboard a few specific resources.
+> **Bootstrapping from an existing tenant in bulk?** Use the provider's built-in **`-export` utility** rather than running `terraform import` per-resource. From a downloaded provider binary: `./terraform-provider-dynatrace -export -ref -id` (canonical form per [Terraform CLI commands (DT docs)](https://docs.dynatrace.com/latest/operate/terraform-cli-commands) — `-ref` emits inter-resource references rather than hardcoded IDs, `-id` adds commented IDs for traceability; supply credentials via env vars per AUTOM-04 §3). Generates `.tf` files for the tenant's configuration, except what the export leaves out by default: *"Dashboards ( dynatrace_json_dashboard ) and other resources are excluded from the export unless the resource is directly specified."* Run `./terraform-provider-dynatrace -export -list-exclusions` for the full list, and name any excluded resource you need. The per-resource flow below is right when you only need to onboard a few specific resources.
 
 The walk-through below imports an existing **workflow**; the same steps apply to any resource type.
 
@@ -856,7 +856,7 @@ jobs:
 | Provider Documentation | [registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs](https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs) |
 | Provider GitHub | [github.com/dynatrace-oss/terraform-provider-dynatrace](https://github.com/dynatrace-oss/terraform-provider-dynatrace) |
 | Terraform Install | [developer.hashicorp.com/terraform/install](https://developer.hashicorp.com/terraform/install) |
-| Dynatrace IAM Docs | [docs.dynatrace.com/docs/manage/identity-access-management](https://docs.dynatrace.com/docs/manage/identity-access-management) |
+| Dynatrace IAM Docs | [docs.dynatrace.com/docs/manage/identity-access-management](https://docs.dynatrace.com/latest/administer/iam-overview) |
 
 ---
 

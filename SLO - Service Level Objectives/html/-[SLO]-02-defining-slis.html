@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SLO-02: Defining SLIs</h1>
 <blockquote>
-<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>An SLI is a <code>good ÷ total</code> ratio expressed as a percentage. This notebook builds the four SLI shapes you will use most — availability, latency, error rate, and custom business SLIs — as DQL queries. Each SLI comes in two forms: a <strong>notebook read-out</strong> that collapses the result to one number you can read, and an <strong>SLO-ready form</strong> that keeps <code>sli</code> as a timeseries array, which is what the SLO app requires. Every query here was validated against a live tenant.</p>
@@ -203,7 +203,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </ul>
 <p>Both are valid SLI sources. Reach for metric-based when a service metric already captures the condition; reach for event-based when &quot;good&quot; needs a predicate the metrics do not carry.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives/create-slo">Create service-level objectives (DT docs)</a> — <em>&quot;must include an sli field that returns an array of double type values&quot;</em>; <em>&quot;use the makeTimeseries command for deriving the sli field&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/create-slo">Create service-level objectives (DT docs)</a> — <em>&quot;must include an sli field that returns an array of double type values&quot;</em>; <em>&quot;use the makeTimeseries command for deriving the sli field&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="availability"></a></p>
 <h2>2. Availability SLI</h2>
@@ -267,7 +267,7 @@ timeseries {
 <p>The p95 response time, in milliseconds (<code>dt.service.request.response_time</code> is in microseconds, so divide by 1000). Do <strong>not</strong> add <code>rollup:</code> here. <code>dt.service.request.response_time</code> is a histogram metric, and <code>percentile</code> takes <code>rollup:</code> only for gauge or count metrics. With <code>rollup: avg</code>, each series is averaged first and the query returns the p95 of those averages: 5,835 ms, against 149 ms without it, on the validation tenant (10/12/2026). Nothing warns.</p>
 <p><code>arrayAvg</code> of hourly p95 values is a trend figure, not the p95 of the day. For a single-window p95, drop <code>interval:</code>.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/metric-commands">DQL metric commands (DT docs)</a> — <code>percentile</code> <em>&quot;applies to metrics of type histogram&quot;</em>, and for a gauge or count <em>&quot;the rollup parameter needs to be specified&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/metric-commands">DQL metric commands (DT docs)</a> — <code>percentile</code> <em>&quot;applies to metrics of type histogram&quot;</em>, and for a gauge or count <em>&quot;the rollup parameter needs to be specified&quot;</em>.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Latency — p95 response time in ms (metric-based, histogram metric)
 // No rollup: — rollup:avg would return the p95 of per-series averages
@@ -357,7 +357,7 @@ fetch bizevents, from:-24h
 </ol>
 <p>This notebook-as-scratchpad discipline is the single best defence against a dashboard full of SLOs that read &quot;no data.&quot;</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives">Service-Level Objectives (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language">DQL — timeseries and countIf (DT docs)</a>. All five queries re-executed against a live tenant 08/28/2026 (the bizevents example returns 0 rows there by design — it is a schema template, not a tenant claim). The availability query's <code>interval</code> was changed from <code>1d</code> to <code>24h</code> in the same pass: a calendar duration raises <code>DEPRECATED_DURATION_UNIT_DAYS</code> and is silently rewritten to <code>24h</code>, so the query was never running on the interval it appeared to specify. On 10/12/2026 the p95 query (§3a) lost its <code>rollup: avg</code>, and the three SLO-ready forms were added. All were executed against the live tenant that day. The bizevent form returns 0 rows there, like its read-out twin; the same <code>makeTimeseries</code> shape returned 25 hourly buckets over all bizevents. On 10/14/2026 the availability and error-rate read-outs switched from <code>arrayAvg</code> of per-bucket ratios to window totals, and both span-based latency SLIs from <code>span.kind == &quot;server&quot;</code> to request root spans; all four were re-executed that day.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/service-level-objectives-overview">Service-Level Objectives (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language">DQL — timeseries and countIf (DT docs)</a>. All five queries re-executed against a live tenant 08/28/2026 (the bizevents example returns 0 rows there by design — it is a schema template, not a tenant claim). The availability query's <code>interval</code> was changed from <code>1d</code> to <code>24h</code> in the same pass: a calendar duration raises <code>DEPRECATED_DURATION_UNIT_DAYS</code> and is silently rewritten to <code>24h</code>, so the query was never running on the interval it appeared to specify. On 10/12/2026 the p95 query (§3a) lost its <code>rollup: avg</code>, and the three SLO-ready forms were added. All were executed against the live tenant that day. The bizevent form returns 0 rows there, like its read-out twin; the same <code>makeTimeseries</code> shape returned 25 hourly buckets over all bizevents. On 10/14/2026 the availability and error-rate read-outs switched from <code>arrayAvg</code> of per-bucket ratios to window totals, and both span-based latency SLIs from <code>span.kind == &quot;server&quot;</code> to request root spans; all four were re-executed that day.</sub></p>
 </blockquote>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-07: Logs, Tags &amp; Drop Rules</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 7 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 7 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>The cost-optimization layer of the migration. NR's flat retention and ingest-time drop rules become DT's tiered Grail buckets, OpenPipeline filters, and entity tags. This deep dive covers log forwarding patterns, drop rule conversion, log parsing rule (Grok→DPL) translation, and tag taxonomy migration.</p>
@@ -388,7 +388,7 @@ value: prod
 <tr>
 <td>Syslog</td>
 <td>NR Syslog forwarder</td>
-<td>Syslog ingestion on an Environment ActiveGate (Linux) — <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-syslog">Ingest syslog (DT docs)</a></td>
+<td>Syslog ingestion on an Environment ActiveGate (Linux) — <a href="https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-logs/lma-log-ingestion-syslog">Ingest syslog (DT docs)</a></td>
 </tr>
 <tr>
 <td>HTTP/JSON</td>
@@ -496,7 +496,7 @@ value: prod
 </code></pre>
 <p>The <code>TagTransformer</code> emits one OpenPipeline enrichment processor per entity and tag value (<code>addFields</code>, or <code>computeFields</code> for a <code>{TAG:…}</code> template), writing the field <code>tags.&lt;key&gt;</code>. Its matchers use <code>contains(entity.name, &quot;...&quot;)</code>, which matching conditions reject (§ Embedded Translation Context), so rewrite them with <code>matchesValue</code>. (Gen2 auto-tagging is also supported for hybrid tenants but is not the recommended Gen3 approach.)</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">iam-policystatements (DT docs)</a> — <em>&quot;Custom field for security context.&quot;</em>, <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/transformers/tag_transformer.py">tag_transformer.py (migration utilities GitHub)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">iam-policystatements (DT docs)</a> — <em>&quot;Custom field for security context.&quot;</em>, <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/transformers/tag_transformer.py">tag_transformer.py (migration utilities GitHub)</a>.</sub></p>
 </blockquote>
 <p><a id="cost"></a></p>
 <h2>5. Cost Optimization Patterns</h2>

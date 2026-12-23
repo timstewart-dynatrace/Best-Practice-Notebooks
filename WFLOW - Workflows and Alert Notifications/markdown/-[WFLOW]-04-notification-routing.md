@@ -1,6 +1,6 @@
 # WFLOW-04: Advanced Notification Routing
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 4 of 10 | **Created:** January 2026 | **Last Updated:** 12/11/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 4 of 10 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Intelligent Alert Routing
 Not all alerts should go to everyone. This notebook covers conditional routing based on severity, team ownership, time of day, and escalation patterns.
@@ -30,12 +30,12 @@ Not all alerts should go to everyone. This notebook covers conditional routing b
 
 ### Sprint 1.337 (April 2026): Smartscape Ownership for Routing
 
-SaaS 1.337 made ownership available on Smartscape nodes, for use from **Workflows actions**: *"Ownership information is now available in Smartscape and for Smartscape nodes. This lets you use Workflows actions (such as get_owners) to send automated and targeted notifications to your teams"* ([What's new in SaaS 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-337)). It is not a DQL field. An earlier revision of this notebook read `getNodeField(affected_entity_ids[0], "ownership.team")`; that returns null on every problem, because no Smartscape node model has an `ownership.*` field and `getNodeField` does not resolve a classic entity ID.
+SaaS 1.337 made ownership available on Smartscape nodes, for use from **Workflows actions**: *"Ownership information is now available in Smartscape and for Smartscape nodes. This lets you use Workflows actions (such as get_owners) to send automated and targeted notifications to your teams"* ([What's new in SaaS 1.337 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-337)). It is not a DQL field. An earlier revision of this notebook read `getNodeField(affected_entity_ids[0], "ownership.team")`; that returns null on every problem, because no Smartscape node model has an `ownership.*` field and `getNodeField` does not resolve a classic entity ID.
 
 Two documented routes:
 
-- **Route on ownership with the Ownership app's *Get owners* action.** Add a *Get owners* task after the Problem trigger. Its *Entity ids* input takes *"A Jinja expression, for example, `{{ event()["dt.entity.host"] }}`"*, but that field is rarely set on a problem (33 of 4,244 problems over 7 days on the validation tenant, 10/06/2026). Pass the problem's entities instead, `{{ event()["affected_entity_ids"] | join(",") }}`; the input takes several: *"Use a comma or semicolon to separate multiple IDs."* `affected_entity_ids` still works but is deprecated: *"affected_entity_ids in favor of smartscape.affected_entities"* ([Upgrade from Classic problem notification to simple workflows (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification)). The page says the action gets owners *"by querying teams associated with Ownership-enriched Smartscape nodes or classic entities that are deprecated"*, but its input example is still a classic entity-ID field, so check the output of one run before passing `smartscape.affected_entities` IDs instead. Note also that the classic field names only `ENVIRONMENT-0000000000000001` on problems whose entity exists only in Smartscape (1,479 AWS EC2 problems over 7 days on the validation tenant, 11/11/2026), which no ownership lookup can resolve to a team. The output carries `slackChannels`, `msTeams`, `email` and `jira`, and each is a list per team (*"A list of Slack contact details per team"*), not a single channel ([Actions for Ownership (DT docs)](https://docs.dynatrace.com/docs/deliver/ownership/ownership-app/ownership-actions)). Loop the Slack task over `result("get_owners").slackChannels` with the **Loop task** option and take the channel from each item; run the workflow once and read an item's shape in the Results tab before wiring it. That replaces hard-coded team names in the workflow.
-- **Or route on `primary_tags.team`** in the trigger's custom filter or a task condition. *"Dynatrace enriches all derived signals (service metrics, Davis events, and problems) with the same tags."* ([Primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags)). The matcher is `primary_tags.team == "payments"`. Verify your entities carry the tag first: on the validation tenant `primary_tags.team` was null on every problem (09/24/2026).
+- **Route on ownership with the Ownership app's *Get owners* action.** Add a *Get owners* task after the Problem trigger. Its *Entity ids* input takes *"A Jinja expression, for example, `{{ event()["dt.entity.host"] }}`"*, but that field is rarely set on a problem (33 of 4,244 problems over 7 days on the validation tenant, 10/06/2026). Pass the problem's entities instead, `{{ event()["affected_entity_ids"] | join(",") }}`; the input takes several: *"Use a comma or semicolon to separate multiple IDs."* `affected_entity_ids` still works but is deprecated: *"affected_entity_ids in favor of smartscape.affected_entities"* ([Upgrade from Classic problem notification to simple workflows (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification)). The page says the action gets owners *"by querying teams associated with Ownership-enriched Smartscape nodes or classic entities that are deprecated"*, but its input example is still a classic entity-ID field, so check the output of one run before passing `smartscape.affected_entities` IDs instead. Note also that the classic field names only `ENVIRONMENT-0000000000000001` on problems whose entity exists only in Smartscape (1,479 AWS EC2 problems over 7 days on the validation tenant, 11/11/2026), which no ownership lookup can resolve to a team. The output carries `slackChannels`, `msTeams`, `email` and `jira`, and each is a list per team (*"A list of Slack contact details per team"*), not a single channel ([Actions for Ownership (DT docs)](https://docs.dynatrace.com/latest/operate/ownership-app/ownership-actions)). Loop the Slack task over `result("get_owners").slackChannels` with the **Loop task** option and take the channel from each item; run the workflow once and read an item's shape in the Results tab before wiring it. That replaces hard-coded team names in the workflow.
+- **Or route on `primary_tags.team`** in the trigger's custom filter or a task condition. *"Dynatrace enriches all derived signals (service metrics, Davis events, and problems) with the same tags."* ([Primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/primary-tags)). The matcher is `primary_tags.team == "payments"`. Verify your entities carry the tag first: on the validation tenant `primary_tags.team` was null on every problem (09/24/2026).
 
 **FAQ-21 §5** covers ownership coverage and the Problem fields mapping in depth.
 
@@ -43,14 +43,14 @@ Two documented routes:
 
 The Dynatrace API 1.337 changelog lists, under **Environment API v1**, `GET /events` and `GET /events/{eventId}` with *"Changed EventQueryResult schema (application/json) Changed property events Removed properties: metadata"*. This affects only an HTTP task that calls the v1 endpoints `/api/v1/events` or `/api/v1/events/{eventId}` and parses `metadata`; drop that reference. Workflows started by a Problem or Davis event trigger read Grail records, which never had that property, so they are unaffected.
 
-> <sub>**Sources:** [Dynatrace API changelog 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-337).</sub>
+> <sub>**Sources:** [Dynatrace API changelog 1.337 (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-337).</sub>
 
 ---
 
 <a id="routing-strategies"></a>
 ## 1. Routing Strategies
 
-> ⚠️ **Migrating from alerting profiles? Duration suppression maps onto the trigger's Minimum duration option.** An alerting profile can delay notification until a problem has been open longer than *N* minutes (`delayInMinutes`) — a common way to suppress transient blips. The problem trigger's **Minimum duration** option (renamed from **Delay** in 08/2026) postpones *"the trigger until the problem has been open for at least the configured duration"* — 5, 10, 15, 30, 60, 120, 240, 1440, or 10080 minutes, evaluated on `dt.duration_marker` ([Problem and event triggers (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger)). Since its 09/07/2026 rewrite the [alert-notification upgrade guide (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) agrees: *"The delay, update, and severity capabilities described in this guide exist only on the workflow trigger."* Earlier versions of that guide said there was no alternative; that line is gone.
+> ⚠️ **Migrating from alerting profiles? Duration suppression maps onto the trigger's Minimum duration option.** An alerting profile can delay notification until a problem has been open longer than *N* minutes (`delayInMinutes`) — a common way to suppress transient blips. The problem trigger's **Minimum duration** option (renamed from **Delay** in 08/2026) postpones *"the trigger until the problem has been open for at least the configured duration"* — 5, 10, 15, 30, 60, 120, 240, 1440, or 10080 minutes, evaluated on `dt.duration_marker` ([Problem and event triggers (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger)). Since its 09/07/2026 rewrite the [alert-notification upgrade guide (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification) agrees: *"The delay, update, and severity capabilities described in this guide exist only on the workflow trigger."* Earlier versions of that guide said there was no alternative; that line is gone.
 >
 > The values are fixed, so a delay that is not one of those nine has to be rounded — up suppresses a little more, down pages a little sooner. Treat a long delay as evidence the alert was the wrong *shape* rather than merely delayed: a profile suppressing 30 minutes of a firing condition is usually describing a burn-rate concern, which belongs in an SLO burn-rate alert (**SLO-04**) or a Davis anomaly detector (**AIOPS-02**). Inventory `delayInMinutes` across every profile and choose a Minimum duration for each; no special migration wave is needed. See **MZ2POL-09** §6.1.
 ### Why Route Alerts?
@@ -157,11 +157,11 @@ tasks:
 Read any field a problem may lack with `.get()` and a default. The reference documents that reading a missing attribute fails with an *"Undefined variables"* message (shown there for `input()` and `result()`), so the task errors rather than evaluating false. Problem records carry tags in `entity_tags`, an array of `key:value` strings, so `in` tests for an exact element. The field is deprecated (*"`entity_tags` still exists but is deprecated (Dynatrace Classic)"*): prefer the trigger's tag filter (§4) or `primary_tags.*`. An earlier `tags` string field stopped appearing on problem records on 10/08/2026 on the validation tenant, so a condition that reads `tags` is always false and its task skips.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Build workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build)</sub>
-> - <sub>[Jinja expressions for Workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/reference)</sub>
-> - <sub>[Upgrade from Classic problem notification to simple workflows (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — maps `{Tags}` to *"primary_tags.* entity_tags still exists but is deprecated (Dynatrace Classic)"*</sub>
+> - <sub>[Build workflows (DT docs)](https://docs.dynatrace.com/latest/operate/build)</sub>
+> - <sub>[Jinja expressions for Workflows (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-reference)</sub>
+> - <sub>[Upgrade from Classic problem notification to simple workflows (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — maps `{Tags}` to *"primary_tags.* entity_tags still exists but is deprecated (Dynatrace Classic)"*</sub>
 > - <sub>**Dictionary:** model `davis.problem` (`dt.davis.problems`) lists `entity_tags` and no `tags` field, read 10/15/2026. Tenant: `countIf(isNotNull(tags))` 0 of 4,282 problems over 7 days, `entity_tags` (array) on 2,076.</sub>
-> - <sub>[Slack Connector actions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/slack/automation-workflows-slack-actions)</sub>
+> - <sub>[Slack Connector actions (DT docs)](https://docs.dynatrace.com/latest/operate/slack/automation-workflows-slack-actions)</sub>
 > - <sub>[threat-detection-notification-sender.yaml (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/security/threat%20detection/threat-detection-notification-sender.yaml) — parallel first tasks with `states: {}`, a `custom` condition and `else: SKIP`</sub>
 
 <a id="routing-by-severity"></a>
@@ -170,7 +170,7 @@ Read any field a problem may lack with `.get()` and a default. The reference doc
 
 The problem record carries severity as `event.severity`: *"Severity is expressed as a numeric value from 1 (the most critical state) to 5 (purely informational event)."* The levels are named 1 Critical, 2 Major, 3 Minor, 4 Warning and 5 Informational. There is no `CRITICAL`/`HIGH`/`MEDIUM`/`LOW` string on the record, so conditions comparing against those strings are false for every problem.
 
-Warning and Informational events do not raise problems on their own, so problems normally carry only the first three levels. *"The problem inherits the highest (most critical) severity across all grouped events."* *"Warning and Informational events appear in the event list and can be grouped into a problem by problem correlation, but they don't raise problems on their own."* On the validation tenant, 3,755 of 4,244 problems in the 7 days to 10/06/2026 carried `3` and the other 489 carried `1`; none carried `2`, `4` or `5`. A problem can still carry `4` or `5`: with SaaS 1.350 (rollout start 11/04/2026, staged tenant rollout) Davis problem processing runs after OpenPipeline, so a Davis event processor (shown as **Alerts processor** in OpenPipeline from [SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351), staged rollout from 11/11/2026) can *"Set a default `event.severity` (via DQL `fieldsAdd` to add it as a numeric) certain event groups so it propagates to their problems."* The same tenant now runs such a processor: 22,245 of 22,265 problems in the 30 days to 11/30/2026 carried `5`. Check `event.severity` on your own problems before choosing tiers. Route on the tiers below; the Minor condition (`>= 3`) also catches `4` and `5`:
+Warning and Informational events do not raise problems on their own, so problems normally carry only the first three levels. *"The problem inherits the highest (most critical) severity across all grouped events."* *"Warning and Informational events appear in the event list and can be grouped into a problem by problem correlation, but they don't raise problems on their own."* On the validation tenant, 3,755 of 4,244 problems in the 7 days to 10/06/2026 carried `3` and the other 489 carried `1`; none carried `2`, `4` or `5`. A problem can still carry `4` or `5`: with SaaS 1.350 (rollout start 11/04/2026, staged tenant rollout) Davis problem processing runs after OpenPipeline, so a Davis event processor (shown as **Alerts processor** in OpenPipeline from [SaaS 1.351 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-351), staged rollout from 11/11/2026) can *"Set a default `event.severity` (via DQL `fieldsAdd` to add it as a numeric) certain event groups so it propagates to their problems."* The same tenant now runs such a processor: 22,245 of 22,265 problems in the 30 days to 11/30/2026 carried `5`. Check `event.severity` on your own problems before choosing tiers. Route on the tiers below; the Minor condition (`>= 3`) also catches `4` and `5`:
 
 | `event.severity` | Actions |
 |----------|----------|
@@ -182,7 +182,7 @@ To drop low tiers before any condition runs, set the Problem trigger's **Severit
 
 > **Breaking — SaaS 1.348 (rollout start 10/12/2026, staged tenant rollout): severity is no longer defaulted.** *"Davis events and problems no longer default `event.severity` to `3`."* A severity filter that was matching the default stops matching once 1.348 reaches your tenant: *"Workflows with a Davis event/problem trigger that filter on `event.severity=3` expecting it to be defaulted, might need to be changed to filter for `Any` severity to keep being triggered."* Before relying on severity tiers, check which event sources actually **set** a severity. For sources that do not, route on `event.category`, ownership or tags instead, or restore a default with a Davis event OpenPipeline processor. Until 1.348 reaches your tenant, the defaulting behavior still applies and the conditions below keep working. The `int(5)` in them treats a missing severity as the least severe tier, so an unset severity lands with Minor and never pages. **FAQ-21 §6** carries the same note.
 >
-> <sub>**Sources:** [Standardized event severity (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications/standardized-event-severity), [What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — GA, rollout start 10/12/2026; re-read 10/23/2026. [What's new in Dynatrace SaaS 1.350 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-350) — rollout start 11/04/2026; *"Set a default `event.severity` (via DQL `fieldsAdd` to add it as a numeric) certain event groups so it propagates to their problems."* Tenant: `fetch dt.davis.problems, from:-30d | summarize n = countDistinctExact(event.id), by:{event.severity}`, run 11/30/2026. **Dictionary:** `event.severity` (`stable`, type `long`), read 11/11/2026.</sub>
+> <sub>**Sources:** [Standardized event severity (DT docs)](https://docs.dynatrace.com/latest/operate/standardized-event-severity), [What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-348) — GA, rollout start 10/12/2026; re-read 10/23/2026. [What's new in Dynatrace SaaS 1.350 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-350) — rollout start 11/04/2026; *"Set a default `event.severity` (via DQL `fieldsAdd` to add it as a numeric) certain event groups so it propagates to their problems."* Tenant: `fetch dt.davis.problems, from:-30d | summarize n = countDistinctExact(event.id), by:{event.severity}`, run 11/30/2026. **Dictionary:** `event.severity` (`stable`, type `long`), read 11/11/2026.</sub>
 
 ![Severity-Based Notification Routing](images/04-notification-routing.png)
 
@@ -272,7 +272,7 @@ tasks:
 >
 > **The conditions in this section key on this numeric field.** Earlier revisions compared against `"CRITICAL"` / `"HIGH"` / `"MEDIUM"` / `"LOW"`; the problem record carries no such strings, so those conditions were false for every problem. *"Grail stores severity as a numeric value."* The conditions still convert with `| int`, because the value in the `event()` payload may arrive as a string; Dynatrace's own PagerDuty template likewise normalizes it with `| string | trim` before mapping. The field is `stable` in the semantic dictionary (read 11/11/2026). In DQL (problem feed, reporting) it is queried directly as `event.severity`; see **AIOPS-03 §5** for the severity rollup pattern.
 >
-> <sub>**Sources:** [Standardized event severity (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications/standardized-event-severity), [Send problem as event to PagerDuty template (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/pagerduty/pagerduty-workflows-problem-notification-template). **Dictionary:** `event.severity` (`stable`, type `long`), read 11/11/2026.</sub>
+> <sub>**Sources:** [Standardized event severity (DT docs)](https://docs.dynatrace.com/latest/operate/standardized-event-severity), [Send problem as event to PagerDuty template (DT docs)](https://docs.dynatrace.com/latest/operate/pagerduty/pagerduty-workflows-problem-notification-template). **Dictionary:** `event.severity` (`stable`, type `long`), read 11/11/2026.</sub>
 
 <a id="routing-by-teamservice"></a>
 ## 4. Routing by Team/Service
@@ -326,7 +326,7 @@ tasks:
       message: "{{ event()['event.name'] }}"
 ```
 
-> <sub>**Sources:** [Assign team ownership (DT docs)](https://docs.dynatrace.com/docs/deliver/ownership/assign-team-ownership), [Problem and event triggers (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger).</sub>
+> <sub>**Sources:** [Assign team ownership (DT docs)](https://docs.dynatrace.com/latest/operate/assign-team-ownership), [Problem and event triggers (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger).</sub>
 
 ### Management Zone Routing (legacy — do not build new workflows on this)
 
@@ -359,7 +359,7 @@ export default async function () {
 }
 ```
 
-> <sub>**Sources:** [Upgrade guide — alert notification (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — *"entity_tags still exists but is deprecated (Dynatrace Classic)"*.</sub>
+> <sub>**Sources:** [Upgrade guide — alert notification (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — *"entity_tags still exists but is deprecated (Dynatrace Classic)"*.</sub>
 
 <a id="time-based-routing"></a>
 ## 5. Time-Based Routing
@@ -436,7 +436,7 @@ tasks:
       # ... event inputs as in §3
 ```
 
-> <sub>**Sources:** [Jinja expressions for Workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/reference) — *"The current timestamp in UTC or time zone is provided as the input parameter."*</sub>
+> <sub>**Sources:** [Jinja expressions for Workflows (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-reference) — *"The current timestamp in UTC or time zone is provided as the input parameter."*</sub>
 
 <a id="escalation-patterns"></a>
 ## 6. Escalation Patterns
@@ -507,7 +507,7 @@ Workflows has no separate wait action. **Wait before** is a task option: *"The W
 
 The same effect needs no waiting task at all: create a second workflow whose Problem trigger has **Minimum duration** 15 minutes and holds only the PagerDuty task. *"Minimum duration : Postpones the trigger until the problem has been open for at least the configured duration."* A problem that closes within 15 minutes never starts it.
 
-> <sub>**Sources:** [Build workflows — Task options (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build) — *"The default Wait is 0 second and max value is 86400 seconds."*; [PagerDuty Connector actions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/pagerduty/pagerduty-workflows-actions) — *"Trigger, acknowledge, or resolve an alert in PagerDuty using the Events API v2"*; [Problem and event triggers (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger).</sub>
+> <sub>**Sources:** [Build workflows — Task options (DT docs)](https://docs.dynatrace.com/latest/operate/build) — *"The default Wait is 0 second and max value is 86400 seconds."*; [PagerDuty Connector actions (DT docs)](https://docs.dynatrace.com/latest/operate/pagerduty/pagerduty-workflows-actions) — *"Trigger, acknowledge, or resolve an alert in PagerDuty using the Events API v2"*; [Problem and event triggers (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger).</sub>
 
 ### Multi-Tier Escalation
 
@@ -720,15 +720,15 @@ In this notebook, you learned:
 
 ## References
 
-- [Workflow reference / Jinja expressions + conditions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/reference)
-- [Build workflows — task conditions and options (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build)
-- [Problem and event triggers (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger)
-- [Standardized event severity (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications/standardized-event-severity)
-- [Workflow actions umbrella (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions)
-- [Notification actions umbrella (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions)
-- [Davis Problems app (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app)
-- [Alerting and notifications umbrella (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications)
-- [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification)
+- [Workflow reference / Jinja expressions + conditions (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-reference)
+- [Build workflows — task conditions and options (DT docs)](https://docs.dynatrace.com/latest/operate/build)
+- [Problem and event triggers (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger)
+- [Standardized event severity (DT docs)](https://docs.dynatrace.com/latest/operate/standardized-event-severity)
+- [Workflow actions umbrella (DT docs)](https://docs.dynatrace.com/latest/operate/default-workflow-actions)
+- [Notification actions umbrella (DT docs)](https://docs.dynatrace.com/latest/operate/connectors-overview)
+- [Davis Problems app (DT docs)](https://docs.dynatrace.com/latest/intelligence/introduction-problems-app)
+- [Alerting and notifications umbrella (DT docs)](https://docs.dynatrace.com/latest/operate/alerting-and-notifications-overview)
+- [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification)
 
 ---
 

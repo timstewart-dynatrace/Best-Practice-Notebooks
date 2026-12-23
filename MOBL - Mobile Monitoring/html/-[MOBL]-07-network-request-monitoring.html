@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-07: Network Request Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 7 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 7 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Every mobile app depends on the network. Whether it is fetching user profiles, loading product catalogs, or submitting orders, HTTP(S) requests are the lifeline between a mobile frontend and its backend services. Dynatrace automatically captures these network requests from instrumented mobile apps, providing deep visibility into:</p>
@@ -492,7 +492,7 @@ For environments where SVG doesn't render
 <p><strong>Correction (09/28/2026).</strong> Earlier revisions named the mobile correlation header <code>x-dtc</code>. That is the web RUM JavaScript header; the mobile SDK uses <code>x-dynatrace</code> and, from 8.333, W3C trace context. OneAgent for Mobile 8.333 rolled out from 02/24/2026; mobile agent versions reach users with app releases, so older builds in the field still send only <code>x-dynatrace</code>.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-oneagent-sdk/oneagent-sdk-for-android">OneAgent SDK for Android (DT docs)</a> — <em>&quot;To track web requests, add the x-dynatrace HTTP header with a unique value to the web request.&quot;</em>, <a href="https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-333">What's new in OneAgent for Mobile 8.333 (DT docs)</a> — <em>&quot;OneAgent for Mobile now injects W3C Trace Context headers ( traceparent and tracestate ) into outbound requests&quot;</em>, <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/concepts/frontend-backend-linking">Frontend-backend linking (DT docs)</a> — <em>&quot;If you use a custom networking stack on your mobile frontend, you need to propagate the trace context manually.&quot;</em>; <em>&quot;When the trace context is set successfully, RUM populates the trace.id and span.id fields on the corresponding request event&quot;</em>, <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-06-web-request-performance">Web request performance — Android (DT docs)</a> — <em>&quot;Use Dynatrace.generateTraceContext(traceparent, tracestate)&quot;</em>, <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-06-web-request-performance">Web request performance — iOS (DT docs)</a> — <em>&quot;Use Dynatrace.generateTraceContext(traceparent:tracestate:) (Swift)&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/observe/mobile/android-oneagent-sdk/oneagent-sdk-for-android">OneAgent SDK for Android (DT docs)</a> — <em>&quot;To track web requests, add the x-dynatrace HTTP header with a unique value to the web request.&quot;</em>, <a href="https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-333">What's new in OneAgent for Mobile 8.333 (DT docs)</a> — <em>&quot;OneAgent for Mobile now injects W3C Trace Context headers ( traceparent and tracestate ) into outbound requests&quot;</em>, <a href="https://docs.dynatrace.com/latest/observe/digital-experience/concepts/frontend-backend-linking">Frontend-backend linking (DT docs)</a> — <em>&quot;If you use a custom networking stack on your mobile frontend, you need to propagate the trace context manually.&quot;</em>; <em>&quot;When the trace context is set successfully, RUM populates the trace.id and span.id fields on the corresponding request event&quot;</em>, <a href="https://docs.dynatrace.com/latest/observe/mobile/android/06-web-request-performance">Web request performance — Android (DT docs)</a> — <em>&quot;Use Dynatrace.generateTraceContext(traceparent, tracestate)&quot;</em>, <a href="https://docs.dynatrace.com/latest/observe/mobile/ios/06-web-request-performance">Web request performance — iOS (DT docs)</a> — <em>&quot;Use Dynatrace.generateTraceContext(traceparent:tracestate:) (Swift)&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="querying-network-requests"></a></p>
 <h2>5. Querying Network Requests</h2>
@@ -518,7 +518,7 @@ fetch user.events, from:-1h
 <h3>Trace Coverage of Mobile Requests</h3>
 <p>Measure how many mobile requests carry W3C trace context. Per the linking docs, <em>&quot;When the trace context is set successfully, RUM populates the trace.id and span.id fields on the corresponding request event&quot;</em>, so <code>trace.id</code> on the event shows that the context was set, not that a backend captured the trace. A low rate points at app builds older than 8.333, or at HTTP stacks the SDK does not instrument automatically (library table above); <code>request.trace_context_hint</code> <em>&quot;indicates whether and why the W3C trace context headers were set on the request.&quot;</em> To see the backend side, collect the <code>trace.id</code> values and query <code>fetch spans | filter in(trace.id, ...)</code>.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/concepts/frontend-backend-linking">frontend-backend-linking (DT docs)</a></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/digital-experience/concepts/frontend-backend-linking">frontend-backend-linking (DT docs)</a></sub></p>
 </blockquote>
 <pre><code class="language-dql">// Trace coverage of mobile-originated requests
 // A request carries trace.id when the SDK set the W3C trace context on it
@@ -730,9 +730,9 @@ fetch user.events, from:-24h
 <h2>References</h2>
 <ul>
 <li><a href="https://docs.dynatrace.com/latest/observe/mobile/mobile-frontends">Dynatrace Mobile App Monitoring</a></li>
-<li><a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-hybrid-app">instrument-hybrid-app (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/observe/application-observability/distributed-tracing">Distributed tracing (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language">Dynatrace Query Language (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/classic/observe/mobile/instrument-hybrid-app">instrument-hybrid-app (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/observe/distributed-tracing">Distributed tracing (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language">Dynatrace Query Language (DT docs)</a></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

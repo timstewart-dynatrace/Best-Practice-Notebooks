@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SLO-03: Composition and Error Budgets</h1>
 <blockquote>
-<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 3 of 7 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/04/2026</p>
+<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 3 of 7 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>A single SLI rarely captures a service's health, and a raw SLI percentage is a weak alert signal. This notebook covers the two ideas that make SLOs operationally useful: the <strong>error budget</strong> (and its <strong>burn rate</strong>), and <strong>composition</strong> — combining SLIs into composite and weighted SLOs. The burn-rate query here is validated against a live tenant; the weighted-global calculation is worked end to end with an honest note on what Dynatrace does and does not compute for you.</p>
@@ -317,7 +317,7 @@ timeseries {
 <p>Rolling windows give smoother, more honest day-to-day signals and avoid the &quot;budget resets tomorrow so ignore today&quot; trap. Calendar windows align to how the business reports. Many teams run both: rolling for alerting, calendar for the monthly review.</p>
 <p>Whatever you choose, <strong>alert on sustained breach, not on momentary dips</strong> — a single bad interval inside a 30-day window is noise. SLO-04 covers how multiwindow burn-rate alerting encodes exactly that.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives">Service-Level Objectives (DT docs)</a>, <a href="https://sre.google/sre-book/embracing-risk/">Site Reliability Engineering — Error Budgets (Google SRE Book)</a>. <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives/create-slo">Create service-level objectives (DT docs)</a>. Burn-rate query re-executed against a live tenant 08/28/2026, and again 10/14/2026 after it switched to window totals. The §4 caveat is a dated reading of the SLO documentation (09/28/2026: no weighted, composite or global SLO type on the Service-Level Objectives page, Create service-level objectives, Service-level objective templates or Service-level objective examples), not a documented statement.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/service-level-objectives-overview">Service-Level Objectives (DT docs)</a>, <a href="https://sre.google/sre-book/embracing-risk/">Site Reliability Engineering — Error Budgets (Google SRE Book)</a>. <a href="https://docs.dynatrace.com/latest/operate/create-slo">Create service-level objectives (DT docs)</a>. Burn-rate query re-executed against a live tenant 08/28/2026, and again 10/14/2026 after it switched to window totals. The §4 caveat is a dated reading of the SLO documentation (09/28/2026: no weighted, composite or global SLO type on the Service-Level Objectives page, Create service-level objectives, Service-level objective templates or Service-level objective examples), not a documented statement.</sub></p>
 </blockquote>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

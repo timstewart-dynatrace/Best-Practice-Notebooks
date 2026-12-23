@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DTM-02: Cluster Configuration Best Practices</h1>
 <blockquote>
-<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 02 — Cluster Configuration Best Practices | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 02 — Cluster Configuration Best Practices | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Dynatrace Classic only.</strong> This series applies to <strong>Dynatrace Managed</strong>, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.</p>
@@ -217,7 +217,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p>The documented way is a <code>custom.settings</code> file in <code>/opt/dynatrace-managed/installer/</code> on <strong>each node</strong>: <em>&quot;During an upgrade, the installer reads custom.settings and modifies config.properties accordingly.&quot;</em> It is re-applied on restarts too: <em>&quot;Dynatrace Managed also executes this custom configuration action with each restart of the Dynatrace service.&quot;</em></p>
 <p><strong>Best practice:</strong> keep the same <code>custom.settings</code> on every node, and keep a copy under change control. A new node or a restored cluster needs it too, and the file is easy to forget.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-properties">Configure Cluster properties (DT docs)</a> — <em>&quot;Place this custom.settings file on all Cluster nodes in the /opt/dynatrace-managed/installer directory.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/cluster/cluster-settings/configure-cluster-properties">Configure Cluster properties (DT docs)</a> — <em>&quot;Place this custom.settings file on all Cluster nodes in the /opt/dynatrace-managed/installer directory.&quot;</em></sub></p>
 </blockquote>
 <p><a id="email"></a></p>
 <h2>3. Make Cluster Email Reliable</h2>
@@ -252,7 +252,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><strong>Prove it works.</strong> Send the test message and check the inbox; the page describes what to expect: <em>&quot;Check the inbox of the Email test address account to make sure it received a &quot;Dynatrace Managed: Mail server setup&quot; message with the expected sender email address.&quot;</em></p>
 <p><strong>Fill in both recipient lists.</strong> Under <strong>Settings &gt; Emails &gt; Email notifications</strong>, set the notification recipients to a monitored, shared mailbox, and set the <strong>emergency contacts</strong>, who <em>&quot;receive notifications from Dynatrace product experts in the event of catastrophic Managed Cluster states or critical security vulnerabilities that you must address.&quot;</em> Which cluster events to route, and which never email, is in DTM-10 §6–§7.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-smtp-server-connection">Configure SMTP server connection (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-event-notifications">Configure Cluster event notifications (DT docs)</a> — <em>&quot;Optional: Turn on Also notify all active users with cluster admin rights .&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/cluster/network-and-endpoints/configure-smtp-server-connection">Configure SMTP server connection (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/cluster-settings/configure-cluster-event-notifications">Configure Cluster event notifications (DT docs)</a> — <em>&quot;Optional: Turn on Also notify all active users with cluster admin rights .&quot;</em></sub></p>
 </blockquote>
 <p><a id="mission-control"></a></p>
 <h2>4. The Mission Control Relationship</h2>
@@ -284,7 +284,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </ul>
 <p>Each remote-access user gets the <strong>Admin</strong>, <strong>User</strong> or <strong>Viewer</strong> role. Review what the role allows before granting it: the permissions include <em>&quot;Run diagnostic operations&quot;</em>, which <em>&quot;Allows the user to run diagnostic operations such as service restarts, run diagnostic scripts on Cluster node hosts, and access the database.&quot;</em></p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-preferences">Configure Cluster preferences (DT docs)</a> — <em>&quot;All Managed Cluster preference settings are turned on by default.&quot;</em>, <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-remote-access">Configure Cluster remote access (DT docs)</a> — <em>&quot;With the Approved scope, your Managed Cluster administrators receive email notifications about pending remote access requests.&quot;</em>, <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-remote-access-reference">Remote access reference (DT docs)</a></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/cluster/cluster-settings/configure-cluster-preferences">Configure Cluster preferences (DT docs)</a> — <em>&quot;All Managed Cluster preference settings are turned on by default.&quot;</em>, <a href="https://docs.dynatrace.com/managed/cluster/access-and-security/configure-cluster-remote-access">Configure Cluster remote access (DT docs)</a> — <em>&quot;With the Approved scope, your Managed Cluster administrators receive email notifications about pending remote access requests.&quot;</em>, <a href="https://docs.dynatrace.com/managed/cluster/access-and-security/cluster-remote-access-reference">Remote access reference (DT docs)</a></sub></p>
 </blockquote>
 <p><a id="internet-proxy"></a></p>
 <h2>5. The Internet Proxy</h2>
@@ -296,7 +296,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><strong>Inspecting proxies are supported</strong> if the cluster trusts the proxy's root certificate: <em>&quot;Configure Dynatrace Managed to trust a root certificate whose private key is known to the proxy.&quot;</em> When that certificate changes, the cluster has to be told (the page gives the <code>reconfigure.sh --update-cert</code> command).</li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-internet-proxy">Configure internet proxy (DT docs)</a> — <em>&quot;Yes, Dynatrace supports transparent proxy configuration.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/cluster/network-and-endpoints/configure-internet-proxy">Configure internet proxy (DT docs)</a> — <em>&quot;Yes, Dynatrace supports transparent proxy configuration.&quot;</em></sub></p>
 </blockquote>
 <p><a id="sign-in"></a></p>
 <h2>6. Sign-in and Session Security</h2>
@@ -305,7 +305,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><strong>Limit sessions.</strong> <em>&quot;Limit concurrent sessions per user account to the minimum required to perform job duties.&quot;</em> Limits can differ for regular and admin users, under <strong>User authentication &gt; User sessions</strong>. The same view lists active sessions by sign-in type, including <em>&quot;DEVOPSTOKEN - Sign-in from Mission Control proactive support&quot;</em>, and lets you end any of them.</p>
 <p><strong>Set an automatic sign-out.</strong> There is none by default for pages that refresh themselves: <em>&quot;By default, there's no automatic sign-out for users who stay on pages that automatically refresh.&quot;</em> It is set through the REST API.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/password-complexity-rules">Password complexity rules (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/manage-user-sessions">Manage user sessions (DT docs)</a> — <em>&quot;Use the REST API to update the automatic sign-out policy.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/cluster/access-and-security/password-complexity-rules">Password complexity rules (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/access-and-security/manage-user-sessions">Manage user sessions (DT docs)</a> — <em>&quot;Use the REST API to update the automatic sign-out policy.&quot;</em></sub></p>
 </blockquote>
 <p><a id="elevated-permissions"></a></p>
 <h2>7. Elevated Operating System Permissions</h2>
@@ -317,14 +317,14 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><strong>Keep <code>dtrun.conf</code> as installed.</strong> It is the allow-list of what the cluster may run as root.</li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-elevated-permissions">Configure elevated permissions (DT docs)</a> — <em>&quot;By default, Dynatrace Managed uses sudo to elevate permissions for maintenance operations.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/cluster/access-and-security/configure-elevated-permissions">Configure elevated permissions (DT docs)</a> — <em>&quot;By default, Dynatrace Managed uses sudo to elevate permissions for maintenance operations.&quot;</em></sub></p>
 </blockquote>
 <p><a id="node-roles"></a></p>
 <h2>8. Node Traffic Roles</h2>
 <p>Each node can serve web UI traffic, OneAgent traffic, or both. Splitting them is a documented option for larger clusters: <em>&quot;By configuring one or the other of these options, you can achieve higher stability, better cache behavior, and faster UI response times.&quot;</em> Large clusters already split by default: <em>&quot;To improve DNS load-balancing performance, web UI traffic is by default turned off when installing the thirteenth and subsequent nodes (or the seventh and subsequent nodes in a data center for Premium High Availability).&quot;</em></p>
 <p>For a small cluster, leave every node serving both: a three-node cluster that dedicates a node to the UI has fewer nodes left to absorb a failure. In community practice, splitting roles starts to pay off only on larger clusters — verify against your own UI and ingest load. Disabling OneAgent traffic is also the first step before removing a node (DTM-11 §5).</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-capabilities">Configure Cluster capabilities (DT docs)</a> — <em>&quot;Certain deployments may require that specific nodes only serve UI traffic and not process OneAgent data.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/cluster/cluster-settings/configure-cluster-capabilities">Configure Cluster capabilities (DT docs)</a> — <em>&quot;Certain deployments may require that specific nodes only serve UI traffic and not process OneAgent data.&quot;</em></sub></p>
 </blockquote>
 <p><a id="backups"></a></p>
 <h2>9. Backups From Day One</h2>
@@ -336,7 +336,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </ul>
 <p>What a backup does and doesn't protect, sizing, and restore are in DTM-16 §2–§4.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster">Backup and restore a cluster (DT docs)</a> — <em>&quot;The shared file system mount must be available at system restart.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster">Backup and restore a cluster (DT docs)</a> — <em>&quot;The shared file system mount must be available at system restart.&quot;</em></sub></p>
 </blockquote>
 <p><a id="doc-gaps"></a></p>
 <h2>10. What the Documentation Does Not Say</h2>
@@ -360,7 +360,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-preferences">Configure Cluster preferences (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-remote-access">Configure Cluster remote access (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/manage-user-sessions">Manage user sessions (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-capabilities">Configure Cluster capabilities (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/cluster/cluster-settings/configure-cluster-preferences">Configure Cluster preferences (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/access-and-security/configure-cluster-remote-access">Configure Cluster remote access (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/access-and-security/manage-user-sessions">Manage user sessions (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/cluster-settings/configure-cluster-capabilities">Configure Cluster capabilities (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="recommendation"></a></p>
 <h2>11. Recommended Approach</h2>

@@ -1,6 +1,6 @@
 # K8S-08: DQL Queries for Kubernetes
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 8 of 14 | **Created:** January 2026 | **Last Updated:** 12/19/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 8 of 14 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Advanced Query Patterns for Kubernetes Data
 This notebook provides a comprehensive reference of DQL queries for Kubernetes monitoring. From basic entity queries to complex performance analysis, these patterns help you extract insights from your Kubernetes data.
@@ -147,7 +147,7 @@ metrics
 | `dt.kubernetes.nodes` / `.pods` / `.containers` / `.workloads` / `.events` | Object counts | Count | cluster |
 | `dt.kubernetes.cluster.readyz` | Current status of the Kubernetes API server reported by the /readyz endpoint | 0 or 1 | cluster |
 
-<sub>Sources: `dt.kubernetes.cluster.readyz`, `cpu_throttled` and `throttled_time` rows: [built-in classic metrics for containers and Kubernetes (DT docs)](https://docs.dynatrace.com/classic/observe/metrics-classic/built-in-metrics/containers) — *"Current status of the Kubernetes API server reported by the /readyz endpoint"*, *"This metric measures the total CPU throttling by container."* (unit Millicores), *"Total amount of time a container has been throttled, in nanoseconds per minute."*; each maps to its Grail key per [built-in-metrics-on-grail (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/built-in-metrics-on-grail). Keys present on the validation tenant 12/14/2026. Read 12/14/2026.</sub>
+<sub>Sources: `dt.kubernetes.cluster.readyz`, `cpu_throttled` and `throttled_time` rows: [built-in classic metrics for containers and Kubernetes (DT docs)](https://docs.dynatrace.com/classic/observe/metrics-classic/built-in-metrics/containers) — *"Current status of the Kubernetes API server reported by the /readyz endpoint"*, *"This metric measures the total CPU throttling by container."* (unit Millicores), *"Total amount of time a container has been throttled, in nanoseconds per minute."*; each maps to its Grail key per [built-in-metrics-on-grail (DT docs)](https://docs.dynatrace.com/latest/observe/metrics/built-in-metrics-on-grail). Keys present on the validation tenant 12/14/2026. Read 12/14/2026.</sub>
 
 > **There is no node- or workload-grain *usage* or *requests* metric.** `dt.kubernetes.node.cpu_usage`, `dt.kubernetes.node.memory_usage`, `dt.kubernetes.workload.requests_cpu` and `dt.kubernetes.workload.requests_memory` **do not exist** — each returns zero rows from `metrics | filter metric.key == "…"` (checked 08/11/2026). Node and workload views are **derived**: sum the `dt.kubernetes.container.*` series across `k8s.node.name` or `k8s.workload.name`. Only the `*_allocatable` family is genuinely node-grain.
 >
@@ -177,7 +177,7 @@ metrics
 >
 > Each version rolls out per ActiveGate, not per tenant, and ActiveGate fleets lag tenant version — so **verify the version of the ActiveGate carrying the `kubernetes-monitoring` capability for the cluster in question** before deciding which side of a boundary a data point sits on. Until a given version reaches that ActiveGate, the earlier reading is what your data shows, and everything above about baselines and alert thresholds still describes it correctly.
 >
-> <sub>Sources: [Effective pod resources (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/kubernetes-app/reference/effective-pod-resources), [ActiveGate 1.345 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/activegate/sprint-345), [ActiveGate 1.347 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/activegate/sprint-347) — *"Fixed incorrect calculation of effective pod resource requests and limits when a restartable init container (native sidecar) preceded one or more non-restartable init containers."* Read 10/02/2026.</sub>
+> <sub>Sources: [Effective pod resources (DT docs)](https://docs.dynatrace.com/latest/observe/kubernetes-app/reference/effective-pod-resources), [ActiveGate 1.345 release notes (DT docs)](https://docs.dynatrace.com/latest/news/activegate/sprint-345), [ActiveGate 1.347 release notes (DT docs)](https://docs.dynatrace.com/latest/news/activegate/sprint-347) — *"Fixed incorrect calculation of effective pod resource requests and limits when a restartable init container (native sidecar) preceded one or more non-restartable init containers."* Read 10/02/2026.</sub>
 
 ```dql
 // Container CPU usage — top consumers
@@ -540,14 +540,14 @@ This notebook provided DQL query patterns for:
 
 ## References
 
-- [Dynatrace Query Language (DQL) reference (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language)
-- [DQL Smartscape commands (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/smartscape-commands)
-- [Set up Dynatrace on Kubernetes (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s)
-- [Kubernetes app — workloads + namespaces views (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/kubernetes-app)
-- [Davis Problems app (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app)
-- [Effective pod resources (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/kubernetes-app/reference/effective-pod-resources)
-- [ActiveGate 1.345 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/activegate/sprint-345)
-- [ActiveGate 1.347 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/activegate/sprint-347)
+- [Dynatrace Query Language (DQL) reference (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language)
+- [DQL Smartscape commands (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/smartscape-commands)
+- [Set up Dynatrace on Kubernetes (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s)
+- [Kubernetes app — workloads + namespaces views (DT docs)](https://docs.dynatrace.com/latest/observe/kubernetes-app)
+- [Davis Problems app (DT docs)](https://docs.dynatrace.com/latest/intelligence/introduction-problems-app)
+- [Effective pod resources (DT docs)](https://docs.dynatrace.com/latest/observe/kubernetes-app/reference/effective-pod-resources)
+- [ActiveGate 1.345 release notes (DT docs)](https://docs.dynatrace.com/latest/news/activegate/sprint-345)
+- [ActiveGate 1.347 release notes (DT docs)](https://docs.dynatrace.com/latest/news/activegate/sprint-347)
 
 ---
 

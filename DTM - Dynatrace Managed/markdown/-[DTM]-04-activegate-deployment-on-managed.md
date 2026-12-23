@@ -1,6 +1,6 @@
 # DTM-04: ActiveGate Deployment on Managed
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 04 — ActiveGate Deployment on Managed | **Created:** October 2026 | **Last Updated:** 12/11/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 04 — ActiveGate Deployment on Managed | **Created:** October 2026 | **Last Updated:** 12/22/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -65,7 +65,7 @@ Both installable types matter: *"Dynatrace Managed deployments typically require
 
 **Pick one purpose per ActiveGate.** An ActiveGate is installed for one purpose — route traffic and monitor, run private synthetic monitors, or run the zRemote module — and *"Modules should not be mixed between purposes—such re-configuration is not supported."* The synthetic purpose takes the whole ActiveGate: *"Installing ActiveGate with this purpose disables all other ActiveGate features, including communication with OneAgents."* Plan synthetic locations on their own ActiveGates and don't count them as routing capacity.
 
-> <sub>**Sources:** [Supported connectivity schemes for ActiveGates (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/supported-connectivity-schemes-for-activegates), [Dynatrace ActiveGate (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate), [ActiveGate purposes and functionality (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/capabilities), [Install a Cluster ActiveGate (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/install-cluster-activegate).</sub>
+> <sub>**Sources:** [Supported connectivity schemes for ActiveGates (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/supported-connectivity-schemes-for-activegates), [Dynatrace ActiveGate (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate), [ActiveGate purposes and functionality (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/capabilities), [Install a Cluster ActiveGate (DT docs)](https://docs.dynatrace.com/managed/cluster/installation/install-cluster-activegate).</sub>
 
 <a id="placement"></a>
 ## 3. Where to Place Them
@@ -81,11 +81,11 @@ Both installable types matter: *"Dynatrace Managed deployments typically require
 **Keep ActiveGates on dedicated hosts.** *"For optimal performance and enhanced security, we recommend installing and running ActiveGate on a dedicated system."*
 
 > <sub>**Sources:**</sub>
-> - <sub>[Route OneAgent traffic (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/capabilities/routing-monitoring-purpose)</sub>
-> - <sub>[OneAgent connectivity in network zones (DT docs)](https://docs.dynatrace.com/managed/manage/network-zones-classic/oneagent-connectivity)</sub>
-> - <sub>[Supported connectivity schemes for ActiveGates (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/supported-connectivity-schemes-for-activegates)</sub>
-> - <sub>[Install a Cluster ActiveGate (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/install-cluster-activegate) — *"In some cases, however, the installation order matters, because the OneAgent installer needs to know about your ActiveGate installation before the OneAgent can be installed."*</sub>
-> - <sub>[Linux ActiveGate hardware and system requirements (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/installation/linux/linux-activegate-hardware-and-system-requirements)</sub>
+> - <sub>[Route OneAgent traffic (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/capabilities/routing-monitoring-purpose)</sub>
+> - <sub>[OneAgent connectivity in network zones (DT docs)](https://docs.dynatrace.com/managed/administer/network-zones-classic/oneagent-connectivity)</sub>
+> - <sub>[Supported connectivity schemes for ActiveGates (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/supported-connectivity-schemes-for-activegates)</sub>
+> - <sub>[Install a Cluster ActiveGate (DT docs)](https://docs.dynatrace.com/managed/cluster/installation/install-cluster-activegate) — *"In some cases, however, the installation order matters, because the OneAgent installer needs to know about your ActiveGate installation before the OneAgent can be installed."*</sub>
+> - <sub>[Linux ActiveGate hardware and system requirements (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/linux/linux-activegate-hardware-and-system-requirements)</sub>
 
 <a id="redundancy-sizing"></a>
 ## 4. How Many, and How Big
@@ -96,7 +96,7 @@ Both installable types matter: *"Dynatrace Managed deployments typically require
 
 **The capacity table is the same as for SaaS.** The Managed requirements page lists the same estimated host counts per machine size (for example about 800 hosts on 2 vCPUs and 3.75 GiB, about 1,800 on 4 vCPUs and 7.5 GiB), with the same caveat: *"The real number of hosts may be different depending on the monitored technologies in your environment."* The tables and the survivor arithmetic are worked through in ONBRD-03 §3 and FAQ-10, which are written for SaaS but use these figures.
 
-> <sub>**Sources:** [Plan the upgrade (DT docs)](https://docs.dynatrace.com/managed/upgrade/up-plan) — *"When sizing the ActiveGates, please ensure that you have sufficient capacity for failure events."*, [Linux ActiveGate hardware and system requirements (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/installation/linux/linux-activegate-hardware-and-system-requirements).</sub>
+> <sub>**Sources:** [Plan the upgrade (DT docs)](https://docs.dynatrace.com/managed/best-practices/up-plan/overview) — *"When sizing the ActiveGates, please ensure that you have sufficient capacity for failure events."*, [Linux ActiveGate hardware and system requirements (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/linux/linux-activegate-hardware-and-system-requirements).</sub>
 
 <a id="zones-lbs"></a>
 ## 5. Network Zones and Load Balancers
@@ -110,10 +110,10 @@ Both installable types matter: *"Dynatrace Managed deployments typically require
 **Tell the ActiveGate about a load balancer in front of it.** Components discover each other's addresses automatically, *"unless there are networking devices (proxies, load balancers) in your environment, which should be taken into account, and of which Dynatrace is not aware."* For a load balancer between OneAgents and an ActiveGate, *"you should specify the load balancer's address as the dnsEntryPoint property in the ActiveGate configuration."* OneAgents need nothing: *"There is no need to configure OneAgent to use a reverse proxy."* For a load balancer between an ActiveGate and its next hop, the docs name `seedServerUrl` and `ignoreClusterRuntimeInfo`.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Get started with network zones (DT docs)](https://docs.dynatrace.com/managed/manage/network-zones-classic/network-zones-basic-info)</sub>
-> - <sub>[ActiveGate connectivity in network zones (DT docs)](https://docs.dynatrace.com/managed/manage/network-zones-classic/activegate-connectivity) — *"The preferable ActiveGate is the one with lowest possible index."*</sub>
-> - <sub>[Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/multi-data-centers)</sub>
-> - <sub>[Supported connectivity schemes for ActiveGates (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/supported-connectivity-schemes-for-activegates), [Reverse proxy or load balancer for OneAgent (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/configuration/set-up-reverse-proxy-for-oneagent)</sub>
+> - <sub>[Get started with network zones (DT docs)](https://docs.dynatrace.com/managed/administer/network-zones-classic/network-zones-basic-info)</sub>
+> - <sub>[ActiveGate connectivity in network zones (DT docs)](https://docs.dynatrace.com/managed/administer/network-zones-classic/activegate-connectivity) — *"The preferable ActiveGate is the one with lowest possible index."*</sub>
+> - <sub>[Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/multi-data-centers)</sub>
+> - <sub>[Supported connectivity schemes for ActiveGates (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/supported-connectivity-schemes-for-activegates), [Reverse proxy or load balancer for OneAgent (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/configuration/set-up-reverse-proxy-for-oneagent)</sub>
 
 <a id="multi-environment"></a>
 ## 6. Multi-Environment ActiveGates and Extensions
@@ -132,7 +132,7 @@ One Environment ActiveGate can serve several environments of the same cluster, w
 
 **Get the main environment right.** The multi-environment configuration names one environment as `mainTenant`, and a mistake there takes the ActiveGate out everywhere: *"Incorrect configuration of the main environment will result in the rejection of the ActiveGate in all configured environments"*. Check the ActiveGate log for the *"Working mode is set to MULTITENANT"* line after every change.
 
-> <sub>**Sources:** [Multi-environment deployment of ActiveGate (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/configuration/configure-an-environment-activegate-for-multi-environment-support), [ActiveGate group (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/activegate-group) — *"An ActiveGate can belong to only one group."*</sub>
+> <sub>**Sources:** [Multi-environment deployment of ActiveGate (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/configuration/configure-an-environment-activegate-for-multi-environment-support), [ActiveGate group (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/activegate-group) — *"An ActiveGate can belong to only one group."*</sub>
 
 <a id="updates"></a>
 ## 7. Keeping ActiveGates Updated
@@ -154,7 +154,7 @@ Update windows are shared with OneAgent: *"The same update windows govern both O
 
 **Best practice:** put Environment ActiveGates on *Automatic (during update window)*, using the same windows as the OneAgents they serve (DTM-05 §5). Within one pool, Dynatrace already staggers updates: *"Dynatrace throttles concurrent ActiveGate updates within each pool. A pool is defined by the combination of network zone, ActiveGate group, and ActiveGate purpose (for example, default routing or synthetic). By default: When a pool contains two or more ActiveGates, at most one of them updates at a time."* In community practice, two ActiveGates in a pair are kept in different windows, so one is always up — verify against your window layout.
 
-> <sub>**Sources:** [Update ActiveGate (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/operation/update-activegate), [Update Cluster ActiveGate (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/update-dynatrace-managed-activegate) — *"The availability check is performed at 30-minute intervals."*, [Managed 1.344 release notes (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-344) — *"Environment ActiveGate auto-updates now offer the same controls as OneAgent."*</sub>
+> <sub>**Sources:** [Update ActiveGate (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/operation/update-activegate), [Update Cluster ActiveGate (DT docs)](https://docs.dynatrace.com/managed/cluster/updates/update-dynatrace-managed-activegate) — *"The availability check is performed at 30-minute intervals."*, [Managed 1.344 release notes (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-344) — *"Environment ActiveGate auto-updates now offer the same controls as OneAgent."*</sub>
 
 <a id="scale-out"></a>
 ## 8. Scaling Out: Adding ActiveGates to a Pool
@@ -202,10 +202,10 @@ With *No automatic updates*, nothing converges, and a newer ActiveGate can't be 
 - **The pool still passes §8.1** with one ActiveGate down.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Linux ActiveGate hardware and system requirements (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/installation/linux/linux-activegate-hardware-and-system-requirements), [ActiveGate self-monitoring metrics (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/activegate-sfm-metrics)</sub>
-> - <sub>[Update ActiveGate (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/operation/update-activegate) — *"Downgrade is prohibited: A configured target version is never used to roll an ActiveGate back to a lower version."*</sub>
-> - <sub>[Install Environment ActiveGate on Linux (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/installation/linux/linux-install-an-environment-activegate), [Customize ActiveGate installation on Linux (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/installation/linux/linux-customize-installation-for-activegate)</sub>
-> - <sub>[Reverse proxy or load balancer for OneAgent (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/configuration/set-up-reverse-proxy-for-oneagent), [Get started with network zones (DT docs)](https://docs.dynatrace.com/managed/manage/network-zones-classic/network-zones-basic-info), [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console)</sub>
+> - <sub>[Linux ActiveGate hardware and system requirements (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/linux/linux-activegate-hardware-and-system-requirements), [ActiveGate self-monitoring metrics (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/activegate-sfm-metrics)</sub>
+> - <sub>[Update ActiveGate (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/operation/update-activegate) — *"Downgrade is prohibited: A configured target version is never used to roll an ActiveGate back to a lower version."*</sub>
+> - <sub>[Install Environment ActiveGate on Linux (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/linux/linux-install-an-environment-activegate), [Customize ActiveGate installation on Linux (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/linux/linux-customize-installation-for-activegate)</sub>
+> - <sub>[Reverse proxy or load balancer for OneAgent (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/configuration/set-up-reverse-proxy-for-oneagent), [Get started with network zones (DT docs)](https://docs.dynatrace.com/managed/administer/network-zones-classic/network-zones-basic-info), [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-management-console)</sub>
 > - <sub>**Derived:** §8.1's table applies the 50% CPU limit to a pool with one ActiveGate down, assuming even load spread, with invented example figures. "Capacity follows the pool" applies the update page's pool definition to routing. §8.4's "set the target version before you download" combines the no-downgrade rule with the API's target-version behavior.</sub>
 
 <a id="doc-gaps"></a>
@@ -222,7 +222,7 @@ With *No automatic updates*, nothing converges, and a newer ActiveGate can't be 
 
 **A port that two pages state differently** — 9999 or 443 for the Cluster ActiveGate's inbound hop — is recorded in DTM-14 §10.
 
-> <sub>**Sources:** [Update Cluster ActiveGate (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/update-dynatrace-managed-activegate), [Update ActiveGate (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/operation/update-activegate).</sub>
+> <sub>**Sources:** [Update Cluster ActiveGate (DT docs)](https://docs.dynatrace.com/managed/cluster/updates/update-dynatrace-managed-activegate), [Update ActiveGate (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/operation/update-activegate).</sub>
 
 <a id="recommendation"></a>
 ## 10. Recommended Approach

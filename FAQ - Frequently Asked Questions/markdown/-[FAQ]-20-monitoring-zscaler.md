@@ -1,6 +1,6 @@
 # FAQ-20: How Do I Monitor Zscaler With Dynatrace?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 20 — Monitoring Zscaler With Dynatrace | **Created:** July 2026 | **Last Updated:** 12/08/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 20 — Monitoring Zscaler With Dynatrace | **Created:** July 2026 | **Last Updated:** 12/22/2026
 
 > **Applies to: Dynatrace SaaS** with Grail and OpenPipeline.
 
@@ -45,7 +45,7 @@ This entry is the **worked example of FAQ-19**. Every structural decision — ro
 | **Zscaler licensing** | ZIA and/or ZPA for the log feeds. **ZDX is a separate SKU** — § 3 explains why its absence changes what the integration can deliver, and it is worth confirming before scoping. **ZDX API access requires the ZDX Advanced Plan** (§ 4.2) |
 | **Zscaler admin access** | Rights to configure NSS / Cloud NSS feeds (ZIA), LSS receivers (ZPA), and to create ZDX API keys. Usually a network or security team, not the observability team |
 | **Dynatrace environment** | SaaS with **Grail** and **OpenPipeline** |
-| **Query permissions** | To run the example queries: `storage:logs:read` (`fetch logs`), `storage:metrics:read` (`timeseries`) and `storage:smartscape:read` (`smartscapeNodes`), plus `storage:buckets:read` on the buckets they read — *"Ensure that you also have bucket permissions."* ([Assign permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail)) |
+| **Query permissions** | To run the example queries: `storage:logs:read` (`fetch logs`), `storage:metrics:read` (`timeseries`) and `storage:smartscape:read` (`smartscapeNodes`), plus `storage:buckets:read` on the buckets they read — *"Ensure that you also have bucket permissions."* ([Assign permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail)) |
 | **Network path** | For ZPA LSS, a reachable TCP listener that App Connectors can egress to (§ 4) |
 | **Security sign-off** | These feeds carry user identity, destination, device, and policy context. Decide retention before building — see FAQ-19 § 4 and § 6 |
 | **Related reading** | **FAQ-19** (the generic pattern this entry instantiates), **OPIPE** / **OPLOGS** (OpenPipeline depth), **ORGNZ** (buckets), **FAQ-15** (DPL, for parsing CSV/TSV feeds), **ALERT** / **SLO** / **DASH** (downstream) |
@@ -67,7 +67,7 @@ And the single most important scoping point, stated plainly:
 
 > **ZIA and ZPA logs are not a substitute for ZDX.** They are the platform's own record of transactions it handled — excellent for access, policy, throughput, and connection outcomes. They do not contain device health, network-path quality, or page-fetch timing, because Zscaler does not observe those from the proxy. If the question is "why was it slow for this user," logs alone will not answer it, and no amount of ingestion engineering changes that.
 
-> <sub>**Sources:** [Zscaler Internet Access (ZIA) extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/zscaler-zia) — *"Activation has three parts: activate the extension from Dynatrace Hub, configure the two OpenPipeline dynamic routes, and configure the Zscaler Internet Access Cloud NSS feeds."*, [Zscaler Private Access (ZPA) extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/zscaler-zpa) — *"so a log shipper between ZPA and Dynatrace is required rather than optional"*, [Integrating Cloud NSS with Cloud-Based SIEMs (Zscaler)](https://help.zscaler.com/zia/integrating-cloud-nss-cloud-based-siems), [Log Streaming Service (LSS) (Zscaler)](https://help.zscaler.com/zpa/about-log-streaming-service), [Understanding the ZDX API (Zscaler Legacy APIs)](https://help.zscaler.com/legacy-apis/understanding-zdx-api), [About Webhooks (Zscaler)](https://help.zscaler.com/zdx/about-webhooks).</sub>
+> <sub>**Sources:** [Zscaler Internet Access (ZIA) extension (DT docs)](https://docs.dynatrace.com/latest/observe/extensions/zscaler-zia) — *"Activation has three parts: activate the extension from Dynatrace Hub, configure the two OpenPipeline dynamic routes, and configure the Zscaler Internet Access Cloud NSS feeds."*, [Zscaler Private Access (ZPA) extension (DT docs)](https://docs.dynatrace.com/latest/observe/extensions/zscaler-zpa) — *"so a log shipper between ZPA and Dynatrace is required rather than optional"*, [Integrating Cloud NSS with Cloud-Based SIEMs (Zscaler)](https://help.zscaler.com/zia/integrating-cloud-nss-cloud-based-siems), [Log Streaming Service (LSS) (Zscaler)](https://help.zscaler.com/zpa/about-log-streaming-service), [Understanding the ZDX API (Zscaler Legacy APIs)](https://help.zscaler.com/legacy-apis/understanding-zdx-api), [About Webhooks (Zscaler)](https://help.zscaler.com/zdx/about-webhooks).</sub>
 
 ---
 
@@ -127,11 +127,11 @@ No ZDX extension or Hub listing was found (checked 11/11/2026). The ingestion pr
 **The one thing worth doing before you start:** re-check the Hub. The ZIA and ZPA extensions are the proof that vendor integrations appear over time, and adopting a supported path is strictly better than maintaining a custom one.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Zscaler Internet Access (ZIA) extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/zscaler-zia) — *"Minimum required Dynatrace version: Dynatrace version 1.345"*; discovers *"ZIA Location, ZIA User, and ZIA Tunnel entities"*</sub>
+> - <sub>[Zscaler Internet Access (ZIA) extension (DT docs)](https://docs.dynatrace.com/latest/observe/extensions/zscaler-zia) — *"Minimum required Dynatrace version: Dynatrace version 1.345"*; discovers *"ZIA Location, ZIA User, and ZIA Tunnel entities"*</sub>
 > - <sub>[Zscaler Internet Access (ZIA) (Dynatrace Hub)](https://www.dynatrace.com/hub/detail/zscaler-internet-access-zia/)</sub>
-> - <sub>[Zscaler Private Access (ZPA) extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/zscaler-zpa) — *"Minimum required Dynatrace version: Dynatrace version 1.345."*; *"The extension bundles no data source, so there is nothing to install on an ActiveGate."*; *"The custom log stream templates replace the ZPA defaults"*; *"The shipper must forward records unmodified"*; *"Every log type can share the same shipper endpoint"*</sub>
+> - <sub>[Zscaler Private Access (ZPA) extension (DT docs)](https://docs.dynatrace.com/latest/observe/extensions/zscaler-zpa) — *"Minimum required Dynatrace version: Dynatrace version 1.345."*; *"The extension bundles no data source, so there is nothing to install on an ActiveGate."*; *"The custom log stream templates replace the ZPA defaults"*; *"The shipper must forward records unmodified"*; *"Every log type can share the same shipper endpoint"*</sub>
 > - <sub>[Zscaler Private Access (ZPA) (Dynatrace Hub)](https://www.dynatrace.com/hub/detail/zscaler-private-access-zpa/)</sub>
-> - <sub>[SaaS 1.348 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"New Zscaler Private Access (ZPA) and Zscaler Internet Access (ZIA) extensions"*</sub>
+> - <sub>[SaaS 1.348 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-348) — *"New Zscaler Private Access (ZPA) and Zscaler Internet Access (ZIA) extensions"*</sub>
 > - <sub>[Dynatrace Hub (Dynatrace)](https://www.dynatrace.com/hub/) — no ZDX listing found, checked 11/11/2026</sub>
 > - <sub>**Derived:** the ownership consequences in § 2.3 follow from the absence of a vendor-maintained listing, not from a Dynatrace statement about Zscaler specifically</sub>
 
@@ -258,15 +258,15 @@ Practical consequences:
 
 > <sub>**Sources:**</sub>
 > - <sub>[Log Streaming Service (LSS) (Zscaler)](https://help.zscaler.com/zpa/about-log-streaming-service) — *"initiates a log stream through a Public Service Edge for Private Access"*; *"With the exception of audit log data, the LSS does not transmit any log data generated during a connection loss between the App Connector and the SIEM."*</sub>
-> - <sub>[Zscaler Private Access (ZPA) extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/zscaler-zpa) — *"LSS connects from the Zscaler cloud"*, read 11/11/2026</sub>
+> - <sub>[Zscaler Private Access (ZPA) extension (DT docs)](https://docs.dynatrace.com/latest/observe/extensions/zscaler-zpa) — *"LSS connects from the Zscaler cloud"*, read 11/11/2026</sub>
 > - <sub>[Configuring a Log Receiver (Zscaler)](https://help.zscaler.com/zpa/configuring-log-receiver) — one Log Type, one TCP port and one Log Template (CSV, TSV or JSON) per receiver configuration</sub>
 > - <sub>[Understanding the ZDX API (Zscaler Legacy APIs)](https://help.zscaler.com/legacy-apis/understanding-zdx-api) — *"Most Report API endpoints require a 2-hour time range to provide 2 hours of data."*; *"This can cause a delay from collection to reporting, which is estimated to be 20 minutes."*; *"If you receive a ZDX Score of -1 on the ZDX API, then there is no data available."*</sub>
 > - <sub>[Getting Started with the ZDX API (Zscaler Legacy APIs)](https://help.zscaler.com/legacy-apis/getting-started-zdx-api) — *"Be a ZDX Advanced Plan User."*; *"Upon successful authentication, a bearer token will last 3,600 seconds or 60 minutes."*</sub>
 > - <sub>[About Webhooks (Zscaler)](https://help.zscaler.com/zdx/about-webhooks) — *"When an event occurs, the webhook sends real-time data to a specific URL or API endpoint as an HTTP callback."*</sub>
 > - <sub>[Integrating Cloud NSS with Cloud-Based SIEMs (Zscaler)](https://help.zscaler.com/zia/integrating-cloud-nss-cloud-based-siems)</sub>
-> - <sub>[Zscaler Internet Access (ZIA) extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/zscaler-zia) — *"Each feed must use the exact JSON Feed Output Format below so that field names match the pipeline parsers."*</sub>
-> - <sub>[Syslog ingestion with ActiveGate (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-syslog)</sub>
-> - <sub>[Zscaler Private Access (ZPA) extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/zscaler-zpa) — *"so a log shipper between ZPA and Dynatrace is required rather than optional"*; *"Every log type can share the same shipper endpoint"*</sub>
+> - <sub>[Zscaler Internet Access (ZIA) extension (DT docs)](https://docs.dynatrace.com/latest/observe/extensions/zscaler-zia) — *"Each feed must use the exact JSON Feed Output Format below so that field names match the pipeline parsers."*</sub>
+> - <sub>[Syslog ingestion with ActiveGate (DT docs)](https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-logs/lma-log-ingestion-syslog)</sub>
+> - <sub>[Zscaler Private Access (ZPA) extension (DT docs)](https://docs.dynatrace.com/latest/observe/extensions/zscaler-zpa) — *"so a log shipper between ZPA and Dynatrace is required rather than optional"*; *"Every log type can share the same shipper endpoint"*</sub>
 > - <sub>**Derived:** the ActiveGate-syslog row is limited to self-built pipelines because the ZPA extension needs its own JSON templates, forwarded unmodified. The one-port-per-log-type layout is community practice for self-built pipelines, not a documented requirement</sub>
 
 ---
@@ -320,7 +320,7 @@ Dynatrace publishes Hub destinations for at least one common pipeline product ov
 
 **Note that ZDX telemetry does not participate in either pattern's log path.** It is an API pull producing metrics, and it stays a separate track. Teams routinely under-scope it because the architecture diagram shows one Zscaler box.
 
-> <sub>**Sources:** [Zscaler Private Access (ZPA) extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/zscaler-zpa) — *"The shipper must forward records unmodified"*, [Cribl via HTTP (Dynatrace Hub)](https://www.dynatrace.com/hub/detail/cribl-via-http/), [Cribl via OpenTelemetry (Dynatrace Hub)](https://www.dynatrace.com/hub/detail/cribl-via-opentelemetry/), [Syslog via OpenTelemetry Collector (Dynatrace Hub)](https://www.dynatrace.com/hub/detail/syslog-via-opentelemetry-collector/).</sub>
+> <sub>**Sources:** [Zscaler Private Access (ZPA) extension (DT docs)](https://docs.dynatrace.com/latest/observe/extensions/zscaler-zpa) — *"The shipper must forward records unmodified"*, [Cribl via HTTP (Dynatrace Hub)](https://www.dynatrace.com/hub/detail/cribl-via-http/), [Cribl via OpenTelemetry (Dynatrace Hub)](https://www.dynatrace.com/hub/detail/cribl-via-opentelemetry/), [Syslog via OpenTelemetry Collector (Dynatrace Hub)](https://www.dynatrace.com/hub/detail/syslog-via-opentelemetry-collector/).</sub>
 
 ---
 
@@ -352,7 +352,7 @@ Zscaler logs carry user identity, destination, device, policy, and application c
 
 If you run a **self-built** ZIA pipeline on a non-JSON NSS template instead, a parsing example is worth having in hand. This runs as-is and scans nothing:
 
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — stage order, and the `Drop record` versus `No storage assignment` behaviour this table depends on, [Configure data storage and retention for logs (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-bucket-assignment) — route-based storage assignment and per-bucket retention. [Zscaler Internet Access (ZIA) extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/zscaler-zia) — *"an output type other than JSON, or renamed or missing fields mean the logs are still ingested but are not parsed."* [Zscaler Private Access (ZPA) extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/zscaler-zpa) — *"a renamed field, or a missing one means the logs are still ingested but are not parsed"*. **Derived:** the retention-posture column applies FAQ-19 § 4's extract-then-discard rule to Zscaler's signal mix.</sub>
+> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — stage order, and the `Drop record` versus `No storage assignment` behaviour this table depends on, [Configure data storage and retention for logs (DT docs)](https://docs.dynatrace.com/latest/ingest/logs/lma-bucket-assignment) — route-based storage assignment and per-bucket retention. [Zscaler Internet Access (ZIA) extension (DT docs)](https://docs.dynatrace.com/latest/observe/extensions/zscaler-zia) — *"an output type other than JSON, or renamed or missing fields mean the logs are still ingested but are not parsed."* [Zscaler Private Access (ZPA) extension (DT docs)](https://docs.dynatrace.com/latest/observe/extensions/zscaler-zpa) — *"a renamed field, or a missing one means the logs are still ingested but are not parsed"*. **Derived:** the retention-posture column applies FAQ-19 § 4's extract-then-discard rule to Zscaler's signal mix.</sub>
 
 ```dql
 // DPL parse of a templated ZIA-style web log line — for a SELF-BUILT ZIA
@@ -448,7 +448,7 @@ The highest-leverage design decision in this integration, and the one that pays 
 
 Verify the model exists before building on it — `smartscapeNodes` returns zero rows rather than an error for a type that was never extracted, so an empty result proves only that the query is valid:
 
-> <sub>**Sources:** [Zscaler Internet Access (ZIA) extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/zscaler-zia) — the extension's ZIA Location / User / Tunnel entities, [Zscaler Private Access (ZPA) extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/zscaler-zpa) — *"The extension creates ZPA_USER, ZPA_APPLICATION, ZPA_APP_GROUP"* (no ID components documented, checked 11/11/2026), [Smartscape node and edge extraction in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/extraction/smartscape-extraction) — `CUSTOM_*` node and edge extraction, ID components, and the requirement that both IDs be present on the record before an edge processor runs, [Define custom topology via OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/tutorial-extract-topology) — end-to-end worked example. **Derived:** the five-node Zscaler model is this entry's proposal, not a documented reference architecture.</sub>
+> <sub>**Sources:** [Zscaler Internet Access (ZIA) extension (DT docs)](https://docs.dynatrace.com/latest/observe/extensions/zscaler-zia) — the extension's ZIA Location / User / Tunnel entities, [Zscaler Private Access (ZPA) extension (DT docs)](https://docs.dynatrace.com/latest/observe/extensions/zscaler-zpa) — *"The extension creates ZPA_USER, ZPA_APPLICATION, ZPA_APP_GROUP"* (no ID components documented, checked 11/11/2026), [Smartscape node and edge extraction in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/smartscape-extraction) — `CUSTOM_*` node and edge extraction, ID components, and the requirement that both IDs be present on the record before an edge processor runs, [Define custom topology via OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/use-cases/tutorial-extract-topology) — end-to-end worked example. **Derived:** the five-node Zscaler model is this entry's proposal, not a documented reference architecture.</sub>
 
 ```dql
 // Which self-built (CUSTOM_*) Zscaler node types has extraction produced?
@@ -572,7 +572,7 @@ Extracted metrics are already the right shape for an SLI. Define the objective i
 
 Candidate SLIs: ZDX score above threshold by application; private-application connection success rate; SaaS error rate by application.
 
-> <sub>**Sources:** [Zscaler Private Access (ZPA) extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/zscaler-zpa) — *"Alert templates are disabled by default."*</sub>
+> <sub>**Sources:** [Zscaler Private Access (ZPA) extension (DT docs)](https://docs.dynatrace.com/latest/observe/extensions/zscaler-zpa) — *"Alert templates are disabled by default."*</sub>
 
 ---
 

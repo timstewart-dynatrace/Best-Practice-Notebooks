@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-07: Understanding Your Data</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/21/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Exploring What Dynatrace Discovered</h2>
 <p>With OneAgent deployed, Dynatrace has automatically discovered your infrastructure, processes, and services. This notebook helps you understand what's been found and how to explore your data.</p>
@@ -482,13 +482,13 @@ fetch dt.system.buckets
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data">How to organize your data stored in Grail (DT docs)</a> — <em>&quot;default_logs logs 35 days default_metrics metrics 15 months default_spans spans 10 days&quot;</em>, <a href="https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/data-retention-periods">Data retention periods (DT docs)</a> — <em>&quot;Davis problems and events 14 months&quot;</em>, <a href="https://docs.dynatrace.com/latest/administer/data-security/audit-logs-grail">Audit logs on Grail (DT docs)</a> — <em>&quot;Audit events are stored as dt.system.events in the dt_system_events bucket, retained for one year&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/setup">How to organize your data stored in Grail (DT docs)</a> — <em>&quot;default_logs logs 35 days default_metrics metrics 15 months default_spans spans 10 days&quot;</em>, <a href="https://docs.dynatrace.com/latest/administer/data-privacy/data-retention-periods">Data retention periods (DT docs)</a> — <em>&quot;Davis problems and events 14 months&quot;</em>, <a href="https://docs.dynatrace.com/latest/administer/data-security/audit-logs-grail">Audit logs on Grail (DT docs)</a> — <em>&quot;Audit events are stored as dt.system.events in the dt_system_events bucket, retained for one year&quot;</em>.</sub></p>
 </blockquote>
 <blockquote>
 <p><strong>SaaS 1.353 (staged rollout from 12/14/2026), announced in the SaaS 1.350 release notes:</strong> <em>&quot;With Dynatrace SaaS version 1.353, planned for December 2026, security events become fully configurable in OpenPipeline, and security event storage consolidates into a single Grail bucket with a new default retention period.&quot;</em> <em>&quot;All events will flow into the new default_security bucket automatically.&quot;</em> Act before it reaches your tenant if you query security events by bucket name — <em>&quot;Notebooks, dashboards, and workflows filtering on default_securityevents or default_securityevents_builtin need updating.&quot;</em> — or if <em>&quot;You rely on retention beyond 35 days.&quot;</em> Until SaaS 1.353 reaches your tenant, the security-event buckets and retention listed above remain current.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-350">What's new in Dynatrace SaaS 1.350 (DT docs)</a> — <em>&quot;Rollout start: November 4, 2026&quot;</em>, <a href="https://docs.dynatrace.com/latest/news/saas/sprint-353">What's new in Dynatrace SaaS 1.353 (DT docs)</a> — <em>&quot;Rollout start: December 14, 2026&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-350">What's new in Dynatrace SaaS 1.350 (DT docs)</a> — <em>&quot;Rollout start: November 4, 2026&quot;</em>, <a href="https://docs.dynatrace.com/latest/news/saas/sprint-353">What's new in Dynatrace SaaS 1.353 (DT docs)</a> — <em>&quot;Rollout start: December 14, 2026&quot;</em>.</sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Where to go deeper:</strong></p>
@@ -613,7 +613,7 @@ fetch dt.entity.process_group, from:-7d
 <blockquote>
 <p><strong>Coverage vs. volume — the log-module self-monitoring events.</strong> During onboarding, confirm not just <em>what volume</em> is arriving but <em>what OneAgent discovered and whether each source is actually being ingested</em>. The log module emits a <code>log_source.status</code> event per discovered source into <code>dt.system.events</code>, carrying <code>log.source.file_status</code> and <code>log.source.ingest_status</code> — so it reveals sources OneAgent <strong>detected but is not ingesting</strong>, which a <code>fetch logs</code> count cannot show (no stored records means nothing to count). It scans events, not raw logs; reading them requires <code>storage:system:read</code> on <code>dt.system.events</code>.</p>
 <p>The log module emits these self-monitoring (SFM) events <strong>by default</strong> — the feature is generally available from <strong>OneAgent 1.339+ and SaaS 1.340+</strong>, and is adjusted through the <code>builtin:logmonitoring.log-sfm-settings</code> settings schema. Rolling out in <strong>SaaS 1.351</strong> (rollout start 11/11/2026, staged per tenant): a UI for the same configuration under <strong>Settings &gt; Collect and capture &gt; Log monitoring &gt; Configure log module &gt; Advanced settings &gt; SFM Events</strong>. Until it reaches your tenant, the settings schema is the working path. The same events feed the ready-made <em>Log ingest overview</em> dashboard. Hosts on older agents send none, so confirm the stream is flowing before relying on it. See <strong>FAQ-08</strong> (Recommended Approach) for the full file-status × ingest-status coverage matrix and the <code>fetch logs</code> fallback.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-via-oa/lma-log-agent-sfm">Monitor log source health with SFM events (DT docs)</a> — <em>&quot;generally available and turned on by default in OneAgent version 1.339+ and SaaS version 1.340+&quot;</em>, <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Assign permissions in Grail (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-351">SaaS 1.351 (DT docs)</a> — <em>&quot;Dynatrace now provides a user interface to configure the Log module's self-monitoring&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/oneagent/lma-log-ingestion-via-oa/lma-log-agent-sfm">Monitor log source health with SFM events (DT docs)</a> — <em>&quot;generally available and turned on by default in OneAgent version 1.339+ and SaaS version 1.340+&quot;</em>, <a href="https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail">Assign permissions in Grail (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/news/saas/sprint-351">SaaS 1.351 (DT docs)</a> — <em>&quot;Dynatrace now provides a user interface to configure the Log module's self-monitoring&quot;</em>.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Log-source coverage from the OneAgent log-module self-monitoring events.
 // Unlike `fetch logs` (which sees only sources that produced records), this
@@ -746,14 +746,14 @@ fetch dt.davis.problems, from: now() - 30d
 <hr />
 <h2>References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/smartscape-on-grail">Smartscape on Grail (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/observe/application-observability/services/services-smartscape">Service entity in Smartscape (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail">Grail Data Model</a></li>
-<li><a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/smartscape/core">Smartscape core entities (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app">Davis Problems App</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/organize-data">How to organize your data stored in Grail (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/data-retention-periods">Data retention periods (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-via-oa/lma-log-agent-sfm">Monitor log source health with SFM events (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/smartscape-on-grail">Smartscape on Grail (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/observe/services/use-cases/services-smartscape">Service entity in Smartscape (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/dynatrace-grail">Grail Data Model</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/smartscape/core">Smartscape core entities (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/intelligence/introduction-problems-app">Davis Problems App</a></li>
+<li><a href="https://docs.dynatrace.com/latest/operate/setup">How to organize your data stored in Grail (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/data-privacy/data-retention-periods">Data retention periods (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/oneagent/lma-log-ingestion-via-oa/lma-log-agent-sfm">Monitor log source health with SFM events (DT docs)</a></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-17: How Do I Plan a Migration Cutover?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 17 — Planning a Migration Cutover | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/11/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 17 — Planning a Migration Cutover | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS, with Dynatrace Managed as a migration source.</strong> The DQL checks run on SaaS. For a Managed source, take the &quot;before&quot; inventory from the Managed API, as the <em>Managed → SaaS</em> step explains.</p>
@@ -509,7 +509,7 @@ smartscapeNodes &quot;HOST&quot;, from:-7d
 <p><sub><strong>Sources:</strong> all three queries executed against a Dynatrace tenant, 07/23/2026 — the inventory returned 15+ node types led by BROWSER_MONITOR_STEP (1,342), CONTAINER (437), PROCESS (353); the staleness check returned 11 hosts, none stale. Re-executed 09/28/2026: without <code>from:</code>, 7 hosts none stale; with <code>from:-7d</code>, 7 current + 4 stale (last seen 09/25/2026). Re-executed 10/02/2026: with <code>from:-7d</code>, 7 current + 6 stale; <code>fetch dt.entity.host, from:-2h</code> returned 15 hosts against 7 from <code>smartscapeNodes &quot;HOST&quot;</code>, no notifications.</sub></p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/dynatrace-api/environment-api/entity-v2/get-entities-list">Monitored entities API - GET entities list (DT Managed docs)</a> — the Managed endpoint <code>https://{your-domain}/e/{your-environment-id}/api/v2/entities</code>, which returns <em>&quot;A list of monitored entities along with their properties.&quot;</em>, <a href="https://docs.dynatrace.com/docs/platform/grail/smartscape-on-grail">Smartscape on Grail (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/reference/api-environment-v2/monitored-entities/entities-get">Monitored entities API - GET entities list (DT Managed docs)</a> — the Managed endpoint <code>https://{your-domain}/e/{your-environment-id}/api/v2/entities</code>, which returns <em>&quot;A list of monitored entities along with their properties.&quot;</em>, <a href="https://docs.dynatrace.com/latest/operate/smartscape-on-grail">Smartscape on Grail (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="decommission-and-the-stabilization-window"></a></p>
 <h2>7. Decommission and the Stabilization Window</h2>
@@ -543,7 +543,7 @@ smartscapeNodes &quot;HOST&quot;, from:-7d
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
 <li><sub><a href="https://docs.dynatrace.com/docs/shortlink/lma-limits">Log Management and Analytics default limits (DT docs)</a> — <em>&quot;The event is dropped if it contains a timestamp older than the configured log age limit.&quot;</em> <em>&quot;For environments created on or after the release of Dynatrace version 1.348, the default log age limit is 72 hours.&quot;</em> <em>&quot;For environments created before that release (Dynatrace version 1.347 and earlier), the default log age limit is 24 hours.&quot;</em> <em>&quot;The limit can be increased to 72 hours on request.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">What's new in Dynatrace SaaS 1.348 (DT docs)</a> — <em>&quot;The log ingestion pipeline now accepts log records with timestamps up to 72 hours in the past,&quot;</em> and <em>&quot;Rollout start: October 12, 2026&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/news/saas/sprint-348">What's new in Dynatrace SaaS 1.348 (DT docs)</a> — <em>&quot;The log ingestion pipeline now accepts log records with timestamps up to 72 hours in the past,&quot;</em> and <em>&quot;Rollout start: October 12, 2026&quot;</em></sub></li>
 <li><sub><strong>Code read (10/29/2026):</strong> <a href="https://github.com/dynatrace/dynatrace-bindplane-otel-contrib/blob/v1.2.0/internal/blobconsume/consumer.go"><code>internal/blobconsume/consumer.go</code></a> at tag <code>v1.2.0</code>, used by the S3, Azure Blob and Google Cloud Storage rehydration receivers, unmarshals each stored OTLP payload and passes it on unchanged (lines 105–114), so replayed records keep their original timestamps</sub></li>
 </ul>
 </blockquote>

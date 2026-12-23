@@ -154,7 +154,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><strong>Applies to: Dynatrace SaaS.</strong> On <strong>Dynatrace Managed</strong>, §3 (one purpose per ActiveGate) and §5 (VMs and Kubernetes) still apply. §2's superseded-module guidance and §6's ports are written for SaaS tenants, and §9's audit queries need Grail, so they <strong>won't run on Managed</strong>. On Managed, audit the fleet from the CMC's <strong>Deployment status &gt; ActiveGates</strong> view. Design it with <strong>DTM-04</strong>, which covers Cluster, Environment and embedded ActiveGates, network zones per cluster, load balancers and <code>dnsEntryPoint</code>, and update modes.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/capabilities">ActiveGate purposes and functionality (DT docs, Managed)</a> — <em>&quot;Modules should not be mixed between purposes—such re-configuration is not supported.&quot;</em>, <a href="https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/supported-connectivity-schemes-for-activegates">Supported connectivity schemes for ActiveGates (DT docs, Managed)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console">Cluster Management Console (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/capabilities">ActiveGate purposes and functionality (DT docs, Managed)</a> — <em>&quot;Modules should not be mixed between purposes—such re-configuration is not supported.&quot;</em>, <a href="https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/supported-connectivity-schemes-for-activegates">Supported connectivity schemes for ActiveGates (DT docs, Managed)</a>, <a href="https://docs.dynatrace.com/managed/cluster/cluster-management-console">Cluster Management Console (DT docs)</a>.</sub></p>
 </blockquote>
 <h2>Overview</h2>
 <p>The question usually arrives as a choice between two deployments: should our ActiveGates run on VMs or in Kubernetes? That framing skips two earlier decisions, and it treats as one component what are really several jobs.</p>
@@ -213,7 +213,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a> — <em>&quot;Grants permission to read records from Grail buckets. Required additionally to a table permission.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a> — <em>&quot;Grants permission to read records from Grail buckets. Required additionally to a table permission.&quot;</em></sub></p>
 </blockquote>
 <p><a id="short-answer"></a></p>
 <h2>1. Short Answer</h2>
@@ -281,7 +281,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 | z/OS monitoring | Host-based zRemote | Not available in the container image |
 -->
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/capabilities">ActiveGate purposes and functionality (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/deployment-and-configuration/resource-management/ag-resource-limits">Size Dynatrace ActiveGates in Kubernetes (DT docs)</a>. <strong>Derived:</strong> the job-to-deployment table combines the capability matrix in § 4 with the sizing guide's two-set recommendation in § 7; the VM preference for external routing is field practice, marked in § 5.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/dynatrace-activegate/capabilities">ActiveGate purposes and functionality (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/k8s-guides/configure-activegate/ag-resource-limits">Size Dynatrace ActiveGates in Kubernetes (DT docs)</a>. <strong>Derived:</strong> the job-to-deployment table combines the capability matrix in § 4 with the sizing guide's two-set recommendation in § 7; the VM preference for external routing is field practice, marked in § 5.</sub></p>
 </blockquote>
 <p><a id="need-one"></a></p>
 <h2>2. Do You Need an ActiveGate for This Job?</h2>
@@ -325,7 +325,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><strong>OneAgent routing.</strong> If hosts can already reach your environment, routing through an ActiveGate is a design choice. <em>&quot;OneAgent will connect to an Environment ActiveGate, if one is present. It will, however, connect to a the Dynatrace Saas Cluster directly, if no connection to an Environment ActiveGate is possible.&quot;</em> <strong>ONBRD-03 § 2</strong> carries the full trade-off, including the shared-egress limit that can force the decision on large fleets.</p>
 <p><strong>Still an ActiveGate job.</strong> Remote extensions, Kubernetes platform monitoring, private synthetic, z/OS monitoring and access to sealed networks.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/capabilities">ActiveGate purposes and functionality (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/supported-connectivity-schemes-for-activegates">Supported connectivity schemes for ActiveGates (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/capabilities/routing-monitoring-purpose">Route OneAgent traffic to Dynatrace (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/dynatrace-activegate/capabilities">ActiveGate purposes and functionality (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/dynatrace-activegate/supported-connectivity-schemes-for-activegates">Supported connectivity schemes for ActiveGates (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/dynatrace-activegate/capabilities/routing-monitoring-purpose">Route OneAgent traffic to Dynatrace (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="one-purpose"></a></p>
 <h2>3. One ActiveGate, One Purpose</h2>
@@ -333,7 +333,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p>So a synthetic location is always its own ActiveGate: <em>&quot;A clean ActiveGate installation for the purpose of synthetic monitoring disables all other ActiveGate features, including communication with OneAgents.&quot;</em> Don't count those machines toward routing capacity.</p>
 <p>Inside the routing and monitoring purpose you can combine modules, but the jobs compete for the same machine. Dynatrace recommends splitting them on Kubernetes (§ 7). In community practice, teams apply the same idea on VMs by putting extensions in their own ActiveGate group, so that a heavy extension can't slow OneAgent routing. <strong>FAQ-10</strong> covers how to tell when one machine is doing too much.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/capabilities">ActiveGate purposes and functionality (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/private-locations/active-gate-for-private-locations-install">Install a Synthetic-enabled ActiveGate (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/dynatrace-activegate/capabilities">ActiveGate purposes and functionality (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/active-gate-for-private-locations-install">Install a Synthetic-enabled ActiveGate (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="capability-matrix"></a></p>
 <h2>4. What the Container Image Can Run</h2>
@@ -481,7 +481,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </ul>
 <p>For syslog, Dynatrace adds <em>&quot;We recommend Dynatrace OTel Collector as an alternative, as it has a Syslog receiver&quot;</em>.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/capabilities">ActiveGate purposes and functionality (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/activegate-in-container/differences">Differences between containerized and host-based ActiveGates (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/extensions">Extensions (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/extensions/kubernetes">SQL extensions on Kubernetes (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/dynatrace-activegate/capabilities">ActiveGate purposes and functionality (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/dynatrace-activegate/activegate-in-container/differences">Differences between containerized and host-based ActiveGates (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/extensions">Extensions (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/extensions/kubernetes">SQL extensions on Kubernetes (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="vm-k8s-pros-cons"></a></p>
 <h2>5. Pros and Cons: VMs Compared With Kubernetes</h2>
@@ -639,7 +639,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><strong>Who will operate it?</strong> Choose the deployment your team already patches and upgrades well. An ActiveGate nobody owns is the worst option on either platform.</li>
 </ol>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/operation/update-activegate">Update ActiveGate (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/bulk-configuration-classic">Remote configuration management (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/fleet-management">Fleet Management (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/activegate-in-container/differences">Differences between containerized and host-based ActiveGates (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/deployment-and-configuration/resource-management/ag-resource-limits">Size Dynatrace ActiveGates in Kubernetes (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/private-locations/containerized-locations-synth-app">Containerized private Synthetic locations (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/installation/linux/linux-activegate-hardware-and-system-requirements">Linux ActiveGate hardware and system requirements (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/technology/end-of-support-news">End-of-support announcements (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/news/end-of-support-news/activegate">ActiveGate end-of-support news (DT docs)</a> — <em>&quot;at least 6 months after its end of life (EOL), to give you enough time to upgrade your environment&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/dynatrace-activegate/operation/update-activegate">Update ActiveGate (DT docs)</a>, <a href="https://docs.dynatrace.com/classic/ingest/bulk-configuration-classic">Remote configuration management (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/operate/introduction-fleet-management">Fleet Management (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/dynatrace-activegate/activegate-in-container/differences">Differences between containerized and host-based ActiveGates (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/k8s-guides/configure-activegate/ag-resource-limits">Size Dynatrace ActiveGates in Kubernetes (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/containerized-locations-synth-app">Containerized private Synthetic locations (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/dynatrace-activegate/installation/linux-activegate-hardware-and-system-requirements">Linux ActiveGate hardware and system requirements (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/news/end-of-support-news">End-of-support announcements (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/news/end-of-support-news/activegate">ActiveGate end-of-support news (DT docs)</a> — <em>&quot;at least 6 months after its end of life (EOL), to give you enough time to upgrade your environment&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="placement"></a></p>
 <h2>6. Where to Place Them</h2>
@@ -670,7 +670,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li>On zonal storage such as AWS EBS, a persistent volume stays in one availability zone. Spread replicas across zones with topology spread constraints, then confirm that a pod can reschedule after a node failure.</li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/supported-connectivity-schemes-for-activegates">Supported connectivity schemes for ActiveGates (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/fleet-management">Fleet Management (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/network-zones-classic/network-zones-basic-info">Get started with network zones (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/network-zones-classic/oneagent-connectivity">OneAgent connectivity in network zones (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters">DynaKube parameters (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/dynatrace-activegate/supported-connectivity-schemes-for-activegates">Supported connectivity schemes for ActiveGates (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/operate/introduction-fleet-management">Fleet Management (DT docs)</a>, <a href="https://docs.dynatrace.com/classic/administer/network-zones-classic/network-zones-basic-info">Get started with network zones (DT docs)</a>, <a href="https://docs.dynatrace.com/classic/administer/network-zones-classic/oneagent-connectivity">OneAgent connectivity in network zones (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/k8s-reference/dynakube-parameters">DynaKube parameters (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="two-sets"></a></p>
 <h2>7. Kubernetes: Two Sets of ActiveGates</h2>
@@ -706,7 +706,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p>Two sizing limits are worth knowing while you plan: <em>&quot;For clusters beyond 500 nodes, contact Dynatrace Support for tailored recommendations.&quot;</em> Also, the guide stops at 20,000 pods, and beyond that says to start from the large cluster guidance and <em>&quot;gradually increase resources until stable gap-free monitoring is established.&quot;</em></p>
 <p>A single ActiveGate carrying both jobs is reasonable for a small or development cluster. In community practice it is also how most clusters start. Split it before production, not during an incident.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/deployment-and-configuration/resource-management/ag-resource-limits">Size Dynatrace ActiveGates in Kubernetes (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/k8s-guides/configure-activegate/ag-resource-limits">Size Dynatrace ActiveGates in Kubernetes (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="mixed-fleet"></a></p>
 <h2>8. A Mixed Fleet, Worked Through</h2>
@@ -846,7 +846,7 @@ smartscapeNodes &quot;ACTIVEGATE&quot;
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/capabilities">ActiveGate purposes and functionality (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/bulk-configuration-classic">Remote configuration management (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/activegate-in-container/differences">Differences between containerized and host-based ActiveGates (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/private-locations/active-gate-for-private-locations-install">Install a Synthetic-enabled ActiveGate (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/network-zones-classic/oneagent-connectivity">OneAgent connectivity in network zones (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/dynatrace-activegate/capabilities">ActiveGate purposes and functionality (DT docs)</a>, <a href="https://docs.dynatrace.com/classic/ingest/bulk-configuration-classic">Remote configuration management (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/dynatrace-activegate/activegate-in-container/differences">Differences between containerized and host-based ActiveGates (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/active-gate-for-private-locations-install">Install a Synthetic-enabled ActiveGate (DT docs)</a>, <a href="https://docs.dynatrace.com/classic/administer/network-zones-classic/oneagent-connectivity">OneAgent connectivity in network zones (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="recommended-approach"></a></p>
 <h2>11. Recommended Approach</h2>

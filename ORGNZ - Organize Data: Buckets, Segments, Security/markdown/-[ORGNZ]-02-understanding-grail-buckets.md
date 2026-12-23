@@ -1,6 +1,6 @@
 # ORGNZ-02: Understanding Grail Buckets
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 2 of 10 | **Created:** January 2026 | **Last Updated:** 12/21/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 2 of 10 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -98,13 +98,13 @@ fetch dt.system.buckets
 
 The built-in set varies by tenant and grows as Dynatrace adds capabilities — the query above is authoritative for your environment. (Checked 09/24/2026: the validation tenant also carries `default_security_events`, `default_security` and several other `default_*` event buckets not listed here.)
 
-> **Note:** If you use security events, the steps for the security-event bucket change are in [Migrate security events storage (DT docs)](https://docs.dynatrace.com/docs/secure/threat-observability/migrate-security-events-storage): *"Starting with Dynatrace version 1.353, one bucket named default_security replaces both previous default buckets, and the default retention period becomes 35 days."* *"A query that names a bucket explicitly returns no new events once Dynatrace writes to default_security instead."*
+> **Note:** If you use security events, the steps for the security-event bucket change are in [Migrate security events storage (DT docs)](https://docs.dynatrace.com/latest/secure/migrate-security-events-storage): *"Starting with Dynatrace version 1.353, one bucket named default_security replaces both previous default buckets, and the default retention period becomes 35 days."* *"A query that names a bucket explicitly returns no new events once Dynatrace writes to default_security instead."*
 
 > **SaaS 1.353 (staged rollout from 12/14/2026), announced in the SaaS 1.350 release notes:** *"With Dynatrace SaaS version 1.353, planned for December 2026, security events become fully configurable in OpenPipeline, and security event storage consolidates into a single Grail bucket with a new default retention period."* *"All events will flow into the new default_security bucket automatically."* Act before it reaches your tenant if you query security events by bucket name — *"Notebooks, dashboards, and workflows filtering on default_securityevents or default_securityevents_builtin need updating."* — or if *"You rely on retention beyond 35 days."* Until SaaS 1.353 reaches your tenant, the security-event buckets and retention listed above remain current.
 
-> <sub>**Sources:** [What's new in Dynatrace SaaS 1.350 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-350) — *"Rollout start: November 4, 2026"*, [What's new in Dynatrace SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353) — *"Rollout start: December 14, 2026"*.</sub>
+> <sub>**Sources:** [What's new in Dynatrace SaaS 1.350 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-350) — *"Rollout start: November 4, 2026"*, [What's new in Dynatrace SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353) — *"Rollout start: December 14, 2026"*.</sub>
 
-> **Extended retention:** You can extend bucket retention beyond the defaults by joining the Dynatrace preview program. See [Preview releases](https://docs.dynatrace.com/docs/whats-new/preview-releases#extended-retention-for-rum-and-synthetic) for details.
+> **Extended retention:** You can extend bucket retention beyond the defaults by joining the Dynatrace preview program. See [Preview releases](https://docs.dynatrace.com/latest/news/preview-releases#extended-retention-for-rum-and-synthetic) for details.
 
 
 ![Bucket Hierarchy — Logs, Events, and Spans](images/02-multi-signal-bucket-hierarchy.png)
@@ -127,7 +127,7 @@ Each bucket is associated with exactly **one data type**. You cannot mix data ty
 
 **Custom buckets can be created for:** logs, events, security events, bizevents, spans, user events and user sessions — and, from SaaS 1.349, metrics (see below).
 
-> <sub>**Sources:** [Use Grail buckets to partition data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data) — *"Buckets are always associated with a specific record type, such as logs, events, spans, user events, or user sessions"*.</sub>
+> <sub>**Sources:** [Use Grail buckets to partition data (DT docs)](https://docs.dynatrace.com/latest/operate/setup/partition-data) — *"Buckets are always associated with a specific record type, such as logs, events, spans, user events, or user sessions"*.</sub>
 
 
 ![Logs Bucket Hierarchy — Default and Custom](images/02-logs-bucket-hierarchy.png)
@@ -140,7 +140,7 @@ Each bucket is associated with exactly **one data type**. You cannot mix data ty
 | Custom | logs_delivery, logs_delivery_90d | Short-term delivery diagnostics |
 | Custom | logs_accounting, logs_infra | Team- or retention-specific logs and infra signals |
 -->
-> **Metrics and custom buckets (SaaS 1.349+).** *"Metrics now supports custom buckets."* Metrics still land in `default_metrics` by default; *"You can optionally route subsets of metrics into custom buckets using configuration rules"*, each bucket with its own retention ([What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349)). SaaS 1.349 began its tenant rollout on 10/27/2026; on a tenant that has not reached it, all metric data routes to `default_metrics`.
+> **Metrics and custom buckets (SaaS 1.349+).** *"Metrics now supports custom buckets."* Metrics still land in `default_metrics` by default; *"You can optionally route subsets of metrics into custom buckets using configuration rules"*, each bucket with its own retention ([What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-349)). SaaS 1.349 began its tenant rollout on 10/27/2026; on a tenant that has not reached it, all metric data routes to `default_metrics`.
 
 <a id="system-tables"></a>
 ## System Tables
@@ -177,7 +177,7 @@ System tables are queried with `fetch dt.system.*` — they never need a `bucket
 
 > **Docs differ (read 10/14/2026).** *Use Grail buckets to partition data* (updated 06/17/2026) gives the 2 TB split point for all buckets. *Best practices for a logs bucket strategy* (published 08/24/2026) is newer and specific to logs and gives 1–3 TB/day, so this table follows it for logs; for other tables the 2 TB figure is the only one stated.
 
-> <sub>**Sources:** [Best practices for a logs bucket strategy (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/logs-bucket-strategy), [Best practices for data partitioning (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/data-partitioning), [Use Grail buckets to partition data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data), [How to organize your data stored in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data).</sub>
+> <sub>**Sources:** [Best practices for a logs bucket strategy (DT docs)](https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-05-partition-data/logs-bucket-strategy), [Best practices for data partitioning (DT docs)](https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-05-partition-data/data-partitioning), [Use Grail buckets to partition data (DT docs)](https://docs.dynatrace.com/latest/operate/setup/partition-data), [How to organize your data stored in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup).</sub>
 
 ### Retention Limits
 
@@ -198,7 +198,7 @@ Understanding query limits is critical for bucket planning:
 | Default records returned | 1,000 | A default, not a cap: raise `maxResultRecords` on a Query API request, or aggregate for larger datasets |
 | Default result payload | 1 MB | A default (`maxResultBytes`); larger results stop at about this size unless it is raised |
 
-> <sub>**Sources:** [Best practices for a logs bucket strategy (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/logs-bucket-strategy) — lists *"500 GB scanned per query"*, *"1,000 records returned per result"* and *"1 MB result payload"* as *"default query limits"*, [Grail storage query SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-query/) — `maxResultRecords`: *"The maximum number of query result records to be returned. If this limit is exceeded, a warning notification will be included in the response."*</sub>
+> <sub>**Sources:** [Best practices for a logs bucket strategy (DT docs)](https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-05-partition-data/logs-bucket-strategy) — lists *"500 GB scanned per query"*, *"1,000 records returned per result"* and *"1 MB result payload"* as *"default query limits"*, [Grail storage query SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-query/) — `maxResultRecords`: *"The maximum number of query result records to be returned. If this limit is exceeded, a warning notification will be included in the response."*</sub>
 
 ### Queryable Window by Ingest Volume
 
@@ -298,7 +298,7 @@ fetch logs, from:-1h, bucket:{"default_logs", "audit_logs", "security_logs"}
 | Delete selected records | Yes — record deletion API | Hard delete of the records a DQL filter matches, at most 24 hours of data per request; needs `storage:records:delete` (no default policy grants it) |
 | Bucket deletion | Yes | Deletes ALL data permanently |
 
-> <sub>**Sources:** [Record deletion in Grail via API (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/record-deletion-in-grail) — *"You can delete records from Grail using the API by leveraging DQL"*; *"The maximum timeframe for a record deletion request is 24 hours."*; *"There's no pre-defined policy that grants these permissions"*; *"Record deletion is final and can't be undone."*</sub>
+> <sub>**Sources:** [Record deletion in Grail via API (DT docs)](https://docs.dynatrace.com/latest/operate/record-deletion-in-grail) — *"You can delete records from Grail using the API by leveraging DQL"*; *"The maximum timeframe for a record deletion request is 24 hours."*; *"There's no pre-defined policy that grants these permissions"*; *"Record deletion is final and can't be undone."*</sub>
 
 <a id="bucket-naming-rules"></a>
 ## Bucket Naming Rules
@@ -349,12 +349,12 @@ Continue with the ORGNZ series:
 
 ## References
 
-- [Use Grail buckets to partition data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data)
-- [How to organize your data stored in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data)
-- [Best practices for a logs bucket strategy (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/logs-bucket-strategy)
-- [Best practices for data partitioning (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/data-partitioning)
-- [Data Retention](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/data-retention-periods)
-- [DQL Reference](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language)
+- [Use Grail buckets to partition data (DT docs)](https://docs.dynatrace.com/latest/operate/setup/partition-data)
+- [How to organize your data stored in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup)
+- [Best practices for a logs bucket strategy (DT docs)](https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-05-partition-data/logs-bucket-strategy)
+- [Best practices for data partitioning (DT docs)](https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-05-partition-data/data-partitioning)
+- [Data Retention](https://docs.dynatrace.com/latest/administer/data-privacy/data-retention-periods)
+- [DQL Reference](https://docs.dynatrace.com/latest/reference/dynatrace-query-language)
 
 ---
 

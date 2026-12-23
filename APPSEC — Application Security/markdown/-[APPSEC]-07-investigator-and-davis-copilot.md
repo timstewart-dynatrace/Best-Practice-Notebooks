@@ -1,6 +1,6 @@
 # APPSEC-07: Investigations and Dynatrace Assist for Security
 
-> **Series:** APPSEC — Application Security | **Notebook:** 7 of 10 | **Created:** June 2026 | **Last Updated:** 12/09/2026
+> **Series:** APPSEC — Application Security | **Notebook:** 7 of 10 | **Created:** June 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -53,7 +53,7 @@ Investigations starts from a query over Grail data — for a security case, `sec
 
 A flat list of events is a triage queue; a query path with evidence is an investigation.
 
-> <sub>**Sources:** [Investigations (DT docs)](https://docs.dynatrace.com/docs/secure/investigations) — *"Define and execute queries while combining functionalities."*, *"Attach relevant findings as evidence, while preserving the investigation context."*, *"Add reputation context to IP addresses with IP enrichment powered by third-party threat intelligence."* and *"Create and use lookup tables to enrich investigations with contextual data."* (re-read 10/02/2026).</sub>
+> <sub>**Sources:** [Investigations (DT docs)](https://docs.dynatrace.com/latest/secure/investigations-overview) — *"Define and execute queries while combining functionalities."*, *"Attach relevant findings as evidence, while preserving the investigation context."*, *"Add reputation context to IP addresses with IP enrichment powered by third-party threat intelligence."* and *"Create and use lookup tables to enrich investigations with contextual data."* (re-read 10/02/2026).</sub>
 
 <a id="copilot"></a>
 ## 2. Dynatrace Assist for Security Questions
@@ -66,7 +66,7 @@ Dynatrace Assist accepts natural-language questions and translates them into DQL
 
 Assist is most useful when you can verbalize the question but the DQL is non-obvious — exactly the situation a security analyst hits often. Treat the generated DQL as a starting point; review and refine before pinning to a dashboard.
 
-> <sub>**Sources:** [Agentic and generative AI (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai) — *"Dynatrace Intelligence agentic and generative AI takes your prompt and translates it to DQL, and is capable of auto-executing generated DQL queries."* (re-read 10/02/2026). **Softened:** the example prompts are illustrative — verify the generated DQL in your tenant. The AIOPS series covers Dynatrace Assist in depth.</sub>
+> <sub>**Sources:** [Agentic and generative AI (DT docs)](https://docs.dynatrace.com/latest/intelligence/agentic-and-generative-ai-overview) — *"Dynatrace Intelligence agentic and generative AI takes your prompt and translates it to DQL, and is capable of auto-executing generated DQL queries."* (re-read 10/02/2026). **Softened:** the example prompts are illustrative — verify the generated DQL in your tenant. The AIOPS series covers Dynatrace Assist in depth.</sub>
 
 <a id="dql-export"></a>
 ## 3. DQL Generated On Demand
@@ -102,7 +102,7 @@ In community practice in regulated environments, the investigation itself is tre
 
 This is more discipline than tooling. Both surfaces support it; the question is whether the team commits to using them this way.
 
-> <sub>**Sources:** [Investigations (DT docs)](https://docs.dynatrace.com/docs/secure/investigations) — *"Attach relevant findings as evidence, while preserving the investigation context."* and *"view your investigation history"* (re-read 09/28/2026).</sub>
+> <sub>**Sources:** [Investigations (DT docs)](https://docs.dynatrace.com/latest/secure/investigations-overview) — *"Attach relevant findings as evidence, while preserving the investigation context."* and *"view your investigation history"* (re-read 09/28/2026).</sub>
 
 <a id="next"></a>
 ## 5. Next Steps
@@ -112,16 +112,16 @@ This is more discipline than tooling. Both surfaces support it; the question is 
 3. Read **APPSEC-08** to wire the investigation outcome to a remediation ticket.
 4. Read **APPSEC-09** — Assist can only run queries against data the user has IAM access to; the policy model bounds the assistant's reach.
 
-> <sub>**Sources:** [Agentic and generative AI FAQ (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/agentic-and-generative-ai-faq) — *"Dynatrace Intelligence agentic and generative AI respects user privileges, and it may provide different responses to different users based on their access rights."* (re-read 11/30/2026).</sub>
+> <sub>**Sources:** [Agentic and generative AI FAQ (DT docs)](https://docs.dynatrace.com/latest/intelligence/agentic-and-generative-ai-faq) — *"Dynatrace Intelligence agentic and generative AI respects user privileges, and it may provide different responses to different users based on their access rights."* (re-read 11/30/2026).</sub>
 
 <a id="references"></a>
 ## References
 
 | Source | Coverage |
 |--------|----------|
-| [Investigations (DT docs)](https://docs.dynatrace.com/docs/secure/investigations) | The investigation app: queries, evidence, history, collaboration |
-| [Vulnerability events (DT semantic dictionary)](https://docs.dynatrace.com/docs/semantic-dictionary/model/security-events/vulnerability) | Exposure and risk fields used in § 3 |
-| [Application Security (DT docs)](https://docs.dynatrace.com/docs/secure/application-security) | AppSec hub |
+| [Investigations (DT docs)](https://docs.dynatrace.com/latest/secure/investigations-overview) | The investigation app: queries, evidence, history, collaboration |
+| [Vulnerability events (DT semantic dictionary)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/security-events/vulnerability) | Exposure and risk fields used in § 3 |
+| [Application Security (DT docs)](https://docs.dynatrace.com/latest/secure/application-security-overview) | AppSec hub |
 
 ---
 

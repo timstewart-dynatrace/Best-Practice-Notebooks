@@ -1,6 +1,6 @@
 # IAM-07: Audit Logging and Compliance
 
-> **Series:** IAM — IAM Administration | **Notebook:** 7 of 12 | **Created:** January 2026 | **Last Updated:** 12/19/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 7 of 12 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Meeting Regulatory and Security Requirements
 Audit logging is essential for compliance (SOC2, SOX, HIPAA, PCI-DSS) and security operations. This notebook covers querying audit logs, building compliance reports, and conducting access reviews.
@@ -64,7 +64,7 @@ Dynatrace audit logs record activity in your environment — sign-ins, API calls
 >
 > **Not every action is recorded yet.** Dynatrace states that audit events from inside platform services are not recorded yet — its examples are an app installed by AppEngine and a document being shared. An evidence report that needs those actions cannot be built from `dt.system.events` today; say so in the report rather than presenting an empty result as "no activity".
 >
-> <sub>**Sources:** [Audit logs on Grail (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/configuration/audit-logs-grail) — *"Grail-based audit logging is active by default in all Dynatrace environments."*; *"Audit events from within platform services, such as an app being installed by AppEngine or a document being shared, aren't recorded yet."*; *"Audit events are stored as dt.system.events in the dt_system_events bucket, retained for one year"*; the page lists `ALLOW iam:users:read;` for looking up user details from the user ID. [Account Management audit logs (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/audit-logs) — *"Dynatrace provides audit logs of changes to your account-level identity and access (IAM) management settings"*; [Audit logs on Grail (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/configuration/audit-logs-grail) — *"Account-level changes, such as group permissions, policies, and boundaries, are recorded in a separate audit log."*</sub>
+> <sub>**Sources:** [Audit logs on Grail (DT docs)](https://docs.dynatrace.com/latest/administer/data-security/audit-logs-grail) — *"Grail-based audit logging is active by default in all Dynatrace environments."*; *"Audit events from within platform services, such as an app being installed by AppEngine or a document being shared, aren't recorded yet."*; *"Audit events are stored as dt.system.events in the dt_system_events bucket, retained for one year"*; the page lists `ALLOW iam:users:read;` for looking up user details from the user ID. [Account Management audit logs (DT docs)](https://docs.dynatrace.com/latest/administer/audit-logs) — *"Dynatrace provides audit logs of changes to your account-level identity and access (IAM) management settings"*; [Audit logs on Grail (DT docs)](https://docs.dynatrace.com/latest/administer/data-security/audit-logs-grail) — *"Account-level changes, such as group permissions, policies, and boundaries, are recorded in a separate audit log."*</sub>
 
 ### Retention Requirements
 
@@ -190,7 +190,7 @@ Track permission checks and access attempts to sensitive resources.
 
 > **Group, policy, boundary and binding changes are account-level, and this environment's audit events are not their change log.** *"Dynatrace provides audit logs of changes to your account-level identity and access (IAM) management settings"* — *"Administrators can view these logs in Account Management > Settings > Audit log"*, where they are kept for up to ten years (also queryable through the Account Audits API). The same page says *"The Account Management audit log doesn't yet cover every account-level change. Some IAM configuration and login events aren't recorded."* The query below shows IAM API calls made **through this environment** — useful for spotting automation, not a change log. These events show IAM API calls made through this environment, including environment-level policy-binding changes; scheduled `/lookups/iam_*` file uploads and read-only user and group list calls (POST to `…/organizational-levels/…`, which the IAM API documents as *"Get active users from organizational level Required scope: iam:users:read"*) are excluded by the query. Account-level group and policy changes are recorded in the account audit log.
 >
-> <sub>**Sources:** [Account Management audit logs (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/audit-logs), [client-iam SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-iam/).</sub>
+> <sub>**Sources:** [Account Management audit logs (DT docs)](https://docs.dynatrace.com/latest/administer/audit-logs), [client-iam SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-iam/).</sub>
 
 ```dql
 // Access denied events - indicates permission issues or attacks
@@ -254,7 +254,7 @@ Track changes recorded in this environment. Account-level IAM changes (groups, p
 
 **User accounts are not in these records.** Users are created, invited and removed at account level, so an environment `AUDIT_EVENT` never describes a user lifecycle change; the `CREATE` / `DELETE` events below are environment objects: settings objects, tokens, lookup files, and platform objects deleted through the API gateway (documents, workflows, SLOs, apps). For joiner-and-leaver evidence, use the account audit log, which covers *"Group memberships"*, together with your IdP's provisioning log when users arrive by SCIM (IAM-06).
 
-> <sub>**Sources:** [Account Management audit logs (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/audit-logs) — *"Dynatrace provides audit logs of changes to your account-level identity and access (IAM) management settings."*; [Audit logs on Grail (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/configuration/audit-logs-grail) — *"Audit events cover changes to the settings of your environment and requests that reach the Dynatrace API gateway, including logins and logouts."*</sub>
+> <sub>**Sources:** [Account Management audit logs (DT docs)](https://docs.dynatrace.com/latest/administer/audit-logs) — *"Dynatrace provides audit logs of changes to your account-level identity and access (IAM) management settings."*; [Audit logs on Grail (DT docs)](https://docs.dynatrace.com/latest/administer/data-security/audit-logs-grail) — *"Audit events cover changes to the settings of your environment and requests that reach the Dynatrace API gateway, including logins and logouts."*</sub>
 
 ```dql
 // Create / delete activity in this environment — settings objects, tokens, lookup files and
@@ -784,9 +784,9 @@ In this notebook, you learned:
 
 ## References
 
-- [Audit logs on Grail (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/configuration/audit-logs-grail)
-- [Account Management audit logs (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/audit-logs)
-- [DQL Reference](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language)
+- [Audit logs on Grail (DT docs)](https://docs.dynatrace.com/latest/administer/data-security/audit-logs-grail)
+- [Account Management audit logs (DT docs)](https://docs.dynatrace.com/latest/administer/audit-logs)
+- [DQL Reference](https://docs.dynatrace.com/latest/reference/dynatrace-query-language)
 - [SOC2 Trust Principles](https://www.aicpa-cima.com/resources/landing/system-and-organization-controls-soc-suite-of-services)
 
 ---

@@ -1,6 +1,6 @@
 # M2S-01: Step 1 — Discover: Understand SaaS Differences
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 1 of 9 | **Phase:** Plan | **Step:** Discover | **Created:** March 2026 | **Last Updated:** 12/16/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 1 of 9 | **Phase:** Plan | **Step:** Discover | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 The first step in any Managed-to-SaaS migration is understanding what you are moving to and why. This notebook helps you document the benefits of Dynatrace SaaS for your organization, take inventory of your current Managed environment, and confirm your use cases and goals for the upgrade.
 
@@ -19,7 +19,7 @@ The first step in any Managed-to-SaaS migration is understanding what you are mo
 
 **Extensions review** — if Managed carries custom **Extensions Framework 1.0** extensions, migration to SaaS is the natural moment to rebuild them as **Extensions 2.0**, the current extensions framework. Extensions Framework 1.0 reached end of support on 2025-03-31 (its Python 3.8 variant on 2024-10-31). JMX and PMI extensions on Framework 1.0 were carried past that date as deprecated and now have their own end-of-support date, **July 1, 2027**, after which *"they will no longer be supported in SaaS environments."*
 
-> <sub>**Sources:** [Primary Grail fields and tags enrichment through OneAgent (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment) — *"OneAgent version 1.333"*; [Tokens and authentication (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/basics/dynatrace-api-authentication); [Extensions end-of-support announcements (DT docs)](https://docs.dynatrace.com/latest/news/end-of-support-news/extensions) — *"EF1 JMX and PMI extensions reach end of support on July 1, 2027."*; [OneAgent end-of-support announcements (DT docs)](https://docs.dynatrace.com/latest/news/end-of-support-news/oneagent) — *"Note that JMX and PMI Extensions Framework 1.0 are supported past March 2025 but are deprecated."*</sub>
+> <sub>**Sources:** [Primary Grail fields and tags enrichment through OneAgent (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-attribute-enrichment) — *"OneAgent version 1.333"*; [Tokens and authentication (DT docs)](https://docs.dynatrace.com/latest/reference/api-basics/api-authentication); [Extensions end-of-support announcements (DT docs)](https://docs.dynatrace.com/latest/news/end-of-support-news/extensions) — *"EF1 JMX and PMI extensions reach end of support on July 1, 2027."*; [OneAgent end-of-support announcements (DT docs)](https://docs.dynatrace.com/latest/news/end-of-support-news/oneagent) — *"Note that JMX and PMI Extensions Framework 1.0 are supported past March 2025 but are deprecated."*</sub>
 
 ---
 
@@ -131,8 +131,8 @@ Migrating to SaaS eliminates operational overhead associated with running Manage
 | **Automatic patching** | Security vulnerabilities addressed without customer action |
 
 > <sub>**Sources:**</sub>
-> - <sub>[Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/upgrade/up-information) — Managed: *"Automatic upgrades every 4 weeks; OS Patches by Customer"*; SaaS: *"Automatic upgrades every 2 weeks; OS Security patches by Dynatrace ACE team."*</sub>
-> - <sub>[Update a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/update-cluster) — *"If your Managed Cluster consists of fewer than three nodes, Dynatrace Managed will not be accessible during the update process."*</sub>
+> - <sub>[Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/best-practices/up-information) — Managed: *"Automatic upgrades every 4 weeks; OS Patches by Customer"*; SaaS: *"Automatic upgrades every 2 weeks; OS Security patches by Dynatrace ACE team."*</sub>
+> - <sub>[Update a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/updates/update-cluster) — *"If your Managed Cluster consists of fewer than three nodes, Dynatrace Managed will not be accessible during the update process."*</sub>
 > - <sub>[Dynatrace SaaS SLA (Dynatrace)](https://www.dynatrace.com/company/trust-center/sla/saas/)</sub>
 > - <sub>[Trust Center (Dynatrace)](https://www.dynatrace.com/company/trust-center/) — *"FedRAMP Moderate GDPR HIPAA IRAP ISO 27001:2022"*</sub>
 
@@ -270,7 +270,7 @@ Understanding your OneAgent version spread is important because SaaS supports a 
 >
 > **The same cutoff on the source cluster (Managed 1.348):** the Managed 1.348 release notes carry the identical breaking change. It changes the inventory only if the source cluster is already on 1.348 or later. There, agents at or below 1.241 are rejected by Managed too, so they are not reporting and an inventory of the hosts the cluster monitors will not list them. Find them in your own deployment records, and upgrade them before Step 5. On a cluster still on 1.346, they connect to Managed and are rejected only after the redirect to SaaS. DTM-14 lists every Managed cutoff.
 >
-> <sub>**Sources:** [Support policy (Dynatrace)](https://www.dynatrace.com/company/trust-center/support-policy/) — *"Standard Support Enterprise Support OneAgents & ActiveGates 9 months 12 months"*; *"Timeframes indicated commence upon version release date"*; [What's new in Dynatrace SaaS 1.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-347) — *"Starting with this release, Dynatrace rejects connections from OneAgent versions 1.241 and earlier."*; [What's new in Dynatrace Managed 1.348 (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-348) — *"Starting with this release, Dynatrace rejects connections from OneAgent versions 1.241 and earlier."* **Derived:** "will not list them" combines the Managed rejection with an inventory taken from monitored hosts.</sub>
+> <sub>**Sources:** [Support policy (Dynatrace)](https://www.dynatrace.com/company/trust-center/support-policy/) — *"Standard Support Enterprise Support OneAgents & ActiveGates 9 months 12 months"*; *"Timeframes indicated commence upon version release date"*; [What's new in Dynatrace SaaS 1.347 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-347) — *"Starting with this release, Dynatrace rejects connections from OneAgent versions 1.241 and earlier."*; [What's new in Dynatrace Managed 1.348 (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-348) — *"Starting with this release, Dynatrace rejects connections from OneAgent versions 1.241 and earlier."* **Derived:** "will not list them" combines the Managed rejection with an inventory taken from monitored hosts.</sub>
 
 ```dql
 // OneAgent versions across hosts
@@ -355,7 +355,7 @@ For each selected motivation, document:
 
 ## 4. SaaS Upgrade Assistant Overview
 
-The **[SaaS Upgrade Assistant](https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant)** is Dynatrace's primary migration tool for Managed-to-SaaS upgrades. Understanding its capabilities early helps you plan what will be automated versus what requires manual effort.
+The **[SaaS Upgrade Assistant](https://docs.dynatrace.com/managed/best-practices/saas-upgrade-assistant/overview)** is Dynatrace's primary migration tool for Managed-to-SaaS upgrades. Understanding its capabilities early helps you plan what will be automated versus what requires manual effort.
 
 ### How It Works
 
@@ -389,7 +389,7 @@ The **[SaaS Upgrade Assistant](https://docs.dynatrace.com/managed/upgrade/saas-u
 
 > **Tip:** Contact your Dynatrace account team for guided migration support. They can help plan waves and troubleshoot incompatible configurations.
 
-> <sub>**Sources:** [Dynatrace Hub (DT docs)](https://docs.dynatrace.com/docs/manage/hub) — *"You need app-engine:apps:install permissions to install apps"*.</sub>
+> <sub>**Sources:** [Dynatrace Hub (DT docs)](https://docs.dynatrace.com/latest/adopt/hub) — *"You need app-engine:apps:install permissions to install apps"*.</sub>
 
 <a id="what-migrates-and-what-doesnt"></a>
 
@@ -482,7 +482,7 @@ Identity, notification, and data-control surfaces differ on SaaS. Confirm each d
 | **Network access control** | — | **IP allow-list** (CIDR) for UI and API | Caveat: it protects the latest (Grail/Gen3) UI and API only — it does **not** block the classic `*.live.dynatrace.com` UI or the data-ingest APIs. |
 | **Dynatrace Support access** | Customer-grantable | Role-based and approved internally; *"restricted to the Dynatrace corporate network and requires multi-factor authentication when accessed remotely"*; *"every access and all changes are audit logged"*. The data-security page documents no customer grant/deny toggle | Governance shifts from a prospective switch to auditable, least-privilege access. |
 
-> <sub>**Sources:** [Adaptive Traffic Management — classic license (DT docs)](https://docs.dynatrace.com/docs/shortlink/adaptive-traffic-management-saas-classic), [Adaptive Traffic Management — DPS (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/adaptive-traffic-management/adaptive-traffic-management-saas-dps) — *"In many cases, this results in a trace capture rate of 100% of all possible traces."*, [Support for SQL bind variables (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/distributed-tracing/support-for-sql-bind-variables), [SAML SSO (DT docs)](https://docs.dynatrace.com/docs/shortlink/access-saml), [up-plan (DT Managed docs)](https://docs.dynatrace.com/managed/upgrade/up-plan), [Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/upgrade/up-information) — *"SSO with SAML/SCIM; LDAP via SCIM"*, [Email workflow action (DT docs)](https://docs.dynatrace.com/docs/shortlink/email-integration), [Sensitive Data Center (DT docs)](https://docs.dynatrace.com/docs/shortlink/privacy-rights) — *"Sensitive Data Center currently supports export, deletion, and cleanup of Grail logs. Other data types are not supported."*, [Record deletion in Grail (DT docs)](https://docs.dynatrace.com/docs/shortlink/record-deletion-in-grail), [IP allow-listing (DT docs)](https://docs.dynatrace.com/docs/shortlink/ip-allowlist), [Data security controls (DT docs)](https://docs.dynatrace.com/docs/shortlink/data-security-controls), [Settings that require manual migration (DT docs)](https://docs.dynatrace.com/managed/shortlink/up-migrate-cfg#settings-that-require-manual-migration), [Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/upgrade/up-information).</sub>
+> <sub>**Sources:** [Adaptive Traffic Management — classic license (DT docs)](https://docs.dynatrace.com/docs/shortlink/adaptive-traffic-management-saas-classic), [Adaptive Traffic Management — DPS (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/adaptive-traffic-management/adaptive-traffic-management-saas-dps) — *"In many cases, this results in a trace capture rate of 100% of all possible traces."*, [Support for SQL bind variables (DT docs)](https://docs.dynatrace.com/latest/observe/distributed-tracing/use-cases/support-for-sql-bind-variables), [SAML SSO (DT docs)](https://docs.dynatrace.com/docs/shortlink/access-saml), [up-plan (DT Managed docs)](https://docs.dynatrace.com/managed/best-practices/up-plan/overview), [Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/best-practices/up-information) — *"SSO with SAML/SCIM; LDAP via SCIM"*, [Email workflow action (DT docs)](https://docs.dynatrace.com/docs/shortlink/email-integration), [Sensitive Data Center (DT docs)](https://docs.dynatrace.com/docs/shortlink/privacy-rights) — *"Sensitive Data Center currently supports export, deletion, and cleanup of Grail logs. Other data types are not supported."*, [Record deletion in Grail (DT docs)](https://docs.dynatrace.com/docs/shortlink/record-deletion-in-grail), [IP allow-listing (DT docs)](https://docs.dynatrace.com/docs/shortlink/ip-allowlist), [Data security controls (DT docs)](https://docs.dynatrace.com/docs/shortlink/data-security-controls), [Settings that require manual migration (DT docs)](https://docs.dynatrace.com/managed/shortlink/up-migrate-cfg#settings-that-require-manual-migration), [Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/best-practices/up-information).</sub>
 
 <a id="step-completion-checklist"></a>
 
@@ -510,11 +510,11 @@ Before proceeding to Step 2, confirm that you have completed each item:
 
 ### Additional Resources
 
-- [SaaS Upgrade Assistant Documentation](https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant)
+- [SaaS Upgrade Assistant Documentation](https://docs.dynatrace.com/managed/best-practices/saas-upgrade-assistant/overview)
 - [SaaS Upgrade Assistant on Dynatrace Hub](https://www.dynatrace.com/hub/detail/saas-upgrade-assistant/)
 - [Upgrading from Dynatrace Managed to SaaS](https://www.dynatrace.com/platform/saas-upgrade/)
-- [Grail Data Lakehouse](https://docs.dynatrace.com/docs/platform/grail)
-- [DQL Reference](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language)
+- [Grail Data Lakehouse](https://docs.dynatrace.com/latest/operate/dynatrace-grail)
+- [DQL Reference](https://docs.dynatrace.com/latest/reference/dynatrace-query-language)
 
 ---
 

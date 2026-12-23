@@ -1,6 +1,6 @@
 # SL2DT-99: Summary & Runbook Index
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 11 of 11 | **Created:** April 2026 | **Last Updated:** 12/16/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 11 of 11 | **Created:** April 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -30,7 +30,7 @@ This notebook is intentionally terse. Each section points to the authoritative d
 |-------------|---------|
 | **Audience** | Anyone onboarding to a Sumo-to-Dynatrace engagement |
 | **Prior reading** | None required — this notebook is the entry point |
-| **Grail read permissions** | To run the DQL cells: `storage:logs:read`, `storage:metrics:read`, `storage:events:read` (`dt.davis.problems`), `storage:entities:read` (`dt.entity.host` lookup) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
+| **Grail read permissions** | To run the DQL cells: `storage:logs:read`, `storage:metrics:read`, `storage:events:read` (`dt.davis.problems`), `storage:entities:read` (`dt.entity.host` lookup) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="framework"></a>
 ## 1. Migration Framework Summary
@@ -286,40 +286,40 @@ For environments where SVG doesn't render
 ### Dynatrace — by topic
 
 **Platform / DQL / Grail**
-- [DQL Reference (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language)
-- [DPL Pattern Reference (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language)
-- [Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail)
-- [OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline)
+- [DQL Reference (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language)
+- [DPL Pattern Reference (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language)
+- [Grail (DT docs)](https://docs.dynatrace.com/latest/operate/dynatrace-grail)
+- [OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow)
 
 **Ingest**
-- [Ingest from (DT docs)](https://docs.dynatrace.com/docs/ingest-from)
-- [Dynatrace OneAgent (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent)
-- [OpenTelemetry ingest (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry)
-- [Logs (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs)
-- [Dynatrace API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api)
+- [Ingest from (DT docs)](https://docs.dynatrace.com/latest/ingest)
+- [Dynatrace OneAgent (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent)
+- [OpenTelemetry ingest (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry)
+- [Logs (DT docs)](https://docs.dynatrace.com/latest/observe/logs)
+- [Dynatrace API (DT docs)](https://docs.dynatrace.com/latest/reference)
 
 **Intelligence and workflows**
-- [Anomaly detection (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection)
-- [Problems app (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app)
-- [Workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows)
-- [Notifications and alerting (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications-classic)
-- [Maintenance windows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications-classic/maintenance-windows)
+- [Anomaly detection (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-overview)
+- [Problems app (DT docs)](https://docs.dynatrace.com/latest/intelligence/introduction-problems-app)
+- [Workflows (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-overview)
+- [Notifications and alerting (DT docs)](https://docs.dynatrace.com/classic/operate/alerting-profiles)
+- [Maintenance windows (DT docs)](https://docs.dynatrace.com/classic/operate/maintenance-windows)
 
 **Visualization**
-- [Dashboards and notebooks (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks)
-- [Notebooks (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/notebooks)
+- [Dashboards and notebooks (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/differences-dashboards-notebooks)
+- [Notebooks (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/notebooks)
 
 **Access and tokens**
-- [Identity and access management (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management)
-- [Manage user permissions and policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies)
-- [Access tokens (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management-classic/access-tokens-and-oauth-clients/access-tokens)
+- [Identity and access management (DT docs)](https://docs.dynatrace.com/latest/administer/iam-overview)
+- [Manage user permissions and policies (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies)
+- [Access tokens (DT docs)](https://docs.dynatrace.com/classic/administer/access-tokens)
 - [Platform tokens (DT docs)](https://docs.dynatrace.com/docs/shortlink/platform-tokens)
 - [API authentication (DT docs)](https://docs.dynatrace.com/docs/shortlink/api-authentication)
 
 **Automation**
-- [Configuration as code (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code)
-- [Terraform configuration (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/terraform)
-- [Monaco configuration (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco)
+- [Configuration as code (DT docs)](https://docs.dynatrace.com/latest/operate/configuration-as-code-overview)
+- [Terraform configuration (DT docs)](https://docs.dynatrace.com/latest/operate/terraform-overview)
+- [Monaco configuration (DT docs)](https://docs.dynatrace.com/latest/operate/monaco)
 - [Dynatrace Terraform provider (Terraform Registry)](https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs)
 - [Monaco (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code)
 

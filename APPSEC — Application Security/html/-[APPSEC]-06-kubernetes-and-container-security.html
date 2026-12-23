@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>APPSEC-06: Kubernetes and Container Security</h1>
 <blockquote>
-<p><strong>Series:</strong> APPSEC — Application Security | <strong>Notebook:</strong> 6 of 10 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> APPSEC — Application Security | <strong>Notebook:</strong> 6 of 10 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Kubernetes and container workloads produce findings across all three AppSec pillars at once — RVA on the running containerized application, RAP on its request traffic, SPM on the cluster configuration, and vulnerability findings on the container images. This notebook covers how the pieces fit together and the K8s-specific levers.</p>
@@ -218,17 +218,17 @@ spec:
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters">DynaKube parameters (DT docs)</a> — <em>&quot;DynaKube API version v1beta2 is no longer available with Dynatrace Operator version 1.7.0&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/other/application-observability">Application observability setup (DT docs)</a> — <em>&quot;The CSI driver is optional. If enabled, it gets deployed as a DaemonSet and results in a CSI driver pod on each node.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-0">Operator 1.11.0 release notes (DT docs)</a> — <em>&quot;Before upgrading, update all DynaKube manifests to v1beta6.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/deployment-and-configuration/use-image-volumes">Use image volumes for code modules injection (DT docs)</a> — requirements, both annotations, and the registry limit</sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/migration/migrate-to-image-volume">Migrate to image volumes (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/k8s-reference/dynakube-parameters">DynaKube parameters (DT docs)</a> — <em>&quot;DynaKube API version v1beta2 is no longer available with Dynatrace Operator version 1.7.0&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/setup-on-k8s/deployment/application-observability">Application observability setup (DT docs)</a> — <em>&quot;The CSI driver is optional. If enabled, it gets deployed as a DaemonSet and results in a CSI driver pod on each node.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-11-0">Operator 1.11.0 release notes (DT docs)</a> — <em>&quot;Before upgrading, update all DynaKube manifests to v1beta6.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/k8s-guides/configure-monitoring/use-image-volumes">Use image volumes for code modules injection (DT docs)</a> — requirements, both annotations, and the registry limit</sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/k8s-guides/migration/migrate-to-image-volume">Migrate to image volumes (DT docs)</a></sub></li>
 </ul>
 </blockquote>
 <p><code>applicationMonitoring</code> enables the code-module injection that RVA and RAP rely on inside workload containers. Monitoring mode then decides how well findings are assessed: per the Application Security docs, Infrastructure and Discovery modes still provide third-party and code-level detection (limited) and RAP — Discovery only once code-module injection is enabled — but without the Full-Stack topology that adjusts the Dynatrace Security Score, so DSS stays at the CVSS base score (APPSEC-01 § 3). SPM findings on the cluster itself do not depend on monitoring mode.</p>
 <p>For cluster rollout the K8S series covers per-namespace targeting, monitoring modes, and operator versioning. APPSEC concerns are downstream of that.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/secure/application-security">Application Security (DT docs)</a> — the <em>Monitoring modes coverage</em> table and <em>&quot;For Application Security to work in Discovery mode, after enabling Discovery mode, you also need to enable code-module injection.&quot;</em> (re-read 09/18/2026). <strong>Softened:</strong> the exact DynaKube schema may shift per operator release — verify against the current K8S series and the operator CRD.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/secure/application-security-overview">Application Security (DT docs)</a> — the <em>Monitoring modes coverage</em> table and <em>&quot;For Application Security to work in Discovery mode, after enabling Discovery mode, you also need to enable code-module injection.&quot;</em> (re-read 09/18/2026). <strong>Softened:</strong> the exact DynaKube schema may shift per operator release — verify against the current K8S series and the operator CRD.</sub></p>
 </blockquote>
 <p><a id="image-vulns"></a></p>
 <h2>2. Container Image Vulnerabilities</h2>
@@ -236,7 +236,7 @@ spec:
 <p>Container-<em>image</em> findings are a different record: <code>VULNERABILITY_FINDING</code> events with <code>object.type == &quot;CONTAINER_IMAGE&quot;</code>, <code>container_image.registry</code> / <code>container_image.repository</code>, and the Kubernetes resource fields (<code>k8s.cluster.name</code>, <code>k8s.namespace.name</code>). These come from vulnerability findings, including ingested third-party image scanners.</p>
 <p>Practical pattern: report image findings <strong>by namespace</strong> rather than by individual workload — namespaces are usually a stable team/service boundary, while workload names churn with deployments.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/secure/vulnerabilities/concepts">Vulnerabilities concepts (DT docs)</a> — <em>&quot;Affected entities Entities (process groups, processes, and Kubernetes nodes) for which a vulnerability was detected&quot;</em> and <em>&quot;Related container image In Kubernetes environments, the container image used by the affected processes.&quot;</em>; <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/security-events/vulnerability">Vulnerability events (DT semantic dictionary)</a> — the Kubernetes resource fields appear under the vulnerability finding and scan events, whose example query filters <code>object.type == &quot;CONTAINER_IMAGE&quot;</code> (re-read 10/02/2026). <strong>Softened:</strong> the namespace-as-stable-boundary recommendation is community practice — verify the namespace-naming discipline in your tenant before relying on it for reports.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/secure/vulnerabilities-concepts">Vulnerabilities concepts (DT docs)</a> — <em>&quot;Affected entities Entities (process groups, processes, and Kubernetes nodes) for which a vulnerability was detected&quot;</em> and <em>&quot;Related container image In Kubernetes environments, the container image used by the affected processes.&quot;</em>; <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/security-events/vulnerability">Vulnerability events (DT semantic dictionary)</a> — the Kubernetes resource fields appear under the vulnerability finding and scan events, whose example query filters <code>object.type == &quot;CONTAINER_IMAGE&quot;</code> (re-read 10/02/2026). <strong>Softened:</strong> the namespace-as-stable-boundary recommendation is community practice — verify the namespace-naming discipline in your tenant before relying on it for reports.</sub></p>
 </blockquote>
 <p><a id="cluster-spm"></a></p>
 <h2>3. Cluster SPM Findings</h2>
@@ -250,7 +250,7 @@ spec:
 </ul>
 <p>These findings are durable — they reflect the cluster's declared state and don't churn the way runtime events do.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/secure/application-security">Application Security (DT docs)</a> for SPM scope. <strong>Softened:</strong> the high-impact finding list reflects the standard CIS-K8s control set; the exact Dynatrace SPM catalog should be confirmed against current docs.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/secure/application-security-overview">Application Security (DT docs)</a> for SPM scope. <strong>Softened:</strong> the high-impact finding list reflects the standard CIS-K8s control set; the exact Dynatrace SPM catalog should be confirmed against current docs.</sub></p>
 </blockquote>
 <p><a id="dql-k8s"></a></p>
 <h2>4. DQL: K8s-Scoped Findings</h2>
@@ -273,7 +273,7 @@ fetch security.events, from:-7d
 // | summarize {findings = count()}, by:{dt.security.risk.level}
 </code></pre>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements reference (DT docs)</a> lists <code>storage:k8s.cluster.name</code> and <code>storage:k8s.namespace.name</code> as conditions on <code>storage:security.events:read</code>; <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/security-events/vulnerability">Vulnerability events (DT semantic dictionary)</a> for the <code>VULNERABILITY_FINDING</code> dedup pattern (re-read 10/02/2026). <strong>Dictionary:</strong> <code>k8s.namespace.name</code> (<code>stable</code>), read 09/18/2026. <strong>Live-verified 10/02/2026:</strong> on one validation namespace the previous count-everything form returned 31,400 <code>COMPLIANCE_FINDING</code> records; the deduplicated, <code>FAILED</code>-only form returns 16. The cluster and namespace names above are placeholders — replace them with your own. The image query is the docs' pattern; the validation tenant has no vulnerability findings to run it against.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements reference (DT docs)</a> lists <code>storage:k8s.cluster.name</code> and <code>storage:k8s.namespace.name</code> as conditions on <code>storage:security.events:read</code>; <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/security-events/vulnerability">Vulnerability events (DT semantic dictionary)</a> for the <code>VULNERABILITY_FINDING</code> dedup pattern (re-read 10/02/2026). <strong>Dictionary:</strong> <code>k8s.namespace.name</code> (<code>stable</code>), read 09/18/2026. <strong>Live-verified 10/02/2026:</strong> on one validation namespace the previous count-everything form returned 31,400 <code>COMPLIANCE_FINDING</code> records; the deduplicated, <code>FAILED</code>-only form returns 16. The cluster and namespace names above are placeholders — replace them with your own. The image query is the docs' pattern; the validation tenant has no vulnerability findings to run it against.</sub></p>
 </blockquote>
 <p><a id="namespace-scoping"></a></p>
 <h2>5. Namespace Scoping for IAM</h2>
@@ -285,7 +285,7 @@ ALLOW storage:security.events:read
 <p>Two details make or break this policy. IAM lists use <code>IN (&quot;…&quot;, &quot;…&quot;)</code> with parentheses — DQL's <code>{…}</code> array syntax does not validate here. And <code>storage:buckets:read</code> is required in addition to the table permission; without it the namespace-scoped grant reads nothing. Two limits follow from the data. RVA vulnerability state and change events carry no <code>k8s.namespace.name</code>, so this condition cannot match them — the team sees compliance and vulnerability <em>findings</em> only; scope RVA visibility by <code>dt.security_context</code> instead (APPSEC-09 § 3). And <code>vulnerability-service:vulnerabilities:read</code> takes no conditions, so granting it shows every vulnerability in the tenant in the Vulnerabilities app. Don't also assign the <em>Read Security Events</em> default policy to this group: its unconditional <code>storage:security.events:read</code> grants access before the namespace condition is checked.</p>
 <p>See APPSEC-09 for the full pattern including the policy-vs-managed-policy decision and the privacy carve-out for <code>view-sensitive-request-data</code>.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements reference (DT docs)</a> confirms K8s namespace as an available boundary condition on <code>storage:security.events:read</code> and says of <code>storage:buckets:read</code>: <em>&quot;Grants permission to read records from Grail buckets. Required additionally to a table permission.&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies">Default policies (DT docs)</a> — <em>Read Security Events</em> <em>&quot;Grants unconditional access to the security events from both, <code>events</code> and <code>security.events</code> tables&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policystatement-syntax">IAM policy statement syntax (DT docs)</a> — <em>&quot;Check for an unconditional <code>ALLOW</code> on a service request, and grant access if it matches.&quot;</em> Its <code>IN</code> example is <code>WHERE settings:schemaId IN (&quot;builtin:container.monitoring-rule&quot;, &quot;builtin:container.built-in-monitoring-rule&quot;)</code> (re-read 09/18/2026; default policies and evaluation order re-read 12/15/2026). The full IAM model is in APPSEC-09.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements reference (DT docs)</a> confirms K8s namespace as an available boundary condition on <code>storage:security.events:read</code> and says of <code>storage:buckets:read</code>: <em>&quot;Grants permission to read records from Grail buckets. Required additionally to a table permission.&quot;</em>; <a href="https://docs.dynatrace.com/latest/administer/access-management/default-policies">Default policies (DT docs)</a> — <em>Read Security Events</em> <em>&quot;Grants unconditional access to the security events from both, <code>events</code> and <code>security.events</code> tables&quot;</em>; <a href="https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policystatement-syntax">IAM policy statement syntax (DT docs)</a> — <em>&quot;Check for an unconditional <code>ALLOW</code> on a service request, and grant access if it matches.&quot;</em> Its <code>IN</code> example is <code>WHERE settings:schemaId IN (&quot;builtin:container.monitoring-rule&quot;, &quot;builtin:container.built-in-monitoring-rule&quot;)</code> (re-read 09/18/2026; default policies and evaluation order re-read 12/15/2026). The full IAM model is in APPSEC-09.</sub></p>
 </blockquote>
 <p><a id="next"></a></p>
 <h2>6. Next Steps</h2>
@@ -306,15 +306,15 @@ ALLOW storage:security.events:read
 </thead>
 <tbody>
 <tr>
-<td><a href="https://docs.dynatrace.com/docs/secure/application-security">Application Security (DT docs)</a></td>
+<td><a href="https://docs.dynatrace.com/latest/secure/application-security-overview">Application Security (DT docs)</a></td>
 <td>K8s + container security framing</td>
 </tr>
 <tr>
-<td><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements reference (DT docs)</a></td>
+<td><a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements reference (DT docs)</a></td>
 <td>k8s.namespace.name boundary condition</td>
 </tr>
 <tr>
-<td><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policystatement-syntax">IAM policy statement syntax (DT docs)</a></td>
+<td><a href="https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policystatement-syntax">IAM policy statement syntax (DT docs)</a></td>
 <td>Condition operators (<code>=</code>, <code>IN (…)</code>, <code>startsWith</code>, <code>MATCH</code>)</td>
 </tr>
 </tbody>

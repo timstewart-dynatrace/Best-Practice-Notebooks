@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-01: Automation Landscape</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 1 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 1 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <p>Dynatrace provides multiple ways to automate configuration management and operational tasks. This series covers all major automation options, helping you choose the right approach for your needs.</p>
 <hr />
@@ -402,7 +402,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Documentation</strong></td>
-<td><a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings">Settings API Reference</a> (environment API v2, <code>/api/v2/settings</code>); the platform API also has a <a href="https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-settings-v1">Settings API</a> (<code>/platform/settings/v1</code>, platform token or OAuth only) — AUTOM-02 §2 compares them</td>
+<td><a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/settings">Settings API Reference</a> (environment API v2, <code>/api/v2/settings</code>); the platform API also has a <a href="https://docs.dynatrace.com/latest/reference/platform-services/platform-settings-v1">Settings API</a> (<code>/platform/settings/v1</code>, platform token or OAuth only) — AUTOM-02 §2 compares them</td>
 </tr>
 </tbody>
 </table>
@@ -498,7 +498,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Documentation</strong></td>
-<td><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows">Workflows Documentation</a></td>
+<td><a href="https://docs.dynatrace.com/latest/operate/workflows-overview">Workflows Documentation</a></td>
 </tr>
 </tbody>
 </table>
@@ -566,17 +566,17 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Documentation</strong></td>
-<td><a href="https://docs.dynatrace.com/docs/platform/dtctl">dtctl CLI</a></td>
+<td><a href="https://docs.dynatrace.com/latest/adopt/dtctl">dtctl CLI</a></td>
 </tr>
 </tbody>
 </table>
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/objects/post-object">Settings API - POST an object (DT docs)</a> — <em>&quot;Platform Token / OAuth: Required scope: settings:objects:write&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-from-access-tokens-classic">Upgrade from classic access tokens to platform tokens (DT docs)</a> — (latest environment) <em>&quot;Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-post">Settings API - POST an object (DT docs)</a> — <em>&quot;Platform Token / OAuth: Required scope: settings:objects:write&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-from-access-tokens-classic">Upgrade from classic access tokens to platform tokens (DT docs)</a> — (latest environment) <em>&quot;Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available.&quot;</em></sub></li>
 <li><sub><a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md">Dynatrace Terraform provider (Dynatrace GitHub)</a> — <em>&quot;The Dynatrace Terraform provider is officially supported by Dynatrace.&quot;</em>; Partner tier per the <a href="https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest">Terraform Registry entry</a>, checked 10/02/2026.</sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/platform/dtctl">dtctl CLI (DT docs)</a> — <em>&quot;dtctl is compatible with Dynatrace SaaS environments only.&quot;</em>, <em>&quot;In cases where OAuth isn't possible, such as in headless environments, you can also use platform tokens.&quot;</em>, <em>&quot;You can also select a configured context with <code>DTCTL_CONTEXT</code> and pass a token with <code>DTCTL_TOKEN</code>. The environment URL always comes from the context.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/adopt/dtctl">dtctl CLI (DT docs)</a> — <em>&quot;dtctl is compatible with Dynatrace SaaS environments only.&quot;</em>, <em>&quot;In cases where OAuth isn't possible, such as in headless environments, you can also use platform tokens.&quot;</em>, <em>&quot;You can also select a configured context with <code>DTCTL_CONTEXT</code> and pass a token with <code>DTCTL_TOKEN</code>. The environment URL always comes from the context.&quot;</em></sub></li>
 </ul>
 </blockquote>
 <hr />
@@ -747,13 +747,13 @@ sub { font-size: .8em; vertical-align: baseline; }
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/yaml-configuration-saas">Monaco YAML configuration (DT docs)</a> — <em>&quot;Automation defines a workflow.&quot;</em>; <em>&quot;Document defines a dashboard, a notebook and a launchpad.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/monaco-manage-resources">Monaco manage resources (DT docs)</a> — <em>&quot;a platform token or OAuth client for the Dynatrace Platform APIs, such as automation workflows, documents, and Grail buckets.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/operate/monaco/configuration/yaml-configuration-saas">Monaco YAML configuration (DT docs)</a> — <em>&quot;Automation defines a workflow.&quot;</em>; <em>&quot;Document defines a dashboard, a notebook and a launchpad.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/operate/monaco/configuration/monaco-manage-resources">Monaco manage resources (DT docs)</a> — <em>&quot;a platform token or OAuth client for the Dynatrace Platform APIs, such as automation workflows, documents, and Grail buckets.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/synthetic">Synthetic API v2 (DT docs)</a> — <em>&quot;Create, read, update and delete synthetic monitors (browser, http and network availability monitor).&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas">Settings 2.0 available schemas (DT docs)</a> — the <code>builtin:synthetic.http.*</code> and <code>builtin:synthetic.browser.*</code> schemas (monitor name, frequency and locations, outage handling, performance thresholds) take an existing monitor as their scope.</sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/reference/settings-api/available-schemas">Settings 2.0 available schemas (DT docs)</a> — the <code>builtin:synthetic.http.*</code> and <code>builtin:synthetic.browser.*</code> schemas (monitor name, frequency and locations, outage handling, performance thresholds) take an existing monitor as their scope.</sub></li>
 <li><sub><strong>Derived:</strong> the Synthetic monitors row combines both: the Settings API configures a monitor that the Synthetic Monitors API created.</sub></li>
 <li><sub><a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/automation_workflow.md"><code>dynatrace_automation_workflow</code> (Dynatrace GitHub)</a></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas">Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)</a> — <em>&quot;None of the schemas on this page are visible in Latest Dynatrace.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/removed-schemas">Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)</a> — <em>&quot;None of the schemas on this page are visible in Latest Dynatrace.&quot;</em></sub></li>
 </ul>
 </blockquote>
 <hr />
@@ -852,7 +852,7 @@ Three decision gates pick the right tool for the job.
 <tbody>
 <tr>
 <td><strong>Bulk download from an existing tenant</strong></td>
-<td>When the <em>target</em> is Terraform, the Dynatrace Terraform provider's built-in <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/terraform/terraform-cli-commands">export utility</a> (<code>terraform-provider-dynatrace -export</code>) pulls every supported resource directly into ready-to-use HCL — no Monaco intermediate, no <code>terraform import</code> resource-by-resource authoring. When the <em>target</em> is Monaco, <code>monaco download</code> is the equivalent. For Terraform shops onboarding an inherited tenant, the provider's <code>-export</code> is the on-ramp — Monaco-as-intermediate adds a manual HCL-authoring step that the provider already does for you.</td>
+<td>When the <em>target</em> is Terraform, the Dynatrace Terraform provider's built-in <a href="https://docs.dynatrace.com/latest/operate/terraform-cli-commands">export utility</a> (<code>terraform-provider-dynatrace -export</code>) pulls every supported resource directly into ready-to-use HCL — no Monaco intermediate, no <code>terraform import</code> resource-by-resource authoring. When the <em>target</em> is Monaco, <code>monaco download</code> is the equivalent. For Terraform shops onboarding an inherited tenant, the provider's <code>-export</code> is the on-ramp — Monaco-as-intermediate adds a manual HCL-authoring step that the provider already does for you.</td>
 </tr>
 <tr>
 <td><strong>N tenants, identical configs</strong></td>
@@ -952,7 +952,7 @@ Three decision gates pick the right tool for the job.
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/terraform/terraform-cli-commands">Dynatrace Terraform provider export utility (DT docs)</a> — <em>&quot;./terraform-provider-dynatrace -export -ref -exclude dynatrace_platform_slo dynatrace_automation_workflow&quot;</em>; <em>&quot;-admin-access : Export OpenPipeline resources of all owners, not just the current user's. Requires the settings:objects:admin permission.&quot;</em>; module-structure vs <code>-flat</code>; <code>.flawed</code> / <code>.requires_attention</code> triage dirs; default exclusions; <em>&quot;If not set, the default directory .configuration is used.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/operate/terraform-cli-commands">Dynatrace Terraform provider export utility (DT docs)</a> — <em>&quot;./terraform-provider-dynatrace -export -ref -exclude dynatrace_platform_slo dynatrace_automation_workflow&quot;</em>; <em>&quot;-admin-access : Export OpenPipeline resources of all owners, not just the current user's. Requires the settings:objects:admin permission.&quot;</em>; module-structure vs <code>-flat</code>; <code>.flawed</code> / <code>.requires_attention</code> triage dirs; default exclusions; <em>&quot;If not set, the default directory .configuration is used.&quot;</em></sub></li>
 <li><sub><a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/dynatrace/export/initialize.go"><code>dynatrace/export/initialize.go</code> (Dynatrace GitHub)</a> — <em>&quot;The environment variable DYNATRACE_TARGET_FOLDER has not been set - using folder 'configuration' as default&quot;</em>. <strong>Derived:</strong> the docs page and the binary name different default folders (read 12/04/2026); setting the variable avoids depending on either.</sub></li>
 <li><sub><a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/generic_setting.md"><code>dynatrace_generic_setting</code> (Dynatrace GitHub)</a> — <em>&quot;The resource <code>dynatrace_generic_setting</code> covers configuration for Schemas contributed by Custom Platform Apps&quot;</em></sub></li>
 <li><sub><a href="https://github.com/Dynatrace/dynatrace-configuration-as-code">Monaco repo README (Dynatrace GitHub)</a> — confirms Monaco and Terraform provider are separate tools; no built-in conversion. <strong>Observed 09/28/2026:</strong> GitHub repository searches for <code>monaco to terraform</code>, <code>monaco terraform dynatrace</code>, <code>dynatrace monaco convert</code> and <code>dynatrace monaco migration</code> returned no Monaco-to-Terraform converter (first checked 05/12/2026). An absence in search results is an observation, not a guarantee — re-check before relying on it.</sub></li>
@@ -1032,8 +1032,8 @@ Three decision gates pick the right tool for the job.
 <ul>
 <li><sub><a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md">Dynatrace Terraform provider (Dynatrace GitHub)</a> — <em>&quot;Platform tokens can't be used for IAM (Account Management) or classic resources.&quot;</em></sub></li>
 <li><sub><a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/releases/tag/v1.88.0">Terraform provider v1.88.0 release notes (Dynatrace GitHub)</a> — <em>&quot;For these resources, an API token must be provided&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/monaco-manage-resources">Monaco manage resources (DT docs)</a> — <em>&quot;Access tokens and platform tokens are not interchangeable.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-from-access-tokens-classic">Upgrade from classic access tokens to platform tokens (DT docs)</a> — (latest environment) <em>&quot;Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/operate/monaco/configuration/monaco-manage-resources">Monaco manage resources (DT docs)</a> — <em>&quot;Access tokens and platform tokens are not interchangeable.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-from-access-tokens-classic">Upgrade from classic access tokens to platform tokens (DT docs)</a> — (latest environment) <em>&quot;Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available.&quot;</em></sub></li>
 <li><sub><a href="https://developer.hashicorp.com/terraform/language/backend/s3">S3 backend (HashiCorp)</a> — <em>&quot;DynamoDB-based locking is deprecated and will be removed in a future minor version.&quot;</em></sub></li>
 </ul>
 </blockquote>
@@ -1164,11 +1164,11 @@ Three decision gates pick the right tool for the job.
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/objects/post-object">Settings API - POST an object (DT docs)</a> — <em>&quot;Platform Token / OAuth: Required scope: settings:objects:write&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-from-access-tokens-classic">Upgrade from classic access tokens to platform tokens (DT docs)</a> — <em>&quot;platform tokens are available alongside classic access tokens&quot;</em> (hybrid); (latest environment) <em>&quot;Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/monaco-manage-resources">Monaco manage resources (DT docs)</a> — access-token minimum includes <em>&quot;Access problem and event feed, metrics, and topology ( DataExport )&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/oauth-clients">OAuth clients (DT docs)</a> — <em>&quot;For Client credentials only: provide the Subject user email&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/dynatrace-mcp">Dynatrace MCP server (DT docs)</a> — <em>&quot;the effective token permissions consist of the intersection of the permissions configured on the OAuth client and the permissions of the user who created the client.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-post">Settings API - POST an object (DT docs)</a> — <em>&quot;Platform Token / OAuth: Required scope: settings:objects:write&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-from-access-tokens-classic">Upgrade from classic access tokens to platform tokens (DT docs)</a> — <em>&quot;platform tokens are available alongside classic access tokens&quot;</em> (hybrid); (latest environment) <em>&quot;Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/operate/monaco/configuration/monaco-manage-resources">Monaco manage resources (DT docs)</a> — access-token minimum includes <em>&quot;Access problem and event feed, metrics, and topology ( DataExport )&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/oauth-clients">OAuth clients (DT docs)</a> — <em>&quot;For Client credentials only: provide the Subject user email&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/intelligence/dynatrace-mcp">Dynatrace MCP server (DT docs)</a> — <em>&quot;the effective token permissions consist of the intersection of the permissions configured on the OAuth client and the permissions of the user who created the client.&quot;</em></sub></li>
 </ul>
 </blockquote>
 <hr />
@@ -1210,7 +1210,7 @@ Three decision gates pick the right tool for the job.
 <p><strong>Note:</strong> Dynatrace Intelligence Agents represent a shift from rule-based automation (Workflows, Monaco, Terraform) to AI-driven operations. The Perform 2026 announcement (01/28/2026) describes a path that <em>&quot;advances them toward autonomous operations while ensuring teams remain firmly in control&quot;</em>. They complement existing tools rather than replacing them.</p>
 </blockquote>
 <h3>Dynatrace MCP Server</h3>
-<p>The <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/dynatrace-mcp">Dynatrace MCP Server</a> implements the Model Context Protocol (MCP), enabling AI assistants (Claude, GitHub Copilot, Amazon Q) to interact with Dynatrace using natural language.</p>
+<p>The <a href="https://docs.dynatrace.com/latest/intelligence/dynatrace-mcp">Dynatrace MCP Server</a> implements the Model Context Protocol (MCP), enabling AI assistants (Claude, GitHub Copilot, Amazon Q) to interact with Dynatrace using natural language.</p>
 <table>
 <thead>
 <tr>
@@ -1233,7 +1233,7 @@ Three decision gates pick the right tool for the job.
 </tr>
 <tr>
 <td><strong>Documentation</strong></td>
-<td><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/dynatrace-mcp">MCP Server Documentation</a></td>
+<td><a href="https://docs.dynatrace.com/latest/intelligence/dynatrace-mcp">MCP Server Documentation</a></td>
 </tr>
 </tbody>
 </table>
@@ -1273,7 +1273,7 @@ Three decision gates pick the right tool for the job.
 <ul>
 <li><sub><a href="https://docs.dynatrace.com/latest/intelligence/overview">Dynatrace Intelligence overview (DT docs)</a> — <em>&quot;Dynatrace Intelligence can propose and run approved actions through agentic workflows and built-in agents under policy guardrails (Preview).&quot;</em></sub></li>
 <li><sub><a href="https://www.dynatrace.com/news/press-release/dynatrace-intelligence-redefines-observability/">Dynatrace Intelligence press release (Dynatrace)</a> — <em>&quot;unveiled Dynatrace Intelligence, a new agentic operations system that fuses deterministic and agentic AI&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/dynatrace-mcp">Dynatrace MCP server (DT docs)</a> — <em>&quot;Every request to the MCP server needs a bearer token in the authorization header.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/intelligence/dynatrace-mcp">Dynatrace MCP server (DT docs)</a> — <em>&quot;Every request to the MCP server needs a bearer token in the authorization header.&quot;</em></sub></li>
 <li><sub><a href="https://github.com/dynatrace-oss/dynatrace-mcp">dynatrace-mcp README (Dynatrace GitHub)</a> — <em>&quot;This repository is deprecated. Version 2.1.2 was the final release — no further updates will be made.&quot;</em></sub></li>
 </ul>
 </blockquote>
@@ -1332,11 +1332,11 @@ Three decision gates pick the right tool for the job.
 </table>
 <h3>Additional Resources</h3>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/dynatrace-api">Dynatrace API Documentation</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference">Dynatrace API Documentation</a></li>
 <li><a href="https://github.com/dynatrace/dynatrace-configuration-as-code">Monaco GitHub Repository</a></li>
 <li><a href="https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs">Terraform Provider Documentation</a></li>
 <li><a href="https://developer.dynatrace.com/">Dynatrace Developer Portal</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/dtctl">dtctl CLI</a></li>
+<li><a href="https://docs.dynatrace.com/latest/adopt/dtctl">dtctl CLI</a></li>
 </ul>
 <hr />
 <h2>Summary</h2>

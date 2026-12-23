@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2D-01: Splunk to Dynatrace Migration - Getting Started</h1>
 <blockquote>
-<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 1 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
+<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 1 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook series provides comprehensive guidance for migrating monitoring capabilities from Splunk to Dynatrace. Whether you're moving dashboards, alerts, reports, or log queries, these notebooks will help you understand the key differences between platforms and make informed translation decisions.</p>
@@ -188,7 +188,7 @@ For environments where SVG doesn't render
 </ol>
 <p>These changes reinforce the Gen3-first migration baseline.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-337">OneAgent 1.337 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-337">SaaS 1.337 (DT docs)</a>, <a href="https://docs.dynatrace.com/classic/news/saas/sprint-337">SaaS 1.337 on Classic docs (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/dynatrace-api/basics/dynatrace-api-authentication">Tokens and authentication (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/oneagent/sprint-337">OneAgent 1.337 (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/news/saas/sprint-337">SaaS 1.337 (DT docs)</a>, <a href="https://docs.dynatrace.com/classic/news/saas/sprint-337">SaaS 1.337 on Classic docs (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/reference/api-basics/api-authentication">Tokens and authentication (DT docs)</a>.</sub></p>
 </blockquote>
 <hr />
 <h2>Prerequisites</h2>
@@ -269,7 +269,7 @@ For environments where SVG doesn't render
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data">organize-data (DT docs)</a> — Retention row: <em>&quot;creates a new user-defined bucket with a specified name, table type (for example, logs, events, bizevents, spans, or metrics), and retention period&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/setup">organize-data (DT docs)</a> — Retention row: <em>&quot;creates a new user-defined bucket with a specified name, table type (for example, logs, events, bizevents, spans, or metrics), and retention period&quot;</em>.</sub></p>
 </blockquote>
 <h3>Alerting Model</h3>
 <table>
@@ -355,7 +355,7 @@ For environments where SVG doesn't render
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
 <li><sub><a href="https://docs.dynatrace.com/docs/shortlink/lma-limits">Log Management and Analytics default limits (DT docs)</a></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">SaaS 1.348 (DT docs)</a> — <em>&quot;Rollout start: October 12, 2026&quot;</em>; <em>&quot;You can now read and analyze data stored in the cloud directly with DQL, providing access to historical data and archives in common formats such as JSON, NDJSON, CSV, XML, or plain text.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/news/saas/sprint-348">SaaS 1.348 (DT docs)</a> — <em>&quot;Rollout start: October 12, 2026&quot;</em>; <em>&quot;You can now read and analyze data stored in the cloud directly with DQL, providing access to historical data and archives in common formats such as JSON, NDJSON, CSV, XML, or plain text.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/news/saas/sprint-352">SaaS 1.352 (DT docs)</a> — <em>&quot;Import NDJSON archives from an external datastore into a dedicated bucket, preserving the original record timestamps.&quot;</em>; <em>&quot;Log archive import is available as a preview.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/news/preview-releases/query-archived-data-with-dql">Query and import archived data with DQL preview (DT docs)</a> — <em>&quot;The computation runs in Grail while the data stays in S3, with no re-ingest and no rehydration.&quot;</em>; <em>&quot;The preview covers Amazon S3 only, with text-based data formats.&quot;</em>; <em>&quot;Import archived logs from S3 into Grail once, with their original timestamps, so they become normal Grail records.&quot;</em>; <em>&quot;To join, request access to the archived data preview&quot;</em></sub></li>
 <li><sub><a href="https://github.com/dynatrace/dynatrace-bindplane-otel-contrib/tree/v1.2.0/receiver/splunksearchapireceiver">splunksearchapireceiver at v1.2.0 (Dynatrace GitHub)</a>. <strong>Code read (10/29/2026):</strong> <code>model.go</code> maps the search result's <code>_time</code> to <code>Time</code>; <code>receiver.go</code> parses it and passes it to <code>log.SetTimestamp</code>; <code>metadata.yaml</code> lists <code>distributions: [Dynatrace-Bindplane]</code>.</sub></li>
@@ -448,9 +448,9 @@ fetch logs, from:-1h
 <h2>References</h2>
 <ul>
 <li><a href="https://docs.dynatrace.com/docs/shortlink/dql-reference">Dynatrace DQL Reference</a></li>
-<li><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection">anomaly-detection (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/intelligence/anomaly-detection-overview">anomaly-detection (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/shortlink/workflows">Dynatrace Workflows</a></li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs">Logs (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/observe/logs">Logs (DT docs)</a></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

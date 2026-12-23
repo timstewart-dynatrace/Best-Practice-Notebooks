@@ -1,6 +1,6 @@
 # K8S-12: Specialized Monitoring Scenarios
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 12 of 14 | **Created:** January 2026 | **Last Updated:** 12/15/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 12 of 14 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## NGINX Ingress, Code-Module Delivery, Resource Tuning, and StatsD Ingestion
 This notebook covers specialized monitoring scenarios including NGINX Ingress Controller instrumentation, how code modules reach pods (image volumes, CSI driver, ephemeral volumes), resource sizing, and StatsD metric ingestion on Kubernetes.
@@ -27,7 +27,7 @@ This notebook covers specialized monitoring scenarios including NGINX Ingress Co
 | **Kubernetes Cluster** | A supported Dynatrace Operator release installed — each version is supported for 1 year after release ([Dynatrace Operator end of support (DT docs)](https://docs.dynatrace.com/latest/news/end-of-support-news/dynatrace-operator) — *"Each Dynatrace Operator version is supported for 1 year after its release."*) |
 | **NGINX Ingress** | ingress-nginx controller (for Section 1) |
 | **Knowledge** | Completed K8S-01 through K8S-02 |
-| **Grail read permissions** | To run the DQL cells: `storage:metrics:read` (`timeseries`), `storage:spans:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
+| **Grail read permissions** | To run the DQL cells: `storage:metrics:read` (`timeseries`), `storage:spans:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="nginx-ingress-controller-monitoring"></a>
 ## 1. NGINX Ingress Controller Monitoring
@@ -53,7 +53,7 @@ The NGINX Ingress Controller is often the entry point for all external traffic. 
 
 ### Configuration Steps
 
-> **Warning:** *"Ensure that OneAgent is running and capable of instrumenting the ingress-nginx containers when applying changes to the ingress-nginx ConfigMap. If these conditions are not met, NGINX will fail to start."* ([Instrument ingress-nginx (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/deployment-and-configuration/monitoring-and-instrumentation/instrument-nginx))
+> **Warning:** *"Ensure that OneAgent is running and capable of instrumenting the ingress-nginx containers when applying changes to the ingress-nginx ConfigMap. If these conditions are not met, NGINX will fail to start."* ([Instrument ingress-nginx (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-guides/configure-monitoring/instrument-nginx))
 
 **Step 1: Edit the ingress-nginx-controller ConfigMap**
 
@@ -102,7 +102,7 @@ kubectl -n ingress-nginx logs -l app.kubernetes.io/name=ingress-nginx | grep -i 
 
 > **Note:** No DynaKube changes are required for NGINX monitoring - only the ConfigMap edit and pod restart.
 
-> <sub>**Sources:** [Instrument ingress-nginx (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/deployment-and-configuration/monitoring-and-instrumentation/instrument-nginx) — *"The pod or container name must contain the substring ingress-nginx- or nginx-ingress- to ensure proper instrumentation of the NGINX binary."*; [Connect log data to traces (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-enrichment) — Step 3's `[!dt …]` format and variables, *"dt.trace_id=$dt_trace_id,dt.span_id=$dt_span_id,dt.trace_sampled=$dt_trace_sampled"*, and *"You can enrich your logs using NGINX ingress with Kubernetes in two steps"*.</sub>
+> <sub>**Sources:** [Instrument ingress-nginx (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-guides/configure-monitoring/instrument-nginx) — *"The pod or container name must contain the substring ingress-nginx- or nginx-ingress- to ensure proper instrumentation of the NGINX binary."*; [Connect log data to traces (DT docs)](https://docs.dynatrace.com/latest/observe/logs/lma-log-enrichment) — Step 3's `[!dt …]` format and variables, *"dt.trace_id=$dt_trace_id,dt.span_id=$dt_span_id,dt.trace_sampled=$dt_trace_sampled"*, and *"You can enrich your logs using NGINX ingress with Kubernetes in two steps"*.</sub>
 
 ```dql
 // Check if NGINX Ingress spans are arriving
@@ -141,18 +141,18 @@ There are three ways to get OneAgent code modules into application pods. Operato
 > <sub>**Sources:**</sub>
 > - <sub>[Operator Helm chart values, v1.11.0 (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/blob/v1.11.0/config/helm/chart/default/values.yaml) — `csidriver.enabled: true`; the same default read at v1.9.0 and v1.10.2, 10/02/2026</sub>
 > - <sub>[Operator releases (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/releases) — `kubernetes.yaml` and `kubernetes-csi.yaml` assets at v1.0.0, v1.9.0, v1.10.0 and v1.11.0; the CSI DaemonSet is present only in the `-csi` file (read 10/02/2026)</sub>
-> - <sub>[Operator 1.10.0 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-0) — *"The feature.dynatrace.com/node-image-pull feature flag now only affects the CSI driver."*</sub>
-> - <sub>[Use image volumes for code modules injection (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/deployment-and-configuration/use-image-volumes) — *"ephemeral volume injection needs no privileged access but is storage-inefficient"*</sub>
-> - <sub>[Storage requirements (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/storage) — `applicationMonitoring`, CSI driver disabled: *"1 GB per monitored pod from local ephemeral storage"*; enabled: 0.1 GB per injected pod plus 1 GB per tenant and OneAgent version on the node</sub>
+> - <sub>[Operator 1.10.0 release notes (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-10-0) — *"The feature.dynatrace.com/node-image-pull feature flag now only affects the CSI driver."*</sub>
+> - <sub>[Use image volumes for code modules injection (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-guides/configure-monitoring/use-image-volumes) — *"ephemeral volume injection needs no privileged access but is storage-inefficient"*</sub>
+> - <sub>[Storage requirements (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-reference/storage) — `applicationMonitoring`, CSI driver disabled: *"1 GB per monitored pod from local ephemeral storage"*; enabled: 0.1 GB per injected pod plus 1 GB per tenant and OneAgent version on the node</sub>
 > - <sub>**Derived:** "not the overall default" combines the chart default with the guide's sentence, which describes what pods revert to *"If the CSI driver is disabled"*</sub>
 
 **Decision guidance:** on Operator 1.11.0+ with Kubernetes 1.35+ and a supported runtime, move to image volumes. Otherwise stay on the CSI driver unless platform policy rules out a privileged DaemonSet, in which case use ephemeral volumes.
 
-**If you stay on the CSI driver, run an Operator release that carries the CSI cleanup fix:** 1.9.1 or later on the 1.9 line, 1.10.3 or later on the 1.10 line, or 1.11.0 or later. The [Operator 1.10.3 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-3) describe the defect: *"Fixed an issue where the CSI driver cleanup could delete OneAgent code module binaries still in use by running pods."* The [1.9.1 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-9-1) and [1.11.0 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-0) release notes carry the same fix. K8S-09 §2 gives the interim mitigation until you can upgrade.
+**If you stay on the CSI driver, run an Operator release that carries the CSI cleanup fix:** 1.9.1 or later on the 1.9 line, 1.10.3 or later on the 1.10 line, or 1.11.0 or later. The [Operator 1.10.3 release notes (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-10-3) describe the defect: *"Fixed an issue where the CSI driver cleanup could delete OneAgent code module binaries still in use by running pods."* The [1.9.1 (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-9-1) and [1.11.0 (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-11-0) release notes carry the same fix. K8S-09 §2 gives the interim mitigation until you can upgrade.
 
 **Turning image volumes on.** Set the DynaKube feature flag `feature.dynatrace.com/mount-code-modules-via-image-volume: "true"` (it cannot be combined with `node-image-pull`). Existing pods keep their current mounts until restarted, so a full switch needs a rolling restart of instrumented workloads. To try it on one workload first, annotate that pod `oneagent.dynatrace.com/volume-type: "image"`.
 
-> <sub>**Sources:** [Operator 1.11.0 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-0) — *"replaces the CSI driver as the recommended approach"*.</sub>
+> <sub>**Sources:** [Operator 1.11.0 release notes (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-11-0) — *"replaces the CSI driver as the recommended approach"*.</sub>
 
 **Staged-rollout caveat.** Image volumes need **Operator 1.11.0** and the one-step CSI → ephemeral migration mode needs **Operator 1.10.0**, and estates upgrade on their own schedule. Running without the CSI driver does not depend on either. What a 1.9.x or older cluster lacks is `csidriver.migrationMode`, so moving an *existing* CSI cluster off the driver is not the single-restart procedure below. The how-to measures migration mode as *"a single pod-restart cycle instead of two"*, so without it plan for two — or upgrade to 1.10.0+ first. Verify your operator version before planning a migration:
 
@@ -204,7 +204,7 @@ helm upgrade dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operato
 
 Roll it per cluster rather than fleet-wide, and re-check pod-start latency at your busiest node density before committing.
 
-> <sub>Sources: [Migrate from CSI driver to ephemeral volumes (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/migration/csi-to-ephemeral-volumes), read 09/18/2026; [full-stack-observability (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/full-stack-observability) — *"If you're using Helm version 4.0+, replace --atomic with --rollback-on-failure"*, read 12/01/2026.</sub>
+> <sub>Sources: [Migrate from CSI driver to ephemeral volumes (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-guides/migration/csi-to-ephemeral-volumes), read 09/18/2026; [full-stack-observability (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s/deployment/full-stack-observability) — *"If you're using Helm version 4.0+, replace --atomic with --rollback-on-failure"*, read 12/01/2026.</sub>
 
 ### CSI Driver Container Structure
 
@@ -366,7 +366,7 @@ The Operator deploys the Dynatrace OpenTelemetry Collector behind a Service name
 | Jaeger Thrift Compact / Binary | 6831 / 6832 (UDP) | `telemetry-ingest.dynatrace:6831` |
 | StatsD | 8125 (UDP) | `telemetry-ingest.dynatrace:8125` |
 
-> <sub>**Sources:** [Enable Dynatrace telemetry ingest endpoints (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/extend-observability-k8s/telemetry-ingest) — ports reference; *"The data ingest token requires the token scopes openTelemetryTrace.ingest , logs.ingest , and metrics.ingest"*.</sub>
+> <sub>**Sources:** [Enable Dynatrace telemetry ingest endpoints (DT docs)](https://docs.dynatrace.com/latest/ingest/extend-observability-k8s/telemetry-ingest) — ports reference; *"The data ingest token requires the token scopes openTelemetryTrace.ingest , logs.ingest , and metrics.ingest"*.</sub>
 
 ### Application Configuration
 
@@ -564,7 +564,7 @@ env:
 | **Environment URL** | `https://<env-id>.live.dynatrace.com` |
 | **Collector Image** | `otel/opentelemetry-collector-contrib` (includes StatsD receiver) |
 
-> <sub>**Sources:** [StatsD ingestion (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extend-dynatrace/extend-metrics/ingestion-methods/statsd) — *"For Kubernetes environments, we recommend remote StatsD monitoring using an environment ActiveGate."*</sub>
+> <sub>**Sources:** [StatsD ingestion (DT docs)](https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-metrics/statsd) — *"For Kubernetes environments, we recommend remote StatsD monitoring using an environment ActiveGate."*</sub>
 
 > **Tip:** You can also use the Dynatrace Collector image or build a custom collector with the OpenTelemetry Builder. The key requirement is the StatsD receiver component.
 
@@ -590,7 +590,7 @@ metrics from:-1h
 |-------|-------|----------|
 | Module load fails | Wrong architecture | ARM64 is not supported |
 | No spans from ingress | Pod name mismatch | Pod or container name must contain `ingress-nginx-` or `nginx-ingress-` |
-| Partial traces | OneAgent version | Upgrade OneAgent, and check that the NGINX version your controller ships is listed in [NGINX support (DT docs)](https://docs.dynatrace.com/docs/ingest-from/technology-support/application-software/nginx#nginx-versions) |
+| Partial traces | OneAgent version | Upgrade OneAgent, and check that the NGINX version your controller ships is listed in [NGINX support (DT docs)](https://docs.dynatrace.com/latest/reference/technology-support/nginx#nginx-versions) |
 
 ```bash
 # Debug NGINX module loading
@@ -657,16 +657,16 @@ In this notebook, you learned:
 
 ## References
 
-- [NGINX instrumentation (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/deployment-and-configuration/monitoring-and-instrumentation/instrument-nginx)
-- [Storage / CSI driver (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/storage)
+- [NGINX instrumentation (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-guides/configure-monitoring/instrument-nginx)
+- [Storage / CSI driver (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-reference/storage)
 - [Dynatrace Operator Helm chart (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/blob/main/config/helm/chart/default/values.yaml)
-- [Telemetry ingest with OpenTelemetry (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry)
-- [StatsD ingestion (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extend-dynatrace/extend-metrics/ingestion-methods/statsd)
-- [StatsD via OpenTelemetry Collector (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector-use-cases/statsd)
-- [Set up Dynatrace on Kubernetes (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s)
-- [Migrate from CSI driver to ephemeral volumes (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/migration/csi-to-ephemeral-volumes)
-- [Operator 1.11.0 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-0)
-- [Enable Dynatrace telemetry ingest endpoints (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/extend-observability-k8s/telemetry-ingest)
+- [Telemetry ingest with OpenTelemetry (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry)
+- [StatsD ingestion (DT docs)](https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-metrics/statsd)
+- [StatsD via OpenTelemetry Collector (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/collector-use-cases/statsd)
+- [Set up Dynatrace on Kubernetes (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s)
+- [Migrate from CSI driver to ephemeral volumes (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-guides/migration/csi-to-ephemeral-volumes)
+- [Operator 1.11.0 release notes (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-11-0)
+- [Enable Dynatrace telemetry ingest endpoints (DT docs)](https://docs.dynatrace.com/latest/ingest/extend-observability-k8s/telemetry-ingest)
 
 ---
 

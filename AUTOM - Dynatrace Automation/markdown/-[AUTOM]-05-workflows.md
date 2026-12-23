@@ -1,6 +1,6 @@
 # AUTOM-05: Dynatrace Workflows
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 5 of 9 | **Created:** January 2026 | **Last Updated:** 12/16/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 5 of 9 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 Dynatrace Workflows is a built-in automation engine that enables event-driven actions directly within the platform. Unlike external tools, workflows run inside Dynatrace with full access to observability data.
 
@@ -26,7 +26,7 @@ Before starting this notebook, ensure you have:
 | Requirement | Description |
 |-------------|-------------|
 | Dynatrace SaaS | Tenant with Workflows enabled |
-| Permissions | `app-engine:apps:run` and `automation:workflows:read` to open Workflows and view workflows; `automation:workflows:write`, `automation:workflows:run` and `app-engine:functions:run` to build and run them ([Workflows security (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/security)); the workflow actor also needs `storage:events:read` for the Problem triggers used below ([Event triggers (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger)) |
+| Permissions | `app-engine:apps:run` and `automation:workflows:read` to open Workflows and view workflows; `automation:workflows:write`, `automation:workflows:run` and `app-engine:functions:run` to build and run them ([Workflows security (DT docs)](https://docs.dynatrace.com/latest/operate/security)); the workflow actor also needs `storage:events:read` for the Problem triggers used below ([Event triggers (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger)) |
 | Basic DQL | Understanding of Dynatrace Query Language |
 
 ---
@@ -84,7 +84,7 @@ By the end of this notebook, you will:
 
 ### Triggers
 
-*"A trigger can be a schedule, an event, a manual interaction (on demand), or an API request."* There is no inbound-webhook trigger; an external system starts a workflow by calling its run endpoint ([Build workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build)).
+*"A trigger can be a schedule, an event, a manual interaction (on demand), or an API request."* There is no inbound-webhook trigger; an external system starts a workflow by calling its run endpoint ([Build workflows (DT docs)](https://docs.dynatrace.com/latest/operate/build)).
 
 | Trigger Type | Description | Example |
 |--------------|-------------|----------|
@@ -167,7 +167,7 @@ Problem-trigger event fields are the Grail problem-record field names (`event.na
 | Wait for root cause analysis | Start only after root-cause analysis has finished |
 | Additional custom filter query | A DQL matcher, for example `maintenance.is_under_maintenance == false` |
 
-There is no management-zone or entity-type option: scope with entity tags or affected entities. Do not scope on the root cause — the alert-notification upgrade guide: *"Do not filter on root_cause.smartscape_entity."* … *"A root-cause condition silently drops those problems. Filter on tags or affected entities instead."* ([Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification), [Event triggers (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger), [dynatrace_automation_workflow resource (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/automation_workflow.md), [ServiceNow incident sample (Dynatrace GitHub)](https://github.com/Dynatrace/Dynatrace-workflow-samples/blob/main/samples/Messaging%20and%20Incident%20Management/wftpl_sample_servicenow_incident_man.yaml))
+There is no management-zone or entity-type option: scope with entity tags or affected entities. Do not scope on the root cause — the alert-notification upgrade guide: *"Do not filter on root_cause.smartscape_entity."* … *"A root-cause condition silently drops those problems. Filter on tags or affected entities instead."* ([Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification), [Event triggers (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger), [dynatrace_automation_workflow resource (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/automation_workflow.md), [ServiceNow incident sample (Dynatrace GitHub)](https://github.com/Dynatrace/Dynatrace-workflow-samples/blob/main/samples/Messaging%20and%20Incident%20Management/wftpl_sample_servicenow_incident_man.yaml))
 
 ---
 
@@ -195,7 +195,7 @@ export default async function () {
 }
 ```
 
-A predecessor task's output is `await ex.result('task_name')` (or the standalone `result('task_name')` export) — see the [automation-utils SDK reference (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/automation-utils/). List that task under `predecessors`: *"A task can reference only the outputs of its direct predecessors in the workflow graph. If the producing task is not a direct predecessor, the expression resolves to Undefined variables at runtime."* A task with no predecessors starts as soon as the workflow does. ([Run JavaScript action (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/run-javascript-workflow-action))
+A predecessor task's output is `await ex.result('task_name')` (or the standalone `result('task_name')` export) — see the [automation-utils SDK reference (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/automation-utils/). List that task under `predecessors`: *"A task can reference only the outputs of its direct predecessors in the workflow graph. If the producing task is not a direct predecessor, the expression resolves to Undefined variables at runtime."* A task with no predecessors starts as soon as the workflow does. ([Run JavaScript action (DT docs)](https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action))
 
 ### Using DQL Tasks
 
@@ -227,7 +227,7 @@ tasks:
 | **Jenkins** | Trigger builds and query build status |
 | **Email** | Send email notification |
 
-Third-party Connectors such as Slack, Jira, ServiceNow, PagerDuty and Jenkins are installed from Dynatrace Hub: *"Install these Connectors from Dynatrace Hub, then use their actions in a workflow task."* Email is listed as a Dynatrace integration instead: *"These actions are available in Workflows after you install the matching Dynatrace app."* ([Workflow actions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions), [ServiceNow Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/service-now))
+Third-party Connectors such as Slack, Jira, ServiceNow, PagerDuty and Jenkins are installed from Dynatrace Hub: *"Install these Connectors from Dynatrace Hub, then use their actions in a workflow task."* Email is listed as a Dynatrace integration instead: *"These actions are available in Workflows after you install the matching Dynatrace app."* ([Workflow actions (DT docs)](https://docs.dynatrace.com/latest/operate/connectors-overview), [ServiceNow Connector (DT docs)](https://docs.dynatrace.com/latest/operate/service-now))
 
 ### HTTP Request Task
 
@@ -253,7 +253,7 @@ tasks:
         }
 ```
 
-The request body goes in `payload` (*"The payload of the HTTP request. Set an appropriate content-type header."*); `body` is a field of the action's *result*, not an input. Add the target domain under **Settings → General → External requests** first: *"All HTTP calls are validated against the global allowlist."* ([HTTP Request action (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/http-request-workflow-action))
+The request body goes in `payload` (*"The payload of the HTTP request. Set an appropriate content-type header."*); `body` is a field of the action's *result*, not an input. Add the target domain under **Settings → General → External requests** first: *"All HTTP calls are validated against the global allowlist."* ([HTTP Request action (DT docs)](https://docs.dynatrace.com/latest/operate/default-workflow-actions/http-request-workflow-action))
 
 ### Credential Management
 
@@ -263,7 +263,7 @@ Store credentials securely:
 2. Create a new credential (Token or Basic)
 3. In an HTTP Request task, select it in the **Authentication** input: *"The HTTP Request action supports using credentials from the credential vault for Basic and Token authentication."* In a Run JavaScript task, read it with `credentialVaultClient`.
 
-The workflow expression language has no `env` or `credential` object, so `{{ env.API_TOKEN }}` and `{{ credential.MY_API_KEY }}` are not valid references. Do not fall back to a literal header either — header values show in the workflow monitor, and Dynatrace advises: *"We strongly advise you not to expose any secret, but instead to use the authentication configuration via Credential Vault."* ([HTTP Request action (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/http-request-workflow-action), [Jinja expressions for Workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/reference), [Run JavaScript action (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/run-javascript-workflow-action))
+The workflow expression language has no `env` or `credential` object, so `{{ env.API_TOKEN }}` and `{{ credential.MY_API_KEY }}` are not valid references. Do not fall back to a literal header either — header values show in the workflow monitor, and Dynatrace advises: *"We strongly advise you not to expose any secret, but instead to use the authentication configuration via Credential Vault."* ([HTTP Request action (DT docs)](https://docs.dynatrace.com/latest/operate/default-workflow-actions/http-request-workflow-action), [Jinja expressions for Workflows (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-reference), [Run JavaScript action (DT docs)](https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action))
 
 ---
 
@@ -364,7 +364,7 @@ workflow:
   schemaVersion: 3
 ```
 
-This pattern only fits problems whose root cause is a host. On a validation tenant over seven days (10/02/2026), 16 resource-contention problems had a host as root cause, 45 a process group, and 1,477 no root-cause entity at all; for anything but a host the query returns no records, and `records[0].avg_cpu` would be undefined. The trigger deliberately has no root-cause filter — *"A root-cause condition silently drops those problems."* — so the query does the narrowing: it filters on the root-cause host, returns no records for any other root cause or none, and the `length > 0` guard then skips the scale call. A `PROCESS` root cause in the restart pattern carries a Smartscape ID (`PROCESS-…`), not the classic `PROCESS_GROUP_INSTANCE-…`, so point the runbook at that ID. Problems caused by a process can carry only the deprecated `root_cause_entity_id` (`PROCESS_GROUP_INSTANCE-…`); the guard falls back to it. ([Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification))
+This pattern only fits problems whose root cause is a host. On a validation tenant over seven days (10/02/2026), 16 resource-contention problems had a host as root cause, 45 a process group, and 1,477 no root-cause entity at all; for anything but a host the query returns no records, and `records[0].avg_cpu` would be undefined. The trigger deliberately has no root-cause filter — *"A root-cause condition silently drops those problems."* — so the query does the narrowing: it filters on the root-cause host, returns no records for any other root cause or none, and the `length > 0` guard then skips the scale call. A `PROCESS` root cause in the restart pattern carries a Smartscape ID (`PROCESS-…`), not the classic `PROCESS_GROUP_INSTANCE-…`, so point the runbook at that ID. Problems caused by a process can carry only the deprecated `root_cause_entity_id` (`PROCESS_GROUP_INSTANCE-…`); the guard falls back to it. ([Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification))
 
 > A bare `timeseries avg(dt.host.cpu.usage) | filter dt.entity.host == …` fails with `FIELD_DOES_NOT_EXIST`: without `by:{dt.entity.host}` the series carries no host dimension to filter on. Filter inside `timeseries` (as above) or add the `by:` clause. Compare `dt.smartscape.host` through `toSmartscapeId(…)`: a `smartscape_id` never equals a plain string.
 
@@ -512,7 +512,7 @@ An agentic workflow is a workflow with at least one agentic action — a task th
 | **Prompt agentic AI** | Agentic action that calls tools to query and act on your environment |
 | **Request Approval** | A task that pauses for a human decision before a consequential step |
 
-Dynatrace's guidance: *"When an agentic workflow drives consequential actions, consider adding a Request Approval task to keep a human in the loop."* Agentic actions are tasks like any other, so the trigger, predecessor and condition patterns above apply unchanged. ([Workflows concepts (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/concepts))
+Dynatrace's guidance: *"When an agentic workflow drives consequential actions, consider adding a Request Approval task to keep a human in the loop."* Agentic actions are tasks like any other, so the trigger, predecessor and condition patterns above apply unchanged. ([Workflows concepts (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-concepts))
 
 ---
 
@@ -536,8 +536,8 @@ Dynatrace's guidance: *"When an agentic workflow drives consequential actions, c
 
 ### Additional Resources
 
-- [Workflows Documentation](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows)
-- [Workflow Actions Reference](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions)
+- [Workflows Documentation](https://docs.dynatrace.com/latest/operate/workflows-overview)
+- [Workflow Actions Reference](https://docs.dynatrace.com/latest/operate/connectors-overview)
 
 ---
 

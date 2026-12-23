@@ -1,6 +1,6 @@
 # M2S-03: Step 3 — Design: Create Target Architecture
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 3 of 9 | **Phase:** Plan | **Step:** Design | **Created:** March 2026 | **Last Updated:** 12/16/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 3 of 9 | **Phase:** Plan | **Step:** Design | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 With discovery and strategy complete, it's time to design the target architecture for your Dynatrace SaaS environment. This step produces the technical blueprints that guide every subsequent migration activity—network connectivity, ActiveGate topology, security controls, and high availability.
 
@@ -152,7 +152,7 @@ sudo agctl property set --section=http.client --key=proxy-port --value=8080
 # Restart the ActiveGate service afterwards.
 ```
 
-> <sub>**Sources:** [Proxy for ActiveGate (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/configuration/set-up-proxy-authentication-for-activegate) — *"Specify the proxy-related parameters in the [http.client] section of the custom.properties file"*.</sub>
+> <sub>**Sources:** [Proxy for ActiveGate (DT docs)](https://docs.dynatrace.com/latest/ingest/dynatrace-activegate/configuration/set-up-proxy-authentication-for-activegate) — *"Specify the proxy-related parameters in the [http.client] section of the custom.properties file"*.</sub>
 
 | Proxy Consideration | Detail |
 |---------------------|--------|
@@ -191,7 +191,7 @@ Choose the mode deliberately: *Any ActiveGate* lets a zone failure land on Activ
 
 Zone membership is set per agent at install time (`--set-network-zone`) or afterwards with `oneagentctl --set-network-zone`. Drive it from the deployment automation you already use, keyed on the site, region or cloud account the host belongs to, so every new host lands in the right zone without a manual step.
 
-> <sub>**Sources:** [Get started with network zones (DT docs)](https://docs.dynatrace.com/docs/manage/network-zones-classic/network-zones-basic-info) — alternative zones and the three fallback modes; [Network zones - Settings API (DT docs)](https://docs.dynatrace.com/docs/manage/network-zones-classic/manage-via-settings-api) — *"Valid values: ANY_ACTIVE_GATE (default), ONLY_DEFAULT_ZONE, NONE"*.</sub>
+> <sub>**Sources:** [Get started with network zones (DT docs)](https://docs.dynatrace.com/classic/administer/network-zones-classic/network-zones-basic-info) — alternative zones and the three fallback modes; [Network zones - Settings API (DT docs)](https://docs.dynatrace.com/classic/administer/network-zones-classic/manage-via-settings-api) — *"Valid values: ANY_ACTIVE_GATE (default), ONLY_DEFAULT_ZONE, NONE"*.</sub>
 
 <a id="network-zones"></a>
 ## 2. Network Zones
@@ -291,7 +291,7 @@ sudo /opt/dynatrace/oneagent/agent/tools/oneagentctl --set-network-zone=datacent
 
 > **Important:** Every zone your agents use must exist in the SaaS tenant, with SaaS ActiveGates assigned, before you migrate OneAgents. The SaaS Upgrade Assistant lists network zones among the types it migrates; confirm they arrived and create any missing ones as part of Step 4 (Prepare).
 
-> <sub>**Sources:** [Network zones - Settings API (DT docs)](https://docs.dynatrace.com/docs/manage/network-zones-classic/manage-via-settings-api) — `id`: *"Unique identifier of the network zone"*; [PUT a network zone (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/network-zones/put-network-zone); [Dynatrace API 1.339 (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-339) — *"The `/networkZones` endpoints are deprecated."*; [Configure ActiveGate (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/configuration/configure-activegate) — `[connectivity]` `networkZone`: *"Defines the network zone to which the ActiveGate belongs."*</sub>
+> <sub>**Sources:** [Network zones - Settings API (DT docs)](https://docs.dynatrace.com/classic/administer/network-zones-classic/manage-via-settings-api) — `id`: *"Unique identifier of the network zone"*; [PUT a network zone (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/network-zones/network-zones-id-put); [Dynatrace API 1.339 (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-339) — *"The `/networkZones` endpoints are deprecated."*; [Configure ActiveGate (DT docs)](https://docs.dynatrace.com/latest/ingest/dynatrace-activegate/configuration/configure-activegate) — `[connectivity]` `networkZone`: *"Defines the network zone to which the ActiveGate belongs."*</sub>
 
 ---
 
@@ -325,7 +325,7 @@ For environments where SVG doesn't render
 
 Size from Dynatrace's published reference points, not a rule of thumb. The Linux requirements page gives estimated routed-host counts per instance size — for example roughly 800 hosts on a 2 vCPU / 3.75 GiB x86 instance, 1,800 on 4 vCPU / 7.5 GiB and 2,500 on 8 vCPU / 15 GiB, with ARM instances carrying more — and says the machine *"shouldn't exceed 50% CPU and 80% memory."* Extensions, log ingestion and synthetic workloads change the math. **FAQ-10** reproduces the full table, the log-ingestion sizing guide and the survivor-capacity rule for HA; use it rather than a host-count band.
 
-> <sub>**Sources:** [Linux ActiveGate hardware and system requirements (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/installation/linux/linux-activegate-hardware-and-system-requirements) — *"The machine running ActiveGate shouldn't exceed 50% CPU and 80% memory."*</sub>
+> <sub>**Sources:** [Linux ActiveGate hardware and system requirements (DT docs)](https://docs.dynatrace.com/latest/ingest/dynatrace-activegate/installation/linux-activegate-hardware-and-system-requirements) — *"The machine running ActiveGate shouldn't exceed 50% CPU and 80% memory."*</sub>
 
 ### 3.3 Placement Best Practices
 
@@ -347,7 +347,7 @@ Use AG groups to separate responsibilities:
 | `extensions` | Extensions 2.0 execution | AG-EXT-01, AG-EXT-02 |
 | `synthetic` | Private synthetic locations | AG-SYNTH-01, AG-SYNTH-02 |
 
-> **Note:** Plan host-based ActiveGates for Extensions 2.0. The one documented Kubernetes path is narrower: *"Run SQL monitoring extensions on Kubernetes using Dynatrace Operator"* ([Extensions (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extensions)).
+> **Note:** Plan host-based ActiveGates for Extensions 2.0. The one documented Kubernetes path is narrower: *"Run SQL monitoring extensions on Kubernetes using Dynatrace Operator"* ([Extensions (DT docs)](https://docs.dynatrace.com/latest/ingest/extensions)).
 
 ### 3.5 Parallel Deployment Strategy
 
@@ -427,7 +427,7 @@ Dynatrace documents SAML 2.0 federation for SaaS user sign-in. If your Managed e
 
 > **Critical:** Your Identity Provider (IdP) must sign the **entire SAML message**, not just the assertion — Dynatrace answers an assertion-only signature with `400 Bad Request`. **Microsoft Entra ID does not do this by default:** its default for most gallery applications is *Sign SAML assertion*. Change the enterprise application's signing option to **Sign SAML response and assertion**.
 >
-> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"The entire SAML message must be signed (signing only SAML assertions is insufficient and generates a 400 Bad Request response)."*; [Advanced certificate signing options in a SAML token (Microsoft Learn)](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/certificate-signing-options) — *"This default option is set for most of the gallery applications."*; [Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/upgrade/up-information) — SSO and LDAP row, SaaS column: *"SSO with SAML/SCIM; LDAP via SCIM"*.</sub>
+> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/latest/administer/saml) — *"The entire SAML message must be signed (signing only SAML assertions is insufficient and generates a 400 Bad Request response)."*; [Advanced certificate signing options in a SAML token (Microsoft Learn)](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/certificate-signing-options) — *"This default option is set for most of the gallery applications."*; [Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/best-practices/up-information) — SSO and LDAP row, SaaS column: *"SSO with SAML/SCIM; LDAP via SCIM"*.</sub>
 
 ### 4.2 Azure Entra ID Considerations
 
@@ -478,7 +478,7 @@ Map your existing Managed roles to SaaS IAM policies:
 | DNS-based filtering | Preferred over IP-based (IPs may rotate) |
 | User browsers: WebSocket | From SaaS 1.348, Dynatrace Assist uses WebSocket. Allow `wss://*.apps.dynatrace.com` through user-side proxies and firewalls, or narrow it to the `/platform-reserved/ai/v0.1/operator:chat` path on that host. |
 
-> <sub>**Sources:** [What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"With this change, Dynatrace Assist now relies on WebSocket for communication with the server."*, *"Some users may have network policies blocking WebSocket access. Assist will fail for those."* and *"You can impose a stricter rule for the connection by allowing the /platform-reserved/ai/v0.1/operator:chat path on that host."*</sub>
+> <sub>**Sources:** [What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-348) — *"With this change, Dynatrace Assist now relies on WebSocket for communication with the server."*, *"Some users may have network policies blocking WebSocket access. Assist will fail for those."* and *"You can impose a stricter rule for the connection by allowing the /platform-reserved/ai/v0.1/operator:chat path on that host."*</sub>
 
 ### 4.7 API Token Strategy
 
@@ -504,7 +504,7 @@ Create purpose-specific tokens with minimal scopes:
 | **Service requests** | Plan for change management procedures, change windows, and deployment freezes |
 | **OneAgent re-homing strategy** | Choose one: (1) Uninstall agents and install new, or (2) Update agents in place via `oneagentctl` to keep IDs (host, process group, services) and metadata |
 
-> <sub>**Sources:** [Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/upgrade/up-information) — SSL certificates row: *"Automatic domain and SSL certificate provisioned by Dynatrace. Custom certificates and domain names can be implemented with organizational proxy configurations."*</sub>
+> <sub>**Sources:** [Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/best-practices/up-information) — SSL certificates row: *"Automatic domain and SSL certificate provisioned by Dynatrace. Custom certificates and domain names can be implemented with organizational proxy configurations."*</sub>
 
 <a id="high-availability-design"></a>
 ## 5. High Availability Design
@@ -519,7 +519,7 @@ Dynatrace SaaS includes built-in high availability **within the region you choos
 | Backups | Daily, to a separate account **in the same region** (AWS) |
 | SLA | 99.5% monthly uptime with Standard Support; 99.95% with Enterprise Success and Support |
 
-> <sub>**Sources:** [Data security controls (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-security/data-security-controls) — *"performs data backups to a different AWS account in the same AWS region"*; [Dynatrace SaaS SLA (Dynatrace)](https://www.dynatrace.com/company/trust-center/sla/saas/).</sub>
+> <sub>**Sources:** [Data security controls (DT docs)](https://docs.dynatrace.com/latest/administer/data-security) — *"performs data backups to a different AWS account in the same AWS region"*; [Dynatrace SaaS SLA (Dynatrace)](https://www.dynatrace.com/company/trust-center/sla/saas/).</sub>
 
 ### 5.2 Customer-Side HA
 
@@ -636,12 +636,12 @@ Complete this checklist before proceeding to Step 4 (Prepare).
 
 ### Architecture Resources
 
-- [ActiveGate Documentation](https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate)
-- [Network Zones](https://docs.dynatrace.com/docs/manage/network-zones-classic)
-- [OneAgent requirements (CPU and memory)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oa-requirements)
-- [IAM Documentation](https://docs.dynatrace.com/docs/manage/identity-access-management)
+- [ActiveGate Documentation](https://docs.dynatrace.com/latest/ingest/dynatrace-activegate)
+- [Network Zones](https://docs.dynatrace.com/classic/administer/network-zones-classic/network-zones-basic-info)
+- [OneAgent requirements (CPU and memory)](https://docs.dynatrace.com/latest/ingest/oneagent/oa-requirements)
+- [IAM Documentation](https://docs.dynatrace.com/latest/administer/iam-overview)
 - [Dynatrace Trust Center](https://www.dynatrace.com/company/trust-center/)
-- [SaaS Upgrade Assistant](https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant)
+- [SaaS Upgrade Assistant](https://docs.dynatrace.com/managed/best-practices/saas-upgrade-assistant/overview)
 
 ---
 

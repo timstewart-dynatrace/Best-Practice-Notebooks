@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-05: Querying &amp; Parsing Logs</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 5 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 5 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>DQL Fundamentals and DPL Pattern Matching</h2>
 <p>This notebook covers DQL query syntax, filtering, string matching, and DPL (Dynatrace Pattern Language) for extracting structured data from logs.</p>
@@ -171,7 +171,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h2>Prerequisites</h2>
 <ul>
 <li>✅ Access to a Dynatrace environment with log data</li>
-<li>✅ Permissions to run the DQL cells: <code>storage:logs:read</code> and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a>)</li>
+<li>✅ Permissions to run the DQL cells: <code>storage:logs:read</code> and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a>)</li>
 <li>✅ Completed OPLOGS-01 through OPLOGS-04</li>
 <li>✅ Basic understanding of regular expressions (helpful)</li>
 </ul>
@@ -423,7 +423,7 @@ fetch logs, from: now() - 1h
 </ul>
 <p>In community practice the size of these gaps depends on how your data is laid out, so read the table as direction, not as a rate. Compare your own queries with the <code>scannedBytes</code> value in the query metadata.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app/anomaly-detection-dql-optimization">Anomaly Detection DQL optimization guide (DT docs)</a> — <em>&quot;Use the == operator to filter known values. This is the most efficient way to narrow your alerting scope.&quot;</em>; on <code>contains</code> versus <code>matchesPhrase</code>, <em>&quot;it is less efficient because token matching is not applied.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/best-practices/intelligence/anomaly-detection-dql-optimization">Anomaly Detection DQL optimization guide (DT docs)</a> — <em>&quot;Use the == operator to filter known values. This is the most efficient way to narrow your alerting scope.&quot;</em>; on <code>contains</code> versus <code>matchesPhrase</code>, <em>&quot;it is less efficient because token matching is not applied.&quot;</em></sub></p>
 </blockquote>
 <pre><code class="language-dql">// Search for specific content patterns
 fetch logs, from: now() - 1h
@@ -633,7 +633,7 @@ fetch logs, from: now() - 1h
 | limit 10
 </code></pre>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/extraction-and-parsing-commands">DQL extraction commands (DT docs)</a> — <em>&quot;When using the jsonExtract command in DQL queries, all fields in the input stream must be known at query planning time.&quot;</em>; <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-347">SaaS 1.347 (DT docs)</a> — <em>&quot;The new jsonExtract command in DQL enables you to parse JSON strings and automatically extract root-level keys as record fields.&quot;</em> <strong>Tenant check:</strong> the query above, and the same query without <code>fields</code>, run on a live tenant on 12/16/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/extraction-and-parsing-commands">DQL extraction commands (DT docs)</a> — <em>&quot;When using the jsonExtract command in DQL queries, all fields in the input stream must be known at query planning time.&quot;</em>; <a href="https://docs.dynatrace.com/latest/news/saas/sprint-347">SaaS 1.347 (DT docs)</a> — <em>&quot;The new jsonExtract command in DQL enables you to parse JSON strings and automatically extract root-level keys as record fields.&quot;</em> <strong>Tenant check:</strong> the query above, and the same query without <code>fields</code>, run on a live tenant on 12/16/2026.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Find JSON-formatted logs
 fetch logs, from: now() - 1h
@@ -763,10 +763,10 @@ fetch logs, from: now() - 1h
 <p><a id="references"></a></p>
 <h2>📚 References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language">Dynatrace Query Language (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/functions">DQL functions (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language">Dynatrace Pattern Language (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/dpl-architect">DPL Architect (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language">Dynatrace Query Language (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language/functions">DQL functions (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language">Dynatrace Pattern Language (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/dpl-architect">DPL Architect (DT docs)</a></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>
