@@ -1,6 +1,6 @@
 # SYNTH-02: Browser Monitors
 
-> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 2 of 6 | **Created:** December 2025 | **Last Updated:** 12/22/2026
+> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 2 of 6 | **Created:** December 2025 | **Last Updated:** 12/24/2026
 
 ## Creating and Optimizing Browser-Based Synthetic Tests
 This notebook covers browser monitors in Dynatrace, including single-URL monitors, browser clickpaths, and performance analysis using the latest Dynatrace platform capabilities.
@@ -238,7 +238,7 @@ Create the credential before building the clickpath — the Keystroke step selec
 | 3 | Keystroke | Password — Text value data type: Credentials (from the vault) |
 | 4 | Click, or Simulate Return key on step 3 | Submit the form |
 | 5 | Validate content | Assert an element only a signed-in user can see |
-Each execution starts with a clean cache and empty local storage, so no session carries over between runs. Clickpaths time out at 5 minutes.
+Each execution starts with a clean cache and empty local storage, so no session carries over between runs. Clickpaths time out at 5 minutes by default.
 -->
 
 The five steps, in order:
@@ -299,11 +299,11 @@ One recording constraint: *Enable global login authentication* is not supported 
 Two execution-model facts drive most login-monitor surprises:
 
 - **Every run logs in from scratch.** Each execution starts with a clean cache and empty local storage. There is no "already signed in" fast path, and the full authentication cost is in every measurement.
-- **Clickpaths time out at 5 minutes.** That budget covers the whole journey. A slow identity provider consumes it before your actual business steps run.
+- **Clickpaths time out at 5 minutes by default** (each event at 60 seconds). That budget covers the whole journey. A slow identity provider consumes it before your actual business steps run. The web UI can't change these timeouts. For private locations and local playback, the Synthetic configuration API v2 can change them across your environment.
 
 In community practice, the single most common cause of a healthy login monitor going red overnight is credential rotation — the vault entry still holds the previous password. It is worth putting the synthetic test account on the same rotation calendar as the credential vault entry, so the two move together rather than one discovering the other has changed. Verify against your own rotation policy.
 
-> <sub>**Sources:** [Supported authentication methods in Synthetic Monitoring (DT docs)](https://docs.dynatrace.com/classic/observe/synthetic/general-information/synthetic-authentication) — *"The HTTP authentication and certificate authentication methods are supported for both single-URL browser monitors and browser clickpaths"*, [Credential vault (DT docs)](https://docs.dynatrace.com/latest/administer/credential-vault), [Browser clickpath events (DT docs)](https://docs.dynatrace.com/classic/observe/synthetic/browser-monitors/browser-clickpath-events), [Types of clickpath steps (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/browser-clickpath-steps), [Record a browser clickpath (DT docs)](https://docs.dynatrace.com/classic/observe/synthetic/browser-monitors/record-a-browser-clickpath). Credential-portion behavior, Keystroke data-type labels, step-type limits, and validation targets confirmed at source 08/03/2026; validation targets and pass/fail evaluation re-read 09/28/2026 — *"If pass criteria are not met (or fail criteria are met), the monitor/event fails and the execution is aborted."* **Derived:** § 4.4 pass/fail criterion pairing combines the documented validation targets with that pass/fail evaluation.</sub>
+> <sub>**Sources:** [Supported authentication methods in Synthetic Monitoring (DT docs)](https://docs.dynatrace.com/classic/observe/synthetic/general-information/synthetic-authentication) — *"The HTTP authentication and certificate authentication methods are supported for both single-URL browser monitors and browser clickpaths"*, [Credential vault (DT docs)](https://docs.dynatrace.com/latest/administer/credential-vault), [Browser clickpath events (DT docs)](https://docs.dynatrace.com/classic/observe/synthetic/browser-monitors/browser-clickpath-events) — *"These timeouts cannot be changed in the Dynatrace web UI. However, you can use the PUT configuration method request of the Synthetic configuration API v2 to change browser monitor timeouts across your environment for execution on private locations, local playback, and wait times."*, [Types of clickpath steps (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/browser-clickpath-steps), [Record a browser clickpath (DT docs)](https://docs.dynatrace.com/classic/observe/synthetic/browser-monitors/record-a-browser-clickpath). Credential-portion behavior, Keystroke data-type labels, step-type limits, and validation targets confirmed at source 08/03/2026; validation targets and pass/fail evaluation re-read 09/28/2026 — *"If pass criteria are not met (or fail criteria are met), the monitor/event fails and the execution is aborted."* **Derived:** § 4.4 pass/fail criterion pairing combines the documented validation targets with that pass/fail evaluation.</sub>
 
 ```dql
 // Login clickpath — is every step running everywhere, and which step costs the most?

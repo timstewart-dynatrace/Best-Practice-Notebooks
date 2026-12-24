@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DASH-01: Dashboard Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 1 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 1 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/24/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Dashboards are the primary visualization layer in Dynatrace, turning raw observability data into actionable insights. This notebook covers the distinction between dashboards and notebooks, when to use each, the architecture of Dynatrace dashboards (tiles, rows — Markdown header tiles before SaaS 1.350 — and variables), and core design principles that make dashboards effective. Whether you are building your first dashboard or refining an existing library, these fundamentals provide the foundation for every notebook in this series.</p>
@@ -156,7 +156,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 <blockquote>
 <p><strong>A dashboard that fails validation does not load (SaaS 1.346).</strong> SaaS 1.346 has a staged tenant rollout from 08/25/2026. Confirm which version your tenant runs — enforcement arrives with the version. Before 1.346, a dashboard whose payload failed validation still loaded and surfaced validation warnings; from 1.346 it does not load at all until fixed.</p>
 <p>Dynatrace names dashboards <strong>created externally via API or by AI tooling</strong> as the most affected population. If you build dashboards only in the UI, this changes little — the UI emits shapes it can render. If you deploy dashboards as code (Documents API, Monaco, Terraform) or generate them with a script or an assistant, treat the warning state as a grace period rather than a supported state: deploy to a non-production tenant, open the dashboard in the Dashboards app, and confirm zero validation warnings before merging. <strong>DASH-07 §5</strong> carries the full gate, including why a <code>2xx</code> from the Documents API is not render confirmation.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-346">What's new in Dynatrace SaaS 1.346 (DT docs)</a> — <em>&quot;Starting with Dynatrace version 1.346, Dynatrace applies stricter validation rules to dashboards and won't display dashboards that fail validation until you fix them.&quot;</em></sub></p>
+<p>SaaS 1.353 (staged rollout from 12/14/2026) extends the rule to visualization settings: Dynatrace <em>&quot;will not open the dashboard if the visualization settings&quot;</em> fail validation, and <em>&quot;from Dynatrace version 1.354 these rules will even be stricter for tile&quot;</em> color and threshold rules. Verify which version your tenant runs.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-346">What's new in Dynatrace SaaS 1.346 (DT docs)</a> — <em>&quot;Starting with Dynatrace version 1.346, Dynatrace applies stricter validation rules to dashboards and won't display dashboards that fail validation until you fix them.&quot;</em>; <a href="https://docs.dynatrace.com/latest/news/saas/sprint-353">SaaS 1.353 (DT docs)</a>.</sub></p>
 </blockquote>
 <h3>New Dashboard Building Blocks</h3>
 <p>Recent platform changes make several dashboard patterns simpler:</p>

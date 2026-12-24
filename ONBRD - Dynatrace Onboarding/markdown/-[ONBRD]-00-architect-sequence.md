@@ -1,6 +1,6 @@
 # ONBRD-00: Architect's Sequence & Dependency Runbook
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Reference:** 00 — Architect's Sequence & Dependency Runbook | **Created:** May 2026 | **Last Updated:** 12/22/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Reference:** 00 — Architect's Sequence & Dependency Runbook | **Created:** May 2026 | **Last Updated:** 12/24/2026
 
 ## Overview
 
@@ -189,6 +189,8 @@ ONBRD ends. The next checkpoint is *"do you need a deeper series for the domains
 | Migrating from another tool | Run ONBRD foundation in parallel with NR2DT / S2D / SL2DT / M2S / S2S |
 For environments where SVG doesn't render
 -->
+
+The diagram shows the default path and five common variants. The table below also covers a sixth, **Multi-tenant org**.
 
 | Variant | When | What to do |
 |---|---|---|

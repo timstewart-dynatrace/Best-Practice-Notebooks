@@ -1,6 +1,6 @@
 # M2S-04: Step 4 — Prepare: Readiness and Pre-Migration
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 4 of 9 | **Phase:** Upgrade | **Step:** Prepare | **Created:** March 2026 | **Last Updated:** 12/23/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 4 of 9 | **Phase:** Upgrade | **Step:** Prepare | **Created:** March 2026 | **Last Updated:** 12/24/2026
 
 With the target architecture designed, it is time to prepare everything needed for migration execution. This step ensures your SaaS tenant is provisioned, identity is configured, ActiveGates are deployed in parallel, and rollback procedures are tested—so that when you flip the switch in Step 5, there are no surprises.
 
@@ -189,7 +189,7 @@ curl -s "https://{tenant-id}.live.dynatrace.com/api/v1/time" \
 
 ### 2.5 Request Feature Flags (if needed)
 
-Some SaaS capabilities are gated behind **feature flags** that Dynatrace enables per tenant on request. If your target design depends on a feature that is not visible in the freshly provisioned tenant, raise a Dynatrace Support request during preparation so it is enabled before Step 5 (Execute) — do not wait until cutover to discover a gap.
+In community practice, migration teams report that some SaaS capabilities had to be enabled on the new tenant through a Dynatrace Support request; the Dynatrace upgrade pages do not describe per-tenant feature flags, so treat this as a check rather than a documented step. If your target design depends on a feature that is not visible in the freshly provisioned tenant, raise a Dynatrace Support request during preparation so it is enabled before Step 5 (Execute) — do not wait until cutover to discover a gap.
 
 > <sub>**Sources:** [IAM limits (DT docs)](https://docs.dynatrace.com/latest/administer/iam-limits) — *"The following limits are system-wide and non-adjustable."*; [Buy Azure Native Dynatrace Service (DT docs)](https://docs.dynatrace.com/latest/adopt/azure-marketplace/buy) — *"Azure Native Dynatrace Service creates a new Dynatrace environment and account."*; [Set up Azure Native Dynatrace Service (DT docs)](https://docs.dynatrace.com/latest/adopt/azure-marketplace/set-up) — *"The Dynatrace environment runs on Azure and isn't already linked to another Azure subscription."*</sub>
 

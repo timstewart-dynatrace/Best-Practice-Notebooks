@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SPANS-02: Querying Spans with DQL</h1>
 <blockquote>
-<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/24/2026</p>
 </blockquote>
 <h2>Mastering Span Queries in Dynatrace</h2>
 <p>This notebook covers essential techniques for querying and filtering span data to find exactly what you need. You'll learn to filter by service, operation, and attributes to quickly locate relevant traces.</p>
@@ -885,9 +885,12 @@ fetch spans, from:-1h
 <li><strong>Mixed capture types collapse to string.</strong> If the captured values have mixed types, all of them are converted to string and stored as a string array — so a numeric comparison that works in one environment can stop matching in another.</li>
 <li><strong>The field name is yours.</strong> <code>&lt;name&gt;</code> is whatever you called the request attribute in its configuration, so these fields are not discoverable by browsing the dictionary. Read them from the request-attribute configuration, or from a span that carries them.</li>
 </ul>
+<blockquote>
+<p><strong>Confidential request attributes are sensitive fields.</strong> The distributed-tracing permissions page: <em>&quot;Dynatrace automatically identifies selected span attributes defined in the Global field reference and requests attributes marked as confidential.&quot;</em> and <em>&quot;Only users with the builtin-sensitive-spans and builtin-request-attributes-spans field permissions can see these sensitive fields.&quot;</em></p>
+</blockquote>
 <p>For the request-attribute question in its wider context — including what happened to the classic PurePath sub-timings and why external calls carry no endpoint — see <strong>FAQ-22</strong>.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/shortlink/request-attributes">Request attributes (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary">Semantic Dictionary (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/tags/sensitive-spans">Sensitive spans fields (DT docs)</a>. Field names, <code>stable</code> levels, array typing, and the mixed-type-to-string rule read from <code>dt.semantic_dictionary.fields</code> on a live SaaS tenant, 08/04/2026; re-read 12/07/2026, when a string-typed <code>request_attribute</code> on the validation tenant matched <code>==</code> and <code>matchesValue()</code> alike.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/shortlink/request-attributes">Request attributes (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary">Semantic Dictionary (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/tags/sensitive-spans">Sensitive spans fields (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/observe/distributed-tracing/permissions">Distributed Tracing permissions (DT docs)</a>. Field names, <code>stable</code> levels, array typing, and the mixed-type-to-string rule read from <code>dt.semantic_dictionary.fields</code> on a live SaaS tenant, 08/04/2026; re-read 12/07/2026, when a string-typed <code>request_attribute</code> on the validation tenant matched <code>==</code> and <code>matchesValue()</code> alike.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Confirm the contract for both request-attribute field families
 // before writing a filter. Scans zero billable bytes.

@@ -1,6 +1,6 @@
 # SYNTH-99: Best Practice Summary
 
-> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/24/2026
 
 ## Overview
 
@@ -224,7 +224,7 @@ Set starting thresholds for synthetic response time, then tune them to your own 
 | Define an availability SLO for every critical synthetic monitor | SLO target: **99.9%** (8.76 hours downtime/year) | Critical |
 | Define a performance SLO for P95 response time | SLO: **95%** of executions < **3000ms** | Recommended |
 | Calculate error budget as `total_executions * (1 - SLO_target)` | Budget: 0.1% of executions for 99.9% SLO | Critical |
-| Exclude maintenance-window executions from availability and SLOs (a window does not pause monitors) | `filter not(coalesce(maintenance.is_under_maintenance, false))` after the retry filter; not yet observed on a flagged synthetic execution, so test it against one of your windows (SYNTH-06 § 2) | Critical |
+| Exclude maintenance-window executions from availability and SLOs (a window does not pause monitors) | `filter not(coalesce(maintenance.is_under_maintenance, false))` after the retry filter; observed working on the validation tenant (12/24/2026); test it against one of your windows (SYNTH-06 § 2) | Critical |
 | Track error budget burn rate daily | Daily query: failures / daily budget allocation | Recommended |
 | Use a **30-day rolling window** for SLO evaluation | SLO timeframe: **30 days** | Critical |
 | Alert when error budget is **50% consumed** in less than half the window | Burn rate alert: above 1x the sustainable rate (50% of the budget in half the window is exactly 1x; 2x would be 50% in a quarter of the window) | Recommended |

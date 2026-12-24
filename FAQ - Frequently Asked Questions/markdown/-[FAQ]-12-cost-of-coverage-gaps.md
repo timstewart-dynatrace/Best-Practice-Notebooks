@@ -1,6 +1,6 @@
 # FAQ-12: Coming from Another Tool — How Partial Enablement Handicaps Your Dynatrace Coverage
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 12 — Coming from Another Tool: How Partial Enablement Handicaps Your Coverage | **Created:** July 2026 | **Last Updated:** 12/22/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 12 — Coming from Another Tool: How Partial Enablement Handicaps Your Coverage | **Created:** July 2026 | **Last Updated:** 12/24/2026
 
 > **Applies to: Dynatrace SaaS.**
 
@@ -169,7 +169,7 @@ Before arguing about what to enable, measure what you have. Three queries:
 
 ```dql
 // Coverage audit — hosts by the monitoring capability they are billed for.
-// Not monitoringMode: that attribute is empty on Kubernetes and Fargate hosts, even Full-Stack ones.
+// Not monitoringMode: that attribute is empty on PaaS hosts (Fargate, application-only Kubernetes pods), even Full-Stack ones.
 // A host billed under two capabilities is counted in both rows.
 fetch dt.system.events, from:-24h
 | filter event.kind == "BILLING_USAGE_EVENT"
@@ -265,7 +265,7 @@ The honest framing for the customer conversation: **you can absolutely run Dynat
 | 1 | Full-Stack host, deep monitoring off on the main PG | Full-Stack cost, Infrastructure value | Audit PG monitoring rules alongside host modes (§5) |
 | 2 | Expecting traces from Infrastructure mode's injection | Infra-mode injection covers Java backing-services + runtime metrics only — no PurePaths | Tracing requires Full-Stack (or OTel — FAQ-03) |
 | 3 | Enabling Full-Stack but never restarting processes | Code modules attach at process start — coverage stays dark until restarts | Plan restarts into the enablement change window |
-| 4 | Auditing modes on the `monitoringMode` attribute | Empty on Kubernetes and Fargate hosts in `fetch dt.entity.host` (26 of 33 on the validation tenant, all billed Full-Stack) and not exposed on `smartscapeNodes "HOST"` — most of a containerized estate shows no mode | Read the mode from `BILLING_USAGE_EVENT` (§5, verified 10/02/2026) |
+| 4 | Auditing modes on the `monitoringMode` attribute | Empty on PaaS hosts (Fargate, application-only Kubernetes pods) in `fetch dt.entity.host` (26 of 33 on the validation tenant, all billed Full-Stack) and not exposed on `smartscapeNodes "HOST"` — most of a containerized estate shows no mode | Read the mode from `BILLING_USAGE_EVENT` (§5, verified 10/02/2026) |
 | 5 | Treating AppSec as independent of mode | AppSec runs in all modes, but outside Full-Stack detection is *limited* and exposure/data-asset context is missing | Decide AppSec depth inside the mode decision, not after it |
 | 6 | Discovery mode assumed to include process details | Discovery is inventory only — no process details, disk, network, or memory analysis | That's Infrastructure mode's tier (§2 matrix) |
 | 7 | "We'll add RUM when we need it" | Baselines, experience SLOs, and Davis user-impact history start at zero on enablement day | Enable before you need the history |

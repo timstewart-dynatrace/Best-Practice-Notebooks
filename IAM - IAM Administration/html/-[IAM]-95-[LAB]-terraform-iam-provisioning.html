@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-95 LAB: Terraform IAM Provisioning — Groups, Policies, Boundaries, Bindings</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Reference:</strong> 95 — Terraform IAM Provisioning LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Reference:</strong> 95 — Terraform IAM Provisioning LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/24/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Hands-on lab: provision a complete persona + team IAM model with <strong>Terraform</strong>. The lab is <strong>self-contained</strong> — Step 1 gives you every module and the composition that wires them, so there is nothing to clone. Commands and outputs were verified live against the Account Management API on 07/16/2026. The current revision (10/14/2026) was checked with <code>terraform validate</code> and <code>terraform plan -refresh=false</code> only, so its apply and destroy counts are expected, not observed. The HCL is schema-verified against <code>dynatrace-oss/dynatrace</code> v1.100.0.</p>
@@ -255,7 +255,7 @@ Team groups — driven entirely by ONE `teams` variable
 <p><strong>Provider note.</strong> For an <code>environment</code> binding, the <code>dynatrace_iam_policy_bindings_v2</code> docs say <em>&quot;The attribute <code>policies</code> must contain ONLY policies defined for that environment.&quot;</em> This lab binds account-level policies there. The Account Management API describes it as allowed (<em>&quot;Each level inherits the policies of the higher level and extends them with its own policies.&quot;</em>), and the Step 4 output comes from an earlier run of this lab that succeeded; the current revision has been planned but not re-applied. If <code>terraform apply</code> rejects the binding, leave <code>binding_environment_id</code> unset <strong>in a test account only</strong>: the binding then applies to every environment in that account.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://raw.githubusercontent.com/dynatrace-oss/terraform-provider-dynatrace/main/docs/resources/iam_policy_bindings_v2.md">iam_policy_bindings_v2 (Dynatrace GitHub)</a>, <a href="https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/policy-management-api/bindings/post-level-group-binding">Bind policies to a group (DT docs)</a></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://raw.githubusercontent.com/dynatrace-oss/terraform-provider-dynatrace/main/docs/resources/iam_policy_bindings_v2.md">iam_policy_bindings_v2 (Dynatrace GitHub)</a>, <a href="https://docs.dynatrace.com/latest/reference/account-management-api/policy-management/iam-v1-repo-level-type-level-id-bindings-policy-uuid-group-uuid-post">Bind policies to a group (DT docs)</a></sub></p>
 </blockquote>
 <p><a id="step-1-project"></a></p>
 <h2>Step 1 — Build the Project</h2>
@@ -651,7 +651,7 @@ EOF
 # added to service configuration will be applied to relative permissions.&quot;
 # A statement whose service has no line in the boundary stays unscoped
 # (&quot;this may cause unintended unconditional access&quot;; Policy boundaries,
-# docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries).
+# docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries).
 #
 # A boundary may mix Gen2 and Gen3 lines, as this lab's team boundary does;
 # each line applies only to permissions whose service defines that condition.

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-02: DynaKube Operator Deployment</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 2 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 2 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/24/2026</p>
 </blockquote>
 <h2>Installing and Configuring the Dynatrace Operator</h2>
 <p>The DynaKube operator is the recommended way to deploy Dynatrace monitoring in Kubernetes. This notebook covers installation via Helm, configuration options, and the deployment flavors — with a diagram of the components and data paths for each one.</p>
@@ -547,8 +547,11 @@ spec:
     capabilities:
       - kubernetes-monitoring
       - routing
-      - dynatrace-api
+      - dynatrace-api   # the docs require a custom certificate (tlsSecretName) for this capability
 </code></pre>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/k8s-reference/dynakube-parameters">DynaKube parameters (DT docs)</a> — <em>&quot;A custom certificate is required for this capability.&quot;</em></sub></p>
+</blockquote>
 <blockquote>
 <p><strong>API Version Note.</strong> <code>v1beta6</code> is the current DynaKube API version (introduced in Operator 1.8.0) and is what the examples in this notebook use — the production CR in K8S-14 is written against it too. <code>v1beta5</code> is still <em>served</em>, but since Operator 1.10.0 it is flagged <code>deprecated: true</code> in the CRD — treat it as the next migration, not a resting place.</p>
 <p>The deprecation train is what makes this load-bearing at upgrade time:</p>

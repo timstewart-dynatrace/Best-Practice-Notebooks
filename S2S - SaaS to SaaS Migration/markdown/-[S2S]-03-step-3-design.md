@@ -1,6 +1,6 @@
 # S2S-03: Step 3 — Design: Target Tenant Architecture
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 3 of 9 | **Phase:** Plan | **Step:** Design | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 3 of 9 | **Phase:** Plan | **Step:** Design | **Created:** March 2026 | **Last Updated:** 12/24/2026
 
 ## Overview
 
@@ -313,7 +313,7 @@ This is the single most important reference for Step 4 (Prepare) and Step 5 (Exe
 | 10 | Application detection rules | None | `api` / `settings` |
 | 11 | Conditional naming rules | None | `api` |
 | 12 | Anomaly detection settings | None | `settings` |
-| 13 | Credential vault entries | None | `api` |
+| 13 | Credential vault entries | None | `api` (deprecated since Monaco 2.33.0; `credential-vault-v2` replaces it on 2.33.0+) |
 
 ### Phase 3: Monitoring and Alerting
 
@@ -342,6 +342,8 @@ This is the single most important reference for Step 4 (Prepare) and Step 5 (Exe
 | 24 | IAM policy bindings | Groups + policies | Terraform or `monaco account` |
 
 > **Why IAM last?** IAM policies use `WHERE` clauses that reference schemas, buckets, and security contexts (e.g., `WHERE storage:bucket-name = "app_logs"`). If those resources do not exist yet, you cannot validate that the policies are correct. Deploy the resources first, then lock them down with IAM.
+
+> <sub>**Sources:** [Monaco API support and access handling (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/monaco-api-support-and-access-handling) — *"Deprecated since Dynatrace Monaco CLI version 2.33.0."*; [Monaco YAML configuration, SaaS type fields (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/configuration/yaml-configuration-saas-type-fields) — *"The credential-vault-v2 configuration type replaces the deprecated credential-vault Configuration API type."*</sub>
 
 ### Validate Deployment Prerequisites
 

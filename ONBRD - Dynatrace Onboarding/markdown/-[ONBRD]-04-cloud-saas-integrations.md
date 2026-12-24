@@ -1,6 +1,6 @@
 # ONBRD-04: Cloud & SaaS Integrations
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 4 of 10 | **Created:** January 2026 | **Last Updated:** 12/23/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 4 of 10 | **Created:** January 2026 | **Last Updated:** 12/24/2026
 
 ## Extending Visibility Beyond OneAgent
 While OneAgent provides deep application and infrastructure monitoring, many organizations need visibility into cloud services and SaaS platforms that can't run an agent. This notebook covers how to integrate AWS, Azure, GCP, and third-party SaaS tools into Dynatrace.
@@ -218,7 +218,7 @@ An ActiveGate appears in the classic setup only as a Managed option: *"For Manag
 
 Extensions are Dynatrace's framework for integrating any data source — databases, SaaS platforms, network devices, on-host integrations, and more.
 
-> **Recommendation for new customers:** build on **Extensions 2.0** — the current extensions framework. Extensions Framework 1.0 reached end of support on 2025-03-31 (Python EF1.0: 2024-10-31); JMX and PMI EF1.0 are deprecated (SaaS 1.347 adds an in-product banner) and reach end of support on SaaS on **07/01/2027** — *"As of July 1, 2027, all Extension Framework 1.0 JMX and PMI extensions will be out of support for SaaS Environments."* Migrate them to the Extensions 2.0 JMX / PMI extensions ([EF1 JMX and PMI extensions end of support (DT docs)](https://docs.dynatrace.com/latest/ingest/extensions/end-of-support/jmx-pmi-ef1-deprecation)). Recent Dynatrace doc pages say simply "Extensions" and mean Extensions 2.0.
+> **Recommendation for new customers:** build on **Extensions 2.0** — the current extensions framework. Extensions Framework 1.0 reached end of support on 2025-03-31 (Python EF1.0: 2024-10-31); JMX and PMI EF1.0 are deprecated (SaaS 1.347 adds an in-product banner) and reach end of support on SaaS on **07/01/2027** — *"As of July 1, 2027, all Extension Framework 1.0 JMX and PMI extensions will be out of support for SaaS Environments."* Migrate them to the Extensions 2.0 JMX / PMI extensions ([EF1 JMX and PMI extensions end of support (DT docs)](https://docs.dynatrace.com/latest/ingest/extensions/end-of-support/jmx-pmi-ef1-deprecation); the 2025-03-31 and 2024-10-31 dates: [OneAgent end-of-support announcements (DT docs)](https://docs.dynatrace.com/latest/news/end-of-support-news/oneagent)). Recent Dynatrace doc pages say simply "Extensions" and mean Extensions 2.0.
 
 ![Extension Execution Flow](images/04-extension-execution-flow.png)
 <!-- MARKDOWN_TABLE_ALTERNATIVE

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-01: Getting Started: Your First Steps in Dynatrace</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 1 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 1 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/24/2026</p>
 </blockquote>
 <h2>Finding Your Way Around</h2>
 <p>Welcome to Dynatrace. This notebook helps you get oriented in your new environment—where to find things, how to navigate, and what to do first.</p>
@@ -363,7 +363,7 @@ fetch dt.entity.host, from:-7d
 // classic-only field state, which has NO Smartscape node equivalent
 // (Smartscape expresses liveness via node lifetime, not a state field). Keep the classic
 // query above for state detail. For monitoring mode, do not use monitoringMode — it is
-// empty on Kubernetes and Fargate hosts; read billing events instead (ONBRD-05 § 6).
+// empty on PaaS hosts (Fargate, application-only Kubernetes pods); read billing events instead (ONBRD-05 § 6).
 // Other fields do map: entity.name -&gt; name.
 </code></pre>
 <pre><code class="language-dql">// Check for any services

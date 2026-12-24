@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-03: Step 3 — Design: Target Tenant Architecture</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 3 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Design | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 3 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Design | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/24/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>With discovery complete (Step 1) and a migration strategy selected (Step 2), this step designs the target tenant architecture. Good design prevents the most painful migration failures — naming collisions, broken data pipelines, overprivileged access, and orphaned integrations. Every design decision made here becomes a deployment instruction in Step 4 (Prepare).</p>
@@ -914,7 +914,7 @@ fetch dt.system.events, from:-30d
 <td>13</td>
 <td>Credential vault entries</td>
 <td>None</td>
-<td><code>api</code></td>
+<td><code>api</code> (deprecated since Monaco 2.33.0; <code>credential-vault-v2</code> replaces it on 2.33.0+)</td>
 </tr>
 </tbody>
 </table>
@@ -1025,6 +1025,9 @@ fetch dt.system.events, from:-30d
 </table>
 <blockquote>
 <p><strong>Why IAM last?</strong> IAM policies use <code>WHERE</code> clauses that reference schemas, buckets, and security contexts (e.g., <code>WHERE storage:bucket-name = &quot;app_logs&quot;</code>). If those resources do not exist yet, you cannot validate that the policies are correct. Deploy the resources first, then lock them down with IAM.</p>
+</blockquote>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/monaco/monaco-api-support-and-access-handling">Monaco API support and access handling (DT docs)</a> — <em>&quot;Deprecated since Dynatrace Monaco CLI version 2.33.0.&quot;</em>; <a href="https://docs.dynatrace.com/latest/operate/monaco/configuration/yaml-configuration-saas-type-fields">Monaco YAML configuration, SaaS type fields (DT docs)</a> — <em>&quot;The credential-vault-v2 configuration type replaces the deprecated credential-vault Configuration API type.&quot;</em></sub></p>
 </blockquote>
 <h3>Validate Deployment Prerequisites</h3>
 <p>Before starting deployment, verify that the target tenant has the necessary foundation:</p>

@@ -1,6 +1,6 @@
 # S2S-02: Step 2 — Strategize: Define Your Migration Approach
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 2 of 9 | **Phase:** Plan | **Step:** Strategize | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 2 of 9 | **Phase:** Plan | **Step:** Strategize | **Created:** March 2026 | **Last Updated:** 12/24/2026
 
 With your discovery complete, it's time to turn inventory into action. This notebook helps you select a migration approach, sequence your operations, assess risks, and build a timeline that earns stakeholder confidence.
 
@@ -57,10 +57,10 @@ The SaaS-to-SaaS migration follows the same proven three-phase, nine-step framew
 | 3 | **Design** | Target SaaS architecture, network topology, IAM model |
 | 4 | **Prepare** | Target tenant provisioned, ActiveGates deployed, network validated |
 | 5 | **Execute** | Configurations migrated, OneAgents redirected, data flowing |
-| 6 | **Integrate** | Webhooks, CI/CD, ITSM, and third-party tools reconnected |
-| 7 | **Expand** | Additional environments, cloud integrations, OpenTelemetry |
-| 8 | **Enable** | Workflows, OpenPipeline, Business Analytics, Notebooks activated |
-| 9 | **Optimize** | Alert tuning, cost management, query performance, feature adoption |
+| 6 | **Integrate** | Cloud, dashboards, and workflows |
+| 7 | **Expand** | OpenPipeline, SLOs, and alerting |
+| 8 | **Enable** | Parallel operation and stakeholder handover |
+| 9 | **Optimize** | Cutover validation and decommission |
 
 ### Time Investment by Phase
 

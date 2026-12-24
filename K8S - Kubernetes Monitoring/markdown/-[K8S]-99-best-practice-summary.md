@@ -1,6 +1,6 @@
 # K8S-99: Best Practice Summary
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/24/2026
 
 ## Overview
 
@@ -136,13 +136,15 @@ spec:
     capabilities:
       - kubernetes-monitoring
       - routing
-      - dynatrace-api
+      - dynatrace-api   # the docs require a custom certificate (tlsSecretName) for this capability
     replicas: 2                # rule 20
     resources:                 # rule 21: community starting point; size from measured usage
       limits:
         cpu: 1000m
         memory: 2Gi
 ```
+
+> <sub>**Sources:** [DynaKube parameters (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-reference/dynakube-parameters) — *"A custom certificate is required for this capability."*</sub>
 
 <a id="activegate-configuration"></a>
 ## 4. ActiveGate Configuration

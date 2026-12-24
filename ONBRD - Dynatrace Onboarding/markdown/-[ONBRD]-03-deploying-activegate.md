@@ -1,6 +1,6 @@
 # ONBRD-03: Deploying ActiveGate
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 3 of 10 | **Created:** December 2025 | **Last Updated:** 12/23/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 3 of 10 | **Created:** December 2025 | **Last Updated:** 12/24/2026
 
 ## Your Network Gateway to Dynatrace
 ActiveGate is a lightweight component that routes traffic between your infrastructure and Dynatrace. This notebook covers when you need ActiveGate, how many to deploy, where to place them, and installation steps - including comprehensive Kubernetes deployment options.
@@ -186,8 +186,7 @@ On SaaS, the connectivity scheme says OneAgent connects to the SaaS cluster *"di
 | Monitoring AWS (Clouds app GA)? | AG optional | Continue |
 | Monitoring Azure (Clouds app, SaaS 1.337+)? | AG optional | Continue |
 | Monitoring GCP? | No AG on SaaS — the classic collector runs on GKE; the Clouds connection (GA) needs none | Continue |
-| Many hosts behind one shared NAT / firewall egress? | Route via AG (see the egress note above) | Continue |
-| Want OneAgent egress through a few ActiveGates instead of every host? | Route via AG (see the trade-offs above) | Direct is fine |
+| Single egress wanted (OneAgent traffic through a few ActiveGates instead of every host), or many hosts behind one shared NAT / firewall egress? | Recommended: route via AG (see the egress note and trade-offs above) | Optional: direct is fine |
 -->
 
 <a id="how-many-activegates"></a>

@@ -1,6 +1,6 @@
 # M2S-06: Step 6 — Integrate: Reconnect Integrations
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 6 of 9 | **Phase:** Upgrade | **Step:** Integrate | **Created:** March 2026 | **Last Updated:** 12/23/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 6 of 9 | **Phase:** Upgrade | **Step:** Integrate | **Created:** March 2026 | **Last Updated:** 12/24/2026
 
 With OneAgents reporting to SaaS and configurations migrated, the next challenge is ensuring every external system that depends on Dynatrace is reconnected. Dashboards need updated links, alerting channels need validation, CI/CD pipelines need new API endpoints, and ITSM integrations need reconfiguration. This notebook provides a systematic approach to reconnecting every integration point.
 
@@ -345,9 +345,9 @@ Cloud platform integrations (AWS, Azure, GCP) require reconfiguration in SaaS be
 |---------------|------------------------|
 | **AWS** | IAM role or access key for CloudWatch metrics and ActiveGate |
 | **Azure** | Service principal credentials for Azure Monitor |
-| **GCP** | GCP connection (impersonation of a service account; no key) |
+| **GCP** | Classic: the self-hosted `dynatrace-gcp-monitor` workload on a GKE cluster, reconfigured for the SaaS tenant. A new Google Cloud connection (Clouds app) uses service-account impersonation with no stored key, and is unique to each environment |
 
-> <sub>**Sources:** [GCP Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/latest/ingest/google-cloud-platform) — *"Dynatrace authenticates with service account impersonation—no credentials are stored or managed."*; *"It is unique to your Dynatrace environment and can't be reused across environments."*</sub>
+> <sub>**Sources:** [GCP Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/latest/ingest/google-cloud-platform) — *"Dynatrace authenticates with service account impersonation—no credentials are stored or managed."*; *"It is unique to your Dynatrace environment and can't be reused across environments."*; [Upgrade from classic to latest cloud connections (DT docs)](https://docs.dynatrace.com/latest/best-practices/upgrade-infra-observability-and-security/cloud-connections) — *"Classic GCP connections are based on a self-hosted dynatrace-gcp-monitor workload deployed on a GKE cluster"*.</sub>
 
 This table covers classic cloud integrations. Dynatrace also documents an upgrade from classic to new cloud connections in the Clouds app ([Upgrade from classic to latest cloud connections (DT docs)](https://docs.dynatrace.com/latest/best-practices/upgrade-infra-observability-and-security/cloud-connections)): *"New connections add their own authentication and don't reuse the classic credentials"*, and *"Metric keys for cloud resources change"*. The two queries below use the key format that page gives for new connections (`cloud.aws.<service>.<metric>.By.<dimension>` and `cloud.azure.<namespace>.<metric>`). To see which connection feeds them, add `by:{dt.da.source}`: new connections report `aws-metric-poller` or `azure-metric-poller`.
 

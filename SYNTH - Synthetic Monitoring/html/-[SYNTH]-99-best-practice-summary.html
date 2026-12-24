@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SYNTH-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/24/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the SYNTH series (notebooks 01-06) into a single reference of recommended starting settings. Each practice gives a concrete setting or value to start from, its priority level, and category; adjust it to your environment. Use this as a checklist when deploying or auditing Dynatrace synthetic monitoring.</p>
@@ -814,7 +814,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Exclude maintenance-window executions from availability and SLOs (a window does not pause monitors)</td>
-<td><code>filter not(coalesce(maintenance.is_under_maintenance, false))</code> after the retry filter; not yet observed on a flagged synthetic execution, so test it against one of your windows (SYNTH-06 § 2)</td>
+<td><code>filter not(coalesce(maintenance.is_under_maintenance, false))</code> after the retry filter; observed working on the validation tenant (12/24/2026); test it against one of your windows (SYNTH-06 § 2)</td>
 <td>Critical</td>
 </tr>
 <tr>

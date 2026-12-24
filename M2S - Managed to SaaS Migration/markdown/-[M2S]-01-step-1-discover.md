@@ -1,6 +1,6 @@
 # M2S-01: Step 1 — Discover: Understand SaaS Differences
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 1 of 9 | **Phase:** Plan | **Step:** Discover | **Created:** March 2026 | **Last Updated:** 12/23/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 1 of 9 | **Phase:** Plan | **Step:** Discover | **Created:** March 2026 | **Last Updated:** 12/24/2026
 
 The first step in any Managed-to-SaaS migration is understanding what you are moving to and why. This notebook helps you document the benefits of Dynatrace SaaS for your organization, take inventory of your current Managed environment, and confirm your use cases and goals for the upgrade.
 
@@ -451,7 +451,7 @@ During discovery, inventory the product safeguards and platform limits that beha
 | Licensing model | Capture behavior | Plan for |
 |-----------------|------------------|----------|
 | **Classic (host-unit) license** | Safeguard caps apply: roughly **250 full-service calls/min per in-use host unit** (derived: the docs give the 5,000 floor as *"the equivalent of 20 host units"*), an environment floor of **5,000 full-service calls/min**, and per-process bounds of **50–50,000 calls/min**. | Environments near these caps may sample. Compare captured-vs-total call volume before assuming 100% trace fidelity. |
-| **Dynatrace Platform Subscription (DPS) / ATM v3** | **Adaptive** — sampling adjusts to your licensed volume and typically approaches ~100% capture, with **no fixed per-host-unit number**. | DPS tenants scale capture to licensed volume rather than a static cap. Verify your tenant's ATM version, as capture behavior differs from the classic model. |
+| **Dynatrace Platform Subscription (DPS)** | **Adaptive** — sampling adjusts to your licensed volume and typically approaches ~100% capture, with **no fixed per-host-unit number**. | DPS tenants scale capture to licensed volume rather than a static cap. Verify your tenant's licensing model (classic or DPS), as capture behavior differs between them. |
 
 **SQL bind-variable capture** is a **self-service toggle** (the docs say to *"turn on or off Capture SQL bind values on the global level"* and give no default, so check its current state on Managed) — *Settings > Server-side service monitoring > Deep monitoring > Database > "Capture SQL bind values"* (global, with an optional process-group override), **not** a Support request. It is DPS-gated, consumes additional trace ingress volume (which can lower the overall OneAgent capture rate on SaaS), and, for Java applications that use JDBC, bind values are masked when a batch (`executeBatch()`) runs more than one command. Inventory where it is enabled on Managed so you can reproduce it deliberately — and narrowly — on SaaS.
 

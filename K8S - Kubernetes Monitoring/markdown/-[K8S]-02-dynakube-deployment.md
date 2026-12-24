@@ -1,6 +1,6 @@
 # K8S-02: DynaKube Operator Deployment
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 2 of 14 | **Created:** January 2026 | **Last Updated:** 12/23/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 2 of 14 | **Created:** January 2026 | **Last Updated:** 12/24/2026
 
 ## Installing and Configuring the Dynatrace Operator
 The DynaKube operator is the recommended way to deploy Dynatrace monitoring in Kubernetes. This notebook covers installation via Helm, configuration options, and the deployment flavors — with a diagram of the components and data paths for each one.
@@ -276,8 +276,10 @@ spec:
     capabilities:
       - kubernetes-monitoring
       - routing
-      - dynatrace-api
+      - dynatrace-api   # the docs require a custom certificate (tlsSecretName) for this capability
 ```
+
+> <sub>**Sources:** [DynaKube parameters (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-reference/dynakube-parameters) — *"A custom certificate is required for this capability."*</sub>
 
 > **API Version Note.** `v1beta6` is the current DynaKube API version (introduced in Operator 1.8.0) and is what the examples in this notebook use — the production CR in K8S-14 is written against it too. `v1beta5` is still *served*, but since Operator 1.10.0 it is flagged `deprecated: true` in the CRD — treat it as the next migration, not a resting place.
 >
