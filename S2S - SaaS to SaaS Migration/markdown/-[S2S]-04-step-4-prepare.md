@@ -1,6 +1,6 @@
 # S2S-04: Step 4 — Prepare: Export and Pre-Stage
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 4 of 9 | **Phase:** Upgrade | **Step:** Prepare | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 4 of 9 | **Phase:** Upgrade | **Step:** Prepare | **Created:** March 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
@@ -98,18 +98,20 @@ There are two ways to get an Azure-hosted target:
 
 | | Standard Dynatrace SaaS on an Azure region | Azure Native Dynatrace Service |
 |---|---|---|
-| **How it is provisioned** | Through your Dynatrace account team, in an Azure region *"Available on request"* | From the Azure portal, via the Azure Marketplace — *"available via a private offer"* |
-| **Billing** | Your existing Dynatrace agreement | *"your Dynatrace license consumption becomes a part of your regular Azure bill"* |
-| **Account and environment** | A new environment, set up with your account team (settle with them how it relates to your existing account) | *"The integration will create a new Dynatrace environment and account; it can't run on an existing Dynatrace SaaS environment."* The Azure user who creates the first resource *"becomes the owner of the Dynatrace account"* |
-| **Region** | Chosen with the account team | *"The Dynatrace environment is created in the same Azure region in which you create the Dynatrace resource."* |
-| **Identity** | SAML SSO — Microsoft Entra ID is a documented IdP | *"Enable SSO through Azure Active Directory"*; *"The integration works across a single Entra ID environment."* |
-| **Cloud monitoring on the target** | Azure Cloud Platform Monitoring (Clouds app) as documented | **Open question:** the Azure Native page is labelled Dynatrace Classic and says nothing about Azure Cloud Platform Monitoring or the Clouds app on an environment it creates. SaaS 1.352 (staged rollout from 12/01/2026) says a new Azure Native environment *"now uses the latest Dynatrace Azure Cloud Platform Monitoring"* and that *"The Clouds app shows an inventory of your Azure resources across every subscription you connect."* Until 1.352 has reached your tenant, confirm with Dynatrace before choosing this path |
+| **How it is provisioned** | Through your Dynatrace account team, in an Azure region *"Available on request"* | From the Azure portal, via Azure Marketplace, bought through a private offer |
+| **Billing** | Your existing Dynatrace agreement | *"your Dynatrace license consumption becomes part of your regular Azure bill"* |
+| **Account and environment** | A new environment, set up with your account team (settle with them how it relates to your existing account) | Create path: *"Azure Native Dynatrace Service creates a new Dynatrace environment and account."* Link path, if you already have an Azure-hosted environment: *"The Dynatrace environment runs on Azure and isn't already linked to another Azure subscription."* |
+| **Region** | Chosen with the account team | *"it is hosted in Azure, in the region that you select for the Dynatrace resource"*; a linked environment must be in the same region as the resource |
+| **Identity** | SAML SSO — Microsoft Entra ID is a documented IdP | *"sign in to Dynatrace through Microsoft Entra ID instead of configuring separate authentication"* |
+| **Cloud monitoring on the target** | Azure Cloud Platform Monitoring (Clouds app) as documented | SaaS 1.352 (staged rollout from 12/01/2026) says a new Azure Native environment *"now uses the latest Dynatrace Azure Cloud Platform Monitoring"* and that *"The Clouds app shows an inventory of your Azure resources across every subscription you connect."* Until 1.352 has reached your tenant, confirm with Dynatrace before choosing this path |
 
-A consideration the docs do not settle, raised here as a softened recommendation: in community practice, the choice between the two paths is mostly **commercial** — a new account (Azure Native) means a separate account structure, a separate IAM and account-management surface, and consumption billed through Azure rather than your existing DPS agreement. Bring your Dynatrace account team and your Azure commercial owner into the decision together, and settle how the source environment's commitment and the target's consumption overlap during the migration window.
+A consideration the docs do not settle, raised here as a softened recommendation: in community practice, the choice between the two paths is mostly **commercial** — a new account (Azure Native's create path) means a separate account structure, a separate IAM and account-management surface, and consumption billed through Azure rather than your existing DPS agreement. Bring your Dynatrace account team and your Azure commercial owner into the decision together, and settle how the source environment's commitment and the target's consumption overlap during the migration window.
 
 > <sub>**Sources:**</sub>
 > - <sub>[Data security controls (DT docs)](https://docs.dynatrace.com/latest/administer/data-security) — *"Data is stored in Amazon Web Services (AWS), Microsoft Azure, or Google Cloud data centers."*; Azure regions *"Available on request. Talk to your Dynatrace sales contact."*; *"Environments hosted on Azure use dedicated Azure storage accounts."*</sub>
-> - <sub>[Azure Native Dynatrace Service (DT docs)](https://docs.dynatrace.com/docs/shortlink/azure-native-integration) — *"The integration will create a new Dynatrace environment and account; it can't run on an existing Dynatrace SaaS environment."*; *"The integration works across a single Entra ID environment."*</sub>
+> - <sub>[Azure Native Dynatrace Service (DT docs)](https://docs.dynatrace.com/latest/adopt/azure-marketplace) — *"your Dynatrace license consumption becomes part of your regular Azure bill"*, *"sign in to Dynatrace through Microsoft Entra ID instead of configuring separate authentication"*</sub>
+> - <sub>[Buy Azure Native Dynatrace Service (DT docs)](https://docs.dynatrace.com/latest/adopt/azure-marketplace/buy) — *"Azure Native Dynatrace Service creates a new Dynatrace environment and account."*</sub>
+> - <sub>[Set up Azure Native Dynatrace Service (DT docs)](https://docs.dynatrace.com/latest/adopt/azure-marketplace/set-up) — *"The Dynatrace environment runs on Azure and isn't already linked to another Azure subscription."*, *"it is hosted in Azure, in the region that you select for the Dynatrace resource"*, *"The Dynatrace environment you link and the new Dynatrace resource must be in the same region."*</sub>
 > - <sub>[Azure Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/docs/shortlink/azure-onboarding)</sub>
 > - <sub>[SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352) — *"When you create a new Dynatrace environment through the Azure Native Dynatrace Service in the Azure portal, it now uses the latest Dynatrace Azure Cloud Platform Monitoring."*</sub>
 

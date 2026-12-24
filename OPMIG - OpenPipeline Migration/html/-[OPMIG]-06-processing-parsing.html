@@ -719,13 +719,16 @@ parse content, &quot;DATA? 'File \&quot;' LD:file '\&quot;, line ' INT:line ', i
 <h3>PII Masking Patterns</h3>
 <p>Masking uses <code>replacePattern</code>, which takes a <strong>DPL</strong> pattern (not a regular expression — there is no <code>replaceAll</code> function). See OPMIG-08 for the full masking set.</p>
 <pre><code class="language-dql">// Credit cards (4111-1111-1111-1111 → ****-****-****-****); bounded so UUIDs and IDs containing letters or hyphens are left alone; an all-digit ID of card length can still match (a 19-digit message ID was masked in testing)
+// The %XX statements cover a value right after a URL-encoded character (card%3D4111…), which the bounded pattern leaves in clear
 fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;****-****-****-****&quot;)
+| fieldsAdd content = replacePattern(content, &quot;&lt;&lt;('%' [0-9A-Fa-f]{2}) CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;****-****-****-****&quot;)
 
 // Email addresses
 | fieldsAdd content = replacePattern(content, &quot;[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9-]+ '.' [a-zA-Z] [a-zA-Z0-9.-]*&quot;, replacement: &quot;***@***.***&quot;)
 
 // SSN (123-45-6789 → ***-**-****)
 | fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] [0-9]{3} '-' [0-9]{2} '-' [0-9]{4} !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;***-**-****&quot;)
+| fieldsAdd content = replacePattern(content, &quot;&lt;&lt;('%' [0-9A-Fa-f]{2}) [0-9]{3} '-' [0-9]{2} '-' [0-9]{4} !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;***-**-****&quot;)
 </code></pre>
 <p><strong>Partial masking (&quot;keep the last 4 digits&quot;)</strong> needs a lookahead, not a back-reference. <code>replacePattern</code> has no back-references, so the old <code>$4</code> example cannot be expressed, but a <code>&gt;&gt;</code> lookahead checks the last four digits without consuming them, so they survive the replacement. Bound both ends so the pattern cannot fire inside a longer number or an ID:</p>
 <pre><code class="language-dql">// 4111-1111-1111-1234 → ****-****-****-1234
@@ -735,7 +738,11 @@ fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] [0-9]{4}
 // 123-45-6789 → ***-**-6789
 | fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] [0-9]{3} '-' [0-9]{2} '-' &gt;&gt;([0-9]{4} !&gt;&gt;[0-9A-Za-z-])&quot;, replacement: &quot;***-**-&quot;)
 </code></pre>
-<p>All three statements were run with <code>data record(...)</code> on 10/12/2026 and returned the values in the comments; <code>card=4111-1111-1111-1111, cvv=123</code> became <code>card=****-****-****-1111, cvv=123</code>.</p>
+<p>All three statements were run with <code>data record(...)</code> on 10/12/2026 and returned the values in the comments; <code>card=4111-1111-1111-1111, cvv=123</code> became <code>card=****-****-****-1111, cvv=123</code>. They carry the same bounds, so they skip a number right after a URL-encoded character. Run the full <code>%XX</code> statement above as well: it masks all digits of such a number (verified 12/23/2026 with <code>data record(...)</code>).</p>
+<p><strong>Check that the processor stays active.</strong> <em>&quot;OpenPipeline automatically disables DQL processors that are too complex,&quot;</em> and the docs advise: <em>&quot;Avoid lookahead, lookbehind, optional markers (<code>?</code>), and large alternative groups.&quot;</em> These masks use lookbehind and lookahead bounds, and some use a <code>?</code> or a group of alternatives. After you deploy a processor, run the leak check in <strong>OPMIG-08</strong> on newly ingested data. A non-zero count means records are reaching storage unmasked, whatever the cause.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/processing-stage">Processing stage (DT docs)</a> — <em>&quot;OpenPipeline automatically disables DQL processors that are too complex.&quot;</em>, <em>&quot;Avoid lookahead, lookbehind, optional markers (<code>?</code>), and large alternative groups&quot;</em>; <a href="https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-credit-card">Credit card (DT docs)</a> — <em>&quot;encodings (when submitted in the URL)&quot;</em></sub></p>
+</blockquote>
 <h3>Network Patterns</h3>
 <pre><code class="language-dql">// IP and port, anywhere in the line
 parse content, &quot;LD? IPADDR:ip ':' INT:port&quot;

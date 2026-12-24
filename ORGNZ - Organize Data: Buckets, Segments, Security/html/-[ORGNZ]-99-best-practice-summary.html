@@ -148,10 +148,11 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ORGNZ-99: Best Practice Summary &amp; DQL Reference</h1>
 <blockquote>
-<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the ORGNZ series (notebooks 01-10) into a single reference of recommended starting settings. Each section gives a concrete setting, value, or action to start from (adjust it to your environment) — and a <strong>Validation Queries</strong> subsection with executable DQL to verify your configuration against a live Grail environment.</p>
+<p><strong>Permissions (DQL cells):</strong> <code>storage:logs:read</code>, <code>storage:spans:read</code>, <code>storage:metrics:read</code>, <code>storage:smartscape:read</code>, <code>storage:system:read</code>, <code>storage:bucket-definitions:read</code> and <code>storage:buckets:read</code> (<em>&quot;Required additionally to a table permission&quot;</em>, <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>).</p>
 <hr />
 <h2>Table of Contents</h2>
 <ol>

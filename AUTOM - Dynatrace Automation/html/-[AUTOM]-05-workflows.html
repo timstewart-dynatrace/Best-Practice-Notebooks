@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-05: Dynatrace Workflows</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 5 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 5 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <p>Dynatrace Workflows is a built-in automation engine that enables event-driven actions directly within the platform. Unlike external tools, workflows run inside Dynatrace with full access to observability data.</p>
 <hr />
@@ -531,7 +531,7 @@ export default async function () {
 <ol>
 <li>Go to <strong>Settings → Credential Vault</strong></li>
 <li>Create a new credential (Token or Basic)</li>
-<li>In an HTTP Request task, select it in the <strong>Authentication</strong> input: <em>&quot;The HTTP Request action supports using credentials from the credential vault for Basic and Token authentication.&quot;</em> In a Run JavaScript task, read it with <code>credentialVaultClient</code>.</li>
+<li>In an HTTP Request task, select it in the <strong>Authentication</strong> input: <em>&quot;The HTTP Request action supports using credentials from the credential vault for Basic and Token authentication.&quot;</em> In a Run JavaScript task, read it with <code>credentialVaultEntriesClient</code> from <code>@dynatrace-sdk/client-credential-vault</code> (1.1.0+). The workflow actor needs <code>credential-vault:entries:read</code>. If that version isn't in your environment yet, the classic <code>credentialVaultClient</code> is the fallback (<a href="https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-credential-vault-access">Upgrade credential vault access (DT docs)</a>).</li>
 </ol>
 <p>The workflow expression language has no <code>env</code> or <code>credential</code> object, so <code>{{ env.API_TOKEN }}</code> and <code>{{ credential.MY_API_KEY }}</code> are not valid references. Do not fall back to a literal header either — header values show in the workflow monitor, and Dynatrace advises: <em>&quot;We strongly advise you not to expose any secret, but instead to use the authentication configuration via Credential Vault.&quot;</em> (<a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions/http-request-workflow-action">HTTP Request action (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/operate/workflows-reference">Jinja expressions for Workflows (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action">Run JavaScript action (DT docs)</a>)</p>
 <hr />

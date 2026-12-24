@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WEBRUM-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the WEBRUM series (notebooks 01-08) into a single reference of recommended starting settings. Each practice gives a concrete setting, value, or action to start from; adjust it to your environment. Practices are organized by category and prioritized as Critical, Recommended, or Optional.</p>
@@ -328,15 +328,15 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>15</td>
-<td>Separate mobile WebView and desktop into distinct RUM apps</td>
-<td>Create two Dynatrace applications; use application detection rules based on User-Agent string</td>
+<td>Set up a hybrid app as a mobile application plus a web application</td>
+<td>Native actions and crashes report to the mobile application, WebView actions to the web application (<strong>Monitor the web view</strong> in the mobile app's instrumentation wizard)</td>
 <td>Recommended</td>
 <td>WEBRUM-02</td>
 </tr>
 <tr>
 <td>16</td>
-<td>Add custom User-Agent suffix for WebView detection</td>
-<td>Android: <code>setUserAgentString()</code> / iOS: <code>applicationNameForUserAgent</code> with app name + version</td>
+<td>Serve WebView pages from their own domain or path if you need them apart from desktop traffic</td>
+<td>Application detection rules match on domain or URL only; they have no User-Agent condition</td>
 <td>Recommended</td>
 <td>WEBRUM-02</td>
 </tr>

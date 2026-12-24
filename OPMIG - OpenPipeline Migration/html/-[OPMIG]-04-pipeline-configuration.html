@@ -194,7 +194,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>settings:objects:read</code> and <code>settings:objects:write</code> (custom pipelines; built-in and ready-made pipelines are view-only with <code>settings:objects:read</code>)</td>
+<td><code>settings:objects:read</code> and <code>settings:objects:write</code> (custom pipelines; built-in and ready-made pipelines are view-only with <code>settings:objects:read</code>). For the DQL cells: <code>storage:logs:read</code> and <code>storage:buckets:read</code> (<em>&quot;Required additionally to a table permission&quot;</em>, <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>)</td>
 </tr>
 <tr>
 <td><strong>API Access</strong></td>
@@ -569,7 +569,9 @@ Alerts stage → <strong>Alerts</strong> processor (named Davis stage → Davis 
 <p><strong>Processing Stage (in order):</strong></p>
 <p><strong>Processor 1: Mask Credit Cards (FIRST!)</strong></p>
 <pre><code class="language-dql">fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;[CC_REDACTED]&quot;)
+| fieldsAdd content = replacePattern(content, &quot;&lt;&lt;('%' [0-9A-Fa-f]{2}) CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;[CC_REDACTED]&quot;)
 </code></pre>
+<p>The second statement masks a number right after a URL-encoded character (<code>card%3D4111…</code>), which the first leaves in clear (OPMIG-08).</p>
 <p><strong>Processor 2: Mask CVV</strong></p>
 <pre><code class="language-dql">fieldsAdd content = replacePattern(content, &quot;&lt;&lt;(('cvv' | 'CVV' | 'Cvv' | 'cvc' | 'CVC') '2'? [^0-9A-Za-z]{1,5}) [0-9]+&quot;, replacement: &quot;[REDACTED]&quot;)
 </code></pre>
@@ -595,6 +597,10 @@ Alerts stage → <strong>Alerts</strong> processor (named Davis stage → Davis 
 <li><strong>Provider:</strong> <code>payment-service</code></li>
 <li><strong>Fields:</strong> order_id, amount, currency, payment_status</li>
 </ul>
+<p><strong>Check that the processor stays active.</strong> <em>&quot;OpenPipeline automatically disables DQL processors that are too complex,&quot;</em> and the docs advise: <em>&quot;Avoid lookahead, lookbehind, optional markers (<code>?</code>), and large alternative groups.&quot;</em> These masks use lookbehind and lookahead bounds, and some use a <code>?</code> or a group of alternatives. After you deploy a processor, run the leak check in <strong>OPMIG-08</strong> on newly ingested data. A non-zero count means records are reaching storage unmasked, whatever the cause.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/processing-stage">Processing stage (DT docs)</a> — <em>&quot;OpenPipeline automatically disables DQL processors that are too complex.&quot;</em>, <em>&quot;Avoid lookahead, lookbehind, optional markers (<code>?</code>), and large alternative groups&quot;</em></sub></p>
+</blockquote>
 <p><strong>Storage:</strong> <code>financial_logs</code> (365+ days — PCI DSS Requirement 10.5.1: at least 12 months of audit log history)</p>
 <hr />
 <h3>Example 3: Kubernetes Logs with Pod Context</h3>
@@ -1078,7 +1084,7 @@ fetch logs, from: now() - 1h
 <p><strong>Mask Credit Cards</strong> (DQL)</p>
 <ul>
 <li>Matching: <code>true</code> — run the mask on every record. A <code>matchesPhrase(content, &quot;card&quot;)</code> matcher skips <code>cardNumber=…</code> and <code>creditcard: …</code> lines, because <em>&quot;If the query ends with a word character, the succeeding character must be a non-word character.&quot;</em> (<a href="https://docs.dynatrace.com/latest/ingest/openpipeline/reference/dql-matcher-in-openpipeline">DQL matcher in OpenPipeline (DT docs)</a>)</li>
-<li>Definition: <code>fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;****-****-****-****&quot;)</code> — <code>replacePattern</code> takes a DPL pattern, not a regular expression. The <code>!&lt;&lt;</code> / <code>!&gt;&gt;</code> bounds stop <code>CREDITCARD</code> matching digit runs inside UUIDs, which it otherwise rewrites (OPMIG-08)</li>
+<li>Definition: <code>fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;****-****-****-****&quot;) | fieldsAdd content = replacePattern(content, &quot;&lt;&lt;('%' [0-9A-Fa-f]{2}) CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;****-****-****-****&quot;)</code> — <code>replacePattern</code> takes a DPL pattern, not a regular expression. The <code>!&lt;&lt;</code> / <code>!&gt;&gt;</code> bounds stop <code>CREDITCARD</code> matching digit runs inside UUIDs, which it otherwise rewrites. The second statement masks a number right after a URL-encoded character (<code>card%3D4111…</code>), which the bounds alone leave in clear (OPMIG-08)</li>
 </ul>
 </li>
 <li>

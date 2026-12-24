@@ -148,11 +148,11 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-97: IAM Permission Reference — What Each Permission Actually Does</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Reference:</strong> 97 — IAM Permission Reference | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Reference:</strong> 97 — IAM Permission Reference | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>The IAM policy reference lists every permission with a one-line description, and most of those lines restate the permission's name. This appendix adds what the reference leaves out: what each permission really grants, its scope, when to grant it and when not to, its risk, and which built-in apps ask for it.</p>
-<p>It covers every permission in Dynatrace's <em>Standard User</em> default policy, plus the permissions a reader persona and its neighbours usually need — Grail data, synthetic, credentials, settings writes and the admin variants.</p>
+<p>It covers every permission in Dynatrace's <em>Standard User</em> default policy, plus the permissions a reader persona and its neighbours usually need — Grail data, credentials, settings writes and the admin variants.</p>
 <p>Two rules shape every row:</p>
 <ul>
 <li><strong>The fact columns are generated</strong> from the docs and a tenant, not typed, so they can be regenerated when Dynatrace changes a permission (see <em>Regenerating the Fact Columns</em>).</li>
@@ -230,7 +230,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td><strong>Std User</strong></td>
 <td>Generated</td>
-<td>✅ in the docs <em>Standard User</em> default policy; ➕ added here for a persona</td>
+<td>✅ in the docs <em>Standard User</em> default policy, sometimes only under a condition (the <em>Scope</em> column says so); ➕ added here for a persona</td>
 </tr>
 <tr>
 <td><strong>Reference says</strong></td>
@@ -308,16 +308,16 @@ sub { font-size: .8em; vertical-align: baseline; }
 </thead>
 <tbody>
 <tr>
-<td><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements reference (DT docs)</a></td>
-<td>11/11/2026</td>
-<td>10/08/2026</td>
-<td>43 services, 228 permissions</td>
+<td><a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements reference (DT docs)</a></td>
+<td>12/23/2026</td>
+<td>12/04/2026</td>
+<td>46 services, 264 permissions</td>
 </tr>
 <tr>
-<td><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies#DynatraceAccessStandardUser">Default policies — Standard User (DT docs)</a></td>
-<td>11/11/2026</td>
-<td>10/08/2026</td>
-<td>65 permissions</td>
+<td><a href="https://docs.dynatrace.com/latest/administer/access-management/default-policies#standard-user">Default policies — Standard User (DT docs)</a></td>
+<td>12/23/2026</td>
+<td>11/25/2026</td>
+<td>78 permissions</td>
 </tr>
 <tr>
 <td>Built-in app manifests + platform API specs (validation tenant, via <code>dtctl</code>)</td>
@@ -327,7 +327,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
-<p><strong>This reference:</strong> 104 permissions — 65 from the docs <em>Standard User</em> policy (✅) and 39 reader-persona or companion permissions that are not in it (➕). <strong>Basis:</strong> 72 Docs, 24 Tested, 5 Inference, 3 Unknown.
+<p><strong>This reference:</strong> 112 permissions — 78 from the docs <em>Standard User</em> policy (✅) and 34 reader-persona or companion permissions that are not in it (➕). <strong>Basis:</strong> 77 Docs, 27 Tested, 5 Inference, 3 Unknown.
 <a id="generated-stamp-end"></a></p>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://developer.dynatrace.com/develop/guides/security/add-permission-scopes-to-use-dynatrace-apis/">Add permission scopes (Dynatrace Developer)</a>; <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>; <a href="https://docs.dynatrace.com/latest/administer/access-management/default-policies">Default policies (DT docs)</a>.</sub></p>
@@ -405,7 +405,7 @@ export default async function () {
 <p><a id="app-state"></a></p>
 <h2>3. App state</h2>
 <p>Apps keep two kinds of state. <strong>App state</strong> is one key-value store per app, shared by every user of that app. <strong>User app state</strong> belongs to one user. The <code>state</code> service reads and writes them; the separate <code>state-management</code> service resets them in bulk — the Hub's reset action.</p>
-<p>The trap in the docs <em>Standard User</em> policy is <code>state-management:user-app-states:delete-all</code>, which resets every user's state for an app. It, and <code>state:app-states:write</code> / <code>delete</code>, change the app for everyone.</p>
+<p>Until 11/19/2026 the docs <em>Standard User</em> policy also included <code>state-management:user-app-states:delete-all</code>, which resets every user's state for an app. Dynatrace removed it in the November 2026 policy update, so check any copy of that policy made before then. <em>Standard User</em> still includes <code>state:app-states:write</code> and <code>state:app-states:delete</code>, which change the app for everyone.</p>
 <p><a id="generated-group-states-begin"></a></p>
 <table>
 <thead>
@@ -493,7 +493,7 @@ export default async function () {
 </tr>
 <tr>
 <td><code>state-management:user-app-states:delete-all</code></td>
-<td>✅</td>
+<td>➕</td>
 <td>Grants permission to delete user-app-states of all users</td>
 <td><code>shared:app-id</code> (IN, NOT IN, startsWith, NOT startsWith, =, !=)</td>
 <td>Reset every user's state for an app.</td>
@@ -576,7 +576,7 @@ export default async function () {
 <tr>
 <td><code>state-management:user-app-states:delete-all</code></td>
 <td>Admins only.</td>
-<td>Everyone else — it is in the docs Standard User policy, so remove it from copies of that policy.</td>
+<td>Everyone else. Dynatrace removed it from the docs <em>Standard User</em> policy on 11/19/2026, so remove it from copies made before then.</td>
 <td><code>dynatrace.hub</code></td>
 <td><code>DELETE /{appId}/user-app-states (/platform/state-management/v1)</code></td>
 </tr>
@@ -597,7 +597,7 @@ export default async function () {
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://developer.dynatrace.com/develop/data/state/">Store app and user states (Dynatrace Developer)</a> — <em>&quot;internal global states or user-specific states&quot;</em>; <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://developer.dynatrace.com/develop/data/state/">Store app and user states (Dynatrace Developer)</a> — <em>&quot;internal global states or user-specific states&quot;</em>; <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>; <a href="https://docs.dynatrace.com/latest/administer/access-management/default-policies/default-policies-changelog">Default policies changelog (DT docs)</a> — <em>&quot;Removed from <strong>States</strong> section: <code>state-management:user-app-states:delete-all</code>.&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="documents"></a></p>
 <h2>4. Documents</h2>
@@ -945,7 +945,7 @@ export default async function () {
 <tr>
 <td><code>hub:catalog:read</code></td>
 <td>✅</td>
-<td>Grants permission to read the hub catalog content.</td>
+<td>Grants permission to read the hub catalog content</td>
 <td>none</td>
 <td>Browse the Hub catalog and app release notes. Installing needs separate permissions.</td>
 <td>Environment-wide</td>
@@ -1228,11 +1228,11 @@ export default async function () {
 <tbody>
 <tr>
 <td><code>storage:buckets:read</code></td>
-<td>➕</td>
-<td>Grants permission to read records from Grail buckets. Required additionally to a table permission.</td>
+<td>✅</td>
+<td>Grants permission to read records from Grail buckets. Required additionally to a table permission</td>
 <td><code>storage:table-name</code> (=, !=, IN, NOT IN, startsWith, NOT startsWith, MATCH)<br><code>storage:bucket-name</code> (=, !=, IN, NOT IN, startsWith, NOT startsWith, MATCH)<br><code>storage:query-consumption</code> (=)</td>
 <td>Read records from buckets; needed in addition to every table permission.</td>
-<td>Per bucket (<code>storage:bucket-name</code>)</td>
+<td>Per bucket (<code>storage:bucket-name</code>). <em>Standard User</em> grants it only for the table <code>dt.system.events</code></td>
 <td>Depends on the buckets</td>
 <td><strong>Docs</strong> — <em>&quot;Required additionally to a table permission.&quot;</em> (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference</a>)</td>
 </tr>
@@ -1269,7 +1269,7 @@ export default async function () {
 <tr>
 <td><code>storage:events:read</code></td>
 <td>➕</td>
-<td>Grants permission to read records from the events table.</td>
+<td>Grants permission to read records from the events table</td>
 <td><code>storage:bucket-name</code> (=, !=, IN, NOT IN, startsWith, NOT startsWith, MATCH)<br><code>storage:event.kind</code> (=, IN, startsWith, MATCH)<br><code>storage:event.type</code> (=, IN, startsWith, MATCH)<br><code>storage:event.provider</code> (=, IN, startsWith, MATCH)<br><code>storage:k8s.namespace.name</code> (=, IN, startsWith, MATCH)<br><code>storage:k8s.cluster.name</code> (=, IN, startsWith, MATCH)<br><code>storage:host.name</code> (=, IN, startsWith, MATCH)<br><code>storage:dt.host_group.id</code> (=, IN, startsWith, MATCH)<br><code>storage:dt.security_context</code> (=, IN, startsWith, MATCH)<br><code>storage:gcp.project.id</code> (=, IN, startsWith, MATCH)<br><code>storage:aws.account.id</code> (=, IN, startsWith, MATCH)<br><code>storage:azure.subscription</code> (=, IN, startsWith, MATCH)<br><code>storage:azure.resource.group</code> (=, IN, startsWith, MATCH)<br><code>storage:frontend.name</code> (=, IN, startsWith, MATCH)</td>
 <td>Query events, including Davis problems and events.</td>
 <td>Records filtered by conditions</td>
@@ -1300,7 +1300,7 @@ export default async function () {
 <td><code>storage:smartscape:read</code></td>
 <td>➕</td>
 <td>Grants permission to read smartscape nodes and edges from Grail</td>
-<td><code>storage:dt.security_context</code> (=, IN, startsWith, MATCH)<br><code>storage:k8s.namespace.name</code> (=, IN, startsWith, MATCH)<br><code>storage:k8s.cluster.name</code> (=, IN, startsWith, MATCH)<br><code>storage:host.name</code> (=, IN, startsWith, MATCH)<br><code>storage:dt.host_group.id</code> (=, IN, startsWith, MATCH)<br><code>storage:gcp.project.id</code> (=, IN, startsWith, MATCH)<br><code>storage:aws.account.id</code> (=, IN, startsWith, MATCH)<br><code>storage:azure.subscription</code> (=, IN, startsWith, MATCH)<br><code>storage:azure.resource.group</code> (=, IN, startsWith, MATCH)<br><code>storage:frontend.name</code> (=, IN, startsWith, MATCH)</td>
+<td><code>storage:dt.security_context</code> (=, IN, startsWith, MATCH)<br><code>storage:k8s.namespace.name</code> (=, IN, startsWith, MATCH)<br><code>storage:k8s.cluster.name</code> (=, IN, startsWith, MATCH)<br><code>storage:host.name</code> (=, IN, startsWith, MATCH)<br><code>storage:dt.host_group.id</code> (=, IN, startsWith, MATCH)<br><code>storage:gcp.project.id</code> (=, IN, startsWith, MATCH)<br><code>storage:aws.account.id</code> (=, IN, startsWith, MATCH)<br><code>storage:azure.subscription</code> (=, IN, startsWith, MATCH)<br><code>storage:azure.resource.group</code> (=, IN, startsWith, MATCH)<br><code>storage:frontend.name</code> (=, IN, startsWith, MATCH)<br><code>storage:type</code> (=, IN, startsWith, MATCH)</td>
 <td>Query Smartscape nodes and edges (<code>smartscapeNodes</code>).</td>
 <td>Records filtered by conditions</td>
 <td>Low</td>
@@ -1308,18 +1308,18 @@ export default async function () {
 </tr>
 <tr>
 <td><code>storage:system:read</code></td>
-<td>➕</td>
-<td>Grants permission to read records from all system tables (for example, <code>dt.system.events</code>).</td>
+<td>✅</td>
+<td>Grants permission to read records from all system tables (for example, <code>dt.system.events</code>)</td>
 <td><code>storage:bucket-name</code> (=, !=, IN, NOT IN, startsWith, NOT startsWith, MATCH)<br><code>storage:event.kind</code> (=, IN, startsWith, MATCH)<br><code>storage:event.type</code> (=, IN, startsWith, MATCH)<br><code>storage:event.provider</code> (=, IN, startsWith, MATCH)<br><code>storage:dt.security_context</code> (=, IN, startsWith, MATCH)</td>
 <td>Query every system table, e.g. <code>dt.system.events</code> (audit and billing).</td>
-<td>Environment-wide tables</td>
+<td>Environment-wide tables. <em>Standard User</em> grants it only for <code>AUTOMATION_ENGINE</code> events</td>
 <td>High</td>
 <td><strong>Docs</strong> — <em>&quot;Grants permission to read records from all system tables&quot;</em> (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference</a>)</td>
 </tr>
 <tr>
 <td><code>storage:files:read</code></td>
 <td>➕</td>
-<td>Read data from files.</td>
+<td>Read data from files</td>
 <td><code>storage:file-path</code> (=, startsWith, IN)</td>
 <td>Read files such as lookup tables.</td>
 <td>Per path (<code>storage:file-path</code>)</td>
@@ -1430,7 +1430,7 @@ export default async function () {
 </tr>
 <tr>
 <td><code>storage:smartscape:read</code></td>
-<td>Readers of this signal; scope with the boundary (<code>storage:dt.security_context</code> with <code>MATCH</code>). From SaaS 1.350 (rollout start 11/04/2026 — verify it has reached your tenant) <code>storage:type</code> can also scope it by node type, e.g. <code>storage:type = &quot;SYNTHETIC_LOCATION&quot;</code>; the policy reference does not list that condition yet, so the generated Conditions column does not show it.</td>
+<td>Readers of this signal; scope with the boundary (<code>storage:dt.security_context</code> with <code>MATCH</code>). From SaaS 1.350 (rollout start 11/04/2026 — verify it has reached your tenant) <code>storage:type</code> can also scope it by node type, e.g. <code>storage:type = &quot;SYNTHETIC_LOCATION&quot;</code>.</td>
 <td>—</td>
 <td><code>dynatrace.appshell</code>, <code>dynatrace.automations</code>, <code>dynatrace.biz.explore</code>, <code>dynatrace.clouds</code>, <code>dynatrace.dashboards</code>, <code>dynatrace.database.overview</code>, +31 more</td>
 <td>no published operation declares it</td>
@@ -1545,7 +1545,7 @@ export default async function () {
 <td><code>settings:objects:read</code></td>
 <td>✅</td>
 <td>Enables reading of settings objects belonging to the schema</td>
-<td><code>settings:schemaId</code> (IN, =, !=, startsWith, NOT startsWith)<br><code>shared:app-id</code> (IN, NOT IN, startsWith, NOT startsWith, =, !=)<br><code>settings:schemaGroup</code> (IN, =)<br><code>settings:entity.hostGroup</code> (IN, =, !=)<br><code>settings:scope</code> (IN, =, !=, startsWith, NOT startsWith)<br><code>environment:management-zone</code> (IN, =, startsWith, MATCH)<br><code>settings:dt.security_context</code> (IN, =, startsWith)</td>
+<td><code>settings:schemaId</code> (IN, =, !=, startsWith, NOT startsWith)<br><code>shared:app-id</code> (IN, NOT IN, startsWith, NOT startsWith, =, !=)<br><code>settings:schemaGroup</code> (IN, =)<br><code>settings:entity.hostGroup</code> (IN, =, !=)<br><code>settings:scope</code> (IN, =, !=, startsWith, NOT startsWith)<br><code>environment:management-zone</code> (IN, =, startsWith, MATCH)<br><code>settings:dt.security_context</code> (IN, =, startsWith, MATCH)</td>
 <td>Read Settings 2.0 objects (environment, host, entity and user scopes).</td>
 <td>Per schema / scope / security context</td>
 <td>Medium</td>
@@ -1563,18 +1563,18 @@ export default async function () {
 </tr>
 <tr>
 <td><code>settings:objects:write</code></td>
-<td>➕</td>
+<td>✅</td>
 <td>Enables writing of settings objects belonging to the schema</td>
-<td><code>settings:schemaId</code> (IN, =, !=, startsWith, NOT startsWith)<br><code>shared:app-id</code> (IN, NOT IN, startsWith, NOT startsWith, =, !=)<br><code>settings:schemaGroup</code> (IN, =)<br><code>settings:entity.hostGroup</code> (IN, =, !=)<br><code>settings:scope</code> (IN, =, !=, startsWith, NOT startsWith)<br><code>environment:management-zone</code> (IN, =, startsWith, MATCH)<br><code>settings:dt.security_context</code> (IN, =, startsWith)</td>
+<td><code>settings:schemaId</code> (IN, =, !=, startsWith, NOT startsWith)<br><code>shared:app-id</code> (IN, NOT IN, startsWith, NOT startsWith, =, !=)<br><code>settings:schemaGroup</code> (IN, =)<br><code>settings:entity.hostGroup</code> (IN, =, !=)<br><code>settings:scope</code> (IN, =, !=, startsWith, NOT startsWith)<br><code>environment:management-zone</code> (IN, =, startsWith, MATCH)<br><code>settings:dt.security_context</code> (IN, =, startsWith, MATCH)</td>
 <td>Change settings objects. With <code>settings:scope startsWith 'user-'</code> it covers only the user's own preferences.</td>
-<td>Per schema / scope</td>
+<td>Per schema / scope. <em>Standard User</em> grants it only for the user's own preference schemas</td>
 <td>High when unscoped</td>
 <td><strong>Docs</strong> — <em>&quot;Enables writing of settings objects belonging to the schema&quot;</em> (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference</a>)</td>
 </tr>
 <tr>
 <td><code>settings:objects:admin</code></td>
 <td>➕</td>
-<td>Enables using admin-mode to access, change ownership and share permissions of any object. Admin-mode only bypasses the ownership check - so to do anything useful, settings:objects:read and/or settings:objects:write are needed as well.</td>
+<td>Enables using admin-mode to access, change ownership and share permissions of any object. Admin-mode only bypasses the ownership check - so to do anything useful, settings:objects:read and/or settings:objects:write are needed as well</td>
 <td><code>settings:schemaId</code> (IN, =, !=, startsWith, NOT startsWith)<br><code>shared:app-id</code> (IN, NOT IN, startsWith, NOT startsWith, =, !=)<br><code>settings:schemaGroup</code> (IN, =)</td>
 <td>Bypass the ownership check on owner-based settings objects.</td>
 <td>Environment-wide</td>
@@ -1604,7 +1604,7 @@ export default async function () {
 <tr>
 <td><code>app-settings:objects:admin</code></td>
 <td>➕</td>
-<td>Enables using admin-mode to access, change ownership and share permissions of any object. Admin-mode only bypasses the ownership check - so to do anything useful, app-settings:objects:read and/or app-settings:objects:write are needed as well.</td>
+<td>Enables using admin-mode to access, change ownership and share permissions of any object. Admin-mode only bypasses the ownership check - so to do anything useful, app-settings:objects:read and/or app-settings:objects:write are needed as well</td>
 <td><code>settings:schemaId</code> (IN, =, !=, startsWith, NOT startsWith)<br><code>shared:app-id</code> (IN, NOT IN, startsWith, NOT startsWith, =, !=)</td>
 <td>Bypass the ownership check on owner-based app-schema objects (e.g. read others' connector credentials).</td>
 <td>Environment-wide</td>
@@ -1718,7 +1718,7 @@ export default async function () {
 <tr>
 <td><code>notification:self-notifications:read</code></td>
 <td>✅</td>
-<td>Grants permission to read self notifications.</td>
+<td>Grants permission to read self notifications</td>
 <td>none</td>
 <td>Read the caller's own notification subscriptions through Notification API v1 — deprecated, and sunset on 31 Dec 2026.</td>
 <td>Per user</td>
@@ -1728,7 +1728,7 @@ export default async function () {
 <tr>
 <td><code>notification:self-notifications:write</code></td>
 <td>✅</td>
-<td>Grants permission to write self notifications.</td>
+<td>Grants permission to write self notifications</td>
 <td>none</td>
 <td>Create and change the caller's own subscriptions (Notification API v1, sunset 31 Dec 2026).</td>
 <td>Per user</td>
@@ -1738,7 +1738,7 @@ export default async function () {
 <tr>
 <td><code>notification:notifications:read</code></td>
 <td>✅</td>
-<td>Grants permission to read notification configurations.</td>
+<td>Grants permission to read notification configurations</td>
 <td>none</td>
 <td>Read event- and resource-notification configurations, e.g. alerting on saved Problems filters.</td>
 <td>Environment-wide</td>
@@ -1748,7 +1748,7 @@ export default async function () {
 <tr>
 <td><code>notification:notifications:write</code></td>
 <td>✅</td>
-<td>Grants permission to write notification configurations.</td>
+<td>Grants permission to write notification configurations</td>
 <td>none</td>
 <td>Create and change those configurations.</td>
 <td>Environment-wide</td>
@@ -1866,7 +1866,7 @@ export default async function () {
 <tr>
 <td><code>automation:workflows:admin</code></td>
 <td>➕</td>
-<td>Grant admin permissions for workflows.</td>
+<td>Grant admin permissions for workflows</td>
 <td>none</td>
 <td>Workflow admin mode — reach every workflow regardless of owner.</td>
 <td>Environment-wide</td>
@@ -2045,7 +2045,7 @@ export default async function () {
 <td>Interact with the AI conversational interface as an operator — the Dynatrace Assist operator and the Dynatrace Intelligence agentic AI workflow action.</td>
 <td>Per user; for the workflow action, the workflow's actor</td>
 <td>Medium</td>
-<td><strong>Docs</strong> — <em>&quot;To use the Dynatrace Intelligence agentic AI workflow action&quot;</em> (<a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/dynatrace-intelligence-integrations/dynatrace-intelligence-run-agent-workflows">Run agents in Workflows</a>)</td>
+<td><strong>Docs</strong> — <em>&quot;To use the Dynatrace Intelligence agentic AI workflow action&quot;</em> (<a href="https://docs.dynatrace.com/latest/intelligence/dynatrace-intelligence-run-agent-workflows">Run agents in Workflows</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -2104,7 +2104,7 @@ export default async function () {
 </tr>
 <tr>
 <td><code>ai:operator:execute</code></td>
-<td>Users and workflow actors that run Assist agents; the workflow action also needs <code>mcp-gateway:servers:invoke</code>, <code>mcp-gateway:servers:read</code> and <code>document:documents:read</code>.</td>
+<td>Users and workflow actors that run Assist agents; the workflow action also needs <code>app-engine:apps:run</code>, <code>mcp-gateway:servers:invoke</code>, <code>mcp-gateway:servers:read</code> and <code>document:documents:read</code>.</td>
 <td>Where generative or agentic AI is not approved; the DPS license must include AI Units.</td>
 <td><code>dynatrace.davis.copilot</code>, <code>dynatrace.davis.problems</code>, <code>dynatrace.davis.workflow.actions</code>, <code>dynatrace.kubernetes</code></td>
 <td>no published operation declares it</td>
@@ -2151,13 +2151,13 @@ export default async function () {
 </tr>
 <tr>
 <td><code>openpipeline:events.davis:ingest</code></td>
-<td>➕</td>
+<td>✅</td>
 <td>Grants permission to ingest davis events into OpenPipeline</td>
 <td><code>openpipeline:event-type</code> (=, IN, startsWith, MATCH)<br><code>openpipeline:event-provider</code> (=, IN, startsWith, MATCH)</td>
 <td>Write Davis events. With provider <code>PROBLEM_APP</code> and type <code>CUSTOM_ANNOTATION</code>, the Problems app uses it for comments and closing problems.</td>
-<td>Environment-wide; conditioned by provider and type</td>
+<td>Environment-wide; conditioned by provider and type. <em>Standard User</em> grants it only for provider <code>PROBLEM_APP</code> and type <code>CUSTOM_ANNOTATION</code></td>
 <td>Low to medium</td>
-<td><strong>Tested</strong> — <code>dynatrace.davis.problems</code> manifest: <em>&quot;Write problem comments and close problems&quot;</em> (not in the docs Standard User policy) — validation tenant, 10/19/2026</td>
+<td><strong>Tested</strong> — <code>dynatrace.davis.problems</code> manifest: <em>&quot;Write problem comments and close problems&quot;</em> — validation tenant, 10/19/2026</td>
 </tr>
 </tbody>
 </table>
@@ -2181,7 +2181,7 @@ export default async function () {
 </tr>
 <tr>
 <td><code>openpipeline:events.davis:ingest</code></td>
-<td>Users who may comment on or close problems.</td>
+<td>Users who may comment on or close problems. Commenting in the problem details UI also needs <code>storage:events:write</code> (<a href="https://docs.dynatrace.com/latest/intelligence/introduction-problems-app">Problems app (DT docs)</a>).</td>
 <td>Readers, if commenting is a write you don't allow. Not needed to view problems.</td>
 <td><code>dynatrace.davis.problems</code></td>
 <td>no published operation declares it</td>
@@ -2209,7 +2209,7 @@ export default async function () {
 <p>Two facts from the same page that the tables can't show:</p>
 <ul>
 <li><strong>The Private locations tab needs unscoped data reads.</strong> It requires <code>storage:smartscape:read</code> and <code>storage:metrics:read</code> with no security-context condition, plus <code>synthetic:locations:read</code> (or <code>:write</code> to manage) — <em>&quot;These permissions must be applied tenant-wide for the tab to be accessible.&quot;</em></li>
-<li><strong>The two docs pages disagree on <em>Standard User</em>.</strong> The Synthetic access-control page (updated 10/13/2026) lists <code>synthetic:monitors:read</code> and <code>synthetic:locations:read</code> in <em>Standard User</em>; the default-policies page this appendix generates from (modified 10/08/2026) does not, so both rows show ➕. Check the policy in your account — the newer page is likely current.</li>
+<li><strong>Both read permissions are in <em>Standard User</em>.</strong> <code>synthetic:monitors:read</code> and <code>synthetic:locations:read</code> were added to the docs policy on 06/24/2026. Copies made earlier don't have them.</li>
 </ul>
 <p><a id="generated-group-synthetic-begin"></a></p>
 <table>
@@ -2228,7 +2228,7 @@ export default async function () {
 <tbody>
 <tr>
 <td><code>synthetic:monitors:read</code></td>
-<td>➕</td>
+<td>✅</td>
 <td>Grants permission to read definitions of synthetic monitors</td>
 <td><code>synthetic:dt.security_context</code> (IN, =, startsWith, MATCH)</td>
 <td>View synthetic monitor definitions.</td>
@@ -2258,7 +2258,7 @@ export default async function () {
 </tr>
 <tr>
 <td><code>synthetic:locations:read</code></td>
-<td>➕</td>
+<td>✅</td>
 <td>Grants permission to read definitions of locations</td>
 <td>none</td>
 <td>List public and private synthetic locations and nodes, and download private-location deployment YAML. Has no conditions; to keep users off public locations, change those locations' status (needs <code>synthetic:locations:write</code>).</td>
@@ -2368,7 +2368,7 @@ export default async function () {
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/synthetic/synthetic-access-control">Access control — Synthetic (DT docs)</a> — as quoted; <a href="https://docs.dynatrace.com/latest/reference/platform-synthetic-v1/location-id-put">PUT synthetic location — platform API (DT docs)</a> — <em>&quot;for public locations you can only change the location status&quot;</em>; <a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/synthetic/synthetic-locations-location-id-put">PUT a synthetic location (DT docs)</a>; <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/synthetic/synthetic-access-control">Access control — Synthetic (DT docs)</a> — as quoted; <a href="https://docs.dynatrace.com/latest/reference/platform-synthetic-v1/location-id-put">PUT synthetic location — platform API (DT docs)</a> — <em>&quot;for public locations you can only change the location status&quot;</em>; <a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/synthetic/synthetic-locations-location-id-put">PUT a synthetic location (DT docs)</a>; <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>; <a href="https://docs.dynatrace.com/latest/administer/access-management/default-policies/default-policies-changelog">Default policies changelog (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="credential-vault"></a></p>
 <h2>14. Credential vault</h2>
@@ -2390,7 +2390,7 @@ export default async function () {
 <tbody>
 <tr>
 <td><code>credential-vault:entries:read</code></td>
-<td>➕</td>
+<td>✅</td>
 <td>Grants permission to read entries from the credential vault</td>
 <td>none</td>
 <td>List and read vault entries the caller may see; each credential also has its own owner, sharing and scope.</td>
@@ -2494,7 +2494,7 @@ export default async function () {
 <tr>
 <td><code>security-intelligence:enrichments:run</code></td>
 <td>✅</td>
-<td>Allows execution of enrichments and discovery of integration apps.</td>
+<td>Allows execution of enrichments and discovery of integration apps</td>
 <td>none</td>
 <td>Run threat-intelligence enrichments (e.g. on an IP) and discover integration apps.</td>
 <td>Environment-wide</td>
@@ -2504,7 +2504,7 @@ export default async function () {
 <tr>
 <td><code>environment:roles:view-security-problems</code></td>
 <td>✅</td>
-<td>Grants user the View security problems permission.</td>
+<td>Grants user the View security problems permission</td>
 <td><code>environment:management-zone</code> (IN, startsWith, NOT startsWith, =, !=, MATCH)</td>
 <td>Classic <em>View security problems</em> role.</td>
 <td>Per management zone</td>
@@ -2654,7 +2654,7 @@ export default async function () {
 <tr>
 <td><code>environment:roles:viewer</code></td>
 <td>✅</td>
-<td>Grants user the Access environment permission.</td>
+<td>Grants user the Access environment permission</td>
 <td><code>environment:management-zone</code> (IN, startsWith, NOT startsWith, =, !=, MATCH)</td>
 <td>Classic <em>Access environment</em>: opens classic pages and APIs that check this role.</td>
 <td>Per management zone</td>
@@ -2695,7 +2695,8 @@ export default async function () {
 </blockquote>
 <p><a id="other-services"></a></p>
 <h2>18. Other services</h2>
-<p><strong>External dashboard sharing has no generated row yet.</strong> The <em>Share a dashboard externally</em> page names three permissions that the policy reference (modified 10/08/2026) does not list — it lists only <code>public-access:shares:admin</code> — so this appendix cannot generate rows for them: <code>public-access:shares:read</code> and <code>public-access:shares:write</code> to create external links, and <code>public-access:shares.ip-allowlist:write</code> to switch the environment IP allowlist off for a single link. None is assigned to users by default. Treat the IP-allowlist permission as high risk: a link with no passcode, embedding on and the allowlist off can be framed by anyone on the internet.</p>
+<p><strong>External dashboard sharing needs its own permissions.</strong> <code>public-access:shares:read</code> and <code>public-access:shares:write</code> create external links; <code>public-access:shares.ip-allowlist:write</code> switches the environment IP allowlist off for a single link. None is assigned to users by default. Treat the IP-allowlist permission as high risk: a link with no passcode, embedding on and the allowlist off can be framed by anyone on the internet.</p>
+<p><strong><code>support-and-services:support:read</code> has no row any more.</strong> The policy reference removed it on 11/23/2026: <em>&quot;removed support-and-services:support:read and support-and-services:support:write&quot;</em>. Don't add it to a new policy; the docs don't name a replacement.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/share-dashboard-externally">Share a dashboard externally (DT docs)</a> — <em>&quot;You need the public-access:shares:read and public-access:shares:write permissions to create external links.&quot;</em>; <em>&quot;External link permissions aren't assigned to users by default.&quot;</em>; <em>&quot;this makes the dashboard embeddable by anyone on the internet.&quot;</em></sub></p>
 </blockquote>
@@ -2717,7 +2718,7 @@ export default async function () {
 <tr>
 <td><code>geolocation:locations:lookup</code></td>
 <td>✅</td>
-<td>Grants permission to lookup geolocations for IP adresses.</td>
+<td>Grants permission to lookup geolocations for IP adresses</td>
 <td>none</td>
 <td>Resolve IP addresses to countries, regions and cities.</td>
 <td>Environment-wide</td>
@@ -2786,23 +2787,13 @@ export default async function () {
 </tr>
 <tr>
 <td><code>deobfuscation:symbol-files:read</code></td>
-<td>➕</td>
-<td>Grants permission to retrieve information regarding Symbol files.</td>
+<td>✅</td>
+<td>Grants permission to retrieve information regarding Symbol files</td>
 <td>none</td>
 <td>Read symbol-file information used to de-obfuscate RUM stack traces.</td>
 <td>Environment-wide</td>
 <td>Low</td>
 <td><strong>Docs</strong> — <em>&quot;Grants permission to retrieve information regarding Symbol files.&quot;</em> (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference</a>)</td>
-</tr>
-<tr>
-<td><code>support-and-services:support:read</code></td>
-<td>➕</td>
-<td>Grants permission to view support cases and chats in the Support and Services app. With this permission, a user sees cases they created and cases they were added to as a collaborator.</td>
-<td>none</td>
-<td>See support cases the caller created or was added to.</td>
-<td>Per user</td>
-<td>Low</td>
-<td><strong>Docs</strong> — <em>&quot;a user sees cases they created and cases they were added to&quot;</em> (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference</a>)</td>
 </tr>
 <tr>
 <td><code>iam:effective-permissions:read</code></td>
@@ -2813,6 +2804,96 @@ export default async function () {
 <td>Account-wide (<code>iam-param:entity-type</code> / <code>entity-id</code>)</td>
 <td>Medium</td>
 <td><strong>Docs</strong> — <em>&quot;Grants permission to read effective permissions&quot;</em> (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference</a>)</td>
+</tr>
+<tr>
+<td><code>rum:cookie-names:read</code></td>
+<td>✅</td>
+<td>Grants permission to query RUM cookie names</td>
+<td>none</td>
+<td>Read the list of cookie names that RUM uses.</td>
+<td>Environment-wide</td>
+<td>Low</td>
+<td><strong>Tested</strong> — RUM API: <code>GET /cookie-names</code> declares it — validation tenant, 10/19/2026</td>
+</tr>
+<tr>
+<td><code>rum:manual-insertion-tags:read</code></td>
+<td>✅</td>
+<td>Grants permission to query RUM manual insertion tags</td>
+<td>none</td>
+<td>Read the RUM JavaScript tag and version settings to insert into pages by hand.</td>
+<td>Environment-wide</td>
+<td>Low</td>
+<td><strong>Tested</strong> — RUM API: the <code>GET /manualInsertionTags/…</code> operations declare it — validation tenant, 10/19/2026</td>
+</tr>
+<tr>
+<td><code>rum:mobile-config-snippets:read</code></td>
+<td>✅</td>
+<td>Grants permission to query RUM mobile config snippets</td>
+<td>none</td>
+<td>Read the instrumentation snippets and config files for mobile apps.</td>
+<td>Environment-wide</td>
+<td>Low</td>
+<td><strong>Tested</strong> — RUM API: the <code>GET /mobileConfigSnippets/…</code> operations declare it — validation tenant, 10/19/2026</td>
+</tr>
+<tr>
+<td><code>instant-messaging-service:metadata:read</code></td>
+<td>✅</td>
+<td>Grants permission to list metadata such as channels and teams</td>
+<td>none</td>
+<td>List the channels and teams of a connected messaging tool.</td>
+<td>Environment-wide, no conditions</td>
+<td>Low</td>
+<td><strong>Docs</strong> — <em>&quot;Grants permission to list metadata such as channels and teams&quot;</em> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference</a>)</td>
+</tr>
+<tr>
+<td><code>instant-messaging-service:commands:send</code></td>
+<td>✅</td>
+<td>Grants permission to submit outbound commands (send message, reply in thread)</td>
+<td>none</td>
+<td>Send messages and thread replies to a connected messaging tool.</td>
+<td>Environment-wide, no conditions</td>
+<td>Medium</td>
+<td><strong>Docs</strong> — <em>&quot;Grants permission to submit outbound commands (send message, reply in thread)&quot;</em> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference</a>)</td>
+</tr>
+<tr>
+<td><code>bindplane:project:viewer</code></td>
+<td>✅</td>
+<td>Grants read-only access to a Bindplane project, allowing configurations, collectors, and other project resources to be viewed but not changed</td>
+<td><code>bindplane:project-id</code> (=)<br><code>bindplane:project-name</code> (=, !=, IN, NOT IN, startsWith, NOT startsWith, MATCH)</td>
+<td>View configurations, collectors and other resources of a Bindplane project, without changing them.</td>
+<td>Per project (<code>bindplane:project-id</code>, <code>bindplane:project-name</code>)</td>
+<td>Low</td>
+<td><strong>Docs</strong> — <em>&quot;Grants read-only access to a Bindplane project&quot;</em> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference</a>)</td>
+</tr>
+<tr>
+<td><code>public-access:shares:read</code></td>
+<td>➕</td>
+<td>Grant permissions to read shares</td>
+<td>none</td>
+<td>See external links to dashboards.</td>
+<td>Environment-wide, no conditions</td>
+<td>Low</td>
+<td><strong>Docs</strong> — <em>&quot;Grant permissions to read shares&quot;</em> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference</a>)</td>
+</tr>
+<tr>
+<td><code>public-access:shares:write</code></td>
+<td>➕</td>
+<td>Grant permissions to create/update shares</td>
+<td>none</td>
+<td>Create and change external links, which open a dashboard to people without a Dynatrace account.</td>
+<td>Environment-wide, no conditions</td>
+<td>High</td>
+<td><strong>Docs</strong> — <em>&quot;Grant permissions to create/update shares&quot;</em> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference</a>)</td>
+</tr>
+<tr>
+<td><code>public-access:shares.ip-allowlist:write</code></td>
+<td>➕</td>
+<td>Grant permissions to write ip-allowlist on shares</td>
+<td>none</td>
+<td>Change the IP allowlist setting of an external link, including switching the environment allowlist off for that link.</td>
+<td>Environment-wide, no conditions</td>
+<td>High</td>
+<td><strong>Docs</strong> — <em>&quot;Grant permissions to write ip-allowlist on shares&quot;</em> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -2884,18 +2965,74 @@ export default async function () {
 <td><code>GET /symbol-files/js (/platform/rum/deobfuscation/v1)</code><br><code>GET /symbol-files/mobile (/platform/rum/deobfuscation/v1)</code><br><code>GET /symbol-files/mobile/dtxdss-download (/platform/rum/deobfuscation/v1)</code><br>+2 more</td>
 </tr>
 <tr>
-<td><code>support-and-services:support:read</code></td>
-<td>Your call — users see only their own cases.</td>
-<td>—</td>
-<td>none declare it</td>
-<td>no published operation declares it</td>
-</tr>
-<tr>
 <td><code>iam:effective-permissions:read</code></td>
 <td>Admins and access-review automation.</td>
 <td>Confusing it with <code>platform-management:effective-permissions:resolve</code>.</td>
 <td>none declare it</td>
 <td>no published operation declares it</td>
+</tr>
+<tr>
+<td><code>rum:cookie-names:read</code></td>
+<td>Frontend teams that maintain cookie consent or privacy lists.</td>
+<td>—</td>
+<td>none declare it</td>
+<td><code>GET /cookie-names (/platform/rum/v1)</code> <em>(early adopter)</em></td>
+</tr>
+<tr>
+<td><code>rum:manual-insertion-tags:read</code></td>
+<td>Frontend teams that instrument pages manually.</td>
+<td>—</td>
+<td><code>dynatrace.experience.vitals</code></td>
+<td><code>GET /manualInsertionTagManagement/availableVersions (/platform/rum/v1)</code> <em>(early adopter)</em><br><code>GET /manualInsertionTagManagement/configuredVersions (/platform/rum/v1)</code> <em>(early adopter)</em><br><code>GET /manualInsertionTags/inlineCode/{id} (/platform/rum/v1)</code> <em>(early adopter)</em><br>+3 more</td>
+</tr>
+<tr>
+<td><code>rum:mobile-config-snippets:read</code></td>
+<td>Mobile teams that add the OneAgent SDK to an app.</td>
+<td>—</td>
+<td><code>dynatrace.experience.vitals</code></td>
+<td><code>GET /mobileConfigSnippets/android/{id} (/platform/rum/v1)</code> <em>(early adopter)</em><br><code>GET /mobileConfigSnippets/cordova/{id} (/platform/rum/v1)</code> <em>(early adopter)</em><br><code>GET /mobileConfigSnippets/cordova/{id}/configFile (/platform/rum/v1)</code> <em>(early adopter)</em><br>+7 more</td>
+</tr>
+<tr>
+<td><code>instant-messaging-service:metadata:read</code></td>
+<td>Users who choose a message destination.</td>
+<td>Readers, if channel names are sensitive.</td>
+<td>none declare it</td>
+<td>no published operation declares it</td>
+</tr>
+<tr>
+<td><code>instant-messaging-service:commands:send</code></td>
+<td>Users who send notifications from Dynatrace.</td>
+<td>Readers — no condition limits which channel they can post to.</td>
+<td>none declare it</td>
+<td>no published operation declares it</td>
+</tr>
+<tr>
+<td><code>bindplane:project:viewer</code></td>
+<td>Teams that manage collectors with Bindplane.</td>
+<td>Users who don't use Bindplane.</td>
+<td>none declare it</td>
+<td>no published operation declares it</td>
+</tr>
+<tr>
+<td><code>public-access:shares:read</code></td>
+<td>Users who may share dashboards externally, with <code>public-access:shares:write</code>.</td>
+<td>Everyone else.</td>
+<td><code>dynatrace.dashboards</code></td>
+<td><code>GET /shares (/platform/public-access/v1)</code><br><code>GET /shares/{shareId} (/platform/public-access/v1)</code></td>
+</tr>
+<tr>
+<td><code>public-access:shares:write</code></td>
+<td>A small, named group, with <code>public-access:shares:read</code>.</td>
+<td>Readers.</td>
+<td><code>dynatrace.dashboards</code></td>
+<td><code>DELETE /shares/{shareId} (/platform/public-access/v1)</code><br><code>POST /shares (/platform/public-access/v1)</code><br><code>POST /shares/{shareId}/passcode (/platform/public-access/v1)</code><br>+1 more</td>
+</tr>
+<tr>
+<td><code>public-access:shares.ip-allowlist:write</code></td>
+<td>Admins only.</td>
+<td>Everyone else — a link with no passcode, embedding on and the allowlist off can be framed by anyone on the internet.</td>
+<td><code>dynatrace.dashboards</code></td>
+<td><code>PUT /shares/{shareId}/ip-allowlist (/platform/public-access/v1)</code></td>
 </tr>
 <tr>
 <td><a id="generated-group-other-end"></a></td>
@@ -3926,15 +4063,79 @@ export default async function () {
 <td>✅</td>
 </tr>
 <tr>
-<td><code>support-and-services:support:read</code></td>
-<td>⚪</td>
-<td>✅</td>
-<td>⚪</td>
-<td>✅</td>
+<td><code>iam:effective-permissions:read</code></td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
 <td>✅</td>
 </tr>
 <tr>
-<td><code>iam:effective-permissions:read</code></td>
+<td><code>rum:cookie-names:read</code></td>
+<td>⚪</td>
+<td>⚪</td>
+<td>—</td>
+<td>⚪</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>rum:manual-insertion-tags:read</code></td>
+<td>⚪</td>
+<td>⚪</td>
+<td>—</td>
+<td>—</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>rum:mobile-config-snippets:read</code></td>
+<td>⚪</td>
+<td>⚪</td>
+<td>—</td>
+<td>—</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>instant-messaging-service:metadata:read</code></td>
+<td>⚪</td>
+<td>⚪</td>
+<td>✅</td>
+<td>⚪</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>instant-messaging-service:commands:send</code></td>
+<td>⚪</td>
+<td>⚪</td>
+<td>✅</td>
+<td>⚪</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>bindplane:project:viewer</code></td>
+<td>—</td>
+<td>⚪</td>
+<td>—</td>
+<td>—</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>public-access:shares:read</code></td>
+<td>—</td>
+<td>⚪</td>
+<td>—</td>
+<td>⚪</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>public-access:shares:write</code></td>
+<td>—</td>
+<td>⚪</td>
+<td>—</td>
+<td>—</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>public-access:shares.ip-allowlist:write</code></td>
 <td>—</td>
 <td>—</td>
 <td>—</td>

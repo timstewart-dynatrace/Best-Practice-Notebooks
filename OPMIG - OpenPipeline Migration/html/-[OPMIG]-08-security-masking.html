@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-08: Security, Masking &amp; Compliance</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <hr />
 <h2>Table of Contents</h2>
@@ -325,20 +325,25 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h3>Credit Card Numbers</h3>
 <p><strong>DPL Pattern:</strong></p>
 <pre><code class="language-text">!&lt;&lt;[0-9A-Za-z-] CREDITCARD !&gt;&gt;[0-9A-Za-z-]
+&lt;&lt;('%' [0-9A-Fa-f]{2}) CREDITCARD !&gt;&gt;[0-9A-Za-z-]
 </code></pre>
 <p><strong>Matches:</strong></p>
 <ul>
 <li><code>4111111111111111</code></li>
 <li><code>4111-1111-1111-1111</code></li>
 <li><code>4111 1111 1111 1111</code></li>
+<li><code>card%3D4111111111111111</code> (second pattern: a number after a URL-encoded character)</li>
 </ul>
 <p><strong>Masking Processor (DQL):</strong></p>
 <pre><code class="language-dql">// Name: Mask Credit Cards · Matching condition: true
 fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;[CC_REDACTED]&quot;)
+| fieldsAdd content = replacePattern(content, &quot;&lt;&lt;('%' [0-9A-Fa-f]{2}) CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;[CC_REDACTED]&quot;)
 | fieldsAdd message = replacePattern(message, &quot;!&lt;&lt;[0-9A-Za-z-] CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;[CC_REDACTED]&quot;)
+| fieldsAdd message = replacePattern(message, &quot;&lt;&lt;('%' [0-9A-Fa-f]{2}) CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;[CC_REDACTED]&quot;)
 </code></pre>
 <blockquote>
 <p><strong>Bound <code>CREDITCARD</code>.</strong> On its own, the matcher finds a Luhn-valid digit run wherever it sits, including inside a UUID: <code>req 9cbcb510-8833-4981-87ab-1234567890ab ok</code> becomes <code>req 9cbcb[CC_REDACTED]ab-1234567890ab ok</code>. On a validation tenant, 1,366 of the 1,541 log records a bare <code>CREDITCARD</code> changed in 15 minutes were IDs, not card numbers (10/12/2026), and an ingest processor would have corrupted every one of them, forward-only. The negative lookbehind <code>!&lt;&lt;</code> and lookahead <code>!&gt;&gt;</code> reject a match that touches a letter, digit or hyphen. The UUID is then left intact, and the three formats above, plus <code>x=4111111111111111,y</code>, are still masked (verified 10/12/2026).</p>
+<p><strong>Cover URL-encoded text.</strong> Percent-encoding ends in a letter or digit (<code>%3D</code>, <code>%20</code>), so the bounded pattern alone rejects <code>card%3D4111111111111111</code> and the number is <strong>stored in clear</strong>. The second statement matches a value directly after <code>%XX</code>. The same gap affects the SSN and IP masks, which carry the same second statement. With both statements, <code>card%3D4111111111111111</code>, <code>ssn%3D123-45-6789</code> and <code>ip%3D10.1.2.3</code> are masked, and a UUID, a <code>%2F</code> followed by a UUID, and an ARN stay intact (verified 12/23/2026 with <code>data record(...)</code> in a query; test it in your processor before relying on it).</p>
 </blockquote>
 <h3>Email Addresses</h3>
 <blockquote>
@@ -375,6 +380,7 @@ IPV6ADDR
 <p><strong>Masking Processor (DQL):</strong></p>
 <pre><code class="language-dql">// Name: Mask IP Addresses · Matching condition: true
 fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z.-] IPADDR !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;[IP_REDACTED]&quot;)
+| fieldsAdd content = replacePattern(content, &quot;&lt;&lt;('%' [0-9A-Fa-f]{2}) IPADDR !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;[IP_REDACTED]&quot;)
 | fieldsAdd client_ip = replacePattern(client_ip, &quot;IPADDR&quot;, replacement: &quot;[IP_REDACTED]&quot;)
 | fieldsAdd remote_addr = replacePattern(remote_addr, &quot;IPADDR&quot;, replacement: &quot;[IP_REDACTED]&quot;)
 </code></pre>
@@ -408,6 +414,7 @@ Use a <code>[0-9]{n}</code> character class for fixed-width digit runs.</p>
 <h3>Example: Mask SSN</h3>
 <p><strong>Pattern:</strong> SSN format <code>123-45-6789</code></p>
 <pre><code class="language-dql">fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] [0-9]{3} '-' [0-9]{2} '-' [0-9]{4} !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;[SSN_REDACTED]&quot;)
+| fieldsAdd content = replacePattern(content, &quot;&lt;&lt;('%' [0-9A-Fa-f]{2}) [0-9]{3} '-' [0-9]{2} '-' [0-9]{4} !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;[SSN_REDACTED]&quot;)
 </code></pre>
 <h3>Example: Mask API Keys</h3>
 <p><strong>Pattern:</strong> Keys starting with <code>key_</code>, masked through to the next whitespace</p>
@@ -432,9 +439,16 @@ the secret in the log. <code>NSPACE</code> consumes to the next whitespace and m
 <h3>Chaining Multiple Masks</h3>
 <pre><code class="language-dql">// Apply multiple masks in sequence
 fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;[CC_REDACTED]&quot;)
+| fieldsAdd content = replacePattern(content, &quot;&lt;&lt;('%' [0-9A-Fa-f]{2}) CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;[CC_REDACTED]&quot;)
 | fieldsAdd content = replacePattern(content, &quot;[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9-]+ '.' [a-zA-Z] [a-zA-Z0-9.-]*&quot;, replacement: &quot;[EMAIL_REDACTED]&quot;)
 | fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z.-] IPADDR !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;[IP_REDACTED]&quot;)
+| fieldsAdd content = replacePattern(content, &quot;&lt;&lt;('%' [0-9A-Fa-f]{2}) IPADDR !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;[IP_REDACTED]&quot;)
 </code></pre>
+<p>This chain is shown in one block for reading. In a pipeline, put each data family in its own DQL processor, as in the Complete Security Pipeline Example.</p>
+<p><strong>Check that the processor stays active.</strong> <em>&quot;OpenPipeline automatically disables DQL processors that are too complex,&quot;</em> and the docs advise: <em>&quot;Avoid lookahead, lookbehind, optional markers (<code>?</code>), and large alternative groups.&quot;</em> These masks use lookbehind and lookahead bounds, and some use a <code>?</code> or a group of alternatives. After you deploy a processor, run the leak check in this notebook on newly ingested data. A non-zero count means records are reaching storage unmasked, whatever the cause.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/processing-stage">Processing stage (DT docs)</a> — <em>&quot;OpenPipeline automatically disables DQL processors that are too complex.&quot;</em>, <em>&quot;Avoid lookahead, lookbehind, optional markers (<code>?</code>), and large alternative groups&quot;</em>; <a href="https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-credit-card">Credit card (DT docs)</a> — <em>&quot;encodings (when submitted in the URL)&quot;</em></sub></p>
+</blockquote>
 <hr />
 <p><a id="compliance-patterns"></a></p>
 <h2>Compliance Patterns</h2>
@@ -451,6 +465,7 @@ fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] CREDITCA
 <p><strong>Pipeline Configuration:</strong></p>
 <pre><code class="language-dql">// Mask credit card numbers
 fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;[PAN_REDACTED]&quot;)
+| fieldsAdd content = replacePattern(content, &quot;&lt;&lt;('%' [0-9A-Fa-f]{2}) CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;[PAN_REDACTED]&quot;)
 // Mask CVV/CVC digits after the key in key=, key: and JSON forms; the key name is kept
 | fieldsAdd content = replacePattern(content, &quot;&lt;&lt;(('cvv' | 'CVV' | 'Cvv' | 'cvc' | 'CVC') '2'? [^0-9A-Za-z]{1,5}) [0-9]+&quot;, replacement: &quot;[REDACTED]&quot;)
 </code></pre>
@@ -466,6 +481,7 @@ fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] CREDITCA
 fieldsAdd content = replacePattern(content, &quot;[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9-]+ '.' [a-zA-Z] [a-zA-Z0-9.-]*&quot;, replacement: &quot;[PII_REDACTED]&quot;)
 // Mask IP addresses
 | fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z.-] IPADDR !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;[IP_REDACTED]&quot;)
+| fieldsAdd content = replacePattern(content, &quot;&lt;&lt;('%' [0-9A-Fa-f]{2}) IPADDR !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;[IP_REDACTED]&quot;)
 // Mask user IDs
 | fieldsAdd content = replacePattern(content, &quot;'userId=' NSPACE&quot;, replacement: &quot;userId=[USER_REDACTED]&quot;)
 </code></pre>
@@ -483,6 +499,7 @@ fieldsAdd content = replacePattern(content, &quot;'patientId=' NSPACE&quot;, rep
 | fieldsAdd content = replacePattern(content, &quot;'mrn=' NSPACE&quot;, replacement: &quot;mrn=[PHI_REDACTED]&quot;)
 // Mask SSNs
 | fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] [0-9]{3} '-' [0-9]{2} '-' [0-9]{4} !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;[SSN_REDACTED]&quot;)
+| fieldsAdd content = replacePattern(content, &quot;&lt;&lt;('%' [0-9A-Fa-f]{2}) [0-9]{3} '-' [0-9]{2} '-' [0-9]{4} !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;[SSN_REDACTED]&quot;)
 </code></pre>
 <h3>SOC 2 Compliance</h3>
 <p><strong>Requirements:</strong></p>
@@ -555,8 +572,10 @@ fieldsAdd authorization = if(contains(authorization, &quot;Bearer&quot;), null, 
 // replacePattern() finds a CREDITCARD match anywhere; matchesPhrase(content, &quot;4111&quot;) would not,
 // because an unbroken 16-digit number is a single token that &quot;4111&quot; never equals.
 // The !&lt;&lt; / !&gt;&gt; bounds keep digit runs inside UUIDs from counting as cards.
+// The second pattern catches a card number right after a URL-encoded character (card%3D4111…).
 fetch logs, from: now() - 24h
 | filter replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;&quot;) != content
+    or replacePattern(content, &quot;&lt;&lt;('%' [0-9A-Fa-f]{2}) CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;&quot;) != content
 | fields timestamp, log.source, dt.openpipeline.pipelines
 | limit 10
 </code></pre>
@@ -780,6 +799,7 @@ fetch logs, from: now() - 24h
 <h3>Pipeline: <code>payment-logs-secure</code></h3>
 <p><strong>Masking Processor 1: Credit Cards</strong> (DQL processor, matching condition <code>true</code>)</p>
 <pre><code class="language-dql">fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;[CC_REDACTED]&quot;)
+| fieldsAdd content = replacePattern(content, &quot;&lt;&lt;('%' [0-9A-Fa-f]{2}) CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;[CC_REDACTED]&quot;)
 | fieldsAdd card_number = replacePattern(card_number, &quot;CREDITCARD&quot;, replacement: &quot;[CC_REDACTED]&quot;)
 </code></pre>
 <p><strong>Masking Processor 2: CVV Codes</strong></p>
@@ -791,6 +811,7 @@ fetch logs, from: now() - 24h
 </code></pre>
 <p><strong>Masking Processor 4: IP Addresses</strong> (DQL processor, matching condition <code>true</code>)</p>
 <pre><code class="language-dql">fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z.-] IPADDR !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;[IP_REDACTED]&quot;)
+| fieldsAdd content = replacePattern(content, &quot;&lt;&lt;('%' [0-9A-Fa-f]{2}) IPADDR !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;[IP_REDACTED]&quot;)
 | fieldsAdd client_ip = replacePattern(client_ip, &quot;IPADDR&quot;, replacement: &quot;[IP_REDACTED]&quot;)
 | fieldsAdd remote_addr = replacePattern(remote_addr, &quot;IPADDR&quot;, replacement: &quot;[IP_REDACTED]&quot;)
 </code></pre>

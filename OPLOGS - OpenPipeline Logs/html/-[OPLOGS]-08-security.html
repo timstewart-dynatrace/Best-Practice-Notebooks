@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-08: Security &amp; Data Protection</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Sensitive Data Discovery, Masking, and Compliance</h2>
 <p>This notebook covers sensitive data discovery, OpenPipeline masking configuration, security event monitoring, and compliance reporting.</p>
@@ -280,9 +280,11 @@ fetch logs, from: now() - 1h
 | limit 15
 </code></pre>
 <pre><code class="language-dql">// Lines carrying a Luhn-valid card number (CREDITCARD), bounded so digit runs inside UUIDs do not count
+// The second pattern finds a card number right after a URL-encoded character (card%3D4111…)
 // Grouped by source, not by content, so the card numbers are not echoed into the result table
 fetch logs, from: now() - 1h
 | filter replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, &quot;&quot;) != content
+    or replacePattern(content, &quot;&lt;&lt;('%' [0-9A-Fa-f]{2}) CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, &quot;&quot;) != content
 | fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, &quot;(no namespace)&quot;)
 | summarize {count = count()}, by: {k8s.namespace.name, log.source}
 | sort count desc
@@ -348,7 +350,7 @@ Key benefits: masked at ingest · before any copy · before storage · while the
 </tr>
 </tbody>
 </table>
-<p><strong>Partial masking.</strong> <code>replacePattern</code> has no back-references, but a <code>&gt;&gt;</code> lookahead keeps the trailing digits without one: <code>replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] [0-9]{3} '-' [0-9]{2} '-' &gt;&gt;([0-9]{4} !&gt;&gt;[0-9A-Za-z-])&quot;, &quot;***-**-&quot;)</code> turns <code>ssn 123-45-6789 rest</code> into <code>ssn ***-**-6789 rest</code>, and <code>&quot;!&lt;&lt;[0-9A-Za-z-] [0-9]{12} &gt;&gt;([0-9]{4} !&gt;&gt;[0-9A-Za-z-])&quot;</code> with <code>&quot;XXXXXXXXXXXX&quot;</code> turns <code>4111111111111234</code> into <code>XXXXXXXXXXXX1234</code>. The <code>!&lt;&lt;[0-9A-Za-z-]</code> / <code>!&gt;&gt;[0-9A-Za-z-]</code> bounds stop the pattern firing inside a longer number or an alphanumeric ID (digit-only bounds still masked inside <code>3f2b9c1e4111111111111111aa</code>) — without them, <code>order 99999999999999999999</code> becomes <code>order XXXXXXXXXXXX99999999</code> (verified with <code>data record</code>, 10/12/2026).</p>
+<p><strong>Partial masking.</strong> <code>replacePattern</code> has no back-references, but a <code>&gt;&gt;</code> lookahead keeps the trailing digits without one: <code>replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] [0-9]{3} '-' [0-9]{2} '-' &gt;&gt;([0-9]{4} !&gt;&gt;[0-9A-Za-z-])&quot;, &quot;***-**-&quot;)</code> turns <code>ssn 123-45-6789 rest</code> into <code>ssn ***-**-6789 rest</code>, and <code>&quot;!&lt;&lt;[0-9A-Za-z-] [0-9]{12} &gt;&gt;([0-9]{4} !&gt;&gt;[0-9A-Za-z-])&quot;</code> with <code>&quot;XXXXXXXXXXXX&quot;</code> turns <code>4111111111111234</code> into <code>XXXXXXXXXXXX1234</code>. The <code>!&lt;&lt;[0-9A-Za-z-]</code> / <code>!&gt;&gt;[0-9A-Za-z-]</code> bounds stop the pattern firing inside a longer number or an alphanumeric ID (digit-only bounds still masked inside <code>3f2b9c1e4111111111111111aa</code>) — without them, <code>order 99999999999999999999</code> becomes <code>order XXXXXXXXXXXX99999999</code> (verified with <code>data record</code>, 10/12/2026). These bounds also skip a number right after a URL-encoded character; run the full <code>%XX</code> statement below as well.</p>
 <h3>Configuration Path</h3>
 <ol>
 <li>Settings → Process and contextualize → OpenPipeline</li>
@@ -359,14 +361,18 @@ Key benefits: masked at ingest · before any copy · before storage · while the
 <h3>DPL masking statements (DQL processor, Processing stage)</h3>
 <pre><code class="language-text">fieldsAdd content = replacePattern(content, &quot;[A-Za-z0-9._%+-]+ '@' [A-Za-z0-9-]+ '.' [A-Za-z] [A-Za-z0-9.-]*&quot;, &quot;[EMAIL-MASKED]&quot;)
 | fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, &quot;[CC-MASKED]&quot;)
+| fieldsAdd content = replacePattern(content, &quot;&lt;&lt;('%' [0-9A-Fa-f]{2}) CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, &quot;[CC-MASKED]&quot;)
 | fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] [0-9]{3} '-' [0-9]{2} '-' [0-9]{4} !&gt;&gt;[0-9A-Za-z-]&quot;, &quot;[SSN-MASKED]&quot;)
+| fieldsAdd content = replacePattern(content, &quot;&lt;&lt;('%' [0-9A-Fa-f]{2}) [0-9]{3} '-' [0-9]{2} '-' [0-9]{4} !&gt;&gt;[0-9A-Za-z-]&quot;, &quot;[SSN-MASKED]&quot;)
 | fieldsAdd content = replacePattern(content, &quot;&lt;&lt;(('api_key' | 'API_KEY' | 'apikey' | 'APIKEY' | 'key' | 'KEY' | 'token' | 'TOKEN') '=') [A-Za-z0-9_-]{20,}&quot;, &quot;[KEY-MASKED]&quot;)
 | fieldsAdd content = replacePattern(content, &quot;&lt;&lt;('\&quot;' ('api_key' | 'API_KEY' | 'apikey' | 'APIKEY' | 'key' | 'KEY' | 'token' | 'TOKEN') '\&quot;' ' '* ':' ' '* '\&quot;') [A-Za-z0-9_-]{20,}&quot;, &quot;[KEY-MASKED]&quot;)
 | fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z.-] IPADDR !&gt;&gt;[0-9A-Za-z-]&quot;, &quot;xxx.xxx.xxx.xxx&quot;)
+| fieldsAdd content = replacePattern(content, &quot;&lt;&lt;('%' [0-9A-Fa-f]{2}) IPADDR !&gt;&gt;[0-9A-Za-z-]&quot;, &quot;xxx.xxx.xxx.xxx&quot;)
 </code></pre>
 <blockquote>
 <p>DPL, not regex — see FAQ-15 §3. <code>CREDITCARD</code> validates the Luhn checksum. There is no <code>EMAIL</code> matcher; the character-class pattern above is the working form. Its domain must contain a dot followed by a letter, so <code>name@version</code> package strings (<code>lodash@4.17.21</code>) and <code>Class@hash</code> object identities (<code>com.foo.Bar@1a2b3c</code>) are left intact; the trade-off is that an address at a bare host (<code>root@localhost</code>) is not masked. If your logs carry those, keep the looser <code>'@' [A-Za-z0-9.-]+</code> and accept that it also rewrites version and hash tokens (verified 12/15/2026 with <code>data record</code>). Regex syntax doesn't carry over. A bare <code>\d</code> or <code>\b</code> fails to parse, but <code>[\d]</code> parses and matches the letter <code>d</code>, and <code>$1</code> in the replacement is inserted literally, with no error. Test every statement with <code>data record(content=&quot;…&quot;) | fieldsAdd x = replacePattern(…)</code> before you save the processor — including against your real key formats. The key class includes <code>_</code> and <code>-</code>: with <code>[A-Za-z0-9]{20,}</code>, a key like <code>sk_live_51Hx…</code> (underscores) or a dash-separated key matched nothing and was <strong>stored in clear</strong> (verified 10/02/2026). Keys shorter than 20 characters are not matched by design; lower the bound if yours are shorter. DPL literals are case-sensitive — list each casing your applications emit (<code>Token=</code> is not covered above), or match a key in any casing with an <code>ENUM</code> matcher and <code>cis=true</code>: <code>&lt;&lt;(ENUM{'key'=1, 'token'=2}(cis=true) '=') [A-Za-z0-9_-]{20,}</code> masked <code>Token=…</code> and <code>ApiKey=…</code>, which the key statement above left in clear (verified 12/14/2026 with <code>replacePattern</code> in a query; test it in your processor before relying on it), and keep the separate statement for JSON-quoted keys (<code>&quot;api_key&quot;: &quot;…&quot;</code>). Bound <code>CREDITCARD</code> with negative lookarounds: unbounded, it matches Luhn-valid digit runs inside UUIDs (<code>9cbcb510-8833-4981-87ab-…</code> → <code>9cbcb[CC-MASKED]ab-…</code>) and corrupts the IDs at ingest — on the validation tenant 1,525 lines in 15 minutes matched unbounded and 169 bounded (10/12/2026).</p>
 <p>Bound <code>IPADDR</code> too: unbounded, it rewrites part of an ARN at ingest (<code>arn:aws:lambda:us-east-1::runtime</code> → <code>us-east-xxx.xxx.xxx.xxxruntime</code>, <code>arn:aws:iam::123456789012</code> → <code>iamxxx.xxx.xxx.xxx56789012</code>). The bound leaves <code>:</code> out of the lookbehind so <code>ip:10.1.2.3</code> is still masked. IPv4-shaped versions such as <code>rv:1.9.2.20</code> and <code>Chrome/133.0.0.0</code> are still masked, the safe direction (verified with <code>data record</code>, 12/15/2026).</p>
+<p><strong>Cover URL-encoded text.</strong> Percent-encoding ends in a letter or digit (<code>%3D</code>, <code>%20</code>), so the bounded pattern alone rejects <code>card%3D4111111111111111</code> and the number is <strong>stored in clear</strong>. Each bounded mask above is therefore followed by a second statement, which matches a value directly after <code>%XX</code>. With both statements, <code>card%3D4111111111111111</code>, <code>ssn%3D123-45-6789</code> and <code>ip%3D10.1.2.3</code> are masked, and a UUID, a <code>%2F</code> followed by a UUID, and an ARN stay intact (verified 12/23/2026 with <code>data record(...)</code> in a query; test it in your processor before relying on it).</p>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/use-cases/processing-examples#mask-data">OpenPipeline processing examples (DT docs)</a> — <em>&quot;You can mask parts of an attribute by leveraging replacePattern in combination with other DQL functions.&quot;</em>, <a href="https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-enum">ENUM (DT docs)</a> — <em>&quot;Matches string values case-insensitively, so <code>error</code>, <code>Error</code>, and <code>ERROR</code> all match the same enum key.&quot;</em></sub></p>
 </blockquote>
 <p><strong>Check that the processor stays active.</strong> <em>&quot;OpenPipeline automatically disables DQL processors that are too complex,&quot;</em> and the docs advise: <em>&quot;Avoid lookahead, lookbehind, optional markers (<code>?</code>), and large alternative groups.&quot;</em> The statements above use lookbehind (<code>replacePattern</code> has no back-references, so a lookbehind keeps the key name), lookahead bounds and, for the key list, a large alternative group. After you deploy the processor, run the leak check below on newly ingested data. A non-zero count means records are reaching storage unmasked, whatever the cause.</p>
@@ -379,7 +385,8 @@ fetch logs, from: now() - 1h
 | summarize {
     total = count(),
     unmasked_email = countIf(replacePattern(content, &quot;[A-Za-z0-9._%+-]+ '@' [A-Za-z0-9-]+ '.' [A-Za-z] [A-Za-z0-9.-]*&quot;, &quot;&quot;) != content),
-    unmasked_card = countIf(replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, &quot;&quot;) != content),
+    unmasked_card = countIf(replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, &quot;&quot;) != content
+        or replacePattern(content, &quot;&lt;&lt;('%' [0-9A-Fa-f]{2}) CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, &quot;&quot;) != content),
     masked_markers = countIf(contains(content, &quot;MASKED&quot;))
   }
 </code></pre>

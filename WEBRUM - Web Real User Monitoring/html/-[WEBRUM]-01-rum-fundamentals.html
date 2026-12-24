@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WEBRUM-01: Web RUM Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 1 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 1 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Real User Monitoring (RUM) captures the actual experience of users interacting with your web applications. Unlike synthetic monitoring, which simulates user interactions from controlled locations, RUM measures real browser performance, user behavior, and errors as they happen. Dynatrace RUM uses a lightweight JavaScript agent (OneAgent RUM injection) to automatically capture page loads, user actions, XHR/fetch calls, JavaScript errors, and Core Web Vitals — all flowing into Grail for DQL analysis.</p>
@@ -566,6 +566,8 @@ fetch user.events, from:-1h
 // query usage&quot; and lists it as experimental (User events page, Semantic Dictionary 1.353).
 // Page load timing breakdown — average timings for the top 10 pages
 fetch user.events, from:-1h
+// Real users only: this is a user-experience figure, and monitors and bots would skew it
+| filter dt.rum.user_type == &quot;real_user&quot;
 | filter characteristics.has_navigation == true
 | summarize {action_count = count(),
     avg_duration = avg(duration),

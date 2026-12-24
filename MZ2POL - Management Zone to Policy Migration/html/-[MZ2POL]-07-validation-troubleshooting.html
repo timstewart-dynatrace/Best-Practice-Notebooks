@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-07: Validation and Troubleshooting</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 8 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 8 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook provides comprehensive validation procedures and troubleshooting guidance for your migration from Management Zones to Policies, Boundaries, and Segments. Use this guide to verify your migration success and resolve common issues.</p>
@@ -172,6 +172,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <ul>
 <li>Completed migration (MZ2POL-06), including the tag readiness gate (MZ2POL-10 §9–§10) and, if zones scoped alerting, the workflow cutover (MZ2POL-09)</li>
 <li>Admin access to Dynatrace — to confirm data exists, never to judge access</li>
+<li>Permissions to run the DQL cells: <code>storage:entities:read</code>, <code>storage:events:read</code>, <code>storage:logs:read</code>, <code>storage:spans:read</code> and <code>storage:buckets:read</code> (<em>&quot;Required additionally to a table permission&quot;</em>, <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>)</li>
 <li>Pilot user accounts for validation, one per persona (MZ2POL-12 §7)</li>
 </ul>
 <h2>Learning Objectives</h2>
@@ -273,10 +274,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><a id="security-context-validation"></a></p>
 <h2>2. Security Context Validation</h2>
 <h3>Check Coverage on Records, Not Entities</h3>
-<p>Measure security context on the <strong>data</strong> — logs, spans, events — the same way as MZ2POL-06 §3 and MZ2POL-12 §10. Entity coverage proves nothing: the classic <em>Grail Security Context</em> mapping can copy zone names onto entities, and the records those entities send <em>&quot;do not inherit the management zones of that entity.&quot;</em> On the validation tenant on 10/13/2026, all 35 services and all 24 hosts carried a security context, while 41.1% of logs and 75.3% of events in the same hour carried none.</p>
+<p>Measure security context on the <strong>data</strong> — logs, spans, events — the same way as MZ2POL-06 §3 and MZ2POL-12 §10. Entity coverage proves nothing: the classic <em>Grail Security Context</em> mapping can copy zone names onto entities, and the records those entities send do not get them. On the validation tenant on 10/13/2026, all 35 services and all 24 hosts carried a security context, while 41.1% of logs and 75.3% of events in the same hour carried none.</p>
 <p><code>dt.security_context</code> is an <strong>array</strong> on classic entities, Smartscape nodes, events and problem records alike, and a string on logs and spans on the validation tenant. Count events with <code>arraySize()</code>, not <code>isNull()</code>; check the type per table with MZ2POL-12 §10 Check 1.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context">Grant access to entities with security context (DT docs)</a> — <em>&quot;Logs, spans, metrics, and events powered by Grail that are sent from an entity do not inherit the management zones of that entity.&quot;</em> Counts executed against the validation tenant, 10/13/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context">Grant access to entities with security context (DT docs)</a> — <em>&quot;an IAM policy that is set up to filter entities (<code>allow storage:entities:read</code>) will not filter related metrics, logs, or traces.&quot;</em> Counts executed against the validation tenant, 10/13/2026.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Validate: security-context coverage on the DATA, per table (same pattern as MZ2POL-06 §3).
 // Records without it are invisible to users scoped only by dt.security_context.

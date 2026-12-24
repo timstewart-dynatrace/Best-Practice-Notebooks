@@ -1,6 +1,6 @@
 # WEBRUM-01: Web RUM Fundamentals
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 1 of 10 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 1 of 10 | **Created:** March 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
@@ -321,6 +321,8 @@ For load-type actions, Dynatrace captures detailed timing milestones:
 // query usage" and lists it as experimental (User events page, Semantic Dictionary 1.353).
 // Page load timing breakdown — average timings for the top 10 pages
 fetch user.events, from:-1h
+// Real users only: this is a user-experience figure, and monitors and bots would skew it
+| filter dt.rum.user_type == "real_user"
 | filter characteristics.has_navigation == true
 | summarize {action_count = count(),
     avg_duration = avg(duration),

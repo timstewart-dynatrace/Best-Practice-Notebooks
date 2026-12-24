@@ -27,7 +27,7 @@ Mobile Session Replay gives a video-like reconstruction of user sessions for deb
 | **Dynatrace Environment** | SaaS with Grail |
 | **Mobile SDK** | OneAgent for Android 8.303+ / OneAgent for iOS 8.323+ (Dynatrace version 1.303+) |
 | **Session Replay License** | DEM units with Session Replay entitlement |
-| **Permissions** | `storage:user.sessions:read`, `storage:user.events:read` (replay playback additionally needs `storage:user.replays:read`) |
+| **Permissions** | `storage:user.sessions:read`, `storage:user.events:read` and `storage:buckets:read` (*"Required additionally to a table permission"*, [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) (replay playback additionally needs `storage:user.replays:read`) |
 | **Platform** | iOS 15+ (Swift 5+, Xcode 16+) or Android 6.0+ (API 23+); native apps; Flutter and React Native as a preview on Latest Dynatrace with DPS licensing; not available for Cordova, Xamarin or .NET MAUI |
 | **Data** | At least 24 hours of mobile user action data |
 

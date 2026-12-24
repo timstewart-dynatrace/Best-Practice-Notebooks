@@ -1,6 +1,6 @@
 # MZ2POL-07: Validation and Troubleshooting
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 8 of 17 | **Created:** December 2025 | **Last Updated:** 12/22/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 8 of 17 | **Created:** December 2025 | **Last Updated:** 12/23/2026
 
 ## Overview
 
@@ -29,6 +29,7 @@ This notebook provides comprehensive validation procedures and troubleshooting g
 
 - Completed migration (MZ2POL-06), including the tag readiness gate (MZ2POL-10 §9–§10) and, if zones scoped alerting, the workflow cutover (MZ2POL-09)
 - Admin access to Dynatrace — to confirm data exists, never to judge access
+- Permissions to run the DQL cells: `storage:entities:read`, `storage:events:read`, `storage:logs:read`, `storage:spans:read` and `storage:buckets:read` (*"Required additionally to a table permission"*, [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements))
 - Pilot user accounts for validation, one per persona (MZ2POL-12 §7)
 
 ## Learning Objectives
@@ -72,11 +73,11 @@ For each user type, verify:
 ## 2. Security Context Validation
 ### Check Coverage on Records, Not Entities
 
-Measure security context on the **data** — logs, spans, events — the same way as MZ2POL-06 §3 and MZ2POL-12 §10. Entity coverage proves nothing: the classic *Grail Security Context* mapping can copy zone names onto entities, and the records those entities send *"do not inherit the management zones of that entity."* On the validation tenant on 10/13/2026, all 35 services and all 24 hosts carried a security context, while 41.1% of logs and 75.3% of events in the same hour carried none.
+Measure security context on the **data** — logs, spans, events — the same way as MZ2POL-06 §3 and MZ2POL-12 §10. Entity coverage proves nothing: the classic *Grail Security Context* mapping can copy zone names onto entities, and the records those entities send do not get them. On the validation tenant on 10/13/2026, all 35 services and all 24 hosts carried a security context, while 41.1% of logs and 75.3% of events in the same hour carried none.
 
 `dt.security_context` is an **array** on classic entities, Smartscape nodes, events and problem records alike, and a string on logs and spans on the validation tenant. Count events with `arraySize()`, not `isNull()`; check the type per table with MZ2POL-12 §10 Check 1.
 
-> <sub>**Sources:** [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context) — *"Logs, spans, metrics, and events powered by Grail that are sent from an entity do not inherit the management zones of that entity."* Counts executed against the validation tenant, 10/13/2026.</sub>
+> <sub>**Sources:** [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context) — *"an IAM policy that is set up to filter entities (`allow storage:entities:read`) will not filter related metrics, logs, or traces."* Counts executed against the validation tenant, 10/13/2026.</sub>
 
 ```dql
 // Validate: security-context coverage on the DATA, per table (same pattern as MZ2POL-06 §3).

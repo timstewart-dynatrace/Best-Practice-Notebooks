@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-02: DynaKube Operator Deployment</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 2 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 2 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Installing and Configuring the Dynatrace Operator</h2>
 <p>The DynaKube operator is the recommended way to deploy Dynatrace monitoring in Kubernetes. This notebook covers installation via Helm, configuration options, and the deployment flavors — with a diagram of the components and data paths for each one.</p>
@@ -181,6 +181,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td><strong>Kubernetes Cluster</strong></td>
 <td>v1.32+ (the oldest version in the Dynatrace support matrix of <em>&quot;verified and tested Kubernetes and OpenShift release versions&quot;</em>, read 12/03/2026: Kubernetes 1.32–1.37, OpenShift 4.19+) with admin access</td>
+</tr>
+<tr>
+<td><strong>Permissions (DQL cells)</strong></td>
+<td><code>storage:entities:read</code>, <code>storage:smartscape:read</code>, <code>storage:events:read</code> and <code>storage:buckets:read</code> (<em>&quot;Required additionally to a table permission&quot;</em>, <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>)</td>
 </tr>
 <tr>
 <td><strong>Helm</strong></td>

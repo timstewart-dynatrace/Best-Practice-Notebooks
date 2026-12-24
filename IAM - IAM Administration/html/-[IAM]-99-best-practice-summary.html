@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook distills every actionable best practice from the IAM series (IAM-01 through IAM-12) into a single reference. Each practice gives a concrete configuration to start from, with its priority and category; adjust it to your environment. Use this as a pre-deployment checklist and ongoing governance audit sheet.</p>
@@ -418,7 +418,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>22a</td>
 <td>Check what a permission does before you grant it</td>
-<td><strong>IAM-97</strong> lists each <em>Standard User</em> permission with its scope, risk and basis, and shows how to list the permissions an app's manifest requests. Copies of <em>Standard User</em> for readers usually drop <code>state-management:user-app-states:delete-all</code> (resets every user's app state) and <code>email:emails:send</code> (no condition limits the recipients)</td>
+<td><strong>IAM-97</strong> lists each <em>Standard User</em> permission with its scope, risk and basis, and shows how to list the permissions an app's manifest requests. Copies of <em>Standard User</em> for readers usually drop <code>email:emails:send</code> (no condition limits the recipients). Copies made before 11/19/2026 also contain <code>state-management:user-app-states:delete-all</code> (resets every user's app state), which Dynatrace has since removed from the policy: remove it from yours</td>
 <td><strong>Recommended</strong></td>
 <td>Policies</td>
 </tr>

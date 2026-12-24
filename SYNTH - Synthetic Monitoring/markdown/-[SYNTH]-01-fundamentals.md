@@ -1,6 +1,6 @@
 # SYNTH-01: Synthetic Monitoring Fundamentals
 
-> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 1 of 6 | **Created:** December 2025 | **Last Updated:** 12/22/2026
+> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 1 of 6 | **Created:** December 2025 | **Last Updated:** 12/23/2026
 
 ## Understanding Proactive Availability and Performance Testing
 This notebook introduces Dynatrace Synthetic Monitoring, which enables proactive testing of application availability, functionality, and performance from locations around the world.
@@ -21,7 +21,7 @@ This notebook introduces Dynatrace Synthetic Monitoring, which enables proactive
 ## Prerequisites
 
 - ✅ Access to a Dynatrace environment with Synthetic Monitoring enabled
-- ✅ DQL query permissions (viewer role minimum)
+- ✅ Permissions to run the DQL cells: `storage:smartscape:read`, `storage:entities:read`, `storage:events:read` and `storage:buckets:read` (*"Required additionally to a table permission"*, [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements))
 - ✅ Basic understanding of web applications and APIs
 
 ### Sprint 1.337 (April 2026) Updates

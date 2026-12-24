@@ -1,8 +1,10 @@
 # OPLOGS-99: Best Practice Summary
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/21/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/23/2026
 
 Recommended starting settings for OpenPipeline log processing. Each entry gives a concrete configuration to start from; adjust thresholds and retention to your estate.
+
+**Permissions (DQL cells):** `storage:logs:read` and `storage:buckets:read` (*"Required additionally to a table permission"*, [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)).
 
 ---
 
@@ -57,8 +59,8 @@ Recommended starting settings for OpenPipeline log processing. Each entry gives 
 | Mask at capture when data must not leave your environment | Mask with OneAgent, or before Fluent Bit, OpenTelemetry or the log ingest API sends the data, so sensitive values never leave your environment; use OpenPipeline masking at ingest as an additional layer for centralized control across ingest channels | Recommended |
 | Mask in the Processing stage, before anything copies the field | OpenPipeline masking is a DQL processor in the first stage (Processing); records reach Bucket assignment and storage only after it — but a processor placed *before* the masking processor sees the raw value | Critical |
 | Mask email addresses | Pattern: `[A-Za-z0-9._%+-]+ '@' [A-Za-z0-9-]+ '.' [A-Za-z] [A-Za-z0-9.-]*` in a DQL processor (`replacePattern`) → `[EMAIL-MASKED]` | Critical |
-| Mask credit card numbers | Pattern: `!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]` (bounded — unbounded `CREDITCARD` rewrites digit runs inside UUIDs) in a DQL processor (`replacePattern`) → `[CC-MASKED]` | Critical |
-| Mask SSNs | Pattern: `!<<[0-9A-Za-z-] [0-9]{3} '-' [0-9]{2} '-' [0-9]{4} !>>[0-9A-Za-z-]` (bounded — unbounded, it rewrites part of a longer digit run such as `9123-45-67890` or an agent build string) in a DQL processor (`replacePattern`) → `[SSN-MASKED]` | Critical |
+| Mask credit card numbers | Pattern: `!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]` (bounded — unbounded `CREDITCARD` rewrites digit runs inside UUIDs) in a DQL processor (`replacePattern`) → `[CC-MASKED]`. Add a second statement with `<<('%' [0-9A-Fa-f]{2}) CREDITCARD !>>[0-9A-Za-z-]`: the bounds alone leave `card%3D4111…` (URL-encoded) in clear | Critical |
+| Mask SSNs | Pattern: `!<<[0-9A-Za-z-] [0-9]{3} '-' [0-9]{2} '-' [0-9]{4} !>>[0-9A-Za-z-]` (bounded — unbounded, it rewrites part of a longer digit run such as `9123-45-67890` or an agent build string) in a DQL processor (`replacePattern`) → `[SSN-MASKED]`. Add `<<('%' [0-9A-Fa-f]{2}) [0-9]{3} '-' [0-9]{2} '-' [0-9]{4} !>>[0-9A-Za-z-]` for URL-encoded text | Critical |
 | Mask API keys and tokens | Pattern: `<<(('api_key' \| 'API_KEY' \| 'apikey' \| 'APIKEY' \| 'key' \| 'KEY' \| 'token' \| 'TOKEN') '=') [A-Za-z0-9_-]{20,}` (key=value) → `[KEY-MASKED]` in a DQL processor (`replacePattern`). DPL literals are case-sensitive, so list each casing; include `_` and `-` in the value class, or keys like `sk_live_…` stay in clear. For JSON-quoted keys (`"api_key": "…"`) add the second statement in OPLOGS-08 §2 | Critical |
 | Mask JWT tokens | Search for `eyJ` prefix, mask full token value | Critical |
 | Mask passwords | Pattern: `password=`, `passwd=`, `pwd=` in content | Critical |

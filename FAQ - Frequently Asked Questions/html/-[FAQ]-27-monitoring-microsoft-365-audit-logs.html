@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-27: How Do I Get Microsoft 365 Audit Logs Into Dynatrace?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 27 — Microsoft 365 Audit Logs Into Dynatrace | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 27 — Microsoft 365 Audit Logs Into Dynatrace | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS</strong> with Grail and OpenPipeline.</p>
@@ -215,6 +215,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td><strong>Ingest credential</strong></td>
 <td>Platform token with <code>openpipeline:logs:ingest</code> (Python). On a classic or hybrid environment a classic access token with <code>logs.ingest</code> also works</td>
+</tr>
+<tr>
+<td><strong>Permissions (DQL cells)</strong></td>
+<td><code>storage:logs:read</code> and <code>storage:buckets:read</code> (<em>&quot;Required additionally to a table permission&quot;</em>, <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>)</td>
 </tr>
 <tr>
 <td><strong>Outbound connectivity</strong></td>
@@ -1065,8 +1069,8 @@ if __name__ == &quot;__main__&quot;:
 </tr>
 <tr>
 <td><strong>2. Credential Vault entry</strong></td>
-<td>Client ID as username, client secret as password; <strong>AppEngine</strong> scope, <strong>Allow access without app context</strong> on, workflow actor granted access</td>
-<td>Workflow JavaScript runs without an app context; a credential missing any of the three cannot be read</td>
+<td>Client ID as username, client secret as password; <strong>AppEngine</strong> scope, <strong>Allow access without app context</strong> on, workflow actor granted access and holding <code>credential-vault:entries:read</code></td>
+<td>Workflow JavaScript runs without an app context; if any of these is missing, the task cannot read the credential</td>
 </tr>
 <tr>
 <td><strong>3. Outbound allowlist</strong></td>
@@ -1086,14 +1090,18 @@ if __name__ == &quot;__main__&quot;:
 </tbody>
 </table>
 <blockquote>
+<p><strong>Credential Vault client.</strong> The samples use <code>credentialVaultEntriesClient</code> (<code>@dynatrace-sdk/client-credential-vault</code> 1.1.0+), which the docs say scripts <em>&quot;must switch&quot;</em> to, and which <em>&quot;already works before you move to the Latest Dynatrace&quot;</em>. The workflow actor needs <code>credential-vault:entries:read</code>; an actor that isn't a service user also turns it on under <strong>Secondary permissions</strong> in the Workflows authorization settings. <strong>Fallback:</strong> if your environment doesn't have that version yet, use the classic call <code>credentialVaultClient.getCredentialsDetails({ id })</code> from <code>@dynatrace-sdk/client-classic-environment-v2</code>, with <code>environment-api:credentials:read</code> turned on in the same settings. Both ID forms (<code>CREDENTIAL_VAULT_ENTRY-…</code> and <code>CREDENTIALS_VAULT-…</code>) work with the new client. (<a href="https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-credential-vault-access">Upgrade credential vault access (DT docs)</a>)</p>
+</blockquote>
+<blockquote>
 <p><strong>Verify app state works from a workflow before you schedule this.</strong> The collector keeps its checkpoint in app state through <code>stateClient</code>, as FAQ-23's does. Two Dynatrace pages leave open whether a Run JavaScript task can reach app state: the state service says states <em>&quot;are only accessible from their respective apps&quot;</em>, and the Run JavaScript page says <em>&quot;JavaScript tasks run without an app context.&quot;</em> If the test value does not come back, keep the checkpoint in a store the workflow can read and write; nothing else in the design changes.</p>
 </blockquote>
 <h3>10.2 The collector</h3>
 <p>A single <strong>Run JavaScript</strong> action on a 5–15 minute schedule. Checked against the <code>@dynatrace-sdk/client-classic-environment-v2</code> 9.1.0 and <code>@dynatrace-sdk/client-state</code> 1.11.0 typings and run against mocked SDK and Microsoft endpoints on 10/27/2026; not yet run in a workflow against a live tenant.</p>
-<pre><code class="language-javascript">import { credentialVaultClient, logsClient } from &quot;@dynatrace-sdk/client-classic-environment-v2&quot;;
+<pre><code class="language-javascript">import { credentialVaultEntriesClient } from &quot;@dynatrace-sdk/client-credential-vault&quot;;
+import { logsClient } from &quot;@dynatrace-sdk/client-classic-environment-v2&quot;;
 import { stateClient, isNotFound } from &quot;@dynatrace-sdk/client-state&quot;;
 
-const M365_CREDENTIAL_ID = &quot;CREDENTIALS_VAULT-XXXXXXXXXXXXXXXX&quot;; // username = client ID, password = secret
+const M365_CREDENTIAL_ID = &quot;CREDENTIAL_VAULT_ENTRY-XXXXXXXXXXXXXXXX&quot;; // username = client ID, password = secret
 const TENANT_ID     = &quot;00000000-0000-0000-0000-000000000000&quot;;
 const API_ROOT      = &quot;https://manage.office.com&quot;;
 const FEED          = `${API_ROOT}/api/v1.0/${TENANT_ID}/activity/feed`;
@@ -1115,7 +1123,7 @@ export default async function () {
   const outOfTime = () =&gt; Date.now() - started &gt; TIME_BUDGET_MS;
 
   // --- 1. Token (client secret from the Credential Vault) -----------------
-  const creds = await credentialVaultClient.getCredentialsDetails({ id: M365_CREDENTIAL_ID });
+  const creds = await credentialVaultEntriesClient.getCredentialVaultEntryDetails({ entryId: M365_CREDENTIAL_ID });
   const tokenRes = await fetch(`https://login.microsoftonline.com/${TENANT_ID}/oauth2/v2.0/token`, {
     method: &quot;POST&quot;,
     headers: { &quot;Content-Type&quot;: &quot;application/x-www-form-urlencoded&quot; },
@@ -1278,7 +1286,7 @@ export default async function () {
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action">Run JavaScript action (DT docs)</a> — <em>&quot;The AppEngine scope is selected for the credential.&quot;</em>; <em>&quot;All HTTP calls are validated against the global allowlist.&quot;</em>; <em>&quot;JavaScript tasks run without an app context.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action">Run JavaScript action (DT docs)</a> — <em>&quot;The workflow actor has the credential-vault:entries:read permission.&quot;</em>; <em>&quot;The AppEngine scope is selected for the credential.&quot;</em>; <em>&quot;All HTTP calls are validated against the global allowlist.&quot;</em>; <em>&quot;JavaScript tasks run without an app context.&quot;</em></sub></li>
 <li><sub><a href="https://developer.dynatrace.com/develop/platform-services/services/state-service/">State service (Dynatrace Developer)</a> — <em>&quot;These states are only accessible from their respective apps and can't be accessed using a different app or ad-hoc functions.&quot;</em></sub></li>
 <li><sub><a href="https://developer.dynatrace.com/develop/reference/javascript-runtime/">JavaScript runtime (Dynatrace Developer)</a> — <em>&quot;Function execution times out after 120 seconds.&quot;</em></sub></li>
 <li><sub><strong>Observation (10/27/2026):</strong> <code>storeLog</code> returning <code>SuccessEnvelope | void</code> — a body on <code>200</code>, nothing on <code>204</code> — was read from <code>@dynatrace-sdk/client-classic-environment-v2</code> 9.1.0</sub></li>

@@ -1,6 +1,6 @@
 # K8S-13: Kafka Monitoring with Kpow
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 13 of 14 | **Created:** February 2026 | **Last Updated:** 12/22/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 13 of 14 | **Created:** February 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
@@ -312,6 +312,8 @@ timeseries brokers = avg(broker_count), from:-1h
 
 ```dql
 // Consumer group lag over time
+// Dynatrace stores a Prometheus _sum series as COUNT (the change between scrapes, not the level):
+// compare the result with Kpow's own lag view before you read it as lag (see section 6)
 timeseries lag = avg(group_offset_lag_sum), from:-1h, by:{target}
 | fieldsAdd avgLag = arrayAvg(lag)
 | sort avgLag desc
@@ -445,7 +447,11 @@ Kpow does not provide its own alerting — it delegates to external tools. With 
 | **Connector task failure** | `connect_connector_task_failed_total` | > 0 | Warning |
 | **Kpow pod unhealthy** | `dt.kubernetes.container.restarts` | > 3 in an hour | Warning |
 
-The lag thresholds are community starting points; set them from your consumers' normal lag. Dynatrace ingests a Prometheus `_sum` series as a COUNT metric; compare the chart with Kpow's own lag view before setting thresholds.
+The lag thresholds are community starting points; set them from your consumers' normal lag.
+
+> **Check what the metric stores before you rely on the lag thresholds.** Kpow's `group_offset_lag_sum` is a level: *"the actual aggregate lag of the consumer group"*. Dynatrace's Prometheus mapping stores a `_sum` series as a COUNT metric, and for COUNT *"the ingested value does not reflect the actual value, but the difference between measurements"*. On such data the thresholds above measure how much the lag changed between scrapes, not the lag itself, so a high but steady lag may never raise an alert. Compare the chart with Kpow's own lag view first. This was not tested on a live Kpow scrape.
+
+> <sub>**Sources:** [Monitor Prometheus metrics on Kubernetes (DT docs)](https://docs.dynatrace.com/classic/observe/kubernetes-monitoring/monitor-prometheus-metrics) — *"the ingested value does not reflect the actual value, but the difference between measurements"*; [Prometheus overview (Factor House)](https://docs.factorhouse.io/kpow/integration/prometheus/overview) — *"the actual aggregate lag of the consumer group"*</sub>
 
 ### Setting Up Custom Alerts
 

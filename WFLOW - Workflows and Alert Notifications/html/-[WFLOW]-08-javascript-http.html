@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WFLOW-08: JavaScript &amp; HTTP Actions</h1>
 <blockquote>
-<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Custom Code and API Integration</h2>
 <p>When built-in actions aren't enough, use JavaScript and HTTP requests for custom integrations. This notebook covers the JavaScript SDK, HTTP request patterns, and common integration scenarios.</p>
@@ -183,7 +183,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>automation:workflows:write</code> to author. Each task also needs the scopes its SDK calls use, granted to the workflow under <strong>Settings &gt; Authorization settings</strong> in the Workflows app — for example <code>automation:workflows:read</code> for <code>execution()</code> and <code>result()</code>, <code>environment-api:credentials:read</code> for the Credential Vault, <code>environment-api:entities:read</code> for entity lookups, <code>environment-api:problems:write</code> for problem comments, and the <code>storage:*:read</code> scope of each data object a query reads plus <code>storage:buckets:read</code>. A missing one fails the task with a 403. §11's workflow actor also needs <code>fleet-management:oneagents:write</code> (a classic <code>oneAgents.write</code> token is the classic/hybrid alternative)</td>
+<td><code>automation:workflows:write</code> to author. Each task also needs the scopes its SDK calls use, granted to the workflow under <strong>Settings &gt; Authorization settings</strong> in the Workflows app — for example <code>automation:workflows:read</code> for <code>execution()</code> and <code>result()</code>, <code>credential-vault:entries:read</code> for the Credential Vault (plus <code>environment-api:credentials:read</code> for HTTP Request tasks that use a stored credential, until you move to the Latest Dynatrace), <code>environment-api:entities:read</code> for entity lookups, <code>environment-api:problems:write</code> for problem comments, and the <code>storage:*:read</code> scope of each data object a query reads plus <code>storage:buckets:read</code>. A missing one fails the task with a 403. §11's workflow actor also needs <code>fleet-management:oneagents:write</code> (a classic <code>oneAgents.write</code> token is the classic/hybrid alternative)</td>
 </tr>
 <tr>
 <td><strong>Outbound access</strong></td>
@@ -217,17 +217,20 @@ export default async function ({ executionId, actionExecutionId }) {
 </code></pre>
 <h3>Accessing Context</h3>
 <pre><code class="language-javascript">import { execution, result } from '@dynatrace-sdk/automation-utils';
-import { credentialVaultClient } from '@dynatrace-sdk/client-classic-environment-v2';
+import { credentialVaultEntriesClient } from '@dynatrace-sdk/client-credential-vault';
 
 export default async function ({ executionId, actionExecutionId }) {
   const ev = (await execution()).params.event;           // trigger payload
   const prev = await result('previous_task');              // predecessor result (async)
-  const cred = await credentialVaultClient.getCredentialsDetails({ id: 'CREDENTIALS_VAULT-XXXXXXXXXXXX' });
+  const cred = await credentialVaultEntriesClient.getCredentialVaultEntryDetails({ entryId: 'CREDENTIAL_VAULT_ENTRY-XXXXXXXXXXXXXXXX' });
   // use cred.token in a request header; never return the credential
   return { title: ev['event.name'] };
 }
 </code></pre>
-<p>There is no <code>env</code> object and no <code>event</code> parameter: <em>&quot;The runtime injects workflow and task identifiers into the function parameters&quot;</em>, and <em>&quot;For workflows triggered by an event, retrieve the event payload from the execution&quot;</em>. Secrets come from the Credential Vault: <em>&quot;To use a Credential Vault secret in a script, for example, as an API key in an HTTP request, retrieve it with credentialVaultClient&quot;</em> (<a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action">Run JavaScript action (DT docs)</a>). The credential needs the AppEngine scope and <strong>Allow access without app context</strong> turned on, and the workflow actor needs access to it.</p>
+<blockquote>
+<p><strong>Credential Vault client.</strong> The samples use <code>credentialVaultEntriesClient</code> (<code>@dynatrace-sdk/client-credential-vault</code> 1.1.0+), which the docs say scripts <em>&quot;must switch&quot;</em> to, and which <em>&quot;already works before you move to the Latest Dynatrace&quot;</em>. The workflow actor needs <code>credential-vault:entries:read</code>; an actor that isn't a service user also turns it on under <strong>Secondary permissions</strong> in the Workflows authorization settings. <strong>Fallback:</strong> if your environment doesn't have that version yet, use the classic call <code>credentialVaultClient.getCredentialsDetails({ id })</code> from <code>@dynatrace-sdk/client-classic-environment-v2</code>, with <code>environment-api:credentials:read</code> turned on in the same settings. Both ID forms (<code>CREDENTIAL_VAULT_ENTRY-…</code> and <code>CREDENTIALS_VAULT-…</code>) work with the new client. (<a href="https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-credential-vault-access">Upgrade credential vault access (DT docs)</a>)</p>
+</blockquote>
+<p>There is no <code>env</code> object and no <code>event</code> parameter: <em>&quot;The runtime injects workflow and task identifiers into the function parameters&quot;</em>, and <em>&quot;For workflows triggered by an event, retrieve the event payload from the execution&quot;</em>. Secrets come from the Credential Vault: <em>&quot;To use a Credential Vault secret in a script, for example, as an API key in an HTTP request, retrieve it with credentialVaultEntriesClient from the @dynatrace-sdk/client-credential-vault package&quot;</em> (<a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action">Run JavaScript action (DT docs)</a>). The credential needs the AppEngine scope and <strong>Allow access without app context</strong> turned on, and the workflow actor needs access to it and the <code>credential-vault:entries:read</code> permission.</p>
 <h3>Task Configuration</h3>
 <pre><code class="language-yaml">name: custom_javascript
 action: dynatrace.automations:run-javascript
@@ -396,11 +399,11 @@ input:
 <p>Each value goes through <code>to_json</code>, which <em>&quot;Converts an object to its JSON representation&quot;</em>, so a quote or backslash in a problem title cannot break the JSON. The request body goes in <code>payload</code>; the action has no <code>body</code> input (<em>&quot;Payload : The payload of the HTTP request.&quot;</em>). The HTTP Request action docs also say: <em>&quot;We strictly advise against providing any static Authorization header and therefore, leak a secret. Use the credential vault to store your credentials for Basic or Token authentication&quot;</em> (<a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions/http-request-workflow-action">HTTP request action (DT docs)</a>).</p>
 <h3>Using fetch() in JavaScript</h3>
 <pre><code class="language-javascript">import { execution } from '@dynatrace-sdk/automation-utils';
-import { credentialVaultClient } from '@dynatrace-sdk/client-classic-environment-v2';
+import { credentialVaultEntriesClient } from '@dynatrace-sdk/client-credential-vault';
 
 export default async function () {
   const ev = (await execution()).params.event;   // trigger payload
-  const token = (await credentialVaultClient.getCredentialsDetails({ id: 'CREDENTIALS_VAULT-XXXXXXXXXXXX' })).token;
+  const token = (await credentialVaultEntriesClient.getCredentialVaultEntryDetails({ entryId: 'CREDENTIAL_VAULT_ENTRY-XXXXXXXXXXXXXXXX' })).token;
   const response = await fetch('https://api.example.com/webhook', {
     method: 'POST',
     headers: {
@@ -425,14 +428,14 @@ export default async function () {
 </code></pre>
 <h3>GET Request with Query Parameters</h3>
 <pre><code class="language-javascript">import { execution } from '@dynatrace-sdk/automation-utils';
-import { credentialVaultClient } from '@dynatrace-sdk/client-classic-environment-v2';
+import { credentialVaultEntriesClient } from '@dynatrace-sdk/client-credential-vault';
 
 export default async function () {
   const ev = (await execution()).params.event;   // trigger payload
   if (!ev.root_cause_entity_id) {
     return { skipped: 'problem has no root-cause entity' };
   }
-  const token = (await credentialVaultClient.getCredentialsDetails({ id: 'CREDENTIALS_VAULT-XXXXXXXXXXXX' })).token;
+  const token = (await credentialVaultEntriesClient.getCredentialVaultEntryDetails({ entryId: 'CREDENTIAL_VAULT_ENTRY-XXXXXXXXXXXXXXXX' })).token;
   const params = new URLSearchParams({
     entity_id: ev.root_cause_entity_id,
     from: new Date(Date.now() - 3600000).toISOString(),
@@ -455,12 +458,12 @@ export default async function () {
 <h2>4. Error Handling</h2>
 <h3>Try-Catch Pattern</h3>
 <pre><code class="language-javascript">import { execution } from '@dynatrace-sdk/automation-utils';
-import { credentialVaultClient } from '@dynatrace-sdk/client-classic-environment-v2';
+import { credentialVaultEntriesClient } from '@dynatrace-sdk/client-credential-vault';
 
 export default async function () {
   try {
     const ev = (await execution()).params.event;   // trigger payload
-    const token = (await credentialVaultClient.getCredentialsDetails({ id: 'CREDENTIALS_VAULT-XXXXXXXXXXXX' })).token;
+    const token = (await credentialVaultEntriesClient.getCredentialVaultEntryDetails({ entryId: 'CREDENTIAL_VAULT_ENTRY-XXXXXXXXXXXXXXXX' })).token;
     const response = await fetch('https://api.example.com/action', {
       method: 'POST',
       headers: { 'Authorization': `Bearer ${token}` },
@@ -491,7 +494,7 @@ export default async function () {
 }
 </code></pre>
 <h3>Retry Logic</h3>
-<pre><code class="language-javascript">import { credentialVaultClient } from '@dynatrace-sdk/client-classic-environment-v2';
+<pre><code class="language-javascript">import { credentialVaultEntriesClient } from '@dynatrace-sdk/client-credential-vault';
 
 // Retries network errors and 5xx responses only. A 4xx fails the same way on every
 // attempt, so it is thrown at once instead of being sent again.
@@ -522,7 +525,7 @@ async function fetchWithRetry(url, options, maxRetries = 3) {
 }
 
 export default async function () {
-  const token = (await credentialVaultClient.getCredentialsDetails({ id: 'CREDENTIALS_VAULT-XXXXXXXXXXXX' })).token;
+  const token = (await credentialVaultEntriesClient.getCredentialVaultEntryDetails({ entryId: 'CREDENTIAL_VAULT_ENTRY-XXXXXXXXXXXXXXXX' })).token;
   const response = await fetchWithRetry(
     'https://api.example.com/action',
     {
@@ -1009,7 +1012,7 @@ input:
 <tr>
 <td><strong>Secrets</strong></td>
 <td>Not in expressions — use a connection, or the action's Credential Vault field</td>
-<td><code>await credentialVaultClient.getCredentialsDetails({ id })</code></td>
+<td><code>await credentialVaultEntriesClient.getCredentialVaultEntryDetails({ entryId })</code></td>
 <td>Resolved at task execution; never return them in a result</td>
 </tr>
 <tr>
@@ -1083,14 +1086,14 @@ input:
 <h2>8. Integration Examples</h2>
 <h3>GitHub Issue Creation</h3>
 <pre><code class="language-javascript">import { execution } from '@dynatrace-sdk/automation-utils';
-import { credentialVaultClient } from '@dynatrace-sdk/client-classic-environment-v2';
+import { credentialVaultEntriesClient } from '@dynatrace-sdk/client-credential-vault';
 
 const GITHUB_REPO = 'my-org/my-repo';
 const ENV_URL = 'https://&lt;your-environment-id&gt;.apps.dynatrace.com';
 
 export default async function () {
   const ev = (await execution()).params.event;   // trigger payload
-  const token = (await credentialVaultClient.getCredentialsDetails({ id: 'CREDENTIALS_VAULT-XXXXXXXXXXXX' })).token;
+  const token = (await credentialVaultEntriesClient.getCredentialVaultEntryDetails({ entryId: 'CREDENTIAL_VAULT_ENTRY-XXXXXXXXXXXXXXXX' })).token;
   // problem_link() is Jinja-only; in JS build the link from the problem ID
   const problemUrl = `${ENV_URL}/ui/apps/dynatrace.davis.problems/problem/${ev['event.id']}`;
   const response = await fetch(
@@ -1125,11 +1128,11 @@ ${ev.affected_entity_ids.map(e =&gt; `- ${e}`).join('\n')}
 </code></pre>
 <h3>Datadog Event</h3>
 <pre><code class="language-javascript">import { execution } from '@dynatrace-sdk/automation-utils';
-import { credentialVaultClient } from '@dynatrace-sdk/client-classic-environment-v2';
+import { credentialVaultEntriesClient } from '@dynatrace-sdk/client-credential-vault';
 
 export default async function () {
   const ev = (await execution()).params.event;   // trigger payload
-  const token = (await credentialVaultClient.getCredentialsDetails({ id: 'CREDENTIALS_VAULT-XXXXXXXXXXXX' })).token;
+  const token = (await credentialVaultEntriesClient.getCredentialVaultEntryDetails({ entryId: 'CREDENTIAL_VAULT_ENTRY-XXXXXXXXXXXXXXXX' })).token;
   const response = await fetch('https://api.datadoghq.com/api/v1/events', {
     method: 'POST',
     headers: {
@@ -1150,13 +1153,13 @@ export default async function () {
 </code></pre>
 <h3>Splunk HEC Event</h3>
 <pre><code class="language-javascript">import { execution } from '@dynatrace-sdk/automation-utils';
-import { credentialVaultClient } from '@dynatrace-sdk/client-classic-environment-v2';
+import { credentialVaultEntriesClient } from '@dynatrace-sdk/client-credential-vault';
 
 const SPLUNK_HEC_URL = 'https://splunk.example.com:8088';
 
 export default async function () {
   const ev = (await execution()).params.event;   // trigger payload
-  const token = (await credentialVaultClient.getCredentialsDetails({ id: 'CREDENTIALS_VAULT-XXXXXXXXXXXX' })).token;
+  const token = (await credentialVaultEntriesClient.getCredentialVaultEntryDetails({ entryId: 'CREDENTIAL_VAULT_ENTRY-XXXXXXXXXXXXXXXX' })).token;
   const response = await fetch(
     `${SPLUNK_HEC_URL}/services/collector/event`,
     {
@@ -1420,7 +1423,7 @@ fetch dt.system.events, from:-24h
 <p><strong>Hands-on build:</strong> the complete step-by-step walkthrough — build it in the Workflows editor, both scripts, customization, the loop/condition wiring, the safety model, and an import-ready YAML skeleton — is in the <strong>WFLOW-95 LAB: CMDB-Driven Host Tag Enrichment</strong>.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/oneagent/oneagents-remote-configuration-management-post">OneAgent remote configuration management API — POST a configuration job (DT docs)</a> — <em>&quot;Required scope: fleet-management:oneagents:write&quot;</em> (platform token / OAuth), read 09/28/2026, <a href="https://docs.dynatrace.com/latest/operate/setup/lookup-data">Lookup data in Grail (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent#h-3-ingest-enrichment-configuration">OneAgent tag setup — Ingest enrichment configuration (DT docs)</a> — <em>&quot;No agent restart is needed.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/oneagent/oneagents-remote-configuration-management-post">OneAgent remote configuration management API — POST a configuration job (DT docs)</a> — lists the <code>fleet-management:oneagents:write</code> permission, read 12/23/2026, <a href="https://docs.dynatrace.com/latest/operate/setup/lookup-data">Lookup data in Grail (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent#h-3-ingest-enrichment-configuration">OneAgent tag setup — Ingest enrichment configuration (DT docs)</a> — <em>&quot;No agent restart is needed.&quot;</em></sub></p>
 </blockquote>
 <h2>Next Steps</h2>
 <p>With custom integrations ready, learn governance:</p>

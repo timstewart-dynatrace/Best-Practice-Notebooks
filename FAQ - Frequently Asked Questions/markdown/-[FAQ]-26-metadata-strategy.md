@@ -42,7 +42,7 @@ It is the strategy layer over three existing references, which it routes to rath
 | **Applies to** | Latest Dynatrace (Grail, Smartscape on Grail, OpenPipeline) — SaaS |
 | **Audience** | Platform owners and architects designing a tagging and enrichment standard; anyone asked "which tags do we need, and where do we set them?" |
 | **Format** | Decision support and routing — mechanics live in the linked series |
-| **Permissions** | The queries in section 7 need Grail read access to logs, spans, events, problems, user events and synthetic events; the dictionary queries need none |
+| **Permissions** | The queries in section 7 need `storage:logs:read`, `storage:spans:read`, `storage:events:read`, `storage:user.events:read`, `storage:metrics:read` and `storage:buckets:read` (*"Required additionally to a table permission"*, [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)); `storage:events:read` also covers problems and synthetic events. The dictionary queries need none |
 | **Related topic series** | **ORGNZ** (buckets, segments, security context) · **IAM** (policies and boundaries) · **K8S** (K8S-10 metadata enrichment) · **OPIPE** (OpenPipeline beyond logs) · **SYNTH** · **WEBRUM** / **MOBL** · **FINOPS** (cost allocation) |
 | **Related FAQs** | **FAQ-01** host-group naming · **FAQ-02** tagging sources, standards and strategy · **FAQ-21** getting the right alerts to the right people · **FAQ-24** can we trust Dynatrace with our data |
 

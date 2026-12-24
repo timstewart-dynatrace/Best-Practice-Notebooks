@@ -40,7 +40,7 @@ By the end of this notebook, you will:
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | Dynatrace SaaS with Grail and OpenPipeline access — Managed is not covered by this series |
-| **Permissions** | `settings:objects:read` and `settings:objects:write` (custom pipelines; built-in and ready-made pipelines are view-only with `settings:objects:read`) |
+| **Permissions** | `settings:objects:read` and `settings:objects:write` (custom pipelines; built-in and ready-made pipelines are view-only with `settings:objects:read`). For the DQL cells: `storage:logs:read` and `storage:buckets:read` (*"Required additionally to a table permission"*, [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 | **API Access** | `logs.read` and `logs.ingest` token scopes |
 | **Knowledge** | OPMIG-01 through OPMIG-03; basic understanding of log ingestion |
 
@@ -403,7 +403,10 @@ Alerts stage → **Alerts** processor (named Davis stage → Davis event process
 **Processor 1: Mask Credit Cards (FIRST!)**
 ```dql
 fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]", replacement: "[CC_REDACTED]")
+| fieldsAdd content = replacePattern(content, "<<('%' [0-9A-Fa-f]{2}) CREDITCARD !>>[0-9A-Za-z-]", replacement: "[CC_REDACTED]")
 ```
+
+The second statement masks a number right after a URL-encoded character (`card%3D4111…`), which the first leaves in clear (OPMIG-08).
 
 **Processor 2: Mask CVV**
 ```dql
@@ -433,6 +436,10 @@ fieldsAdd service = "payment"
 - **Type:** `com.company.payment.processed`
 - **Provider:** `payment-service`
 - **Fields:** order_id, amount, currency, payment_status
+
+**Check that the processor stays active.** *"OpenPipeline automatically disables DQL processors that are too complex,"* and the docs advise: *"Avoid lookahead, lookbehind, optional markers (`?`), and large alternative groups."* These masks use lookbehind and lookahead bounds, and some use a `?` or a group of alternatives. After you deploy a processor, run the leak check in **OPMIG-08** on newly ingested data. A non-zero count means records are reaching storage unmasked, whatever the cause.
+
+> <sub>**Sources:** [Processing stage (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/processing-stage) — *"OpenPipeline automatically disables DQL processors that are too complex."*, *"Avoid lookahead, lookbehind, optional markers (`?`), and large alternative groups"*</sub>
 
 **Storage:** `financial_logs` (365+ days — PCI DSS Requirement 10.5.1: at least 12 months of audit log history)
 
@@ -838,7 +845,7 @@ k8s.namespace.name == "payments" OR log.source == "payment-service"
 
 1. **Mask Credit Cards** (DQL)
    - Matching: `true` — run the mask on every record. A `matchesPhrase(content, "card")` matcher skips `cardNumber=…` and `creditcard: …` lines, because *"If the query ends with a word character, the succeeding character must be a non-word character."* ([DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/dql-matcher-in-openpipeline))
-   - Definition: `fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]", replacement: "****-****-****-****")` — `replacePattern` takes a DPL pattern, not a regular expression. The `!<<` / `!>>` bounds stop `CREDITCARD` matching digit runs inside UUIDs, which it otherwise rewrites (OPMIG-08)
+   - Definition: `fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]", replacement: "****-****-****-****") | fieldsAdd content = replacePattern(content, "<<('%' [0-9A-Fa-f]{2}) CREDITCARD !>>[0-9A-Za-z-]", replacement: "****-****-****-****")` — `replacePattern` takes a DPL pattern, not a regular expression. The `!<<` / `!>>` bounds stop `CREDITCARD` matching digit runs inside UUIDs, which it otherwise rewrites. The second statement masks a number right after a URL-encoded character (`card%3D4111…`), which the bounds alone leave in clear (OPMIG-08)
 
 2. **Drop Health Checks** (Drop)
    - Matching: `(matchesValue(content, "*/health*") OR matchesValue(content, "*/ready*")) AND NOT (status == "ERROR")`

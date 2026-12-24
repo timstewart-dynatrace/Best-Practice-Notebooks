@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>CLOUD-01: Cloud Integration Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 1 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 1 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook introduces how Dynatrace integrates with major cloud providers (AWS, Azure, GCP) to deliver full-stack observability across cloud environments. You will learn the difference between ActiveGate-based polling and API-based ingestion, how the Dynatrace entity model maps cloud resources, and how to plan a multi-cloud monitoring strategy.</p>
@@ -235,7 +235,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li>Open the <strong>Clouds app</strong> in your Dynatrace environment.</li>
 <li>Select the cloud provider (AWS, Azure, or GCP) and follow the guided onboarding flow.</li>
 <li>For <strong>AWS</strong>: Dynatrace deploys a CloudFormation stack in your account that creates IAM roles, Secrets Manager entries, and optional log forwarding resources.</li>
-<li>For <strong>Azure</strong>: Create an Azure connection in the Clouds app (Entra ID app registration with a federated identity credential and the Monitoring Reader role), or use the Azure Native Dynatrace Service from the Azure Marketplace. The Native service is not a way to connect an environment you already have: <em>&quot;The integration will create a new Dynatrace environment and account; it can't run on an existing Dynatrace SaaS environment.&quot;</em></li>
+<li>For <strong>Azure</strong>: Create an Azure connection in the Clouds app (Entra ID app registration with a federated identity credential and the Monitoring Reader role), or use the Azure Native Dynatrace Service from the Azure Marketplace. The Native service creates a new environment and account, or links an existing one that is hosted on Azure: <em>&quot;The Dynatrace environment runs on Azure and isn't already linked to another Azure subscription.&quot;</em> An environment hosted on another cloud uses the Clouds-app connection.</li>
 <li>For <strong>GCP</strong>: Create a GCP connection in the Clouds app (generally available — verify it has reached your tenant; keyless service account impersonation), or deploy <code>dynatrace-gcp-monitor</code> on GKE (maintenance mode; keeps working until you move), which polls Cloud Monitoring for metrics and pulls logs from Pub/Sub.</li>
 <li>Dynatrace connects directly to cloud APIs — <strong>no ActiveGate required</strong> for SaaS deployments.</li>
 <li>Discovered resources are mapped to the Dynatrace entity model, enriched with cloud-native metadata (tags, account IDs, regions).</li>
@@ -245,6 +245,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </blockquote>
 <h3>Key Consideration: Integration vs Agent</h3>
 <p>Cloud integration (whether direct or via ActiveGate) provides <strong>infrastructure-level</strong> visibility (CPU, memory, network, cloud-specific metrics). For <strong>application-level</strong> visibility (distributed traces, code-level diagnostics), you add OneAgent, OpenTelemetry, or both.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/adopt/azure-marketplace/buy">Buy Azure Native Dynatrace Service (DT docs)</a> — <em>&quot;Azure Native Dynatrace Service creates a new Dynatrace environment and account.&quot;</em>; <a href="https://docs.dynatrace.com/latest/adopt/azure-marketplace/set-up">Set up Azure Native Dynatrace Service (DT docs)</a> — <em>&quot;The Dynatrace environment runs on Azure and isn't already linked to another Azure subscription.&quot;</em>. <strong>Derived:</strong> the Clouds-app route for environments hosted elsewhere follows from the Azure-hosting condition.</sub></p>
+</blockquote>
 <p><a id="activegate-vs-api"></a></p>
 <h2>2. Connection Methods: Clouds App vs Classic</h2>
 <h3>Clouds App — Direct Connections (Recommended)</h3>

@@ -28,6 +28,7 @@ This notebook introduces the migration from **Management Zones (MZs)** in classi
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | SaaS on Latest Dynatrace, with management zones in use |
+| **Permissions (DQL cell)** | `storage:entities:read` |
 | **Background** | None — this notebook is the starting point; MZ2POL-00 inventories your zones |
 
 ## Target Audience

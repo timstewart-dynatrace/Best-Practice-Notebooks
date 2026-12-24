@@ -1,6 +1,6 @@
 # K8S-14: Kubernetes Deployment Guide
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 14 of 14 | **Type:** LAB | **Created:** April 2026 | **Last Updated:** 12/22/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 14 of 14 | **Type:** LAB | **Created:** April 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
@@ -36,6 +36,7 @@ This is a hands-on deployment notebook. Each section includes commands to run an
 | **Helm** | Version 3.x installed locally |
 | **Dynatrace Tenant** | SaaS environment with admin access |
 | **Network** | Outbound 443 to `*.live.dynatrace.com` and `*.apps.dynatrace.com` |
+| **Permissions (DQL cells)** | `storage:smartscape:read`, `storage:entities:read`, `storage:events:read`, `storage:logs:read`, `storage:metrics:read` and `storage:buckets:read` (*"Required additionally to a table permission"*, [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 | **Knowledge** | Completed K8S-01 (Fundamentals) and K8S-02 (DynaKube Deployment) |
 
 ### Verify Your Environment

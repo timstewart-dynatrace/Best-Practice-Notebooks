@@ -1,6 +1,6 @@
 # MZ2POL-03: Assessment and Migration Planning
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 4 of 17 | **Created:** December 2025 | **Last Updated:** 12/22/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 4 of 17 | **Created:** December 2025 | **Last Updated:** 12/23/2026
 
 ## Overview
 
@@ -28,6 +28,7 @@ This notebook guides you through a comprehensive assessment of your current Mana
 - Admin access to Dynatrace environment
 - Access to Account Management
 - List of current user groups and their MZ assignments
+- Permissions to run the DQL cells: `storage:entities:read`, `storage:events:read`, `storage:logs:read`, `storage:spans:read` and `storage:buckets:read` (*"Required additionally to a table permission"*, [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements))
 
 ## Learning Objectives
 
@@ -165,9 +166,9 @@ For each MZ, determine if bucket partitioning is needed — usually it is not:
 
 ### Measure Security Context on the Data
 
-IAM record conditions test the **record**, so measure coverage on logs, spans and events — not on entities. Entity coverage misleads: the classic *Grail Security Context* mapping can copy zone names onto entities, while records *"do not inherit the management zones of that entity."* On the validation tenant (10/13/2026) every service and host carried a zone-derived security context, while 41% of logs and 75% of events in the last hour carried none. Re-run 12/08/2026: all 57 services and 7 of 8 hosts carried a security context matching a zone name, while 22.0% of logs and 64.5% of events in the last hour carried none.
+IAM record conditions test the **record**, so measure coverage on logs, spans and events — not on entities. Entity coverage misleads: the classic *Grail Security Context* mapping can copy zone names onto entities, while the records sent from that entity do not get them. On the validation tenant (10/13/2026) every service and host carried a zone-derived security context, while 41% of logs and 75% of events in the last hour carried none. Re-run 12/08/2026: all 57 services and 7 of 8 hosts carried a security context matching a zone name, while 22.0% of logs and 64.5% of events in the last hour carried none.
 
-> <sub>**Sources:** [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context) — *"Logs, spans, metrics, and events powered by Grail that are sent from an entity do not inherit the management zones of that entity."*</sub>
+> <sub>**Sources:** [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context) — *"an IAM policy that is set up to filter entities (`allow storage:entities:read`) will not filter related metrics, logs, or traces."*</sub>
 
 First, where the uncovered records come from — grouped by the producer fields an enrichment rule can key on (MZ2POL-10). Then the per-table share.
 

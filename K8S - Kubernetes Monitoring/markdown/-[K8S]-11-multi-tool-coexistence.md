@@ -1,6 +1,6 @@
 # K8S-11: Multi-Tool Coexistence & Advanced Configuration
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 11 of 14 | **Created:** January 2026 | **Last Updated:** 12/22/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 11 of 14 | **Created:** January 2026 | **Last Updated:** 12/23/2026
 
 ## Running Dynatrace Alongside Other Monitoring Tools
 Many organizations run multiple monitoring tools during migrations or for specialized use cases. This notebook covers patterns for running Dynatrace alongside tools like New Relic, Datadog, or Prometheus without conflicts.
@@ -26,6 +26,7 @@ Many organizations run multiple monitoring tools during migrations or for specia
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Kubernetes monitoring enabled |
 | **Kubernetes Cluster** | Dynatrace Operator 1.8.0+ installed (the `v1beta6` manifests below) |
+| **Permissions (DQL cells)** | `storage:spans:read`, `storage:entities:read` and `storage:buckets:read` (*"Required additionally to a table permission"*, [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 | **Knowledge** | Completed K8S-01 and K8S-02 |
 | **Scenario** | Running multiple monitoring tools |
 

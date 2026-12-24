@@ -1,6 +1,6 @@
 # MZ2POL-06: Migration Execution
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 7 of 17 | **Created:** December 2025 | **Last Updated:** 12/22/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 7 of 17 | **Created:** December 2025 | **Last Updated:** 12/23/2026
 
 ## Overview
 
@@ -29,6 +29,7 @@ This notebook provides a step-by-step guide for executing your migration from Ma
 
 - Completed MZ2POL-01 through MZ2POL-05, and the zone-disposition workshop (MZ2POL-14) if you ran one
 - Migration plan document (from MZ2POL-03)
+- Permissions to run the DQL cells: `storage:entities:read`, `storage:events:read`, `storage:logs:read`, `storage:spans:read` and `storage:buckets:read` (*"Required additionally to a table permission"*, [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements))
 - Tag readiness gate passed — context on the data, rules translated (MZ2POL-10, MZ2POL-11)
 - Policies and boundaries configured (MZ2POL-04, checked against MZ2POL-12; templated per MZ2POL-08 if teams are many)
 - Segments created (from MZ2POL-05)
@@ -113,9 +114,9 @@ For each MZ-based access pattern, create a corresponding group:
 ## 3. Phase 2: Security Context Assignment
 ### Why Security Context?
 
-Security context is the one record field that every Grail table accepts in an IAM condition (MZ2POL-12 §1). Before creating boundaries, the **data** — logs, spans, metrics, events — must carry it, not only the entities. Entity coverage alone is misleading: the classic *Grail Security Context* mapping can copy zone names onto entities, while the records from those entities *"do not inherit the management zones of that entity."*
+Security context is the one record field that every Grail table accepts in an IAM condition (MZ2POL-12 §1). Before creating boundaries, the **data** — logs, spans, metrics, events — must carry it, not only the entities. Entity coverage alone is misleading: the classic *Grail Security Context* mapping can copy zone names onto entities, while the records from those entities do not get them.
 
-> <sub>**Sources:** [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context) — *"Logs, spans, metrics, and events powered by Grail that are sent from an entity do not inherit the management zones of that entity."*</sub>
+> <sub>**Sources:** [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context) — *"an IAM policy that is set up to filter entities (`allow storage:entities:read`) will not filter related metrics, logs, or traces."*</sub>
 
 ### Query Current Security Context Coverage
 

@@ -1,6 +1,6 @@
 # S2S-99: Best Practice Summary
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
@@ -132,7 +132,7 @@ The S2S series follows a **9-step framework** (Discover through Optimize) suppor
 | 33 | Validate export completeness | Compare the configurations the download wrote under `<export-dir>/project_<tenant>/` (one sub-folder per API or settings schema; Monaco appends the environment name to the project folder, `project_<environment>` by default, unless `--force` is passed) against Settings API `totalCount` per schema. A folder that does not exist also counts 0 | **Critical** |
 | 34 | Validate export contains no secrets | Run `grep -r "dt0c01" <export-dir>/` on the folder the download wrote (its `--output-folder`) and confirm 0 matches. A path that does not exist also returns 0 matches | **Critical** |
 | 35 | Run `monaco deploy manifest.yaml --environment <target> --dry-run` before any deploy | Checks manifest structure, references and template rendering; it does not contact the tenant, so a deploy can still fail with HTTP 400. Monaco has no `validate` command | **Critical** |
-| 36 | Provision target tenant and verify admin access | Choose the hosting cloud and region deliberately (Azure-hosted regions are *"Available on request"*; Azure Native Dynatrace Service creates a new account and environment); confirm SSO, API token creation, and environment admin role before proceeding | **Critical** |
+| 36 | Provision target tenant and verify admin access | Choose the hosting cloud and region deliberately (Azure-hosted regions are *"Available on request"*; Azure Native Dynatrace Service creates a new account and environment, or links an existing Azure-hosted environment); confirm SSO, API token creation, and environment admin role before proceeding | **Critical** |
 | 37 | Configure SSO with full SAML message signing | Create a new SAML application in your IdP for the target tenant — new Entity ID, new ACS URL; never reuse the source SAML app. Dynatrace returns `400` for assertion-only signatures, and Microsoft Entra signs only the assertion by default — set *Sign SAML response and assertion* | **Critical** |
 | 38 | Test SSO with a pilot user before cutover | SAML configuration issues are the #1 day-of-cutover blocker | **Critical** |
 | 39 | Deploy ActiveGates in the target tenant | ActiveGates cannot be reconfigured like OneAgents; install fresh from the target tenant UI | **Critical** |
