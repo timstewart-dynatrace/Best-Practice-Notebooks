@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-14: Kubernetes Deployment Guide</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 14 of 14 | <strong>Type:</strong> LAB | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 14 of 14 | <strong>Type:</strong> LAB | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Step-by-step guide to deploy Dynatrace monitoring on Kubernetes with all recommended production settings. Covers operator installation, DynaKube configuration, metadata enrichment, build propagation, segments, and verification.</p>
@@ -195,6 +195,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td><strong>Network</strong></td>
 <td>Outbound 443 to <code>*.live.dynatrace.com</code> and <code>*.apps.dynatrace.com</code></td>
+</tr>
+<tr>
+<td><strong>Permissions (DQL cells)</strong></td>
+<td><code>storage:smartscape:read</code>, <code>storage:entities:read</code>, <code>storage:events:read</code>, <code>storage:logs:read</code>, <code>storage:metrics:read</code> and <code>storage:buckets:read</code> (<em>&quot;Required additionally to a table permission&quot;</em>, <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>)</td>
 </tr>
 <tr>
 <td><strong>Knowledge</strong></td>

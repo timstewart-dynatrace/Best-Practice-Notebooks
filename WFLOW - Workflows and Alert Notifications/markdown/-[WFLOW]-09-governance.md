@@ -1,6 +1,6 @@
 # WFLOW-09: Security, Governance & Monitoring
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 9 of 10 | **Created:** January 2026 | **Last Updated:** 12/22/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 9 of 10 | **Created:** January 2026 | **Last Updated:** 12/23/2026
 
 ## Production Best Practices
 This last core notebook covers workflow security, governance, observability, and operational best practices for running workflows in production.
@@ -68,10 +68,10 @@ export default async function () {
 ### Secure HTTP Requests
 
 ```javascript
-import { credentialVaultClient } from '@dynatrace-sdk/client-classic-environment-v2';
+import { credentialVaultEntriesClient } from '@dynatrace-sdk/client-credential-vault';
 
 export default async function () {
-  const token = (await credentialVaultClient.getCredentialsDetails({ id: 'CREDENTIALS_VAULT-XXXXXXXXXXXX' })).token;
+  const token = (await credentialVaultEntriesClient.getCredentialVaultEntryDetails({ entryId: 'CREDENTIAL_VAULT_ENTRY-XXXXXXXXXXXXXXXX' })).token;
   // NEVER log or expose secrets
   // console.log(token);  // BAD!
   
@@ -100,27 +100,27 @@ The Workflows docs describe no `env` secrets object and no per-workflow secrets 
 | Where | Used by | How |
 |-------|---------|-----|
 | **Connections** | Connector actions (Slack, Teams, ServiceNow, Jira, PagerDuty, …) | Select the connection in the task; the action reads the credential |
-| **Credential Vault** | HTTP Request action; Run JavaScript | HTTP Request: the task's **Authentication** field (Basic or Token). JavaScript: `credentialVaultClient` |
+| **Credential Vault** | HTTP Request action; Run JavaScript | HTTP Request: the task's **Authentication** field (Basic or Token). JavaScript: `credentialVaultEntriesClient` |
 
 **Creating a Credential Vault entry for workflows:**
 
 1. Open **Credential Vault** and add a credential (token, or username and password)
 2. Set the scope to **AppEngine**
 3. For JavaScript use, turn on **Allow access without app context**
-4. Give the workflow actor access to the credential
-5. Reference it by its ID (`CREDENTIALS_VAULT-…`)
+4. Give the workflow actor access to the credential, and the `credential-vault:entries:read` permission
+5. Reference it by its ID (`CREDENTIAL_VAULT_ENTRY-…`; existing `CREDENTIALS_VAULT-…` IDs keep working)
 
 ### Secrets in JavaScript
 
 ```javascript
-import { credentialVaultClient } from '@dynatrace-sdk/client-classic-environment-v2';
+import { credentialVaultEntriesClient } from '@dynatrace-sdk/client-credential-vault';
 
 export default async function () {
-  const credential = await credentialVaultClient.getCredentialsDetails({ id: 'CREDENTIALS_VAULT-XXXXXXXXXXXX' });
+  const credential = await credentialVaultEntriesClient.getCredentialVaultEntryDetails({ entryId: 'CREDENTIAL_VAULT_ENTRY-XXXXXXXXXXXXXXXX' });
   const apiToken = credential.token;
   
   if (!apiToken) {
-    throw new Error('Credential CREDENTIALS_VAULT-XXXXXXXXXXXX has no token');
+    throw new Error('Credential CREDENTIAL_VAULT_ENTRY-XXXXXXXXXXXXXXXX has no token');
   }
   
   // Use apiToken in a request header. Never log it or return it:
@@ -128,6 +128,8 @@ export default async function () {
   return { configured: true };
 }
 ```
+
+> **Credential Vault client.** The samples use `credentialVaultEntriesClient` (`@dynatrace-sdk/client-credential-vault` 1.1.0+), which the docs say scripts *"must switch"* to, and which *"already works before you move to the Latest Dynatrace"*. The workflow actor needs `credential-vault:entries:read`; an actor that isn't a service user also turns it on under **Secondary permissions** in the Workflows authorization settings. **Fallback:** if your environment doesn't have that version yet, use the classic call `credentialVaultClient.getCredentialsDetails({ id })` from `@dynatrace-sdk/client-classic-environment-v2`, with `environment-api:credentials:read` turned on in the same settings. Both ID forms (`CREDENTIAL_VAULT_ENTRY-…` and `CREDENTIALS_VAULT-…`) work with the new client. ([Upgrade credential vault access (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-credential-vault-access))
 
 ### Secrets in HTTP Request Tasks
 
@@ -137,7 +139,7 @@ Do not put a secret in a header value. The HTTP Request action docs: *"We strict
 input:
   url: "https://api.example.com/webhook"
   method: POST
-  # Authentication: Token -> CREDENTIALS_VAULT-XXXXXXXXXXXX (task's Authentication field)
+  # Authentication: Token -> CREDENTIAL_VAULT_ENTRY-XXXXXXXXXXXXXXXX (task's Authentication field)
   headers:
     Content-Type: "application/json"
 ```
@@ -148,7 +150,7 @@ input:
 2. Test workflow execution
 3. Revoke the old token at its source
 
-> <sub>**Sources:** [Run JavaScript action (DT docs)](https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action) — `credentialVaultClient` and the required credential settings. [HTTP request action (DT docs)](https://docs.dynatrace.com/latest/operate/default-workflow-actions/http-request-workflow-action), [Jinja expressions for Workflows (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-reference).</sub>
+> <sub>**Sources:** [Run JavaScript action (DT docs)](https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action) — `credentialVaultEntriesClient` and the required credential settings. [HTTP request action (DT docs)](https://docs.dynatrace.com/latest/operate/default-workflow-actions/http-request-workflow-action), [Jinja expressions for Workflows (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-reference).</sub>
 
 <a id="setting-up-third-party-connections"></a>
 ## 3. Setting Up Third-Party Connections

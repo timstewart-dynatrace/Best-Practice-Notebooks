@@ -28,7 +28,8 @@ Recommended starting settings for migrating from classic logs to OpenPipeline. E
 |-------------|---------|
 | **Dynatrace Environment** | Dynatrace SaaS with Grail and OpenPipeline access — Managed is not covered by this series |
 | **Knowledge** | Completion of or familiarity with OPMIG-01 through OPMIG-09 |
-| **Purpose** | This notebook serves as a reference card — no active environment required |
+| **Purpose** | This notebook serves as a reference card — no active environment required, except to run the DQL cells |
+| **Permissions (DQL cells)** | `storage:logs:read` and `storage:buckets:read` (*"Required additionally to a table permission"*, [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="migration-planning"></a>
 ## 1. Migration Planning
@@ -123,18 +124,19 @@ Recommended starting settings for migrating from classic logs to OpenPipeline. E
 | Practice | Recommended Setting/Value | Priority |
 |----------|---------|----------|
 | Masking processors FIRST in the Processing stage | Sensitive data redacted before parsing, extraction and storage. Routing runs before any processor — keep PII out of routing conditions | Critical |
-| Credit cards | Built-in `CREDITCARD` matcher, bounded: `!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]` → `[CC_REDACTED]`. Unbounded, it rewrites digit runs inside UUIDs | Critical |
+| Credit cards | Built-in `CREDITCARD` matcher, bounded: `!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]` → `[CC_REDACTED]`. Unbounded, it rewrites digit runs inside UUIDs. Add a second statement with `<<('%' [0-9A-Fa-f]{2}) CREDITCARD !>>[0-9A-Za-z-]`: the bounds alone leave `card%3D4111…` (URL-encoded) in clear | Critical |
 | CVV codes | `<<(('cvv' \| 'CVV' \| 'Cvv' \| 'cvc' \| 'CVC') '2'? [^0-9A-Za-z]{1,5}) [0-9]+` → `[REDACTED]`, key kept. Matches `cvv=123`, `cvv: 123` and JSON `"credit_card_cvv":123` | Critical |
 | Email addresses | `[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9-]+ '.' [a-zA-Z] [a-zA-Z0-9.-]*` → `[EMAIL_REDACTED]` (no built-in `EMAIL` matcher exists) | Critical |
-| IP addresses (GDPR) | Built-in `IPADDR` matcher, bounded: `!<<[0-9A-Za-z.-] IPADDR !>>[0-9A-Za-z-]` → `[IP_REDACTED]`. Unbounded, it rewrites part of an ARN such as `us-east-1::` | Critical |
-| SSNs | `!<<[0-9A-Za-z-] [0-9]{3} '-' [0-9]{2} '-' [0-9]{4} !>>[0-9A-Za-z-]` → `[SSN_REDACTED]` (`INT` takes no `{n}` quantifier) | Critical |
+| IP addresses (GDPR) | Built-in `IPADDR` matcher, bounded: `!<<[0-9A-Za-z.-] IPADDR !>>[0-9A-Za-z-]` → `[IP_REDACTED]`. Unbounded, it rewrites part of an ARN such as `us-east-1::`. Add `<<('%' [0-9A-Fa-f]{2}) IPADDR !>>[0-9A-Za-z-]` for URL-encoded text | Critical |
+| SSNs | `!<<[0-9A-Za-z-] [0-9]{3} '-' [0-9]{2} '-' [0-9]{4} !>>[0-9A-Za-z-]` → `[SSN_REDACTED]` (`INT` takes no `{n}` quantifier). Add `<<('%' [0-9A-Fa-f]{2}) [0-9]{3} '-' [0-9]{2} '-' [0-9]{4} !>>[0-9A-Za-z-]` for URL-encoded text | Critical |
 | Bearer tokens | `'Bearer ' NSPACE` → `Bearer [TOKEN_REDACTED]` | Critical |
 | API keys and tokens | `<<(('api_key' \| 'API_KEY' \| 'apiKey' \| 'apikey' \| 'APIKEY' \| 'token' \| 'TOKEN') ' '{0,2} [:=] ' '{0,2}) NSPACE` → `[REDACTED]`, plus a separate statement for JSON-quoted keys. DPL literals are case-sensitive; a trailing `LD` would erase the rest of the line | Critical |
 | Passwords | `<<(('password' \| 'PASSWORD' \| 'Password' \| 'passwd' \| 'pwd') ' '{0,2} [:=] ' '{0,2}) NSPACE` → `[REDACTED]`; in URLs `'password=' [^& \t\r\n]+` (`\s` in a DPL class matches a literal `s`) | Critical |
 | Remove always-sensitive fields | `fieldsRemove password, secret, api_key, token, authorization` | Recommended |
 | Use descriptive placeholders | `[CC_REDACTED]`, `[EMAIL_REDACTED]`, `[PHI_REDACTED]` — enables audit counts by type | Recommended |
 | Keep masking processors small and focused | One DQL processor per data family (cards + CVV, email, IP, secrets), first in the Processing stage, each with a narrow matching condition. OpenPipeline disables DQL processors that are too complex | Recommended |
-| Validate masking weekly | `filter replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]", replacement: "") != content` must return 0 — `matchesPhrase(content, "4111")` misses unbroken 16-digit numbers | Critical |
+| Validate masking weekly | `filter replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]", replacement: "") != content` must return 0, and so must the same filter with the `%XX` card pattern — `matchesPhrase(content, "4111")` misses unbroken 16-digit numbers | Critical |
+| Re-run the masking leak check after deploying | OpenPipeline disables DQL processors that are too complex; a disabled mask stores data unmasked | Critical |
 | Handle masking failure as critical incident | Stop storing the exposed records, identify exposure window, restrict access via IAM, delete exposed records (Grail record deletion API) | Critical |
 
 > <sub>**Sources:** [processing-stage (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/processing-stage) — *"split complex logic across multiple processors with narrow definitions rather than combining it into one. OpenPipeline automatically disables DQL processors that are too complex."*</sub>

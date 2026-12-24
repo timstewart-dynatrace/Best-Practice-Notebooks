@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>CLOUD-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook distills every actionable best practice from the CLOUD series (CLOUD-01 through CLOUD-08) into priority-ranked tables of recommended starting configurations. Each entry gives a concrete setting, value, or action to start from; adjust it to your environment.</p>
@@ -210,8 +210,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>5</td>
-<td>Azure: Use Azure Native Dynatrace Service only for a new, Azure-billed environment</td>
-<td>It bills through Azure Marketplace, and <em>&quot;The integration will create a new Dynatrace environment and account; it can't run on an existing Dynatrace SaaS environment.&quot;</em> An existing SaaS environment onboards Azure through a Clouds-app Azure connection</td>
+<td>Azure: Use Azure Native Dynatrace Service for Azure-billed environments hosted on Azure</td>
+<td>It bills through Azure Marketplace. It creates a new environment and account, or links an existing one: <em>&quot;The Dynatrace environment runs on Azure and isn't already linked to another Azure subscription.&quot;</em> An environment hosted on another cloud onboards Azure through a Clouds-app Azure connection</td>
 <td>Recommended</td>
 <td>CLOUD-05</td>
 </tr>

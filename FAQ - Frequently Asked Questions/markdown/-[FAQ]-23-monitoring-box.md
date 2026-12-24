@@ -1,6 +1,6 @@
 # FAQ-23: How Do I Monitor Box With Dynatrace?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 23 — Monitoring Box With Dynatrace | **Created:** August 2026 | **Last Updated:** 12/22/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 23 — Monitoring Box With Dynatrace | **Created:** August 2026 | **Last Updated:** 12/23/2026
 
 > **Applies to: Dynatrace SaaS** with Grail and OpenPipeline.
 
@@ -52,6 +52,7 @@ This entry is a **worked example of FAQ-19**. The generic decisions — signal c
 | **Box admin access** | The service account must be an **enterprise admin or co-admin** holding *"Run new reports and access existing reports."* Without it the API returns nothing useful — which looks identical to "no events" (§ 17) |
 | **Box application** | A Box app configured for **Client Credentials Grant** (server-side auth, no user interaction), with the application scope **Manage enterprise properties** checked, authorized in the Box Admin Console. Re-authorize the app in the Admin Console after changing its scopes |
 | **Dynatrace environment** | SaaS with **Grail** and **OpenPipeline** |
+| **Permissions (DQL cells)** | `storage:logs:read`, `storage:spans:read` and `storage:buckets:read` (*"Required additionally to a table permission"*, [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 | **Outbound connectivity** | If collecting via Workflow, `api.box.com` must be allowed under **Settings > General > External requests** (§ 7) — test one run after adding it |
 | **Security sign-off** | This feed carries user identity, file names, and IP addresses. Decide retention and masking before building — see FAQ-19 § 4 and § 6 |
 | **Related reading** | **FAQ-19** (the generic pattern this instantiates), **FAQ-20** (the Zscaler worked example), **OPIPE** / **OPLOGS** (OpenPipeline depth), **ORGNZ** (buckets), **WFLOW** (workflows), **ALERT** / **SLO** / **DASH** (downstream) |
@@ -381,9 +382,11 @@ The recommended path at typical volume. No infrastructure, secrets stay in the C
 
 | Step | What | Why it matters |
 |---|---|---|
-| **1. Credential Vault entry** | Store the Box `client_id` / `client_secret` as a username/password credential with the **AppEngine** scope selected, **Allow access without app context** turned on, and access granted to the **workflow actor** | Never put Box secrets in workflow code — they are readable by anyone who can view the workflow. Workflow JavaScript tasks run without an app context, so a credential missing any of the three settings cannot be read by the task |
+| **1. Credential Vault entry** | Store the Box `client_id` / `client_secret` as a username/password credential with the **AppEngine** scope selected, **Allow access without app context** turned on, and access granted to the **workflow actor**. The actor also needs the `credential-vault:entries:read` permission | Never put Box secrets in workflow code — they are readable by anyone who can view the workflow. Workflow JavaScript tasks run without an app context, so if any of the three settings or the permission is missing, the task cannot read the credential |
 | **2. Outbound allowlist** | Add `api.box.com` — and `status.box.com` if you poll it (§ 14.1) — under **Settings > General > External requests** (*New host pattern*) | Every HTTP call from the task is checked against this list. No page documents what a blocked call returns: in the collector below an uncaught error fails the task, while code that catches errors turns it into an empty run. Run the workflow once after adding the host and check that events arrive |
 | **3. Standard workflow** | Create a **standard** workflow, not a simple one | A simple workflow cannot contain a **Run JavaScript** action at all. Standard workflows also bill differently — see ALERT-03 § 1 |
+
+> **Credential Vault client.** The samples use `credentialVaultEntriesClient` (`@dynatrace-sdk/client-credential-vault` 1.1.0+), which the docs say scripts *"must switch"* to, and which *"already works before you move to the Latest Dynatrace"*. The workflow actor needs `credential-vault:entries:read`; an actor that isn't a service user also turns it on under **Secondary permissions** in the Workflows authorization settings. **Fallback:** if your environment doesn't have that version yet, use the classic call `credentialVaultClient.getCredentialsDetails({ id })` from `@dynatrace-sdk/client-classic-environment-v2`, with `environment-api:credentials:read` turned on in the same settings. Both ID forms (`CREDENTIAL_VAULT_ENTRY-…` and `CREDENTIALS_VAULT-…`) work with the new client. ([Upgrade credential vault access (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-credential-vault-access))
 
 > **Verify the cursor store before you schedule the collector.** The collector keeps its cursor in app state through `stateClient`. Two Dynatrace pages leave open whether app state is reachable from a Run JavaScript task: the state service says *"These states are only accessible from their respective apps and can't be accessed using a different app or ad-hoc functions."*, and the Run JavaScript page says *"JavaScript tasks run without an app context."* The code below matches the `@dynatrace-sdk/client-state` typings, but it has not been run in a workflow. Before relying on it, build a two-task test workflow: the first task calls `setAppState`, the second calls `getAppState` and returns the value. The workflow actor needs `state:app-states:read` and `state:app-states:write` (the scopes the SDK documents for these calls). If the value does not come back, keep the cursor in a store you have confirmed the workflow can read and write — the rest of the design does not change. Without a working cursor the run either fails or starts at `"now"` every time and never collects the events between runs.
 
@@ -392,10 +395,11 @@ The recommended path at typical volume. No infrastructure, secrets stay in the C
 A single **Run JavaScript** action on a 5-minute schedule. It authenticates, reads the cursor, pages until drained, ingests, and writes the cursor back.
 
 ```javascript
-import { credentialVaultClient, logsClient } from "@dynatrace-sdk/client-classic-environment-v2";
+import { credentialVaultEntriesClient } from "@dynatrace-sdk/client-credential-vault";
+import { logsClient } from "@dynatrace-sdk/client-classic-environment-v2";
 import { stateClient, isNotFound } from "@dynatrace-sdk/client-state";
 
-const BOX_CREDENTIAL_ID = "CREDENTIALS_VAULT-XXXXXXXXXXXXXXXX";
+const BOX_CREDENTIAL_ID = "CREDENTIAL_VAULT_ENTRY-XXXXXXXXXXXXXXXX";
 const BOX_ENTERPRISE_ID = "1234567";
 const CURSOR_KEY        = "box-events-cursor";
 const LOG_SOURCE        = "box.events";
@@ -406,8 +410,8 @@ const MAX_EVENT_AGE_MS  = 23 * 60 * 60 * 1000; // stays under the 24 h log age l
 
 export default async function () {
   // --- 1. Authenticate (Client Credentials Grant) -------------------------
-  const creds = await credentialVaultClient.getCredentialsDetails({
-    id: BOX_CREDENTIAL_ID,
+  const creds = await credentialVaultEntriesClient.getCredentialVaultEntryDetails({
+    entryId: BOX_CREDENTIAL_ID,
   });
 
   const tokenRes = await fetch("https://api.box.com/oauth2/token", {
@@ -543,10 +547,10 @@ A Workflow that stops running produces no logs — and no logs looks exactly lik
 > - <sub>[JavaScript runtime limits (Dynatrace Developer)](https://developer.dynatrace.com/develop/reference/javascript-runtime/)</sub>
 > - <sub>[client-state SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-state/) — exports the `isNotFound` type guard (checked in `@dynatrace-sdk/client-state` 1.11.0 typings, 09/28/2026)</sub>
 > - <sub>[Manage secrets (Dynatrace Developer)](https://developer.dynatrace.com/develop/guides/security/manage-secrets/) — *"Ensure to use the AppEngine scope for your credentials."*</sub>
-> - <sub>[Run JavaScript action (DT docs)](https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action) — *"The AppEngine scope is selected for the credential. Allow access without app context is turned on for the credential. The workflow actor has access to the credential."*; *"All HTTP calls are validated against the global allowlist."*</sub>
+> - <sub>[Run JavaScript action (DT docs)](https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action) — *"The workflow actor has the credential-vault:entries:read permission."*; *"The AppEngine scope is selected for the credential."*; *"Allow access without app context is turned on for the credential."*; *"The workflow actor has access to the credential."*; *"All HTTP calls are validated against the global allowlist."*</sub>
 > - <sub>[State service (Dynatrace Developer)](https://developer.dynatrace.com/develop/platform-services/services/state-service/) — *"These states are only accessible from their respective apps and can't be accessed using a different app or ad-hoc functions."*</sub>
 > - <sub>[Create a simple workflow (DT docs)](https://docs.dynatrace.com/latest/operate/build/simple-workflow) — *"You can use all available actions to create a simple workflow except Run JavaScript"*</sub>
-> - <sub>[Credential vault client (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/)</sub>
+> - <sub>[Upgrade credential vault access (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-credential-vault-access) — `credentialVaultEntriesClient` (v1.1.0+) and `getCredentialVaultEntryDetails()`</sub>
 > - <sub>[Client Credentials Grant (Box Dev Docs)](https://developer.box.com/guides/authentication/client-credentials)</sub>
 > - <sub>[Log ingest API (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/logs/logs-ingest-post) — *"Only a part of input events were ingested due to event invalidity. For details, check the response body."*</sub>
 > - <sub>[List user and enterprise events (Box Dev Docs)](https://developer.box.com/reference/get-events)</sub>
@@ -1179,7 +1183,7 @@ The first of those is the one an auditor will ask about. See the **SLO** series 
 **Dynatrace side**
 
 - [ ] The workflow fails on a partial ingest (`storeLog` returning a body on `200`) instead of moving the cursor
-- [ ] `client_id` / `client_secret` in the **Credential Vault** — not in workflow code — with **AppEngine** scope, **Allow access without app context** on, and the workflow actor granted access
+- [ ] `client_id` / `client_secret` in the **Credential Vault** — not in workflow code — with **AppEngine** scope, **Allow access without app context** on, the workflow actor granted access, and the actor holding `credential-vault:entries:read`
 - [ ] **`api.box.com` under Settings > General > External requests** (Workflow path only; add `status.box.com` too if you poll it)
 - [ ] Cursor store verified from a workflow: `setAppState` in one task, `getAppState` in the next (§ 7.1)
 - [ ] Collector is a **standard** workflow, not simple
@@ -1219,7 +1223,7 @@ The first of those is the one an auditor will ask about. See the **SLO** series 
 | 15 | **`interval:1d`** | Calendar-duration warning | Use `interval:24h` (§ 12.4) |
 | 16 | **Backfill stamped with event time** | Replay "succeeds"; events older than the log age limit (24 h or 72 h) are silently dropped (Python sees a **200**, not an error) | Omit `timestamp` for old events; carry `box.created_at` (§ 9.1) |
 | 17 | **Testing `e.status` on a client-state error** | First Workflow run always throws | Use `isNotFound(e)` from `@dynatrace-sdk/client-state` (§ 7.3) |
-| 18 | **Credential missing "Allow access without app context"** | The first run fails reading the credential | Workflow tasks have no app context — turn the setting on and grant the workflow actor access (§ 7.1) |
+| 18 | **Credential missing "Allow access without app context"** | The first run fails reading the credential | Workflow tasks have no app context — turn the setting on, grant the workflow actor access, and check that the actor has `credential-vault:entries:read` (§ 7.1) |
 | 19 | **Shield alerts routed on `created_by.login`** | Every alert has an empty user | Use `additional_details.shield_alert.user` (§ 11.2) |
 
 Gotchas 1, 7, and 8 share a shape worth naming: **each produces a confident, plausible, wrong answer rather than an error.** A webhook that delivers nothing, a span query that returns zero, and a health check that says OK all look like success. Every one of them was reproduced during the research for this entry.

@@ -1,6 +1,6 @@
 # WEBRUM-02: SPA Instrumentation
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 2 of 10 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 2 of 10 | **Created:** March 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
@@ -340,7 +340,7 @@ fetch user.events, from:-24h
 
 ## 8. Hybrid Apps: Mobile WebView + Desktop
 
-A common pattern is a web application served to both desktop browsers and mobile app WebViews — the same `app.example.com` pages, but consumed in two very different contexts. Dynatrace can monitor both as separate RUM applications with full session correlation.
+A common pattern is a web application served to both desktop browsers and mobile app WebViews — the same `app.example.com` pages, but consumed in two very different contexts. Dynatrace documents a hybrid app as two linked parts: a **mobile application** for the native shell and a **web application** for the WebView pages.
 
 ![Hybrid App Monitoring Architecture](images/02-hybrid-app-architecture.png)
 
@@ -351,55 +351,38 @@ A common pattern is a web application served to both desktop browsers and mobile
 | Mobile App (WebView) | Embedded browser loading app.example.com, instrumented in hybrid mode |
 | Desktop Browser | Standard browser loading app.example.com, standard RUM JS |
 | Web Server | Shared origin serving the same web app to both clients |
-| Detection Rules | Route same-domain traffic to separate Dynatrace RUM applications |
-| Dynatrace | Separate Mobile RUM App and Desktop RUM App with unified Grail storage |
+| Detection Rules | Match on domain or URL only |
+| Dynatrace | Mobile application (native part) and web application (WebView part), plus a separate desktop web application if its pages have their own domain or URL; Grail stores all of it |
 For environments where SVG doesn't render
 -->
 
 ### Architecture Overview
 
-| Client | Instrumentation | Dynatrace Application |
+| Client | Instrumentation | Dynatrace application |
 |---|---|---|
-| **iOS / Android app** | Mobile OneAgent SDK + `hybridWebView` enabled | Mobile RUM App ("MyApp Mobile") |
-| **Desktop browser** | RUM JavaScript (auto-inject or manual tag) | Web RUM App ("MyApp Desktop") |
+| **iOS / Android app, native part** | Mobile OneAgent SDK + `hybridWebView` enabled | Mobile application ("MyApp Mobile") |
+| **iOS / Android app, WebView part** | RUM JavaScript in the pages the WebView loads | Web application ("MyApp WebView") |
+| **Desktop browser** | RUM JavaScript (auto-inject or manual tag) | Web application ("MyApp Desktop"), only if desktop pages have their own domain or URL |
 
-Both clients load the **same web pages** from the same origin, but Dynatrace routes them to **separate applications** using application detection rules.
+### Step 1: Create the Hybrid Application
 
-### Step 1: Create Two RUM Applications
-
-In Dynatrace, create two separate applications:
-
-| Application | Type | Purpose |
+| Application | Type | What reports to it |
 |---|---|---|
-| **MyApp Desktop** | Web Application | Desktop/laptop browser traffic |
-| **MyApp Mobile** | Mobile Application | iOS/Android native + WebView traffic |
+| **MyApp Mobile** | Mobile application | *"User actions and crashes from the mobile app"* |
+| **MyApp WebView** | Web application, the second part of the hybrid app | *"User actions from the web views"* |
 
-### Step 2: Configure Application Detection Rules
+In Dynatrace, go to **Mobile**, create the mobile app, then open **Instrumentation wizard** > **Cordova** in its settings and select **Monitor the web view**: that step creates the web application. If your app is not a Cordova app, skip the wizard steps for the Cordova plugin.
 
-Detection rules route traffic from the same domain to different applications based on request characteristics.
+### Step 2: Decide Whether to Separate Desktop Traffic
 
-Navigate to **Settings > Web and mobile monitoring > Application detection** and create rules in this order (higher priority first):
+Application detection rules match on the **domain** or the **URL** of the page. The settings schema lists no User-Agent condition, so a rule cannot tell a WebView from a desktop browser when both load the same address.
 
-| Priority | Rule | Condition | Target Application |
-|---|---|---|---|
-| 1 | Mobile WebView | User-Agent header **contains** `MyAppName` (your app's custom UA string) | MyApp Mobile |
-| 2 | Desktop fallback | Domain **equals** `app.example.com` | MyApp Desktop |
+| Your setup | What to do |
+|---|---|
+| WebView and desktop load **different** domains or paths (for example `m.example.com` and `app.example.com`) | Create a web application for each, with one detection rule per domain or URL |
+| WebView and desktop load the **same** URLs | Both report to the same web application. To report on them separately, serve the WebView pages from their own domain or path |
 
-> **Tip:** Most mobile apps append a custom identifier to the WebView User-Agent string (e.g., `MyAppName/3.2.1`). Use this as the primary differentiator. If your app doesn't, add one via WebView settings:
-
-```java
-// Android: Add custom User-Agent suffix
-webView.getSettings().setUserAgentString(
-    webView.getSettings().getUserAgentString() + " MyAppName/3.2.1"
-);
-```
-
-```swift
-// iOS: Add custom User-Agent suffix
-let config = WKWebViewConfiguration()
-config.applicationNameForUserAgent = "MyAppName/3.2.1"
-let webView = WKWebView(frame: .zero, configuration: config)
-```
+> <sub>**Sources:** [Instrument hybrid apps (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/instrument-hybrid-app) — *"User actions and crashes from the mobile app are reported to this application."*, *"User actions from the web views are reported to this web application."*; [Application detection settings schema (DT docs)](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-rum-web-app-detection) — matchers `DOMAIN_CONTAINS` to `DOMAIN_STARTS_WITH` and `URL_CONTAINS` to `URL_STARTS_WITH`, read 12/23/2026. **Derived:** the same-URL row follows from the matcher list.</sub>
 
 ### Step 3: Enable Hybrid Monitoring in the Mobile SDK
 
@@ -488,12 +471,13 @@ When hybrid monitoring is enabled, the Mobile OneAgent SDK sets a **`dtAdk` cook
 
 ### Step 5: Validate the Setup
 
-After deploying both applications, verify that:
+After deploying, verify that:
 
-1. **Desktop sessions** appear under "MyApp Desktop" with standard browser User-Agents
-2. **Mobile WebView sessions** appear under "MyApp Mobile" with your custom UA string
-3. **Mobile sessions show both native and web actions** in a single session timeline
-4. **Distributed traces** connect WebView XHR calls to server-side services
+1. **Native user actions and crashes** appear under "MyApp Mobile"
+2. **WebView user actions** appear under "MyApp WebView"
+3. **Desktop sessions** appear under "MyApp Desktop", if you gave desktop pages their own domain or URL
+4. **The native and web parts are linked.** Dynatrace notes that *"one "hybrid" session might be displayed as two separate sessions in Dynatrace: one as a web session and another as a mobile session."*
+5. **Distributed traces** connect WebView XHR calls to server-side services
 
 ```dql
 // Session/performance field vocabulary corrected 08/12/2026 (New RUM). Classic camelCase RUM
@@ -558,6 +542,8 @@ WebView performance typically differs from desktop browsers due to device constr
 ```dql
 // Compare page load performance: mobile WebView vs desktop browser
 fetch user.events, from:-24h
+// Real users only: this is a user-experience figure, and monitors and bots would skew it
+| filter dt.rum.user_type == "real_user"
 | filter characteristics.has_navigation == true
 // Replace the placeholders with your two frontend names (corrected 10/14/2026: dt.rum.application.id
 // is an ID and never equals a display name)
@@ -582,7 +568,7 @@ In this notebook, we covered:
 - **Framework-specific tips** — Angular, React, and Vue.js considerations
 - **Custom action naming** — Normalizing action names for cleaner analytics
 - **XHR/fetch monitoring** — Tracking API call performance and errors
-- **Hybrid app setup** — Monitoring mobile WebView and desktop browser as separate RUM applications
+- **Hybrid app setup** — Monitoring the native part as a mobile application and the WebView part as a web application
 
 ### Next Steps
 

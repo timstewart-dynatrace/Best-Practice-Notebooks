@@ -1,6 +1,6 @@
 # WFLOW-05: PagerDuty & ServiceNow Integration
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 5 of 10 | **Created:** January 2026 | **Last Updated:** 12/22/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 5 of 10 | **Created:** January 2026 | **Last Updated:** 12/23/2026
 
 ## Incident Management Automation
 Integrate Dynatrace workflows with enterprise incident management platforms. This notebook covers PagerDuty and ServiceNow integration patterns, bi-directional sync, and incident lifecycle management.
@@ -368,7 +368,7 @@ The native ServiceNow **workflow action is one-way** — it creates, comments on
 Use a scheduled workflow to check incident status:
 
 ```javascript
-import { credentialVaultClient } from '@dynatrace-sdk/client-classic-environment-v2';
+import { credentialVaultEntriesClient } from '@dynatrace-sdk/client-credential-vault';
 
 const SNOW_URL = 'https://your-instance.service-now.com';   // add to Settings > External requests
 
@@ -378,7 +378,7 @@ export default async function () {
   // not a service user, also turned on under Secondary permissions in the Workflows authorization settings),
   // the AppEngine scope selected, "Allow access without app context" turned on, and access for the
   // workflow actor - otherwise this call is denied.
-  const cred = await credentialVaultClient.getCredentialsDetails({ id: 'CREDENTIALS_VAULT-XXXXXXXXXXXX' });
+  const cred = await credentialVaultEntriesClient.getCredentialVaultEntryDetails({ entryId: 'CREDENTIAL_VAULT_ENTRY-XXXXXXXXXXXXXXXX' });
   // Query ServiceNow for Dynatrace-related incidents. Encoded queries join field, operator
   // and value with no spaces: correlation_idSTARTSWITHDT-
   const response = await fetch(
@@ -405,6 +405,8 @@ export default async function () {
   return { processed: incidents.result.length };
 }
 ```
+
+> **Credential Vault client.** The samples use `credentialVaultEntriesClient` (`@dynatrace-sdk/client-credential-vault` 1.1.0+), which the docs say scripts *"must switch"* to, and which *"already works before you move to the Latest Dynatrace"*. The workflow actor needs `credential-vault:entries:read`; an actor that isn't a service user also turns it on under **Secondary permissions** in the Workflows authorization settings. **Fallback:** if your environment doesn't have that version yet, use the classic call `credentialVaultClient.getCredentialsDetails({ id })` from `@dynatrace-sdk/client-classic-environment-v2`, with `environment-api:credentials:read` turned on in the same settings. Both ID forms (`CREDENTIAL_VAULT_ENTRY-…` and `CREDENTIALS_VAULT-…`) work with the new client. ([Upgrade credential vault access (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-credential-vault-access))
 
 > <sub>**Sources:** [Run JavaScript action (DT docs)](https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action) — *"The workflow actor has the credential-vault:entries:read permission. If the actor isn't a service user, credential-vault:entries:read is also turned on under Secondary permissions in the Workflows authorization settings"* and *"The AppEngine scope is selected for the credential. Allow access without app context is turned on for the credential. The workflow actor has access to the credential."*</sub>
 

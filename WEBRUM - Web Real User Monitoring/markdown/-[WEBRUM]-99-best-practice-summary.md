@@ -1,6 +1,6 @@
 # WEBRUM-99: Best Practice Summary
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 10 of 10 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 10 of 10 | **Created:** March 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
@@ -59,8 +59,8 @@ This notebook consolidates every actionable best practice from the WEBRUM series
 | 12 | Load RUM agent before the SPA router initializes | Place the RUM `<script>` tag in `<head>` before framework bootstrap scripts | Critical | WEBRUM-02 |
 | 13 | Use `dtrum.enterAction()` / `dtrum.leaveAction()` (RUM Classic) or `dynatrace.userActions.create()` / `.complete()` (New RUM, experimental) for custom actions | Wrap business-critical interactions in manual RUM actions when auto-detection is insufficient | Recommended | WEBRUM-02 |
 | 14 | Validate SPA instrumentation after setup | Query for `user_action.type == "soft_navigation"` (route changes a user interaction triggered) and `"same_view"` (XHR) actions — if an SPA shows only `hard_navigation`, SPA monitoring is misconfigured | Critical | WEBRUM-02 |
-| 15 | Separate mobile WebView and desktop into distinct RUM apps | Create two Dynatrace applications; use application detection rules based on User-Agent string | Recommended | WEBRUM-02 |
-| 16 | Add custom User-Agent suffix for WebView detection | Android: `setUserAgentString()` / iOS: `applicationNameForUserAgent` with app name + version | Recommended | WEBRUM-02 |
+| 15 | Set up a hybrid app as a mobile application plus a web application | Native actions and crashes report to the mobile application, WebView actions to the web application (**Monitor the web view** in the mobile app's instrumentation wizard) | Recommended | WEBRUM-02 |
+| 16 | Serve WebView pages from their own domain or path if you need them apart from desktop traffic | Application detection rules match on domain or URL only; they have no User-Agent condition | Recommended | WEBRUM-02 |
 | 17 | Enable hybrid WebView monitoring in mobile SDK | Android: `hybridWebView { enabled true; domains "your-domain.com" }` / iOS: `DTXHybridApplication = true` | Recommended | WEBRUM-02 |
 | 18 | Never instrument third-party WebViews | Only add your own domains to `domains` / `DTXSetCookiesForDomain` — never OAuth, payment, or external pages | Critical | WEBRUM-02 |
 

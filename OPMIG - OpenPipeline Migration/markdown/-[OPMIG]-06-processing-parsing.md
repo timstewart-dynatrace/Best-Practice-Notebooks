@@ -506,13 +506,16 @@ Masking uses `replacePattern`, which takes a **DPL** pattern (not a regular expr
 
 ```dql
 // Credit cards (4111-1111-1111-1111 → ****-****-****-****); bounded so UUIDs and IDs containing letters or hyphens are left alone; an all-digit ID of card length can still match (a 19-digit message ID was masked in testing)
+// The %XX statements cover a value right after a URL-encoded character (card%3D4111…), which the bounded pattern leaves in clear
 fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]", replacement: "****-****-****-****")
+| fieldsAdd content = replacePattern(content, "<<('%' [0-9A-Fa-f]{2}) CREDITCARD !>>[0-9A-Za-z-]", replacement: "****-****-****-****")
 
 // Email addresses
 | fieldsAdd content = replacePattern(content, "[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9-]+ '.' [a-zA-Z] [a-zA-Z0-9.-]*", replacement: "***@***.***")
 
 // SSN (123-45-6789 → ***-**-****)
 | fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] [0-9]{3} '-' [0-9]{2} '-' [0-9]{4} !>>[0-9A-Za-z-]", replacement: "***-**-****")
+| fieldsAdd content = replacePattern(content, "<<('%' [0-9A-Fa-f]{2}) [0-9]{3} '-' [0-9]{2} '-' [0-9]{4} !>>[0-9A-Za-z-]", replacement: "***-**-****")
 ```
 
 **Partial masking ("keep the last 4 digits")** needs a lookahead, not a back-reference. `replacePattern` has no back-references, so the old `$4` example cannot be expressed, but a `>>` lookahead checks the last four digits without consuming them, so they survive the replacement. Bound both ends so the pattern cannot fire inside a longer number or an ID:
@@ -526,7 +529,11 @@ fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] [0-9]{4} '-' [0-9]{
 | fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] [0-9]{3} '-' [0-9]{2} '-' >>([0-9]{4} !>>[0-9A-Za-z-])", replacement: "***-**-")
 ```
 
-All three statements were run with `data record(...)` on 10/12/2026 and returned the values in the comments; `card=4111-1111-1111-1111, cvv=123` became `card=****-****-****-1111, cvv=123`.
+All three statements were run with `data record(...)` on 10/12/2026 and returned the values in the comments; `card=4111-1111-1111-1111, cvv=123` became `card=****-****-****-1111, cvv=123`. They carry the same bounds, so they skip a number right after a URL-encoded character. Run the full `%XX` statement above as well: it masks all digits of such a number (verified 12/23/2026 with `data record(...)`).
+
+**Check that the processor stays active.** *"OpenPipeline automatically disables DQL processors that are too complex,"* and the docs advise: *"Avoid lookahead, lookbehind, optional markers (`?`), and large alternative groups."* These masks use lookbehind and lookahead bounds, and some use a `?` or a group of alternatives. After you deploy a processor, run the leak check in **OPMIG-08** on newly ingested data. A non-zero count means records are reaching storage unmasked, whatever the cause.
+
+> <sub>**Sources:** [Processing stage (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/processing-stage) — *"OpenPipeline automatically disables DQL processors that are too complex."*, *"Avoid lookahead, lookbehind, optional markers (`?`), and large alternative groups"*; [Credit card (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-credit-card) — *"encodings (when submitted in the URL)"*</sub>
 
 ### Network Patterns
 

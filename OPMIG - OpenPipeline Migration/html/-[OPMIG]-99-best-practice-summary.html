@@ -186,7 +186,11 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Purpose</strong></td>
-<td>This notebook serves as a reference card — no active environment required</td>
+<td>This notebook serves as a reference card — no active environment required, except to run the DQL cells</td>
+</tr>
+<tr>
+<td><strong>Permissions (DQL cells)</strong></td>
+<td><code>storage:logs:read</code> and <code>storage:buckets:read</code> (<em>&quot;Required additionally to a table permission&quot;</em>, <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -527,7 +531,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Credit cards</td>
-<td>Built-in <code>CREDITCARD</code> matcher, bounded: <code>!&lt;&lt;[0-9A-Za-z-] CREDITCARD !&gt;&gt;[0-9A-Za-z-]</code> → <code>[CC_REDACTED]</code>. Unbounded, it rewrites digit runs inside UUIDs</td>
+<td>Built-in <code>CREDITCARD</code> matcher, bounded: <code>!&lt;&lt;[0-9A-Za-z-] CREDITCARD !&gt;&gt;[0-9A-Za-z-]</code> → <code>[CC_REDACTED]</code>. Unbounded, it rewrites digit runs inside UUIDs. Add a second statement with <code>&lt;&lt;('%' [0-9A-Fa-f]{2}) CREDITCARD !&gt;&gt;[0-9A-Za-z-]</code>: the bounds alone leave <code>card%3D4111…</code> (URL-encoded) in clear</td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -542,12 +546,12 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>IP addresses (GDPR)</td>
-<td>Built-in <code>IPADDR</code> matcher, bounded: <code>!&lt;&lt;[0-9A-Za-z.-] IPADDR !&gt;&gt;[0-9A-Za-z-]</code> → <code>[IP_REDACTED]</code>. Unbounded, it rewrites part of an ARN such as <code>us-east-1::</code></td>
+<td>Built-in <code>IPADDR</code> matcher, bounded: <code>!&lt;&lt;[0-9A-Za-z.-] IPADDR !&gt;&gt;[0-9A-Za-z-]</code> → <code>[IP_REDACTED]</code>. Unbounded, it rewrites part of an ARN such as <code>us-east-1::</code>. Add <code>&lt;&lt;('%' [0-9A-Fa-f]{2}) IPADDR !&gt;&gt;[0-9A-Za-z-]</code> for URL-encoded text</td>
 <td>Critical</td>
 </tr>
 <tr>
 <td>SSNs</td>
-<td><code>!&lt;&lt;[0-9A-Za-z-] [0-9]{3} '-' [0-9]{2} '-' [0-9]{4} !&gt;&gt;[0-9A-Za-z-]</code> → <code>[SSN_REDACTED]</code> (<code>INT</code> takes no <code>{n}</code> quantifier)</td>
+<td><code>!&lt;&lt;[0-9A-Za-z-] [0-9]{3} '-' [0-9]{2} '-' [0-9]{4} !&gt;&gt;[0-9A-Za-z-]</code> → <code>[SSN_REDACTED]</code> (<code>INT</code> takes no <code>{n}</code> quantifier). Add <code>&lt;&lt;('%' [0-9A-Fa-f]{2}) [0-9]{3} '-' [0-9]{2} '-' [0-9]{4} !&gt;&gt;[0-9A-Za-z-]</code> for URL-encoded text</td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -582,7 +586,12 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Validate masking weekly</td>
-<td><code>filter replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;&quot;) != content</code> must return 0 — <code>matchesPhrase(content, &quot;4111&quot;)</code> misses unbroken 16-digit numbers</td>
+<td><code>filter replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;&quot;) != content</code> must return 0, and so must the same filter with the <code>%XX</code> card pattern — <code>matchesPhrase(content, &quot;4111&quot;)</code> misses unbroken 16-digit numbers</td>
+<td>Critical</td>
+</tr>
+<tr>
+<td>Re-run the masking leak check after deploying</td>
+<td>OpenPipeline disables DQL processors that are too complex; a disabled mask stores data unmasked</td>
 <td>Critical</td>
 </tr>
 <tr>

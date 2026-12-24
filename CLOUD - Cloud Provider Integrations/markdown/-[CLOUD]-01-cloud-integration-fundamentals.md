@@ -1,6 +1,6 @@
 # CLOUD-01: Cloud Integration Fundamentals
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 1 of 8 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 1 of 8 | **Created:** March 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
@@ -47,7 +47,7 @@ Dynatrace supports multiple approaches for cloud integration, with **direct conn
 1. Open the **Clouds app** in your Dynatrace environment.
 2. Select the cloud provider (AWS, Azure, or GCP) and follow the guided onboarding flow.
 3. For **AWS**: Dynatrace deploys a CloudFormation stack in your account that creates IAM roles, Secrets Manager entries, and optional log forwarding resources.
-4. For **Azure**: Create an Azure connection in the Clouds app (Entra ID app registration with a federated identity credential and the Monitoring Reader role), or use the Azure Native Dynatrace Service from the Azure Marketplace. The Native service is not a way to connect an environment you already have: *"The integration will create a new Dynatrace environment and account; it can't run on an existing Dynatrace SaaS environment."*
+4. For **Azure**: Create an Azure connection in the Clouds app (Entra ID app registration with a federated identity credential and the Monitoring Reader role), or use the Azure Native Dynatrace Service from the Azure Marketplace. The Native service creates a new environment and account, or links an existing one that is hosted on Azure: *"The Dynatrace environment runs on Azure and isn't already linked to another Azure subscription."* An environment hosted on another cloud uses the Clouds-app connection.
 5. For **GCP**: Create a GCP connection in the Clouds app (generally available — verify it has reached your tenant; keyless service account impersonation), or deploy `dynatrace-gcp-monitor` on GKE (maintenance mode; keeps working until you move), which polls Cloud Monitoring for metrics and pulls logs from Pub/Sub.
 6. Dynatrace connects directly to cloud APIs — **no ActiveGate required** for SaaS deployments.
 7. Discovered resources are mapped to the Dynatrace entity model, enriched with cloud-native metadata (tags, account IDs, regions).
@@ -57,6 +57,8 @@ Dynatrace supports multiple approaches for cloud integration, with **direct conn
 ### Key Consideration: Integration vs Agent
 
 Cloud integration (whether direct or via ActiveGate) provides **infrastructure-level** visibility (CPU, memory, network, cloud-specific metrics). For **application-level** visibility (distributed traces, code-level diagnostics), you add OneAgent, OpenTelemetry, or both.
+
+> <sub>**Sources:** [Buy Azure Native Dynatrace Service (DT docs)](https://docs.dynatrace.com/latest/adopt/azure-marketplace/buy) — *"Azure Native Dynatrace Service creates a new Dynatrace environment and account."*; [Set up Azure Native Dynatrace Service (DT docs)](https://docs.dynatrace.com/latest/adopt/azure-marketplace/set-up) — *"The Dynatrace environment runs on Azure and isn't already linked to another Azure subscription."*. **Derived:** the Clouds-app route for environments hosted elsewhere follows from the Azure-hosting condition.</sub>
 
 <a id="activegate-vs-api"></a>
 

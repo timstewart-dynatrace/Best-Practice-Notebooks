@@ -203,7 +203,7 @@ Visual decision trees for diagnosing and resolving common OpenPipeline issues.
 <!--MARKDOWN_TABLE_ALTERNATIVE
 | Step | Question | If Found/No | If Not Found/Yes |
 |------|----------|-------------|------------------|
-| 1 | Query for unmasked data: `filter replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]", replacement: "") != content` | Masking broken → Step 2 | May be working, verify |
+| 1 | Query for unmasked data: `filter replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]", replacement: "") != content`, then the same filter with `"<<('%' [0-9A-Fa-f]{2}) CREDITCARD !>>[0-9A-Za-z-]"` for URL-encoded text | Masking broken → Step 2 | May be working, verify |
 | 2 | Processor order correct? | Move masking earlier | Go to Step 3 |
 | 3 | DPL pattern matches? Test: `replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]", replacement: "[REDACTED]")` | Update DPL pattern | Go to Step 4 |
 | 4 | All fields masked? | Add field masking, fieldsRemove | Complete! |
@@ -431,9 +431,11 @@ fetch logs, from: now() - 1h
    // Widen from: until first_exposure stops moving. replacePattern finds a card number
    // anywhere in the line; matchesPhrase on a fixed number would miss every other card.
    // The !<< / !>> bounds stop digit runs inside UUIDs being counted as exposed cards.
+   // The second pattern finds a card number right after a URL-encoded character (card%3D4111…).
    fetch logs, from: now() - 7d
    | filter log.source == "payment-service"
    | filter replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]", replacement: "") != content
+       or replacePattern(content, "<<('%' [0-9A-Fa-f]{2}) CREDITCARD !>>[0-9A-Za-z-]", replacement: "") != content
    | summarize 
        first_exposure = min(timestamp),
        last_exposure = max(timestamp),
@@ -483,6 +485,7 @@ fetch logs, from: now() - 1h
      content = "Payment processed: card=4111-1111-1111-1111, cvv=123"
    )
    | fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]", replacement: "[PAN_REDACTED]")
+   | fieldsAdd content = replacePattern(content, "<<('%' [0-9A-Fa-f]{2}) CREDITCARD !>>[0-9A-Za-z-]", replacement: "[PAN_REDACTED]")
    | fieldsAdd content = replacePattern(content, "<<(('cvv' | 'CVV' | 'Cvv' | 'cvc' | 'CVC') '2'? [^0-9A-Za-z]{1,5}) [0-9]+", replacement: "[REDACTED]")
    | fields content
    

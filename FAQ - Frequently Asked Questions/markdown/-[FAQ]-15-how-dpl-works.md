@@ -1,6 +1,6 @@
 # FAQ-15: How Does DPL Work?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 15 — How Does DPL Work? | **Created:** July 2026 | **Last Updated:** 12/22/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 15 — How Does DPL Work? | **Created:** July 2026 | **Last Updated:** 12/23/2026
 
 > **Applies to: Dynatrace SaaS** with Grail.
 
@@ -682,13 +682,16 @@ fetch logs, from: -1h
 
 ```dql
 fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]", "[PAN_REDACTED]")
+| fieldsAdd content = replacePattern(content, "<<('%' [0-9A-Fa-f]{2}) CREDITCARD !>>[0-9A-Za-z-]", "[PAN_REDACTED]")
 ```
 
 Because masking depends on the pattern matching, **an invalid or non-matching pattern means no redaction happens** — and nothing tells you. Test every masking pattern against sample data before deploying it. See § 13.
 
 **Bound the matcher.** A bare `CREDITCARD` matches a Luhn-valid digit run wherever it sits, including inside an identifier: on `req 9cbcb510-8833-4981-87ab-1234567890ab ok` it returns `req 9cbcb[PAN_REDACTED]ab-1234567890ab ok`. On a validation tenant, 1,366 of the 1,541 log records a bare `CREDITCARD` changed in 15 minutes were IDs of that kind, not card numbers (10/12/2026). As an ingest processor it would have corrupted those IDs, forward-only. The negative lookbehind `!<<` and negative lookahead `!>>` above refuse a match that touches a letter, digit or hyphen, so the UUID is left intact while `4111111111111111`, `4111-1111-1111-1111`, `4111 1111 1111 1111` and `x=4111111111111111,y` are all still masked (live-verified 10/12/2026).
 
-**Partial masking uses a lookahead, not a back-reference.** `replacePattern` has no back-references, but `>>` checks text without consuming it, so the checked text survives the replacement: `replacePattern("ssn 123-45-6789 rest", "!<<[0-9A-Za-z-] [0-9]{3} '-' [0-9]{2} '-' >>([0-9]{4} !>>[0-9A-Za-z-])", "***-**-")` returns `ssn ***-**-6789 rest` (live-verified 10/12/2026). Bound both ends, as here, so the pattern cannot fire inside a longer number or an alphanumeric ID.
+**Cover URL-encoded text.** Percent-encoding ends in a letter or digit (`%3D`, `%20`), so the bounded pattern alone rejects `card%3D4111111111111111` and the number is **stored in clear**. The second statement above matches a value directly after `%XX`. SSN and IP masks bounded the same way need the same second statement. With both, `card%3D4111111111111111`, `ssn%3D123-45-6789` and `ip%3D10.1.2.3` are masked, and a UUID, a `%2F` followed by a UUID, and an ARN stay intact (verified 12/23/2026 with `data record(...)` in a query; test it in your processor before relying on it).
+
+**Partial masking uses a lookahead, not a back-reference.** `replacePattern` has no back-references, but `>>` checks text without consuming it, so the checked text survives the replacement: `replacePattern("ssn 123-45-6789 rest", "!<<[0-9A-Za-z-] [0-9]{3} '-' [0-9]{2} '-' >>([0-9]{4} !>>[0-9A-Za-z-])", "***-**-")` returns `ssn ***-**-6789 rest` (live-verified 10/12/2026). Bound both ends, as here, so the pattern cannot fire inside a longer number or an alphanumeric ID. These bounds also skip a value right after a URL-encoded character, so run the full `%XX` statement as well.
 
 ### `splitByPattern` — splitting on a pattern
 

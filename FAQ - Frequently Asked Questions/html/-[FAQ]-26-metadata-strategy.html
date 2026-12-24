@@ -221,7 +221,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td>The queries in section 7 need Grail read access to logs, spans, events, problems, user events and synthetic events; the dictionary queries need none</td>
+<td>The queries in section 7 need <code>storage:logs:read</code>, <code>storage:spans:read</code>, <code>storage:events:read</code>, <code>storage:user.events:read</code>, <code>storage:metrics:read</code> and <code>storage:buckets:read</code> (<em>&quot;Required additionally to a table permission&quot;</em>, <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>); <code>storage:events:read</code> also covers problems and synthetic events. The dictionary queries need none</td>
 </tr>
 <tr>
 <td><strong>Related topic series</strong></td>

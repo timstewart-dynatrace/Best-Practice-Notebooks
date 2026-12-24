@@ -1,6 +1,6 @@
 # M2S-04: Step 4 — Prepare: Readiness and Pre-Migration
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 4 of 9 | **Phase:** Upgrade | **Step:** Prepare | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 4 of 9 | **Phase:** Upgrade | **Step:** Prepare | **Created:** March 2026 | **Last Updated:** 12/23/2026
 
 With the target architecture designed, it is time to prepare everything needed for migration execution. This step ensures your SaaS tenant is provisioned, identity is configured, ActiveGates are deployed in parallel, and rollback procedures are tested—so that when you flip the switch in Step 5, there are no surprises.
 
@@ -149,7 +149,7 @@ If your organization uses Azure, consider the Azure Native Dynatrace Service:
 | **Native integration** | Automatic log and metric forwarding from Azure resources |
 | **Single sign-on** | Leverage existing Azure Entra ID without separate SAML config |
 
-> **Constraint:** *"The integration will create a new Dynatrace environment and account; it can't run on an existing Dynatrace SaaS environment."*
+> **New or existing environment:** It either creates a new environment and account (*"Azure Native Dynatrace Service creates a new Dynatrace environment and account."*), or links an existing environment on this condition: *"The Dynatrace environment runs on Azure and isn't already linked to another Azure subscription."* The linked environment and the Azure resource must be in the same region.
 
 > **Marketplace and DPS for Hybrid:** the DPS for Hybrid page lists, under *When DPS for Hybrid is not for you*: *"You have purchased one of your DPS licenses via a marketplace"*, and *"DPS for Hybrid can't share license information between accounts on different marketplaces."* Before you pair Azure Native billing with the § 1.1 DPS for Hybrid overlap, confirm with your Dynatrace account team how the two licenses fit.
 >
@@ -191,7 +191,7 @@ curl -s "https://{tenant-id}.live.dynatrace.com/api/v1/time" \
 
 Some SaaS capabilities are gated behind **feature flags** that Dynatrace enables per tenant on request. If your target design depends on a feature that is not visible in the freshly provisioned tenant, raise a Dynatrace Support request during preparation so it is enabled before Step 5 (Execute) — do not wait until cutover to discover a gap.
 
-> <sub>**Sources:** [IAM limits (DT docs)](https://docs.dynatrace.com/latest/administer/iam-limits) — *"The following limits are system-wide and non-adjustable."*; [Azure Native Dynatrace Service (DT docs)](https://docs.dynatrace.com/latest/adopt/azure-marketplace) — *"The integration will create a new Dynatrace environment and account; it can't run on an existing Dynatrace SaaS environment."*</sub>
+> <sub>**Sources:** [IAM limits (DT docs)](https://docs.dynatrace.com/latest/administer/iam-limits) — *"The following limits are system-wide and non-adjustable."*; [Buy Azure Native Dynatrace Service (DT docs)](https://docs.dynatrace.com/latest/adopt/azure-marketplace/buy) — *"Azure Native Dynatrace Service creates a new Dynatrace environment and account."*; [Set up Azure Native Dynatrace Service (DT docs)](https://docs.dynatrace.com/latest/adopt/azure-marketplace/set-up) — *"The Dynatrace environment runs on Azure and isn't already linked to another Azure subscription."*</sub>
 
 ---
 

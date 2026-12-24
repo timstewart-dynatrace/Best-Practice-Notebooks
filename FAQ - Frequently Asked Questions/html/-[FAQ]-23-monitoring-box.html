@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-23: How Do I Monitor Box With Dynatrace?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 23 — Monitoring Box With Dynatrace | <strong>Created:</strong> August 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 23 — Monitoring Box With Dynatrace | <strong>Created:</strong> August 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS</strong> with Grail and OpenPipeline.</p>
@@ -212,6 +212,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td><strong>Dynatrace environment</strong></td>
 <td>SaaS with <strong>Grail</strong> and <strong>OpenPipeline</strong></td>
+</tr>
+<tr>
+<td><strong>Permissions (DQL cells)</strong></td>
+<td><code>storage:logs:read</code>, <code>storage:spans:read</code> and <code>storage:buckets:read</code> (<em>&quot;Required additionally to a table permission&quot;</em>, <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>)</td>
 </tr>
 <tr>
 <td><strong>Outbound connectivity</strong></td>
@@ -771,8 +775,8 @@ exporters:
 <tbody>
 <tr>
 <td><strong>1. Credential Vault entry</strong></td>
-<td>Store the Box <code>client_id</code> / <code>client_secret</code> as a username/password credential with the <strong>AppEngine</strong> scope selected, <strong>Allow access without app context</strong> turned on, and access granted to the <strong>workflow actor</strong></td>
-<td>Never put Box secrets in workflow code — they are readable by anyone who can view the workflow. Workflow JavaScript tasks run without an app context, so a credential missing any of the three settings cannot be read by the task</td>
+<td>Store the Box <code>client_id</code> / <code>client_secret</code> as a username/password credential with the <strong>AppEngine</strong> scope selected, <strong>Allow access without app context</strong> turned on, and access granted to the <strong>workflow actor</strong>. The actor also needs the <code>credential-vault:entries:read</code> permission</td>
+<td>Never put Box secrets in workflow code — they are readable by anyone who can view the workflow. Workflow JavaScript tasks run without an app context, so if any of the three settings or the permission is missing, the task cannot read the credential</td>
 </tr>
 <tr>
 <td><strong>2. Outbound allowlist</strong></td>
@@ -787,14 +791,18 @@ exporters:
 </tbody>
 </table>
 <blockquote>
+<p><strong>Credential Vault client.</strong> The samples use <code>credentialVaultEntriesClient</code> (<code>@dynatrace-sdk/client-credential-vault</code> 1.1.0+), which the docs say scripts <em>&quot;must switch&quot;</em> to, and which <em>&quot;already works before you move to the Latest Dynatrace&quot;</em>. The workflow actor needs <code>credential-vault:entries:read</code>; an actor that isn't a service user also turns it on under <strong>Secondary permissions</strong> in the Workflows authorization settings. <strong>Fallback:</strong> if your environment doesn't have that version yet, use the classic call <code>credentialVaultClient.getCredentialsDetails({ id })</code> from <code>@dynatrace-sdk/client-classic-environment-v2</code>, with <code>environment-api:credentials:read</code> turned on in the same settings. Both ID forms (<code>CREDENTIAL_VAULT_ENTRY-…</code> and <code>CREDENTIALS_VAULT-…</code>) work with the new client. (<a href="https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-credential-vault-access">Upgrade credential vault access (DT docs)</a>)</p>
+</blockquote>
+<blockquote>
 <p><strong>Verify the cursor store before you schedule the collector.</strong> The collector keeps its cursor in app state through <code>stateClient</code>. Two Dynatrace pages leave open whether app state is reachable from a Run JavaScript task: the state service says <em>&quot;These states are only accessible from their respective apps and can't be accessed using a different app or ad-hoc functions.&quot;</em>, and the Run JavaScript page says <em>&quot;JavaScript tasks run without an app context.&quot;</em> The code below matches the <code>@dynatrace-sdk/client-state</code> typings, but it has not been run in a workflow. Before relying on it, build a two-task test workflow: the first task calls <code>setAppState</code>, the second calls <code>getAppState</code> and returns the value. The workflow actor needs <code>state:app-states:read</code> and <code>state:app-states:write</code> (the scopes the SDK documents for these calls). If the value does not come back, keep the cursor in a store you have confirmed the workflow can read and write — the rest of the design does not change. Without a working cursor the run either fails or starts at <code>&quot;now&quot;</code> every time and never collects the events between runs.</p>
 </blockquote>
 <h3>7.2 The collector</h3>
 <p>A single <strong>Run JavaScript</strong> action on a 5-minute schedule. It authenticates, reads the cursor, pages until drained, ingests, and writes the cursor back.</p>
-<pre><code class="language-javascript">import { credentialVaultClient, logsClient } from &quot;@dynatrace-sdk/client-classic-environment-v2&quot;;
+<pre><code class="language-javascript">import { credentialVaultEntriesClient } from &quot;@dynatrace-sdk/client-credential-vault&quot;;
+import { logsClient } from &quot;@dynatrace-sdk/client-classic-environment-v2&quot;;
 import { stateClient, isNotFound } from &quot;@dynatrace-sdk/client-state&quot;;
 
-const BOX_CREDENTIAL_ID = &quot;CREDENTIALS_VAULT-XXXXXXXXXXXXXXXX&quot;;
+const BOX_CREDENTIAL_ID = &quot;CREDENTIAL_VAULT_ENTRY-XXXXXXXXXXXXXXXX&quot;;
 const BOX_ENTERPRISE_ID = &quot;1234567&quot;;
 const CURSOR_KEY        = &quot;box-events-cursor&quot;;
 const LOG_SOURCE        = &quot;box.events&quot;;
@@ -805,8 +813,8 @@ const MAX_EVENT_AGE_MS  = 23 * 60 * 60 * 1000; // stays under the 24 h log age l
 
 export default async function () {
   // --- 1. Authenticate (Client Credentials Grant) -------------------------
-  const creds = await credentialVaultClient.getCredentialsDetails({
-    id: BOX_CREDENTIAL_ID,
+  const creds = await credentialVaultEntriesClient.getCredentialVaultEntryDetails({
+    entryId: BOX_CREDENTIAL_ID,
   });
 
   const tokenRes = await fetch(&quot;https://api.box.com/oauth2/token&quot;, {
@@ -965,10 +973,10 @@ export default async function () {
 <li><sub><a href="https://developer.dynatrace.com/develop/reference/javascript-runtime/">JavaScript runtime limits (Dynatrace Developer)</a></sub></li>
 <li><sub><a href="https://developer.dynatrace.com/develop/sdks/client-state/">client-state SDK (Dynatrace Developer)</a> — exports the <code>isNotFound</code> type guard (checked in <code>@dynatrace-sdk/client-state</code> 1.11.0 typings, 09/28/2026)</sub></li>
 <li><sub><a href="https://developer.dynatrace.com/develop/guides/security/manage-secrets/">Manage secrets (Dynatrace Developer)</a> — <em>&quot;Ensure to use the AppEngine scope for your credentials.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action">Run JavaScript action (DT docs)</a> — <em>&quot;The AppEngine scope is selected for the credential. Allow access without app context is turned on for the credential. The workflow actor has access to the credential.&quot;</em>; <em>&quot;All HTTP calls are validated against the global allowlist.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action">Run JavaScript action (DT docs)</a> — <em>&quot;The workflow actor has the credential-vault:entries:read permission.&quot;</em>; <em>&quot;The AppEngine scope is selected for the credential.&quot;</em>; <em>&quot;Allow access without app context is turned on for the credential.&quot;</em>; <em>&quot;The workflow actor has access to the credential.&quot;</em>; <em>&quot;All HTTP calls are validated against the global allowlist.&quot;</em></sub></li>
 <li><sub><a href="https://developer.dynatrace.com/develop/platform-services/services/state-service/">State service (Dynatrace Developer)</a> — <em>&quot;These states are only accessible from their respective apps and can't be accessed using a different app or ad-hoc functions.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/operate/build/simple-workflow">Create a simple workflow (DT docs)</a> — <em>&quot;You can use all available actions to create a simple workflow except Run JavaScript&quot;</em></sub></li>
-<li><sub><a href="https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/">Credential vault client (Dynatrace Developer)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-credential-vault-access">Upgrade credential vault access (DT docs)</a> — <code>credentialVaultEntriesClient</code> (v1.1.0+) and <code>getCredentialVaultEntryDetails()</code></sub></li>
 <li><sub><a href="https://developer.box.com/guides/authentication/client-credentials">Client Credentials Grant (Box Dev Docs)</a></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/logs/logs-ingest-post">Log ingest API (DT docs)</a> — <em>&quot;Only a part of input events were ingested due to event invalidity. For details, check the response body.&quot;</em></sub></li>
 <li><sub><a href="https://developer.box.com/reference/get-events">List user and enterprise events (Box Dev Docs)</a></sub></li>
@@ -1913,7 +1921,7 @@ fetch logs, from:-24h
 <p><strong>Dynatrace side</strong></p>
 <ul>
 <li>[ ] The workflow fails on a partial ingest (<code>storeLog</code> returning a body on <code>200</code>) instead of moving the cursor</li>
-<li>[ ] <code>client_id</code> / <code>client_secret</code> in the <strong>Credential Vault</strong> — not in workflow code — with <strong>AppEngine</strong> scope, <strong>Allow access without app context</strong> on, and the workflow actor granted access</li>
+<li>[ ] <code>client_id</code> / <code>client_secret</code> in the <strong>Credential Vault</strong> — not in workflow code — with <strong>AppEngine</strong> scope, <strong>Allow access without app context</strong> on, the workflow actor granted access, and the actor holding <code>credential-vault:entries:read</code></li>
 <li>[ ] <strong><code>api.box.com</code> under Settings &gt; General &gt; External requests</strong> (Workflow path only; add <code>status.box.com</code> too if you poll it)</li>
 <li>[ ] Cursor store verified from a workflow: <code>setAppState</code> in one task, <code>getAppState</code> in the next (§ 7.1)</li>
 <li>[ ] Collector is a <strong>standard</strong> workflow, not simple</li>
@@ -2048,7 +2056,7 @@ fetch logs, from:-24h
 <td>18</td>
 <td><strong>Credential missing &quot;Allow access without app context&quot;</strong></td>
 <td>The first run fails reading the credential</td>
-<td>Workflow tasks have no app context — turn the setting on and grant the workflow actor access (§ 7.1)</td>
+<td>Workflow tasks have no app context — turn the setting on, grant the workflow actor access, and check that the actor has <code>credential-vault:entries:read</code> (§ 7.1)</td>
 </tr>
 <tr>
 <td>19</td>

@@ -65,6 +65,10 @@ Team groups — driven entirely by ONE `teams` variable
 > 2. Keep `name_prefix` set (e.g. `TFTEST-`) so every created object is unmistakably a lab artifact.
 > 3. Keep `binding_environment_id` set. IAM groups/policies/boundaries are **account-level** objects; the binding is what grants access, and environment-scoping it confines the lab's effect to one environment.
 
+> **Provider note.** For an `environment` binding, the `dynatrace_iam_policy_bindings_v2` docs say *"The attribute `policies` must contain ONLY policies defined for that environment."* This lab binds account-level policies there. The Account Management API describes it as allowed (*"Each level inherits the policies of the higher level and extends them with its own policies."*), and the Step 4 output comes from an earlier run of this lab that succeeded; the current revision has been planned but not re-applied. If `terraform apply` rejects the binding, leave `binding_environment_id` unset **in a test account only**: the binding then applies to every environment in that account.
+
+> <sub>**Sources:** [iam_policy_bindings_v2 (Dynatrace GitHub)](https://raw.githubusercontent.com/dynatrace-oss/terraform-provider-dynatrace/main/docs/resources/iam_policy_bindings_v2.md), [Bind policies to a group (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/policy-management-api/bindings/post-level-group-binding)</sub>
+
 <a id="step-1-project"></a>
 ## Step 1 — Build the Project
 

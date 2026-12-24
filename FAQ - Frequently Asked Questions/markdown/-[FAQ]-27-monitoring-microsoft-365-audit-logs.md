@@ -1,6 +1,6 @@
 # FAQ-27: How Do I Get Microsoft 365 Audit Logs Into Dynatrace?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 27 — Microsoft 365 Audit Logs Into Dynatrace | **Created:** October 2026 | **Last Updated:** 12/22/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 27 — Microsoft 365 Audit Logs Into Dynatrace | **Created:** October 2026 | **Last Updated:** 12/23/2026
 
 > **Applies to: Dynatrace SaaS** with Grail and OpenPipeline.
 
@@ -51,6 +51,7 @@ This entry is the third **worked example of FAQ-19**, after Zscaler (**FAQ-20**)
 | **Credential** | A certificate for the Python collector; a client secret in the Credential Vault for the Workflow collector (§ 7) |
 | **Dynatrace environment** | SaaS with **Grail** and **OpenPipeline** |
 | **Ingest credential** | Platform token with `openpipeline:logs:ingest` (Python). On a classic or hybrid environment a classic access token with `logs.ingest` also works |
+| **Permissions (DQL cells)** | `storage:logs:read` and `storage:buckets:read` (*"Required additionally to a table permission"*, [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 | **Outbound connectivity** | Workflow path: `login.microsoftonline.com` and `manage.office.com` under **Settings > General > External requests** |
 | **Security sign-off** | This feed names people, the files they opened and the mail they read. Decide retention, masking and who can read it before switching anything on (§ 11) |
 | **Related reading** | **FAQ-19** (the pattern), **FAQ-23** (Box — the closest sibling), **FAQ-24** (data trust), **ORGNZ** (buckets), **OPIPE** / **OPLOGS** (OpenPipeline), **CLOUD** (Azure), **WFLOW** / **FAQ-21** (alert routing) |
@@ -664,10 +665,12 @@ Whatever runs it needs monitoring of its own — see § 14.
 | Step | What | Why it matters |
 |---|---|---|
 | **1. Start the subscriptions** | Once per content type: `POST /subscriptions/start?contentType=…` — or run the Python collector once, which does it | The Workflow below lists and fetches; it does not start subscriptions |
-| **2. Credential Vault entry** | Client ID as username, client secret as password; **AppEngine** scope, **Allow access without app context** on, workflow actor granted access | Workflow JavaScript runs without an app context; a credential missing any of the three cannot be read |
+| **2. Credential Vault entry** | Client ID as username, client secret as password; **AppEngine** scope, **Allow access without app context** on, workflow actor granted access and holding `credential-vault:entries:read` | Workflow JavaScript runs without an app context; if any of these is missing, the task cannot read the credential |
 | **3. Outbound allowlist** | `login.microsoftonline.com` and `manage.office.com` under **Settings > General > External requests** | Every HTTP call from the task is checked against this list |
 | **4. Standard workflow** | Not a simple workflow | Simple workflows have no **Run JavaScript** action |
 | **5. Test the checkpoint store** | A two-task workflow: `setAppState` in the first, `getAppState` in the second | See the note below |
+
+> **Credential Vault client.** The samples use `credentialVaultEntriesClient` (`@dynatrace-sdk/client-credential-vault` 1.1.0+), which the docs say scripts *"must switch"* to, and which *"already works before you move to the Latest Dynatrace"*. The workflow actor needs `credential-vault:entries:read`; an actor that isn't a service user also turns it on under **Secondary permissions** in the Workflows authorization settings. **Fallback:** if your environment doesn't have that version yet, use the classic call `credentialVaultClient.getCredentialsDetails({ id })` from `@dynatrace-sdk/client-classic-environment-v2`, with `environment-api:credentials:read` turned on in the same settings. Both ID forms (`CREDENTIAL_VAULT_ENTRY-…` and `CREDENTIALS_VAULT-…`) work with the new client. ([Upgrade credential vault access (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-credential-vault-access))
 
 > **Verify app state works from a workflow before you schedule this.** The collector keeps its checkpoint in app state through `stateClient`, as FAQ-23's does. Two Dynatrace pages leave open whether a Run JavaScript task can reach app state: the state service says states *"are only accessible from their respective apps"*, and the Run JavaScript page says *"JavaScript tasks run without an app context."* If the test value does not come back, keep the checkpoint in a store the workflow can read and write; nothing else in the design changes.
 
@@ -676,10 +679,11 @@ Whatever runs it needs monitoring of its own — see § 14.
 A single **Run JavaScript** action on a 5–15 minute schedule. Checked against the `@dynatrace-sdk/client-classic-environment-v2` 9.1.0 and `@dynatrace-sdk/client-state` 1.11.0 typings and run against mocked SDK and Microsoft endpoints on 10/27/2026; not yet run in a workflow against a live tenant.
 
 ```javascript
-import { credentialVaultClient, logsClient } from "@dynatrace-sdk/client-classic-environment-v2";
+import { credentialVaultEntriesClient } from "@dynatrace-sdk/client-credential-vault";
+import { logsClient } from "@dynatrace-sdk/client-classic-environment-v2";
 import { stateClient, isNotFound } from "@dynatrace-sdk/client-state";
 
-const M365_CREDENTIAL_ID = "CREDENTIALS_VAULT-XXXXXXXXXXXXXXXX"; // username = client ID, password = secret
+const M365_CREDENTIAL_ID = "CREDENTIAL_VAULT_ENTRY-XXXXXXXXXXXXXXXX"; // username = client ID, password = secret
 const TENANT_ID     = "00000000-0000-0000-0000-000000000000";
 const API_ROOT      = "https://manage.office.com";
 const FEED          = `${API_ROOT}/api/v1.0/${TENANT_ID}/activity/feed`;
@@ -701,7 +705,7 @@ export default async function () {
   const outOfTime = () => Date.now() - started > TIME_BUDGET_MS;
 
   // --- 1. Token (client secret from the Credential Vault) -----------------
-  const creds = await credentialVaultClient.getCredentialsDetails({ id: M365_CREDENTIAL_ID });
+  const creds = await credentialVaultEntriesClient.getCredentialVaultEntryDetails({ entryId: M365_CREDENTIAL_ID });
   const tokenRes = await fetch(`https://login.microsoftonline.com/${TENANT_ID}/oauth2/v2.0/token`, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -839,7 +843,7 @@ export default async function () {
 | **No TTL on the app state** | A checkpoint that expires silently restarts the collector at "the last 24 hours" |
 
 > <sub>**Sources:**</sub>
-> - <sub>[Run JavaScript action (DT docs)](https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action) — *"The AppEngine scope is selected for the credential."*; *"All HTTP calls are validated against the global allowlist."*; *"JavaScript tasks run without an app context."*</sub>
+> - <sub>[Run JavaScript action (DT docs)](https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action) — *"The workflow actor has the credential-vault:entries:read permission."*; *"The AppEngine scope is selected for the credential."*; *"All HTTP calls are validated against the global allowlist."*; *"JavaScript tasks run without an app context."*</sub>
 > - <sub>[State service (Dynatrace Developer)](https://developer.dynatrace.com/develop/platform-services/services/state-service/) — *"These states are only accessible from their respective apps and can't be accessed using a different app or ad-hoc functions."*</sub>
 > - <sub>[JavaScript runtime (Dynatrace Developer)](https://developer.dynatrace.com/develop/reference/javascript-runtime/) — *"Function execution times out after 120 seconds."*</sub>
 > - <sub>**Observation (10/27/2026):** `storeLog` returning `SuccessEnvelope | void` — a body on `200`, nothing on `204` — was read from `@dynatrace-sdk/client-classic-environment-v2` 9.1.0</sub>

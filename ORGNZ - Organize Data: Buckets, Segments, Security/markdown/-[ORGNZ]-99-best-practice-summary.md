@@ -1,10 +1,12 @@
 # ORGNZ-99: Best Practice Summary & DQL Reference
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
 This notebook consolidates every actionable best practice from the ORGNZ series (notebooks 01-10) into a single reference of recommended starting settings. Each section gives a concrete setting, value, or action to start from (adjust it to your environment) — and a **Validation Queries** subsection with executable DQL to verify your configuration against a live Grail environment.
+
+**Permissions (DQL cells):** `storage:logs:read`, `storage:spans:read`, `storage:metrics:read`, `storage:smartscape:read`, `storage:system:read`, `storage:bucket-definitions:read` and `storage:buckets:read` (*"Required additionally to a table permission"*, [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)).
 
 ---
 

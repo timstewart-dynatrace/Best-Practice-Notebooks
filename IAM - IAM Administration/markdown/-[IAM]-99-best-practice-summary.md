@@ -1,6 +1,6 @@
 # IAM-99: Best Practice Summary
 
-> **Series:** IAM — IAM Administration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
@@ -88,7 +88,7 @@ This notebook distills every actionable best practice from the IAM series (IAM-0
 | 20 | Layer default + custom policies per group | Group gets Standard User (base access) + custom policy (scoped write). Never rely on custom policy alone for read access | **Recommended** | Policies |
 | 21 | Use `${bindParam:...}` templated policies for multi-team scoping | One template policy + N bindings instead of N identical policies. Naming: `tpl-<scope>-<permission>`. Bind them through the API or Terraform: *"Currently, group management does not support binding policies with parameters."* | **Recommended** | Policies |
 | 22 | Apply least privilege: grant minimum required service:resource:action | Each policy statement = `ALLOW <service>:<resource>:<action>`. No wildcards unless role genuinely needs broad access | **Critical** | Policies |
-| 22a | Check what a permission does before you grant it | **IAM-97** lists each *Standard User* permission with its scope, risk and basis, and shows how to list the permissions an app's manifest requests. Copies of *Standard User* for readers usually drop `state-management:user-app-states:delete-all` (resets every user's app state) and `email:emails:send` (no condition limits the recipients) | **Recommended** | Policies |
+| 22a | Check what a permission does before you grant it | **IAM-97** lists each *Standard User* permission with its scope, risk and basis, and shows how to list the permissions an app's manifest requests. Copies of *Standard User* for readers usually drop `email:emails:send` (no condition limits the recipients). Copies made before 11/19/2026 also contain `state-management:user-app-states:delete-all` (resets every user's app state), which Dynatrace has since removed from the policy: remove it from yours | **Recommended** | Policies |
 | 23 | Use WHERE conditions to scope storage access by security context | `ALLOW storage:logs:read WHERE storage:dt.security_context = "team-name"` | **Critical** | Policies |
 | 24 | Add `storage:bucket-name` conditions only where a bucket already exists for another reason | Lead with `dt.security_context` (#23). Buckets are *"not intended as the primary mechanism for securing or segmenting data access"*; where a bucket exists for retention, cost or compliance, `ALLOW storage:logs:read WHERE storage:bucket-name = "team_logs"` can narrow access to it | **Optional** | Policies |
 | 25 | Combine bucket + security context for defense in depth where #24 applies | `WHERE storage:bucket-name = "team_logs" AND storage:dt.security_context = "team"` | **Optional** | Policies |

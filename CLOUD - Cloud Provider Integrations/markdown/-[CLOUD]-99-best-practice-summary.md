@@ -1,6 +1,6 @@
 # CLOUD-99: Best Practice Summary
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
@@ -33,7 +33,7 @@ This notebook distills every actionable best practice from the CLOUD series (CLO
 | 2 | Reserve classic ActiveGate polling for Managed only | ActiveGate-based polling for Dynatrace Managed or strict network isolation only | Critical | CLOUD-01 |
 | 3 | AWS: Use IAM role-based auth (STS AssumeRole) | IAM Role with trust policy to Dynatrace AWS account; never use long-lived access keys in production | Critical | CLOUD-02 |
 | 4 | AWS: Use the Dynatrace-generated scoped read-only policy | Use the Dynatrace-generated scoped read-only policy from the CloudFormation template (or a least-privilege policy derived from it); never `AdministratorAccess` | Critical | CLOUD-02 |
-| 5 | Azure: Use Azure Native Dynatrace Service only for a new, Azure-billed environment | It bills through Azure Marketplace, and *"The integration will create a new Dynatrace environment and account; it can't run on an existing Dynatrace SaaS environment."* An existing SaaS environment onboards Azure through a Clouds-app Azure connection | Recommended | CLOUD-05 |
+| 5 | Azure: Use Azure Native Dynatrace Service for Azure-billed environments hosted on Azure | It bills through Azure Marketplace. It creates a new environment and account, or links an existing one: *"The Dynatrace environment runs on Azure and isn't already linked to another Azure subscription."* An environment hosted on another cloud onboards Azure through a Clouds-app Azure connection | Recommended | CLOUD-05 |
 | 6 | Azure: Managed identity belongs to the Azure Native Dynatrace Service | For Clouds-app connections the federated identity credential (row 8) is the recommended method; the Native service uses the managed identity of its Dynatrace resource, which needs `Monitoring Reader` on each subscription that sends Azure Monitor metrics (granted by hand when the resource was set up with Contributor) | Recommended | CLOUD-05 |
 | 7 | Azure: Assign `Monitoring Reader` role at subscription scope | Scope: subscription or management group; role: `Monitoring Reader` (the role the Azure connection docs assign); `Reader` only for the classic integration | Critical | CLOUD-05 |
 | 8 | Azure: Use a federated identity credential (non-native) | Use a federated identity credential for Clouds-app Azure connections; client secret only where federation is unavailable (keep expiry < 12 months) | Recommended | CLOUD-05 |

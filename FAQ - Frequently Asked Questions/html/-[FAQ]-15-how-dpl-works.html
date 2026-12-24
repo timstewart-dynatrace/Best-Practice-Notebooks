@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-15: How Does DPL Work?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 15 — How Does DPL Work? | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 15 — How Does DPL Work? | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS</strong> with Grail.</p>
@@ -994,10 +994,12 @@ parse content, &quot;IPADDR:ip ':' INT?:port&quot;
 <h3><code>replacePattern</code> — masking</h3>
 <p><code>replacePattern(expression, pattern, replacement)</code> is the masking primitive:</p>
 <pre><code class="language-dql">fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, &quot;[PAN_REDACTED]&quot;)
+| fieldsAdd content = replacePattern(content, &quot;&lt;&lt;('%' [0-9A-Fa-f]{2}) CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, &quot;[PAN_REDACTED]&quot;)
 </code></pre>
 <p>Because masking depends on the pattern matching, <strong>an invalid or non-matching pattern means no redaction happens</strong> — and nothing tells you. Test every masking pattern against sample data before deploying it. See § 13.</p>
 <p><strong>Bound the matcher.</strong> A bare <code>CREDITCARD</code> matches a Luhn-valid digit run wherever it sits, including inside an identifier: on <code>req 9cbcb510-8833-4981-87ab-1234567890ab ok</code> it returns <code>req 9cbcb[PAN_REDACTED]ab-1234567890ab ok</code>. On a validation tenant, 1,366 of the 1,541 log records a bare <code>CREDITCARD</code> changed in 15 minutes were IDs of that kind, not card numbers (10/12/2026). As an ingest processor it would have corrupted those IDs, forward-only. The negative lookbehind <code>!&lt;&lt;</code> and negative lookahead <code>!&gt;&gt;</code> above refuse a match that touches a letter, digit or hyphen, so the UUID is left intact while <code>4111111111111111</code>, <code>4111-1111-1111-1111</code>, <code>4111 1111 1111 1111</code> and <code>x=4111111111111111,y</code> are all still masked (live-verified 10/12/2026).</p>
-<p><strong>Partial masking uses a lookahead, not a back-reference.</strong> <code>replacePattern</code> has no back-references, but <code>&gt;&gt;</code> checks text without consuming it, so the checked text survives the replacement: <code>replacePattern(&quot;ssn 123-45-6789 rest&quot;, &quot;!&lt;&lt;[0-9A-Za-z-] [0-9]{3} '-' [0-9]{2} '-' &gt;&gt;([0-9]{4} !&gt;&gt;[0-9A-Za-z-])&quot;, &quot;***-**-&quot;)</code> returns <code>ssn ***-**-6789 rest</code> (live-verified 10/12/2026). Bound both ends, as here, so the pattern cannot fire inside a longer number or an alphanumeric ID.</p>
+<p><strong>Cover URL-encoded text.</strong> Percent-encoding ends in a letter or digit (<code>%3D</code>, <code>%20</code>), so the bounded pattern alone rejects <code>card%3D4111111111111111</code> and the number is <strong>stored in clear</strong>. The second statement above matches a value directly after <code>%XX</code>. SSN and IP masks bounded the same way need the same second statement. With both, <code>card%3D4111111111111111</code>, <code>ssn%3D123-45-6789</code> and <code>ip%3D10.1.2.3</code> are masked, and a UUID, a <code>%2F</code> followed by a UUID, and an ARN stay intact (verified 12/23/2026 with <code>data record(...)</code> in a query; test it in your processor before relying on it).</p>
+<p><strong>Partial masking uses a lookahead, not a back-reference.</strong> <code>replacePattern</code> has no back-references, but <code>&gt;&gt;</code> checks text without consuming it, so the checked text survives the replacement: <code>replacePattern(&quot;ssn 123-45-6789 rest&quot;, &quot;!&lt;&lt;[0-9A-Za-z-] [0-9]{3} '-' [0-9]{2} '-' &gt;&gt;([0-9]{4} !&gt;&gt;[0-9A-Za-z-])&quot;, &quot;***-**-&quot;)</code> returns <code>ssn ***-**-6789 rest</code> (live-verified 10/12/2026). Bound both ends, as here, so the pattern cannot fire inside a longer number or an alphanumeric ID. These bounds also skip a value right after a URL-encoded character, so run the full <code>%XX</code> statement as well.</p>
 <h3><code>splitByPattern</code> — splitting on a pattern</h3>
 <pre><code class="language-dql">data record(t = &quot;ERROR svc=api code=500&quot;)
 | fieldsAdd parts = splitByPattern(t, &quot;' '&quot;)

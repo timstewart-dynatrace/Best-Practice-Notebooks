@@ -148,9 +148,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <p>Recommended starting settings for OpenPipeline log processing. Each entry gives a concrete configuration to start from; adjust thresholds and retention to your estate.</p>
+<p><strong>Permissions (DQL cells):</strong> <code>storage:logs:read</code> and <code>storage:buckets:read</code> (<em>&quot;Required additionally to a table permission&quot;</em>, <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>).</p>
 <hr />
 <h2>Table of Contents</h2>
 <ol>
@@ -304,12 +305,12 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Mask credit card numbers</td>
-<td>Pattern: <code>!&lt;&lt;[0-9A-Za-z-] CREDITCARD !&gt;&gt;[0-9A-Za-z-]</code> (bounded — unbounded <code>CREDITCARD</code> rewrites digit runs inside UUIDs) in a DQL processor (<code>replacePattern</code>) → <code>[CC-MASKED]</code></td>
+<td>Pattern: <code>!&lt;&lt;[0-9A-Za-z-] CREDITCARD !&gt;&gt;[0-9A-Za-z-]</code> (bounded — unbounded <code>CREDITCARD</code> rewrites digit runs inside UUIDs) in a DQL processor (<code>replacePattern</code>) → <code>[CC-MASKED]</code>. Add a second statement with <code>&lt;&lt;('%' [0-9A-Fa-f]{2}) CREDITCARD !&gt;&gt;[0-9A-Za-z-]</code>: the bounds alone leave <code>card%3D4111…</code> (URL-encoded) in clear</td>
 <td>Critical</td>
 </tr>
 <tr>
 <td>Mask SSNs</td>
-<td>Pattern: <code>!&lt;&lt;[0-9A-Za-z-] [0-9]{3} '-' [0-9]{2} '-' [0-9]{4} !&gt;&gt;[0-9A-Za-z-]</code> (bounded — unbounded, it rewrites part of a longer digit run such as <code>9123-45-67890</code> or an agent build string) in a DQL processor (<code>replacePattern</code>) → <code>[SSN-MASKED]</code></td>
+<td>Pattern: <code>!&lt;&lt;[0-9A-Za-z-] [0-9]{3} '-' [0-9]{2} '-' [0-9]{4} !&gt;&gt;[0-9A-Za-z-]</code> (bounded — unbounded, it rewrites part of a longer digit run such as <code>9123-45-67890</code> or an agent build string) in a DQL processor (<code>replacePattern</code>) → <code>[SSN-MASKED]</code>. Add <code>&lt;&lt;('%' [0-9A-Fa-f]{2}) [0-9]{3} '-' [0-9]{2} '-' [0-9]{4} !&gt;&gt;[0-9A-Za-z-]</code> for URL-encoded text</td>
 <td>Critical</td>
 </tr>
 <tr>

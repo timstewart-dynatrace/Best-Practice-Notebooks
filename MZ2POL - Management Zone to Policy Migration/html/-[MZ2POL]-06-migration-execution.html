@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-06: Migration Execution</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 7 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 7 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook provides a step-by-step guide for executing your migration from Management Zones to Policies, Boundaries, and Segments. It covers the parallel running period, cutover procedures, and rollback strategies.</p>
@@ -172,6 +172,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <ul>
 <li>Completed MZ2POL-01 through MZ2POL-05, and the zone-disposition workshop (MZ2POL-14) if you ran one</li>
 <li>Migration plan document (from MZ2POL-03)</li>
+<li>Permissions to run the DQL cells: <code>storage:entities:read</code>, <code>storage:events:read</code>, <code>storage:logs:read</code>, <code>storage:spans:read</code> and <code>storage:buckets:read</code> (<em>&quot;Required additionally to a table permission&quot;</em>, <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>)</li>
 <li>Tag readiness gate passed — context on the data, rules translated (MZ2POL-10, MZ2POL-11)</li>
 <li>Policies and boundaries configured (MZ2POL-04, checked against MZ2POL-12; templated per MZ2POL-08 if teams are many)</li>
 <li>Segments created (from MZ2POL-05)</li>
@@ -264,9 +265,9 @@ For environments where SVG doesn't render
 <p><a id="phase-2-security-context-assignment"></a></p>
 <h2>3. Phase 2: Security Context Assignment</h2>
 <h3>Why Security Context?</h3>
-<p>Security context is the one record field that every Grail table accepts in an IAM condition (MZ2POL-12 §1). Before creating boundaries, the <strong>data</strong> — logs, spans, metrics, events — must carry it, not only the entities. Entity coverage alone is misleading: the classic <em>Grail Security Context</em> mapping can copy zone names onto entities, while the records from those entities <em>&quot;do not inherit the management zones of that entity.&quot;</em></p>
+<p>Security context is the one record field that every Grail table accepts in an IAM condition (MZ2POL-12 §1). Before creating boundaries, the <strong>data</strong> — logs, spans, metrics, events — must carry it, not only the entities. Entity coverage alone is misleading: the classic <em>Grail Security Context</em> mapping can copy zone names onto entities, while the records from those entities do not get them.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context">Grant access to entities with security context (DT docs)</a> — <em>&quot;Logs, spans, metrics, and events powered by Grail that are sent from an entity do not inherit the management zones of that entity.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context">Grant access to entities with security context (DT docs)</a> — <em>&quot;an IAM policy that is set up to filter entities (<code>allow storage:entities:read</code>) will not filter related metrics, logs, or traces.&quot;</em></sub></p>
 </blockquote>
 <h3>Query Current Security Context Coverage</h3>
 <pre><code class="language-dql">// Security-context coverage on the DATA, per table.

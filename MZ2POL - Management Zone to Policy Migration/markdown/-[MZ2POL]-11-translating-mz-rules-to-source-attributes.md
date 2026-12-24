@@ -55,14 +55,14 @@ The settings schema `builtin:management-zones` defines exactly what a zone can c
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Part | Values | Translation target |
 |---|---|---|
-| Rule type ME (monitored entity) | entityType + conditions + 8 propagation flags | Needs the most work: a value at the producer or a central rule |
+| Rule type ME (monitored entity) | entityType + conditions + 11 propagation flags | Needs the most work: a value at the producer or a central rule |
 | Rule type DIMENSION (dimensional data) | appliesTo ANY / LOG / METRIC; condition types DIMENSION, LOG_FILE_NAME, METRIC_KEY | Nearly 1:1 — fields on the record already |
 | Rule type SELECTOR (entity selector) | one entitySelector string | Smartscape (entity lists) or an explicit membership tag (data) |
 | Condition key | 200 property keys | A field the producer sets, or a built-in primary Grail field |
 | Condition operator | 24 operators incl. NOT_* | An enrichment-rule condition, a segment filter, or an IAM condition |
 | caseSensitive | true / false | Grail field filters compare values exactly — normalize values instead |
 | tag value format | [CONTEXT]key:value | — |
-| Propagation flags | 8 | Nothing: propagation is built into primary tags (MZ2POL-10 §7) |
+| Propagation flags | 11 (schema 1.0.15) | Mostly nothing: propagation is built into primary tags. The three Kubernetes-workload flags have no documented replacement yet (MZ2POL-10 §7) |
 | Evaluation | Conditions in a rule are ANDed; rules are executed periodically in the background, for a limited timeframe | Enrichment is applied as data is ingested, from the time the rule is active |
 For environments where SVG doesn't render
 -->
@@ -95,7 +95,7 @@ That maps cleanly onto segments — **conditions in one include are ANDed, inclu
 
 Per environment the classic model allows 5,000 management zones by default, 300 UI-based entity rules, 300 dimensional-data rules, 300 entity-selector rules and 100,000 conditions across all rules, with any one entity in at most 200 zones. Estates near these limits are almost always encoding **values** as zones — the pattern MZ2POL-05 §2 replaces with one segment per **dimension**.
 
-> <sub>**Sources:** [Management zones settings schema (DT docs)](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-management-zones), [Implicit propagation of tagging and management-zone rules (DT docs)](https://docs.dynatrace.com/classic/administer/tags-and-metadata-classic/basic-concepts/implicit-propagation-of-tagging-and-management-zone-rules) — *"Auto-tagging, management-zone, and service naming rules are evaluated asynchronously against recently observed entities."*, [Management-zone rules (DT docs)](https://docs.dynatrace.com/classic/administer/management-zones/management-zone-rules) — *"Rules are applied using the OR logic—any rule must apply for an entity to be included in a management zone."* **Derived:** the property-key and operator counts were read from the schema's enum lists on 10/13/2026; the property-key count was re-read on 11/15/2026.</sub>
+> <sub>**Sources:** [Management zones settings schema (DT docs)](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-management-zones), [Implicit propagation of tagging and management-zone rules (DT docs)](https://docs.dynatrace.com/classic/administer/tags-and-metadata-classic/basic-concepts/implicit-propagation-of-tagging-and-management-zone-rules) — *"Auto-tagging, management-zone, and service naming rules are evaluated asynchronously against recently observed entities."*, [Management-zone rules (DT docs)](https://docs.dynatrace.com/classic/administer/management-zones/management-zone-rules) — *"Rules are applied using the OR logic—any rule must apply for an entity to be included in a management zone."* **Derived:** the property-key and operator counts were read from the schema's enum lists on 10/13/2026; the property-key count was re-read on 11/15/2026, and the propagation-flag count on 12/23/2026.</sub>
 
 <a id="decision-path"></a>
 ## 2. The Decision Path for One Rule

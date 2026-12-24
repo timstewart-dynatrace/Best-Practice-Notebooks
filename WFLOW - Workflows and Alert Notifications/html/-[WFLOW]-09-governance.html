@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WFLOW-09: Security, Governance &amp; Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 9 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 9 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Production Best Practices</h2>
 <p>This last core notebook covers workflow security, governance, observability, and operational best practices for running workflows in production.</p>
@@ -244,10 +244,10 @@ export default async function () {
 }
 </code></pre>
 <h3>Secure HTTP Requests</h3>
-<pre><code class="language-javascript">import { credentialVaultClient } from '@dynatrace-sdk/client-classic-environment-v2';
+<pre><code class="language-javascript">import { credentialVaultEntriesClient } from '@dynatrace-sdk/client-credential-vault';
 
 export default async function () {
-  const token = (await credentialVaultClient.getCredentialsDetails({ id: 'CREDENTIALS_VAULT-XXXXXXXXXXXX' })).token;
+  const token = (await credentialVaultEntriesClient.getCredentialVaultEntryDetails({ entryId: 'CREDENTIAL_VAULT_ENTRY-XXXXXXXXXXXXXXXX' })).token;
   // NEVER log or expose secrets
   // console.log(token);  // BAD!
   
@@ -287,7 +287,7 @@ export default async function () {
 <tr>
 <td><strong>Credential Vault</strong></td>
 <td>HTTP Request action; Run JavaScript</td>
-<td>HTTP Request: the task's <strong>Authentication</strong> field (Basic or Token). JavaScript: <code>credentialVaultClient</code></td>
+<td>HTTP Request: the task's <strong>Authentication</strong> field (Basic or Token). JavaScript: <code>credentialVaultEntriesClient</code></td>
 </tr>
 </tbody>
 </table>
@@ -296,18 +296,18 @@ export default async function () {
 <li>Open <strong>Credential Vault</strong> and add a credential (token, or username and password)</li>
 <li>Set the scope to <strong>AppEngine</strong></li>
 <li>For JavaScript use, turn on <strong>Allow access without app context</strong></li>
-<li>Give the workflow actor access to the credential</li>
-<li>Reference it by its ID (<code>CREDENTIALS_VAULT-…</code>)</li>
+<li>Give the workflow actor access to the credential, and the <code>credential-vault:entries:read</code> permission</li>
+<li>Reference it by its ID (<code>CREDENTIAL_VAULT_ENTRY-…</code>; existing <code>CREDENTIALS_VAULT-…</code> IDs keep working)</li>
 </ol>
 <h3>Secrets in JavaScript</h3>
-<pre><code class="language-javascript">import { credentialVaultClient } from '@dynatrace-sdk/client-classic-environment-v2';
+<pre><code class="language-javascript">import { credentialVaultEntriesClient } from '@dynatrace-sdk/client-credential-vault';
 
 export default async function () {
-  const credential = await credentialVaultClient.getCredentialsDetails({ id: 'CREDENTIALS_VAULT-XXXXXXXXXXXX' });
+  const credential = await credentialVaultEntriesClient.getCredentialVaultEntryDetails({ entryId: 'CREDENTIAL_VAULT_ENTRY-XXXXXXXXXXXXXXXX' });
   const apiToken = credential.token;
   
   if (!apiToken) {
-    throw new Error('Credential CREDENTIALS_VAULT-XXXXXXXXXXXX has no token');
+    throw new Error('Credential CREDENTIAL_VAULT_ENTRY-XXXXXXXXXXXXXXXX has no token');
   }
   
   // Use apiToken in a request header. Never log it or return it:
@@ -315,12 +315,15 @@ export default async function () {
   return { configured: true };
 }
 </code></pre>
+<blockquote>
+<p><strong>Credential Vault client.</strong> The samples use <code>credentialVaultEntriesClient</code> (<code>@dynatrace-sdk/client-credential-vault</code> 1.1.0+), which the docs say scripts <em>&quot;must switch&quot;</em> to, and which <em>&quot;already works before you move to the Latest Dynatrace&quot;</em>. The workflow actor needs <code>credential-vault:entries:read</code>; an actor that isn't a service user also turns it on under <strong>Secondary permissions</strong> in the Workflows authorization settings. <strong>Fallback:</strong> if your environment doesn't have that version yet, use the classic call <code>credentialVaultClient.getCredentialsDetails({ id })</code> from <code>@dynatrace-sdk/client-classic-environment-v2</code>, with <code>environment-api:credentials:read</code> turned on in the same settings. Both ID forms (<code>CREDENTIAL_VAULT_ENTRY-…</code> and <code>CREDENTIALS_VAULT-…</code>) work with the new client. (<a href="https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-credential-vault-access">Upgrade credential vault access (DT docs)</a>)</p>
+</blockquote>
 <h3>Secrets in HTTP Request Tasks</h3>
 <p>Do not put a secret in a header value. The HTTP Request action docs: <em>&quot;We strictly advise against providing any static Authorization header and therefore, leak a secret. Use the credential vault to store your credentials for Basic or Token authentication, or a Run JavaScript action to implement any other authentication.&quot;</em> Select the credential in the task's <strong>Authentication</strong> field instead:</p>
 <pre><code class="language-yaml">input:
   url: &quot;https://api.example.com/webhook&quot;
   method: POST
-  # Authentication: Token -&gt; CREDENTIALS_VAULT-XXXXXXXXXXXX (task's Authentication field)
+  # Authentication: Token -&gt; CREDENTIAL_VAULT_ENTRY-XXXXXXXXXXXXXXXX (task's Authentication field)
   headers:
     Content-Type: &quot;application/json&quot;
 </code></pre>
@@ -331,7 +334,7 @@ export default async function () {
 <li>Revoke the old token at its source</li>
 </ol>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action">Run JavaScript action (DT docs)</a> — <code>credentialVaultClient</code> and the required credential settings. <a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions/http-request-workflow-action">HTTP request action (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/operate/workflows-reference">Jinja expressions for Workflows (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action">Run JavaScript action (DT docs)</a> — <code>credentialVaultEntriesClient</code> and the required credential settings. <a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions/http-request-workflow-action">HTTP request action (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/operate/workflows-reference">Jinja expressions for Workflows (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="setting-up-third-party-connections"></a></p>
 <h2>3. Setting Up Third-Party Connections</h2>

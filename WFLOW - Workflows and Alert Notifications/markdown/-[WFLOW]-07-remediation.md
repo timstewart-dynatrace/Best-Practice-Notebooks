@@ -1,6 +1,6 @@
 # WFLOW-07: Problem-Triggered Remediation
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 7 of 10 | **Created:** January 2026 | **Last Updated:** 12/22/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 7 of 10 | **Created:** January 2026 | **Last Updated:** 12/23/2026
 
 ## Auto-Remediation with Workflows
 Move beyond notifications to automated problem resolution. This notebook covers remediation patterns, safety guardrails, runbook automation, and common remediation scenarios.
@@ -24,7 +24,7 @@ Move beyond notifications to automated problem resolution. This notebook covers 
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Platform subscription |
-| **Permissions** | `automation:workflows:write` to author. Each task also needs the scopes it uses, granted to the workflow under **Settings > Authorization settings** in the Workflows app — for example `automation:workflows:read` for `execution()` and `result()`, `environment-api:credentials:read` for the Credential Vault, and the `storage:*:read` scope of each data object a query reads plus `storage:buckets:read`. A missing one fails the task with a 403 at run time. |
+| **Permissions** | `automation:workflows:write` to author. Each task also needs the scopes it uses, granted to the workflow under **Settings > Authorization settings** in the Workflows app — for example `automation:workflows:read` for `execution()` and `result()`, `credential-vault:entries:read` for the Credential Vault (plus `environment-api:credentials:read` for HTTP Request tasks that use a stored credential, until you move to the Latest Dynatrace), and the `storage:*:read` scope of each data object a query reads plus `storage:buckets:read`. A missing one fails the task with a 403 at run time. |
 | **Prior Knowledge** | **WFLOW-01** through **WFLOW-06** |
 | **External Systems** | Credentials for the target system in the Credential Vault, or a connection for the Kubernetes or AWS Connector |
 | **Outbound access** | Every host a script or HTTP task calls added under **Settings > General > External requests**. Hosts on a private network (an internal automation API, a Kubernetes API server, an `.internal` endpoint) also need an EdgeConnect host pattern — see the **WFLOW-94 LAB** |
@@ -196,7 +196,7 @@ Every sample below that acts on a component first checks that the problem names 
 ```javascript
 // Ask your own automation system to restart the root-cause component
 import { execution } from '@dynatrace-sdk/automation-utils';
-import { credentialVaultClient } from '@dynatrace-sdk/client-classic-environment-v2';
+import { credentialVaultEntriesClient } from '@dynatrace-sdk/client-credential-vault';
 
 // rootCause() as defined in §1
 // A private endpoint: add it under External requests and give it an EdgeConnect host pattern
@@ -208,7 +208,7 @@ export default async function () {
   if (!rc) {
     return { skipped: 'problem has no root-cause entity' };
   }
-  const token = (await credentialVaultClient.getCredentialsDetails({ id: 'CREDENTIALS_VAULT-XXXXXXXXXXXX' })).token;
+  const token = (await credentialVaultEntriesClient.getCredentialVaultEntryDetails({ entryId: 'CREDENTIAL_VAULT_ENTRY-XXXXXXXXXXXXXXXX' })).token;
 
   // The automation system maps the Dynatrace entity to the host and service it manages
   const response = await fetch(AUTOMATION_URL, {
@@ -231,6 +231,8 @@ export default async function () {
   return { success: true, entity: rc.id };
 }
 ```
+
+> **Credential Vault client.** The samples use `credentialVaultEntriesClient` (`@dynatrace-sdk/client-credential-vault` 1.1.0+), which the docs say scripts *"must switch"* to, and which *"already works before you move to the Latest Dynatrace"*. The workflow actor needs `credential-vault:entries:read`; an actor that isn't a service user also turns it on under **Secondary permissions** in the Workflows authorization settings. **Fallback:** if your environment doesn't have that version yet, use the classic call `credentialVaultClient.getCredentialsDetails({ id })` from `@dynatrace-sdk/client-classic-environment-v2`, with `environment-api:credentials:read` turned on in the same settings. Both ID forms (`CREDENTIAL_VAULT_ENTRY-…` and `CREDENTIALS_VAULT-…`) work with the new client. ([Upgrade credential vault access (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-credential-vault-access))
 
 ### Pattern 2: Clear Cache
 
@@ -358,14 +360,14 @@ There is no rollback field to patch: for `apps/v1` Deployments, *"spec.rollbackT
 The connector's **Patch resource** action does this through EdgeConnect. The same patch with `fetch` needs the API server added under External requests, which a private API server cannot be without EdgeConnect:
 
 ```javascript
-import { credentialVaultClient } from '@dynatrace-sdk/client-classic-environment-v2';
+import { credentialVaultEntriesClient } from '@dynatrace-sdk/client-credential-vault';
 
 // Add to Settings > General > External requests; a private API server also needs
 // an EdgeConnect host pattern
 const K8S_API_SERVER = 'https://k8s-api.example.com';
 
 export default async function () {
-  const k8sToken = (await credentialVaultClient.getCredentialsDetails({ id: 'CREDENTIALS_VAULT-XXXXXXXXXXXX' })).token;
+  const k8sToken = (await credentialVaultEntriesClient.getCredentialVaultEntryDetails({ entryId: 'CREDENTIAL_VAULT_ENTRY-XXXXXXXXXXXXXXXX' })).token;
   // Temporarily raise the replica floor for high load
   const response = await fetch(
     `${K8S_API_SERVER}/apis/autoscaling/v2/namespaces/production/horizontalpodautoscalers/checkout-hpa`,
@@ -435,7 +437,7 @@ Redeploying a function from an artifact replaces its code with whatever the arti
 Store the service principal's client ID and secret, not an access token: an Entra access token expires, by default after *"a random value ranging between 60-90 minutes"*. The script requests a fresh token on each run with the client-credentials flow. Add `login.microsoftonline.com` and `management.azure.com` under External requests.
 
 ```javascript
-import { credentialVaultClient } from '@dynatrace-sdk/client-classic-environment-v2';
+import { credentialVaultEntriesClient } from '@dynatrace-sdk/client-credential-vault';
 
 const AZURE_TENANT_ID = '<tenant-id>';
 const AZURE_SUBSCRIPTION_ID = '<subscription-id>';
@@ -445,7 +447,7 @@ const APP_NAME = '<app-service-name>';
 export default async function () {
   // A username/password credential holding the service principal's client ID and secret.
   // Request a fresh access token on every run: a stored token expires.
-  const sp = await credentialVaultClient.getCredentialsDetails({ id: 'CREDENTIALS_VAULT-XXXXXXXXXXXX' });
+  const sp = await credentialVaultEntriesClient.getCredentialVaultEntryDetails({ entryId: 'CREDENTIAL_VAULT_ENTRY-XXXXXXXXXXXXXXXX' });
   const tokenResponse = await fetch(`https://login.microsoftonline.com/${AZURE_TENANT_ID}/oauth2/v2.0/token`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },

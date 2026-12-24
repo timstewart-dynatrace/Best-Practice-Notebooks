@@ -1,11 +1,11 @@
 # MZ2POL-00: SDK Management Zone Analysis Tool
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 1 of 17 | **Created:** December 2025 | **Last Updated:** 12/22/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 1 of 17 | **Created:** December 2025 | **Last Updated:** 12/23/2026
 
 > **Purpose:** Export every management-zone rule, measure how each zone is used, and check whether the **data** — not just the entities — carries the context the replacements need. The output feeds MZ2POL-03 (classification), MZ2POL-11 (rule translation) and the MZ2POL-14 workshop.
 
 ## What This Notebook Does
-1. **Export all zone rules** — every `ME`, `DIMENSION` and `SELECTOR` rule, one row per condition, with all eight propagation flags
+1. **Export all zone rules** — every `ME`, `DIMENSION` and `SELECTOR` rule, one row per condition, with all eleven propagation flags
 2. **Analyze rule patterns** — rule types, entity types, condition keys, and which conditions need special translation
 3. **Measure zone usage** — query activity per zone over 90 days, the evidence for deleting unused zones
 4. **Count entities per zone** — how much each zone covers
@@ -48,7 +48,7 @@ This function reads `builtin:management-zones` through the Settings API and retu
 
 | Rule type | Where the logic lives | Row per |
 |---|---|---|
-| `ME` | `attributeRule`: entity type, conditions, eight propagation flags | Condition |
+| `ME` | `attributeRule`: entity type, conditions, eleven propagation flags (schema 1.0.15, 12/18/2026) | Condition |
 | `DIMENSION` | `dimensionRule`: `appliesTo` (`ANY`, `LOG`, `METRIC`) and conditions of type `DIMENSION`, `LOG_FILE_NAME` or `METRIC_KEY` | Condition |
 | `SELECTOR` | `entitySelector` string | Rule |
 
@@ -83,6 +83,10 @@ interface AttributeRule {
   customDeviceGroupToCustomDevicePropagation?: boolean;
   azureToServicePropagation?: boolean;
   azureToPGPropagation?: boolean;
+  // Added in schema 1.0.15 (12/18/2026); absent on tenants with an earlier schema
+  cloudApplicationToContainerGroupPropagation?: boolean;
+  cloudApplicationToPGPropagation?: boolean;
+  cloudApplicationToServicePropagation?: boolean;
 }
 
 interface DimensionCondition {
@@ -109,6 +113,8 @@ interface MzDefinition {
 const PROPAGATION_FLAGS = [
   "serviceToHostPropagation", "serviceToPGPropagation", "pgToHostPropagation", "pgToServicePropagation",
   "hostToPGPropagation", "customDeviceGroupToCustomDevicePropagation", "azureToServicePropagation", "azureToPGPropagation",
+  "cloudApplicationToContainerGroupPropagation", "cloudApplicationToPGPropagation",
+  "cloudApplicationToServicePropagation",
 ] as const;
 
 // Fetch every zone, following nextPageKey (other parameters must be omitted on later pages).
@@ -207,6 +213,8 @@ interface MzDefinition { name: string; rules?: MzRule[] }
 const PROPAGATION_FLAGS = [
   "serviceToHostPropagation", "serviceToPGPropagation", "pgToHostPropagation", "pgToServicePropagation",
   "hostToPGPropagation", "customDeviceGroupToCustomDevicePropagation", "azureToServicePropagation", "azureToPGPropagation",
+  "cloudApplicationToContainerGroupPropagation", "cloudApplicationToPGPropagation",
+  "cloudApplicationToServicePropagation",
 ];
 // Operators no Grail surface evaluates directly (MZ2POL-11 §4): compute these at the source.
 const HARD_OPERATORS = ["REGEX_MATCHES", "NOT_REGEX_MATCHES", "IS_IP_IN_RANGE", "NOT_IS_IP_IN_RANGE",
@@ -314,7 +322,7 @@ fetch dt.entity.service, from:-7d
 <a id="security-context-on-the-data"></a>
 ## 5. Security Context on the Data
 
-Earlier versions of this notebook measured `dt.security_context` on service and host **entities**. That number is misleading for a migration: the classic *Grail Security Context* mapping can copy zone names onto entities, and Dynatrace states that data records *"do not inherit the management zones of that entity."* On the validation tenant (10/13/2026), entity coverage read 100% (27 of 27 services, 23 of 23 hosts) while about 44% of logs and 67% of events carried no security context. Re-run 12/08/2026: 57 of 57 services and 7 of 8 hosts carried one, against 22.0% of logs and 64.5% of events without. IAM record conditions test the **record**, so measure the records.
+Earlier versions of this notebook measured `dt.security_context` on service and host **entities**. That number is misleading for a migration: the classic *Grail Security Context* mapping can copy zone names onto entities, but the data records sent from that entity do not get them. On the validation tenant (10/13/2026), entity coverage read 100% (27 of 27 services, 23 of 23 hosts) while about 44% of logs and 67% of events carried no security context. Re-run 12/08/2026: 57 of 57 services and 7 of 8 hosts carried one, against 22.0% of logs and 64.5% of events without. IAM record conditions test the **record**, so measure the records.
 
 **Check A — which tables hold the field as an array?** An `array` row means `=`, `IN` and `startsWith` policy conditions never match those records; use `MATCH` (MZ2POL-12 §6).
 
@@ -357,7 +365,7 @@ fetch dt.entity.host, from:-7d
 
 On the validation tenant (10/13/2026): logs and spans held a string and events an array (Check A); about 44% of logs and 67% of events had no security context (Check B); all 23 hosts had an entity security context matching a zone name (Check C). Re-run 12/08/2026: the same types; 22.0% of logs, no spans and 64.5% of events without a security context; 8 hosts, 7 with a security context, 7 matching a zone name. The fix for Checks A–C is tagging at source — MZ2POL-10.
 
-> <sub>**Sources:** [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context) — *"Logs, spans, metrics, and events powered by Grail that are sent from an entity do not inherit the management zones of that entity."*, [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"Using = , STARTSWITH or IN when the field holds an array will always return false ."*</sub>
+> <sub>**Sources:** [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context) — *"an IAM policy that is set up to filter entities (`allow storage:entities:read`) will not filter related metrics, logs, or traces."*, [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"Using = , STARTSWITH or IN when the field holds an array will always return false ."*</sub>
 
 ---
 

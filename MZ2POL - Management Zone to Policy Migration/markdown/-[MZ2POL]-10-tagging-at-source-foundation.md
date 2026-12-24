@@ -289,7 +289,7 @@ MZ2POL-05 §4.5 covers the record-vs-array trap in segment variables.
 <a id="propagation"></a>
 ## 7. Propagation Without Rules
 
-Classic propagation was explicit. An auto-tag *"defined on a process group is propagated vertically to related host and service entities,"* and an entity-attribute MZ rule carries its own switches. The management-zone schema has eight:
+Classic propagation was explicit. An auto-tag *"defined on a process group is propagated vertically to related host and service entities,"* and an entity-attribute MZ rule carries its own switches. The management-zone schema has eleven (schema 1.0.15, 12/18/2026; the three `cloudApplicationTo…` flags are the newest):
 
 | Flag in `builtin:management-zones` | What it did | What replaces it |
 |---|---|---|
@@ -301,6 +301,9 @@ Classic propagation was explicit. An auto-tag *"defined on a process group is pr
 | `customDeviceGroupToCustomDevicePropagation` | Custom device groups → devices | Set on the producer (extension configuration, API ingest) — see FAQ-26 §5.5 and §5.8 |
 | `azureToServicePropagation` | Azure entities → services | Built-in cloud fields plus central cloud enrichment |
 | `azureToPGPropagation` | Azure entities → connected process groups | Same |
+| `cloudApplicationToContainerGroupPropagation` | Kubernetes workloads → their container groups and containers | Not yet documented. Check zones that use it by hand |
+| `cloudApplicationToPGPropagation` | Kubernetes workloads → their process groups and processes | Not yet documented |
+| `cloudApplicationToServicePropagation` | Kubernetes workloads → matching services | Not yet documented |
 
 The Grail model has no flags. Dynatrace: *"With primary Grail tags, propagation is built in. A primary_tags.\* attribute defined at the host level is automatically present in logs, metrics, spans, and events on all relevant Smartscape nodes, and in any Davis events and problems they trigger."*
 
@@ -309,7 +312,7 @@ The Grail model has no flags. Dynatrace: *"With primary Grail tags, propagation 
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Classic | Latest Dynatrace |
 |---|---|
-| Service ↔ process group ↔ host, each hop a separate flag (serviceToPG, pgToService, pgToHost, hostToPG, serviceToHost) plus azureToService, azureToPG, customDeviceGroupToCustomDevice | Host tag set once (--set-host-tag / oneagentctl) |
+| Service ↔ process group ↔ host, each hop a separate flag (serviceToPG, pgToService, pgToHost, hostToPG, serviceToHost) plus azureToService, azureToPG, customDeviceGroupToCustomDevice and, since schema 1.0.15, three cloudApplicationTo… flags for Kubernetes workloads | Host tag set once (--set-host-tag / oneagentctl) |
 | An unticked flag stops the zone at that hop | → every Smartscape node on the host (processes, containers, disks, network interfaces) |
 | — | → every signal from them (logs, metrics, spans, events) |
 | — | → everything derived (service metrics, Davis events, problems) |
@@ -329,10 +332,10 @@ So a zone whose rule says "services named `payment*`, plus their hosts and proce
 That is usually more accurate than the zone was. A service-to-host flag put a shared host into every zone that touched it.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Management zones settings schema (DT docs)](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-management-zones) — the eight propagation properties of the `ManagementZoneAttributeRule` object</sub>
+> - <sub>[Management zones settings schema (DT docs)](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-management-zones) — the eleven propagation properties of the `ManagementZoneAttributeRule` object</sub>
 > - <sub>[Differences between classic auto-tagging and primary Grail tags (DT docs)](https://docs.dynatrace.com/latest/best-practices/foundations/tags-difference-classic) — *"A tag defined on a process group is propagated vertically to related host and service entities."* and *"With primary Grail tags, propagation is built in."*</sub>
 > - <sub>[Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent) — *"Enrichments defined on a host are inherited by the processes, containers, disks, and network interfaces on that host."*</sub>
-> - <sub>**Derived:** the "what replaces it" column maps each flag onto the documented built-in propagation paths; the custom-device and Azure rows route to the producer-specific enrichment in FAQ-26.</sub>
+> - <sub>**Derived:** the "what replaces it" column maps each flag onto the documented built-in propagation paths; the custom-device and Azure rows route to the producer-specific enrichment in FAQ-26. No page read on 12/23/2026 describes a replacement for the three `cloudApplicationTo…` flags.</sub>
 
 <a id="timing"></a>
 ## 8. Timing and the Silent Limits

@@ -1,6 +1,6 @@
 # OPLOGS-08: Security & Data Protection
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 8 of 8 | **Created:** December 2025 | **Last Updated:** 12/22/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 8 of 8 | **Created:** December 2025 | **Last Updated:** 12/23/2026
 
 ## Sensitive Data Discovery, Masking, and Compliance
 This notebook covers sensitive data discovery, OpenPipeline masking configuration, security event monitoring, and compliance reporting.
@@ -111,9 +111,11 @@ fetch logs, from: now() - 1h
 
 ```dql
 // Lines carrying a Luhn-valid card number (CREDITCARD), bounded so digit runs inside UUIDs do not count
+// The second pattern finds a card number right after a URL-encoded character (card%3D4111…)
 // Grouped by source, not by content, so the card numbers are not echoed into the result table
 fetch logs, from: now() - 1h
 | filter replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]", "") != content
+    or replacePattern(content, "<<('%' [0-9A-Fa-f]{2}) CREDITCARD !>>[0-9A-Za-z-]", "") != content
 | fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
 | summarize {count = count()}, by: {k8s.namespace.name, log.source}
 | sort count desc
@@ -170,7 +172,7 @@ Key benefits: masked at ingest · before any copy · before storage · while the
 | **DQL processor** — `hashSha256()` | One-way hash when you need to correlate on a value without exposing it |
 | **Remove fields** | Drop a whole field |
 
-**Partial masking.** `replacePattern` has no back-references, but a `>>` lookahead keeps the trailing digits without one: `replacePattern(content, "!<<[0-9A-Za-z-] [0-9]{3} '-' [0-9]{2} '-' >>([0-9]{4} !>>[0-9A-Za-z-])", "***-**-")` turns `ssn 123-45-6789 rest` into `ssn ***-**-6789 rest`, and `"!<<[0-9A-Za-z-] [0-9]{12} >>([0-9]{4} !>>[0-9A-Za-z-])"` with `"XXXXXXXXXXXX"` turns `4111111111111234` into `XXXXXXXXXXXX1234`. The `!<<[0-9A-Za-z-]` / `!>>[0-9A-Za-z-]` bounds stop the pattern firing inside a longer number or an alphanumeric ID (digit-only bounds still masked inside `3f2b9c1e4111111111111111aa`) — without them, `order 99999999999999999999` becomes `order XXXXXXXXXXXX99999999` (verified with `data record`, 10/12/2026).
+**Partial masking.** `replacePattern` has no back-references, but a `>>` lookahead keeps the trailing digits without one: `replacePattern(content, "!<<[0-9A-Za-z-] [0-9]{3} '-' [0-9]{2} '-' >>([0-9]{4} !>>[0-9A-Za-z-])", "***-**-")` turns `ssn 123-45-6789 rest` into `ssn ***-**-6789 rest`, and `"!<<[0-9A-Za-z-] [0-9]{12} >>([0-9]{4} !>>[0-9A-Za-z-])"` with `"XXXXXXXXXXXX"` turns `4111111111111234` into `XXXXXXXXXXXX1234`. The `!<<[0-9A-Za-z-]` / `!>>[0-9A-Za-z-]` bounds stop the pattern firing inside a longer number or an alphanumeric ID (digit-only bounds still masked inside `3f2b9c1e4111111111111111aa`) — without them, `order 99999999999999999999` becomes `order XXXXXXXXXXXX99999999` (verified with `data record`, 10/12/2026). These bounds also skip a number right after a URL-encoded character; run the full `%XX` statement below as well.
 
 ### Configuration Path
 
@@ -184,15 +186,20 @@ Key benefits: masked at ingest · before any copy · before storage · while the
 ```text
 fieldsAdd content = replacePattern(content, "[A-Za-z0-9._%+-]+ '@' [A-Za-z0-9-]+ '.' [A-Za-z] [A-Za-z0-9.-]*", "[EMAIL-MASKED]")
 | fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]", "[CC-MASKED]")
+| fieldsAdd content = replacePattern(content, "<<('%' [0-9A-Fa-f]{2}) CREDITCARD !>>[0-9A-Za-z-]", "[CC-MASKED]")
 | fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] [0-9]{3} '-' [0-9]{2} '-' [0-9]{4} !>>[0-9A-Za-z-]", "[SSN-MASKED]")
+| fieldsAdd content = replacePattern(content, "<<('%' [0-9A-Fa-f]{2}) [0-9]{3} '-' [0-9]{2} '-' [0-9]{4} !>>[0-9A-Za-z-]", "[SSN-MASKED]")
 | fieldsAdd content = replacePattern(content, "<<(('api_key' | 'API_KEY' | 'apikey' | 'APIKEY' | 'key' | 'KEY' | 'token' | 'TOKEN') '=') [A-Za-z0-9_-]{20,}", "[KEY-MASKED]")
 | fieldsAdd content = replacePattern(content, "<<('\"' ('api_key' | 'API_KEY' | 'apikey' | 'APIKEY' | 'key' | 'KEY' | 'token' | 'TOKEN') '\"' ' '* ':' ' '* '\"') [A-Za-z0-9_-]{20,}", "[KEY-MASKED]")
 | fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z.-] IPADDR !>>[0-9A-Za-z-]", "xxx.xxx.xxx.xxx")
+| fieldsAdd content = replacePattern(content, "<<('%' [0-9A-Fa-f]{2}) IPADDR !>>[0-9A-Za-z-]", "xxx.xxx.xxx.xxx")
 ```
 
 > DPL, not regex — see FAQ-15 §3. `CREDITCARD` validates the Luhn checksum. There is no `EMAIL` matcher; the character-class pattern above is the working form. Its domain must contain a dot followed by a letter, so `name@version` package strings (`lodash@4.17.21`) and `Class@hash` object identities (`com.foo.Bar@1a2b3c`) are left intact; the trade-off is that an address at a bare host (`root@localhost`) is not masked. If your logs carry those, keep the looser `'@' [A-Za-z0-9.-]+` and accept that it also rewrites version and hash tokens (verified 12/15/2026 with `data record`). Regex syntax doesn't carry over. A bare `\d` or `\b` fails to parse, but `[\d]` parses and matches the letter `d`, and `$1` in the replacement is inserted literally, with no error. Test every statement with `data record(content="…") | fieldsAdd x = replacePattern(…)` before you save the processor — including against your real key formats. The key class includes `_` and `-`: with `[A-Za-z0-9]{20,}`, a key like `sk_live_51Hx…` (underscores) or a dash-separated key matched nothing and was **stored in clear** (verified 10/02/2026). Keys shorter than 20 characters are not matched by design; lower the bound if yours are shorter. DPL literals are case-sensitive — list each casing your applications emit (`Token=` is not covered above), or match a key in any casing with an `ENUM` matcher and `cis=true`: `<<(ENUM{'key'=1, 'token'=2}(cis=true) '=') [A-Za-z0-9_-]{20,}` masked `Token=…` and `ApiKey=…`, which the key statement above left in clear (verified 12/14/2026 with `replacePattern` in a query; test it in your processor before relying on it), and keep the separate statement for JSON-quoted keys (`"api_key": "…"`). Bound `CREDITCARD` with negative lookarounds: unbounded, it matches Luhn-valid digit runs inside UUIDs (`9cbcb510-8833-4981-87ab-…` → `9cbcb[CC-MASKED]ab-…`) and corrupts the IDs at ingest — on the validation tenant 1,525 lines in 15 minutes matched unbounded and 169 bounded (10/12/2026).
 >
 > Bound `IPADDR` too: unbounded, it rewrites part of an ARN at ingest (`arn:aws:lambda:us-east-1::runtime` → `us-east-xxx.xxx.xxx.xxxruntime`, `arn:aws:iam::123456789012` → `iamxxx.xxx.xxx.xxx56789012`). The bound leaves `:` out of the lookbehind so `ip:10.1.2.3` is still masked. IPv4-shaped versions such as `rv:1.9.2.20` and `Chrome/133.0.0.0` are still masked, the safe direction (verified with `data record`, 12/15/2026).
+>
+> **Cover URL-encoded text.** Percent-encoding ends in a letter or digit (`%3D`, `%20`), so the bounded pattern alone rejects `card%3D4111111111111111` and the number is **stored in clear**. Each bounded mask above is therefore followed by a second statement, which matches a value directly after `%XX`. With both statements, `card%3D4111111111111111`, `ssn%3D123-45-6789` and `ip%3D10.1.2.3` are masked, and a UUID, a `%2F` followed by a UUID, and an ARN stay intact (verified 12/23/2026 with `data record(...)` in a query; test it in your processor before relying on it).
 >
 > <sub>**Sources:** [OpenPipeline processing examples (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/use-cases/processing-examples#mask-data) — *"You can mask parts of an attribute by leveraging replacePattern in combination with other DQL functions."*, [ENUM (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-enum) — *"Matches string values case-insensitively, so `error`, `Error`, and `ERROR` all match the same enum key."*</sub>
 
@@ -207,7 +214,8 @@ fetch logs, from: now() - 1h
 | summarize {
     total = count(),
     unmasked_email = countIf(replacePattern(content, "[A-Za-z0-9._%+-]+ '@' [A-Za-z0-9-]+ '.' [A-Za-z] [A-Za-z0-9.-]*", "") != content),
-    unmasked_card = countIf(replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]", "") != content),
+    unmasked_card = countIf(replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]", "") != content
+        or replacePattern(content, "<<('%' [0-9A-Fa-f]{2}) CREDITCARD !>>[0-9A-Za-z-]", "") != content),
     masked_markers = countIf(contains(content, "MASKED"))
   }
 ```

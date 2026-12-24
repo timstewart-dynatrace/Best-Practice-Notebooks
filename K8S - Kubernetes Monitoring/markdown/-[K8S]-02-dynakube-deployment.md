@@ -1,6 +1,6 @@
 # K8S-02: DynaKube Operator Deployment
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 2 of 14 | **Created:** January 2026 | **Last Updated:** 12/22/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 2 of 14 | **Created:** January 2026 | **Last Updated:** 12/23/2026
 
 ## Installing and Configuring the Dynatrace Operator
 The DynaKube operator is the recommended way to deploy Dynatrace monitoring in Kubernetes. This notebook covers installation via Helm, configuration options, and the deployment flavors — with a diagram of the components and data paths for each one.
@@ -26,6 +26,7 @@ The DynaKube operator is the recommended way to deploy Dynatrace monitoring in K
 |-------------|----------|
 | **Dynatrace Environment** | SaaS tenant with API tokens |
 | **Kubernetes Cluster** | v1.32+ (the oldest version in the Dynatrace support matrix of *"verified and tested Kubernetes and OpenShift release versions"*, read 12/03/2026: Kubernetes 1.32–1.37, OpenShift 4.19+) with admin access |
+| **Permissions (DQL cells)** | `storage:entities:read`, `storage:smartscape:read`, `storage:events:read` and `storage:buckets:read` (*"Required additionally to a table permission"*, [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 | **Helm** | v3.x installed |
 | **kubectl** | Configured for your cluster |
 | **API Tokens** | Operator token (Platform Token recommended) + Data ingest token |

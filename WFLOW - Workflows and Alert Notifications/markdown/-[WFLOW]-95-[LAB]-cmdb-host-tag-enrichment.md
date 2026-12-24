@@ -1,6 +1,6 @@
 # WFLOW-95 LAB: CMDB-Driven Host Tag Enrichment
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Reference:** 95 — CMDB-Driven Host Tag Enrichment LAB | **Created:** June 2026 | **Last Updated:** 12/22/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Reference:** 95 — CMDB-Driven Host Tag Enrichment LAB | **Created:** June 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
@@ -30,7 +30,7 @@ It is the capstone for **WFLOW-08 (JavaScript & HTTP Actions)** — it combines 
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Workflows (AutomationEngine) and Grail |
-| **Permissions** | To build and run the workflow: `automation:workflows:write`, `automation:workflows:run`, `app-engine:functions:run`. **Workflow actor:** `storage:entities:read` (`dt.entity.host`), `storage:files:read` (the lookup tables) and `fleet-management:oneagents:write` (the remote configuration API, platform authentication — SaaS 1.343+), each also enabled in **Workflows > Settings > Authorization settings**. *Classic/hybrid alternative only:* a classic API token with `oneAgents.write` in the Credential Vault, and `environment-api:credentials:read` on the actor |
+| **Permissions** | To build and run the workflow: `automation:workflows:write`, `automation:workflows:run`, `app-engine:functions:run`. **Workflow actor:** `storage:entities:read` (`dt.entity.host`), `storage:files:read` (the lookup tables) and `fleet-management:oneagents:write` (the remote configuration API, platform authentication — SaaS 1.343+), each also enabled in **Workflows > Settings > Authorization settings**. *Classic/hybrid alternative only:* a classic API token with `oneAgents.write` in the Credential Vault, and `credential-vault:entries:read` on the actor |
 | **Hosts** | OneAgents in Full-Stack or Infrastructure Monitoring mode, connected to the environment. Remote configuration does not work with Operator-deployed or application-only OneAgents, or on Solaris |
 | **Data** | Your CMDB exports uploaded as Grail lookup tables |
 | **Prior Knowledge** | **WFLOW-08** (JavaScript & HTTP actions); DQL `lookup` / `load` |
@@ -97,14 +97,14 @@ The workflow defaults to **safe**: a first run changes nothing. Read the dry-run
 | `MAX_HOSTS` | Caps hosts processed per run (default `50`; `0` = unlimited). |
 | Skip-existing | Task 1 reads current tags and drops any key already present — re-runs are idempotent. |
 | 409 retry | HTTP 409 means *another* remote configuration job is running in the environment — any bulk action, by a person or another workflow, not only this one. Task 2 retries up to `MAX_RETRIES` (3) with a 15s backoff. |
-| `failedEntities` check | A 201 response returns only after every OneAgent in the job is processed, and lists agents that failed (`CONNECTION_FAILURE`, `TIMEOUT`) in `failedEntities`. Task 2 reports those hosts as `failed`, not `applied`. |
+| `failedEntities` check | A 201 response lists agents that failed (`CONNECTION_FAILURE`, `TIMEOUT`) in `failedEntities`. Task 2 reports those hosts as `failed`, not `applied`. The reference describes `processedEntitiesCount` as the entities *"already processed at the time the response was created"*, so if it is lower than the number of hosts sent, check the remaining hosts before you count them as applied. |
 | No stored secret | Task 2 calls the API with a **relative URL**, so the runtime authenticates it as the workflow actor — no token in the vault or the workflow. |
 | Config validation | In the classic-token alternative, task 2 throws *before any live write* if `ENVIRONMENT_URL` / `CREDENTIAL_ID` still hold placeholders. |
 | Loop concurrency `1` | Hosts are tagged one at a time (serialized loop) to avoid colliding jobs and API pressure. |
 
 > **`RESTART_ONEAGENT = false` means "accepted", not "applied".** The API reference states that *"By default OneAgents will be restarted when network zone, host group, host tags or host properties are reconfigured - the restart is required to apply the changes."* The LAB defaults to no restart so that a first live run cannot bounce agents unexpectedly — but with it off, a successful job (HTTP 2xx, a `jobId`) does not mean the tags are on the data yet; they apply when each host's OneAgent next restarts. Either schedule a restart window and set `RESTART_ONEAGENT = true`, or verify on data ingested after the hosts' next restart. Removals are slower still: *"Removing host properties and tags may require up to seven hours to take effect."*
 
-> <sub>**Sources:** [POST a configuration job (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/oneagent/oneagents-remote-configuration-management-post) — *"409 - Other remote configuration management job is currently being executed"* and *"The response is not sent to the client until all OneAgents defined in the payload are processed."*; [Remote configuration management (DT docs)](https://docs.dynatrace.com/classic/ingest/bulk-configuration-classic) — *"You can't start another bulk action until the current one is finished."*</sub>
+> <sub>**Sources:** [POST a configuration job (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/oneagent/oneagents-remote-configuration-management-post) — *"409 - Other remote configuration management job is currently being executed"*; [Remote configuration management (DT docs)](https://docs.dynatrace.com/classic/ingest/bulk-configuration-classic) — *"You can't start another bulk action until the current one is finished."*</sub>
 
 <a id="build-steps"></a>
 ## 4. Build It in the Workflows Editor (Step by Step)
@@ -117,13 +117,15 @@ Two *Run JavaScript* tasks wired with a loop. **All configuration lives in workf
 
 - **Upload your CMDB exports as Grail lookup tables** at the paths the query references (`/lookups/cmdb_server`, `/lookups/cmdb_mapped_app_service`, `/lookups/cmdb_businessapp`); adjust names/`fields` to your schema. *(If they're missing, task 1's preflight stops the run cleanly with a "Missing CMDB lookup tables" message — no raw `UNKNOWN_TABULAR_FILE` error.)*
 - **Give the workflow's actor the permissions** in the Prerequisites — above all `fleet-management:oneagents:write` — and enable them in **Workflows > Settings > Authorization settings**. A permission missing from either place makes the task fail with 403 Forbidden. A service user is the recommended actor for a production workflow (WFLOW-09 §4).
-- **Classic or hybrid environments that keep a classic token instead:** create a classic API token with **`oneAgents.write`**, store it in the **Credential Vault** with **AppEngine** scope and **Allow access without app context** turned on, give the workflow actor access to the credential and `environment-api:credentials:read`, and set the `ENVIRONMENT_URL` and `CREDENTIAL_ID` inputs. Latest environments have no classic tokens, so this path does not exist there.
+- **Classic or hybrid environments that keep a classic token instead:** create a classic API token with **`oneAgents.write`**, store it in the **Credential Vault** with **AppEngine** scope and **Allow access without app context** turned on, give the workflow actor access to the credential and `credential-vault:entries:read`, and set the `ENVIRONMENT_URL` and `CREDENTIAL_ID` inputs. Latest environments have no classic tokens, so this path does not exist there.
 
-> **Platform authentication (SaaS 1.343+).** Since SaaS 1.343, the OneAgent fleet-management endpoints accept platform authentication, and the API reference lists *"Platform Token / OAuth: Required scope: fleet-management:oneagents:write"*. Task 2 therefore calls the endpoint with a **relative URL**: the Run JavaScript runtime attaches the authentication for the actor, so no token is stored anywhere. This path follows the documentation but has **not been tested live** for this endpoint — keep `DRY_RUN = true`, then try one host with `MAX_HOSTS = 1` before a full run. If your tenant is not yet on 1.343, use the classic-token alternative.
+> **Credential Vault client.** The samples use `credentialVaultEntriesClient` (`@dynatrace-sdk/client-credential-vault` 1.1.0+), which the docs say scripts *"must switch"* to, and which *"already works before you move to the Latest Dynatrace"*. The workflow actor needs `credential-vault:entries:read`; an actor that isn't a service user also turns it on under **Secondary permissions** in the Workflows authorization settings. **Fallback:** if your environment doesn't have that version yet, use the classic call `credentialVaultClient.getCredentialsDetails({ id })` from `@dynatrace-sdk/client-classic-environment-v2`, with `environment-api:credentials:read` turned on in the same settings. Both ID forms (`CREDENTIAL_VAULT_ENTRY-…` and `CREDENTIALS_VAULT-…`) work with the new client. ([Upgrade credential vault access (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-credential-vault-access))
+
+> **Platform authentication (SaaS 1.343+).** Since SaaS 1.343, the OneAgent fleet-management endpoints accept platform authentication. The API reference lists `fleet-management:oneagents:write` among the permissions for the request (read 12/23/2026). Task 2 therefore calls the endpoint with a **relative URL**: the Run JavaScript runtime attaches the authentication for the actor, so no token is stored anywhere. This path follows the documentation but has **not been tested live** for this endpoint — keep `DRY_RUN = true`, then try one host with `MAX_HOSTS = 1` before a full run. If your tenant is not yet on 1.343, use the classic-token alternative.
 >
 > <sub>**Sources:**</sub>
 > - <sub>[Run JavaScript action (DT docs)](https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action) — *"Use relative paths, for example /api/v2/entities , to call Dynatrace APIs. The runtime automatically attaches the required authentication headers. Don't set a custom Authorization header on relative URL requests."* and *"The AppEngine scope is selected for the credential. Allow access without app context is turned on for the credential. The workflow actor has access to the credential."*</sub>
-> - <sub>[POST a configuration job (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/oneagent/oneagents-remote-configuration-management-post) — *"Platform Token / OAuth: Required scope: fleet-management:oneagents:write"*</sub>
+> - <sub>[POST a configuration job (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/oneagent/oneagents-remote-configuration-management-post) — lists the `fleet-management:oneagents:write` permission, read 12/23/2026</sub>
 > - <sub>[Sprint 343 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-343) — *"We recommend platform tokens over classic API tokens for new integrations."*</sub>
 > - <sub>[Upgrade from classic access tokens (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-from-access-tokens-classic) — (latest environment) *"Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available."*</sub>
 > - <sub>[Workflow security (DT docs)](https://docs.dynatrace.com/latest/operate/security) — *"If the required permission for a workflow task is missing, an attempt to execute this task results in a 403 Forbidden error."*</sub>
@@ -306,7 +308,7 @@ async function executeDqlQuery(query) {
 
 ```javascript
 import { actionExecution } from '@dynatrace-sdk/automation-utils';
-import { credentialVaultClient } from '@dynatrace-sdk/client-classic-environment-v2';
+import { credentialVaultEntriesClient } from '@dynatrace-sdk/client-credential-vault';
 
 const MAX_RETRIES = 3;
 const RETRY_DELAY_MS = 15000; // 15s between retries on 409
@@ -335,7 +337,7 @@ export default async function ({ actionExecutionId }) {
   if (CREDENTIAL_ID) {
     if (!ENVIRONMENT_URL || ENVIRONMENT_URL.includes('<')) throw new Error('ENVIRONMENT_URL input is not set.');
     if (CREDENTIAL_ID.includes('X')) throw new Error('CREDENTIAL_ID input still holds the placeholder.');
-    const cred = await credentialVaultClient.getCredentialsDetails({ id: CREDENTIAL_ID });
+    const cred = await credentialVaultEntriesClient.getCredentialVaultEntryDetails({ entryId: CREDENTIAL_ID });
     if (!cred.token) throw new Error('Credential has no token value.');
     url = `${ENVIRONMENT_URL}${url}`;
     headers['Authorization'] = `Api-Token ${cred.token}`;

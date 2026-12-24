@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WFLOW-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the WFLOW series (notebooks 01-09 and the WFLOW-94 and WFLOW-95 LABs) into tables of recommended starting settings, organized by category. Each best practice gives a concrete setting or value to start from, a priority rating, and the source notebook; adjust it to your environment.</p>
@@ -964,7 +964,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>10</td>
 <td>Read secrets from the Credential Vault</td>
-<td><code>credentialVaultClient.getCredentialsDetails({ id })</code> in JavaScript (actor has <code>credential-vault:entries:read</code>, credential scoped to AppEngine, <em>Allow access without app context</em> on, actor granted access); the Authentication field in HTTP tasks. Never hardcode, log or return a secret</td>
+<td><code>credentialVaultEntriesClient.getCredentialVaultEntryDetails({ entryId })</code> (<code>@dynatrace-sdk/client-credential-vault</code> 1.1.0+; on older versions, the classic <code>credentialVaultClient</code>) in JavaScript (actor has <code>credential-vault:entries:read</code>, credential scoped to AppEngine, <em>Allow access without app context</em> on, actor granted access); the Authentication field in HTTP tasks. Never hardcode, log or return a secret</td>
 <td>Critical</td>
 <td>WFLOW-08, WFLOW-09</td>
 </tr>
@@ -992,7 +992,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>14</td>
 <td>Grant the workflow the scopes its tasks use</td>
-<td><strong>Workflows &gt; Settings &gt; Authorization settings</strong> (for example <code>environment-api:credentials:read</code>, <code>environment-api:problems:write</code>, the <code>storage:*:read</code> of each queried table); a missing scope fails the task with a 403</td>
+<td><strong>Workflows &gt; Settings &gt; Authorization settings</strong> (for example <code>credential-vault:entries:read</code>, <code>environment-api:problems:write</code>, the <code>storage:*:read</code> of each queried table); a missing scope fails the task with a 403</td>
 <td>Recommended</td>
 <td>WFLOW-07, WFLOW-08</td>
 </tr>
@@ -1014,7 +1014,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>1</td>
 <td>Never hardcode secrets in workflows</td>
-<td>Connections for connector actions; Credential Vault for HTTP (Authentication field) and JavaScript (<code>credentialVaultClient</code>)</td>
+<td>Connections for connector actions; Credential Vault for HTTP (Authentication field) and JavaScript (<code>credentialVaultEntriesClient</code>)</td>
 <td>Critical</td>
 <td>WFLOW-09</td>
 </tr>

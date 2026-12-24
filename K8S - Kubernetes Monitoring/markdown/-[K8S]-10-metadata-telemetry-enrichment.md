@@ -69,6 +69,7 @@ DT_TAGS="primary_tags.team=platform primary_tags.environment=production"
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Grail |
 | **Permissions** | `settings:objects:read`, `settings:objects:write` (classic tokens: `settings.read`, `settings.write`) |
+| **Permissions (DQL cells)** | `storage:logs:read`, `storage:spans:read`, `storage:metrics:read` and `storage:buckets:read` (*"Required additionally to a table permission"*, [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 | **DynaKube** | Deployed with OneAgent injection, or with `metadataEnrichment.enabled: true` |
 | **Kubernetes** | Namespaces with labels/annotations to enrich |
 

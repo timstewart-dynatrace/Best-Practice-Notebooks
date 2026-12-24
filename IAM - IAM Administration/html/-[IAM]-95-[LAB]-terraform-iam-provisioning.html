@@ -251,6 +251,12 @@ Team groups — driven entirely by ONE `teams` variable
 <li>Keep <code>binding_environment_id</code> set. IAM groups/policies/boundaries are <strong>account-level</strong> objects; the binding is what grants access, and environment-scoping it confines the lab's effect to one environment.</li>
 </ol>
 </blockquote>
+<blockquote>
+<p><strong>Provider note.</strong> For an <code>environment</code> binding, the <code>dynatrace_iam_policy_bindings_v2</code> docs say <em>&quot;The attribute <code>policies</code> must contain ONLY policies defined for that environment.&quot;</em> This lab binds account-level policies there. The Account Management API describes it as allowed (<em>&quot;Each level inherits the policies of the higher level and extends them with its own policies.&quot;</em>), and the Step 4 output comes from an earlier run of this lab that succeeded; the current revision has been planned but not re-applied. If <code>terraform apply</code> rejects the binding, leave <code>binding_environment_id</code> unset <strong>in a test account only</strong>: the binding then applies to every environment in that account.</p>
+</blockquote>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://raw.githubusercontent.com/dynatrace-oss/terraform-provider-dynatrace/main/docs/resources/iam_policy_bindings_v2.md">iam_policy_bindings_v2 (Dynatrace GitHub)</a>, <a href="https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/policy-management-api/bindings/post-level-group-binding">Bind policies to a group (DT docs)</a></sub></p>
+</blockquote>
 <p><a id="step-1-project"></a></p>
 <h2>Step 1 — Build the Project</h2>
 <p>This lab is <strong>self-contained</strong>: every file is below, so there is nothing to clone. Create the tree, then write each file into the path named above it.</p>

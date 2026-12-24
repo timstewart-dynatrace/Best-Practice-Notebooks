@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WFLOW-07: Problem-Triggered Remediation</h1>
 <blockquote>
-<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Auto-Remediation with Workflows</h2>
 <p>Move beyond notifications to automated problem resolution. This notebook covers remediation patterns, safety guardrails, runbook automation, and common remediation scenarios.</p>
@@ -179,7 +179,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>automation:workflows:write</code> to author. Each task also needs the scopes it uses, granted to the workflow under <strong>Settings &gt; Authorization settings</strong> in the Workflows app — for example <code>automation:workflows:read</code> for <code>execution()</code> and <code>result()</code>, <code>environment-api:credentials:read</code> for the Credential Vault, and the <code>storage:*:read</code> scope of each data object a query reads plus <code>storage:buckets:read</code>. A missing one fails the task with a 403 at run time.</td>
+<td><code>automation:workflows:write</code> to author. Each task also needs the scopes it uses, granted to the workflow under <strong>Settings &gt; Authorization settings</strong> in the Workflows app — for example <code>automation:workflows:read</code> for <code>execution()</code> and <code>result()</code>, <code>credential-vault:entries:read</code> for the Credential Vault (plus <code>environment-api:credentials:read</code> for HTTP Request tasks that use a stored credential, until you move to the Latest Dynatrace), and the <code>storage:*:read</code> scope of each data object a query reads plus <code>storage:buckets:read</code>. A missing one fails the task with a 403 at run time.</td>
 </tr>
 <tr>
 <td><strong>Prior Knowledge</strong></td>
@@ -393,7 +393,7 @@ export default async function ({ executionId }) {
 <h3>Pattern 1: Service Restart</h3>
 <pre><code class="language-javascript">// Ask your own automation system to restart the root-cause component
 import { execution } from '@dynatrace-sdk/automation-utils';
-import { credentialVaultClient } from '@dynatrace-sdk/client-classic-environment-v2';
+import { credentialVaultEntriesClient } from '@dynatrace-sdk/client-credential-vault';
 
 // rootCause() as defined in §1
 // A private endpoint: add it under External requests and give it an EdgeConnect host pattern
@@ -405,7 +405,7 @@ export default async function () {
   if (!rc) {
     return { skipped: 'problem has no root-cause entity' };
   }
-  const token = (await credentialVaultClient.getCredentialsDetails({ id: 'CREDENTIALS_VAULT-XXXXXXXXXXXX' })).token;
+  const token = (await credentialVaultEntriesClient.getCredentialVaultEntryDetails({ entryId: 'CREDENTIAL_VAULT_ENTRY-XXXXXXXXXXXXXXXX' })).token;
 
   // The automation system maps the Dynatrace entity to the host and service it manages
   const response = await fetch(AUTOMATION_URL, {
@@ -428,6 +428,9 @@ export default async function () {
   return { success: true, entity: rc.id };
 }
 </code></pre>
+<blockquote>
+<p><strong>Credential Vault client.</strong> The samples use <code>credentialVaultEntriesClient</code> (<code>@dynatrace-sdk/client-credential-vault</code> 1.1.0+), which the docs say scripts <em>&quot;must switch&quot;</em> to, and which <em>&quot;already works before you move to the Latest Dynatrace&quot;</em>. The workflow actor needs <code>credential-vault:entries:read</code>; an actor that isn't a service user also turns it on under <strong>Secondary permissions</strong> in the Workflows authorization settings. <strong>Fallback:</strong> if your environment doesn't have that version yet, use the classic call <code>credentialVaultClient.getCredentialsDetails({ id })</code> from <code>@dynatrace-sdk/client-classic-environment-v2</code>, with <code>environment-api:credentials:read</code> turned on in the same settings. Both ID forms (<code>CREDENTIAL_VAULT_ENTRY-…</code> and <code>CREDENTIALS_VAULT-…</code>) work with the new client. (<a href="https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-credential-vault-access">Upgrade credential vault access (DT docs)</a>)</p>
+</blockquote>
 <h3>Pattern 2: Clear Cache</h3>
 <p>A Dynatrace entity ID is not a hostname, so call a fixed endpoint of your own and send the problem in the payload. If the endpoint needs a hostname, resolve it in a JavaScript task first and pass it on with <code>result()</code>.</p>
 <pre><code class="language-yaml">tasks:
@@ -534,14 +537,14 @@ export default async function () {
 <p>There is no rollback field to patch: for <code>apps/v1</code> Deployments, <em>&quot;spec.rollbackTo is removed&quot;</em>. Kubernetes rolls a Deployment back with <code>kubectl rollout undo</code> (<em>&quot;Roll back to the previous deployment&quot;</em>), and the Kubernetes Connector lists no action for it. A rollback also reverses a release. In community practice it is left to the delivery tooling that made the release — a workflow triggers the CD system's own rollback (Argo CD, Flux or a pipeline job) through an HTTP request task, behind the approval gate in §7.</p>
 <h3>Horizontal Pod Autoscaler Adjustment</h3>
 <p>The connector's <strong>Patch resource</strong> action does this through EdgeConnect. The same patch with <code>fetch</code> needs the API server added under External requests, which a private API server cannot be without EdgeConnect:</p>
-<pre><code class="language-javascript">import { credentialVaultClient } from '@dynatrace-sdk/client-classic-environment-v2';
+<pre><code class="language-javascript">import { credentialVaultEntriesClient } from '@dynatrace-sdk/client-credential-vault';
 
 // Add to Settings &gt; General &gt; External requests; a private API server also needs
 // an EdgeConnect host pattern
 const K8S_API_SERVER = 'https://k8s-api.example.com';
 
 export default async function () {
-  const k8sToken = (await credentialVaultClient.getCredentialsDetails({ id: 'CREDENTIALS_VAULT-XXXXXXXXXXXX' })).token;
+  const k8sToken = (await credentialVaultEntriesClient.getCredentialVaultEntryDetails({ entryId: 'CREDENTIAL_VAULT_ENTRY-XXXXXXXXXXXXXXXX' })).token;
   // Temporarily raise the replica floor for high load
   const response = await fetch(
     `${K8S_API_SERVER}/apis/autoscaling/v2/namespaces/production/horizontalpodautoscalers/checkout-hpa`,
@@ -600,7 +603,7 @@ export default async function () {
 <p>Redeploying a function from an artifact replaces its code with whatever the artifact holds: it is a deployment, not a restart, and belongs to your release process and its change approval. The AWS Lambda Connector also offers configuration-level actions such as <strong>Update function configuration</strong>, which <em>&quot;Modify the version-specific settings of a Lambda function.&quot;</em> A configuration change is still a production change, so put it behind the approval gate in §7.</p>
 <h3>Azure App Service Restart</h3>
 <p>Store the service principal's client ID and secret, not an access token: an Entra access token expires, by default after <em>&quot;a random value ranging between 60-90 minutes&quot;</em>. The script requests a fresh token on each run with the client-credentials flow. Add <code>login.microsoftonline.com</code> and <code>management.azure.com</code> under External requests.</p>
-<pre><code class="language-javascript">import { credentialVaultClient } from '@dynatrace-sdk/client-classic-environment-v2';
+<pre><code class="language-javascript">import { credentialVaultEntriesClient } from '@dynatrace-sdk/client-credential-vault';
 
 const AZURE_TENANT_ID = '&lt;tenant-id&gt;';
 const AZURE_SUBSCRIPTION_ID = '&lt;subscription-id&gt;';
@@ -610,7 +613,7 @@ const APP_NAME = '&lt;app-service-name&gt;';
 export default async function () {
   // A username/password credential holding the service principal's client ID and secret.
   // Request a fresh access token on every run: a stored token expires.
-  const sp = await credentialVaultClient.getCredentialsDetails({ id: 'CREDENTIALS_VAULT-XXXXXXXXXXXX' });
+  const sp = await credentialVaultEntriesClient.getCredentialVaultEntryDetails({ entryId: 'CREDENTIAL_VAULT_ENTRY-XXXXXXXXXXXXXXXX' });
   const tokenResponse = await fetch(`https://login.microsoftonline.com/${AZURE_TENANT_ID}/oauth2/v2.0/token`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
