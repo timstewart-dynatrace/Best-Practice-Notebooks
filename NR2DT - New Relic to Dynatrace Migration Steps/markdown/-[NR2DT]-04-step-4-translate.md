@@ -29,6 +29,7 @@ Procedural — see **NRLC-02** for translating NRQL by hand and the list of what
 | **Completed** | NR2DT-03 — Design |
 | **Format** | Procedural step — use as a runbook; defer to NRLC for depth |
 | **NRLC deep dives** | NRLC-02 (NRQL→DQL Translation deep dive) |
+| **Permissions** | To run the example queries: `storage:spans:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="outputs"></a>
 ## 1. What You'll Produce

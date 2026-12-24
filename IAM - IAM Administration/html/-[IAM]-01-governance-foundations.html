@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-01: IAM Governance Foundations</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 1 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 1 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Building a Strong Foundation for Identity Management</h2>
 <p>Effective IAM governance is the cornerstone of enterprise security. This notebook establishes the framework for managing identities, groups, policies, and access controls in Dynatrace's Gen3 IAM system.</p>
@@ -279,14 +279,14 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h3>Why Gen3?</h3>
 <p>The Gen3 model provides several advantages over legacy Management Zones:</p>
 <ul>
-<li><strong>Scalability</strong>: Dynatrace describes its IAM as <em>&quot;scalable, effortless, and flexible access management for the whole Dynatrace ecosystem&quot;</em></li>
+<li><strong>Scalability</strong>: One policy can be reused across teams, with a boundary per binding; Dynatrace calls policy boundaries <em>&quot;a scalable component of the Dynatrace ABAC framework&quot;</em></li>
 <li><strong>Flexibility</strong>: Attribute-based rules adapt as your environment changes</li>
 <li><strong>Separation of Concerns</strong>: Policies (actions) separate from boundaries (visibility)</li>
 <li><strong>Grail Integration</strong>: Native support for Grail data lakehouse permissions</li>
 <li><strong>Record-level Permissions</strong>: Grail access scoped per record, e.g. by <code>dt.security_context</code></li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/iam-overview">Identity and access management (DT docs)</a> — <em>&quot;We provide scalable, effortless, and flexible access management for the whole Dynatrace ecosystem&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/access-management">Access management concepts (DT docs)</a> — <em>&quot;This makes policy boundaries a scalable component of the Dynatrace ABAC framework&quot;</em>, <em>&quot;ABAC is the recommended approach and it is the only option for new accounts.&quot;</em></sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Note:</strong> If you're migrating from Management Zones, see the <strong>MZ2POL</strong> series for migration guidance. This series assumes you're using Gen3 IAM.</p>

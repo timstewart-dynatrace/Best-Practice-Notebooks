@@ -1,6 +1,6 @@
 # ORGNZ-06: Security Context
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 6 of 10 | **Created:** January 2026 | **Last Updated:** 12/22/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 6 of 10 | **Created:** January 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
@@ -299,11 +299,13 @@ Security context can also be set on entities (not just records):
 
 1. Go to **Settings** > **Topology model** > **Grail Security Context**
 2. Define rules to assign security context to entities
-3. This scopes access to the **entities** only. Records sent from those entities are not scoped by it: *"Logs, spans, metrics, and events powered by Grail that are sent from an entity do not inherit the management zones of that entity."* To scope a host's records, set `dt.security_context` as a host tag (see §3) — *"After you set the security context on a host, it will be used to automatically determine the security context for all logs, spans, metrics, and events that are sent from this host."*
+3. This scopes access to the **entities** only. Records sent from those entities are not scoped by it: *"Unlike management zones, an IAM policy that is set up to filter entities (`allow storage:entities:read`) will not filter related metrics, logs, or traces."* To scope a host's records, set `dt.security_context` as a host tag (see §3) — *"After you set the security context on a host, it will be used to automatically determine the security context for all logs, spans, metrics, and events that are sent from this host."*
 
 This enables entity-level access control for services, hosts, and other monitored entities.
 
-> <sub>**Sources:** [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context).</sub>
+**The docs now start with ingest enrichment.** The guide's first option is a rule under **Settings** > **Collect and capture** > **Ingest enrichment configuration** that writes an existing attribute (a hostname, a tag, a Kubernetes namespace label) to `dt.security_context`. It needs OneAgent 1.343 or later, and Kubernetes rules have no effect until the new enrichment schema is turned on. The *Grail Security Context* setting above is still in the settings schema, but the guide no longer describes it.
+
+> <sub>**Sources:** [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context), [Configure ingest enrichment rules (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-central-enrichment), [Grail security context schema (DT docs)](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-monitoredentities-grail-security-context).</sub>
 
 ## Next Steps
 

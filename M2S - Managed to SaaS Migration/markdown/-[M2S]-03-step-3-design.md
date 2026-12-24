@@ -35,6 +35,7 @@ Before starting this notebook, you should have:
 | **Network diagrams** | Current Managed network topology documented |
 | **Firewall change process** | Ability to request firewall rule changes |
 | **Security stakeholders engaged** | Security and identity team involvement |
+| **Permissions** | To run the DQL cells on the SaaS tenant: `storage:smartscape:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 > The Settings 2.0 schema for network zones (`builtin:networkzones.zones`) is catalogued alongside every other domain's schema in **AUTOM-02**'s consolidated Settings 2.0 Schema Catalog.
 

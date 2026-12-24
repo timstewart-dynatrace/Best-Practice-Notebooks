@@ -1,6 +1,6 @@
 # DTM-14: Cluster ActiveGates and Mission Control Connectivity
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 14 — Cluster ActiveGates and Mission Control Connectivity | **Created:** September 2026 | **Last Updated:** 12/22/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 14 — Cluster ActiveGates and Mission Control Connectivity | **Created:** September 2026 | **Last Updated:** 12/23/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -278,7 +278,7 @@ Release changes that affect Cluster ActiveGates and the agents behind them:
 - **Managed 1.346:** *"Dynatrace now rejects connections from OneAgent version 1.215 and earlier."*
 - **Managed 1.348:** *"Starting with this release, Dynatrace rejects connections from OneAgent versions 1.241 and earlier."*
 
-The release-notes page (read 11/10/2026) lists 1.346, 1.348 and 1.350 as currently supported, 1.344 as supported *"Only with Enterprise Success and Support"*, and 1.342 as out of support. Each cutoff applies once the cluster reaches that release: every cluster in standard support (1.346 or later) already rejects OneAgent 1.215 and earlier, while the 1.241 cutoff applies only from Managed 1.348 — a cluster still on 1.346 does not yet apply it. An agent that stops connecting right after a cluster update may simply be too old.
+Each cutoff applies once the cluster reaches that release: every cluster on 1.346 or later already rejects OneAgent 1.215 and earlier, while the 1.241 cutoff applies only from Managed 1.348 — a cluster still on 1.346 does not yet apply it. An agent that stops connecting right after a cluster update may simply be too old.
 
 > <sub>**Sources:**</sub>
 > - <sub>[Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-management-console), [Update Cluster ActiveGate (DT docs)](https://docs.dynatrace.com/managed/cluster/updates/update-dynatrace-managed-activegate)</sub>

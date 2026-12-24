@@ -1,6 +1,6 @@
 # MZ2POL-03: Assessment and Migration Planning
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 4 of 17 | **Created:** December 2025 | **Last Updated:** 12/23/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 4 of 17 | **Created:** December 2025 | **Last Updated:** 12/24/2026
 
 ## Overview
 
@@ -107,7 +107,7 @@ Group your MZs by their primary purpose:
 ## 3. Security Context and Bucket Planning
 ### Design Your Security Context Strategy
 
-Security context drives record-level access control. It is **one field**, read by every IAM record condition, so design **one value per owner** and write it onto every record that owner produces — not a different dimension per entity type. If services carried `team-*` and hosts `env-*`, a team boundary would miss the host's logs and an environment boundary would miss the service's spans. Where a host or process is genuinely shared by several owners, OneAgent 1.349 (rollout start 11/09/2026) can write several values onto it; the field then holds an array, and its policy conditions must use `MATCH` (**MZ2POL-04 §4**). Spans carry all the values only from OneAgent 1.351 (rollout start 12/01/2026), which also fixes multi-value log ingest.
+Security context drives record-level access control. It is **one field**, read by every IAM record condition, so design **one value per owner** and write it onto every record that owner produces — not a different dimension per entity type. If services carried `team-*` and hosts `env-*`, a team boundary would miss the host's logs and an environment boundary would miss the service's spans. Where a host or process is genuinely shared by several owners, OneAgent 1.349 (rollout start 11/09/2026) can write several values onto it; the field then holds an array, and its policy conditions must use `MATCH` (**MZ2POL-04 §4**). Spans carry all the values only from OneAgent 1.351 (rollout start 12/01/2026), which also fixes multi-value log ingest. OpenTelemetry traces ingested through the OneAgent API get the same multi-value enrichment from Dynatrace SaaS 1.353 (rollout start 12/14/2026, staged tenant rollout; verify it has reached your tenant before relying on it).
 
 | Dimension | Where it is written | Example value |
 |-----------|---------------------|---------------|
@@ -116,7 +116,7 @@ Security context drives record-level access control. It is **one field**, read b
 
 Write both together so they cannot drift apart — **MZ2POL-10 §4** (*One Value, Every Job*). Structured values such as `prod/payments` are covered in **MZ2POL-04 §4**.
 
-> <sub>**Sources:** [OneAgent 1.349 release notes (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-349) — *"You can now assign multiple dt.security_context values to a single host or process."*, [Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent) — *"OneAgent sends the values as an array."*, [OneAgent 1.351 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-351) — *"OneAgent code modules now send all values on spans as one array"*, *"Fixed support for multi-value dt.security_context in logs ingest via OneAgent"*</sub>
+> <sub>**Sources:** [OneAgent 1.349 release notes (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-349) — *"You can now assign multiple dt.security_context values to a single host or process."*, [Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent) — *"OneAgent sends the values as an array."*, [OneAgent 1.351 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-351) — *"OneAgent code modules now send all values on spans as one array"*, *"Fixed support for multi-value dt.security_context in logs ingest via OneAgent"*, [SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353) — *"Starting with Dynatrace version 1.353, OpenTelemetry traces ingested through the OneAgent API support multi-value dt.security_context enrichment"*</sub>
 
 ### Design Your Bucket Strategy
 

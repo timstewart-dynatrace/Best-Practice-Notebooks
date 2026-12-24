@@ -1,6 +1,6 @@
 # FAQ-10: How Do I Size and Scale ActiveGates?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 10 — ActiveGate Sizing and Scaling | **Created:** July 2026 | **Last Updated:** 12/22/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 10 — ActiveGate Sizing and Scaling | **Created:** July 2026 | **Last Updated:** 12/23/2026
 
 > **Applies to: Dynatrace SaaS.** On **Dynatrace Managed**, the 50% CPU / 80% memory rule also applies, and the host-based baselines broadly transfer (see the scope note in §1). Every DQL query in §7 needs Grail and **won't run on Managed**. Read the same signals from the classic `dsfm:active_gate.*` metrics (§7, *The classic (Gen2) counterpart*) through Data Explorer or the Metrics API v2, and check the CMC's **Deployment status > ActiveGates** view. Managed ActiveGate design is in **DTM-04**, and Cluster ActiveGate health and sizing in **DTM-14**. Adding cluster nodes is in **FAQ-29**.
 
@@ -40,6 +40,7 @@ Deployment mechanics stay with their owning series: ONBRD-03 (installing and dep
 | **Deployment** | Dynatrace SaaS; Environment ActiveGates (host-based and/or containerized). Managed readers: see the notice at the top; §7's DQL does not run on Managed |
 | **Related topic series** | ONBRD-03 (deploying ActiveGate — installation, groups, example deployment), K8S (DynaKube and containerized ActiveGate mechanics), SYNTH-04 (private synthetic locations), M2S-03 / S2S-04 (ActiveGate design during migration) |
 | **Related FAQ** | FAQ-05 (managing ActiveGate updates on SaaS — roles, sequencing, update rings) |
+| **Permissions** | To run the §7 queries: `storage:metrics:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="short-answer"></a>
 ## 1. Short Answer

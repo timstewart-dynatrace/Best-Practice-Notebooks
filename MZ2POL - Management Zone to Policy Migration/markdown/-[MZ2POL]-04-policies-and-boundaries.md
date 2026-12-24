@@ -1,6 +1,6 @@
 # MZ2POL-04: Policies and Boundaries
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 5 of 17 | **Created:** December 2025 | **Last Updated:** 12/22/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 5 of 17 | **Created:** December 2025 | **Last Updated:** 12/23/2026
 
 ## Overview
 
@@ -654,9 +654,9 @@ Security context is set on the data, at the source — MZ2POL-10 §5 has the ful
 - **Central configuration** (Ingest enrichment configuration, cloud and Kubernetes rules)
 - **OpenPipeline** *Set security context* processors — after routing, so last resort
 
-Auto-tagging rules do **not** set it on Grail data: they *"have no effect on Smartscape on Grail"*. The entity-side *Grail Security Context* mapping can copy management-zone names onto entities, but data records *"do not inherit the management zones of that entity"* — and MZ-derived contexts stop matching for scoped settings (MZ2POL-12 §5).
+Auto-tagging rules do **not** set it on Grail data: they *"have no effect on Smartscape on Grail"*. The entity-side *Grail Security Context* mapping can copy management-zone names onto entities, but that scopes the entities only: a policy that filters entities *"will not filter related metrics, logs, or traces"* — and MZ-derived contexts stop matching for scoped settings (MZ2POL-12 §5).
 
-> <sub>**Sources:** [Differences between classic auto-tagging and primary Grail tags (DT docs)](https://docs.dynatrace.com/latest/best-practices/foundations/tags-difference-classic) — *"Auto-tagging rules have no effect on Smartscape on Grail and are not used in any Latest Dynatrace app."*, [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context) — *"Logs, spans, metrics, and events powered by Grail that are sent from an entity do not inherit the management zones of that entity."*, [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `storage:buckets:read`: *"Required additionally to a table permission."*</sub>
+> <sub>**Sources:** [Differences between classic auto-tagging and primary Grail tags (DT docs)](https://docs.dynatrace.com/latest/best-practices/foundations/tags-difference-classic) — *"Auto-tagging rules have no effect on Smartscape on Grail and are not used in any Latest Dynatrace app."*, [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context) — *"Unlike management zones, an IAM policy that is set up to filter entities (`allow storage:entities:read`) will not filter related metrics, logs, or traces."*, [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `storage:buckets:read`: *"Required additionally to a table permission."*</sub>
 
 ### Security Context Naming Strategy
 

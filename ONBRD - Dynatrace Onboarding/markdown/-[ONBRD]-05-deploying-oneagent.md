@@ -119,7 +119,7 @@ Use descriptive names:
 
 > **Important:** Copy the token immediately after creation. It won't be shown again.
 
-> <sub>**Sources:** [Deployment API - Download latest OneAgent (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v1/deployment/deployment-installer-agent-os-type-installer-type-latest-get) — *"Platform Token / OAuth: Required scope: fleet-management:oneagents:download"*, [Upgrade from access tokens classic (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-from-access-tokens-classic) — *"Replace Authorization: Api-Token <your-classic-access-token> with Authorization: Bearer <your-platform-token> in every upgraded integration."*</sub>
+> <sub>**Sources:** [Deployment API - Download latest OneAgent (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v1/deployment/deployment-installer-agent-os-type-installer-type-latest-get) — the classic `InstallerDownload` scope, [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `fleet-management:oneagents:download`: *"Grants access to download OneAgent installers."*, [Upgrade from access tokens classic (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-from-access-tokens-classic) — *"Replace Authorization: Api-Token <your-classic-access-token> with Authorization: Bearer <your-platform-token> in every upgraded integration."*</sub>
 
 <a id="installation-methods"></a>
 ## 4. Installation Methods

@@ -1,6 +1,6 @@
 # AUTOM-01: Automation Landscape
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 1 of 9 | **Created:** January 2026 | **Last Updated:** 12/22/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 1 of 9 | **Created:** January 2026 | **Last Updated:** 12/23/2026
 
 Dynatrace provides multiple ways to automate configuration management and operational tasks. This series covers all major automation options, helping you choose the right approach for your needs.
 
@@ -193,7 +193,8 @@ The Dynatrace command-line tool, developed in the open at [dynatrace-oss/dtctl](
 | **Documentation** | [dtctl CLI](https://docs.dynatrace.com/latest/adopt/dtctl) |
 
 > <sub>**Sources:**</sub>
-> - <sub>[Settings API - POST an object (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-post) — *"Platform Token / OAuth: Required scope: settings:objects:write"*</sub>
+> - <sub>[Create a settings object (DT docs)](https://docs.dynatrace.com/latest/reference/platform-services/platform-settings-v1/objects-post) — *"To execute this request, you need a platform token or OAuth access token with settings:objects:write scope."*</sub>
+> - <sub>[Settings API - POST an object (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-post) — *"To execute this request, you need an access token with settings.write scope."*</sub>
 > - <sub>[Upgrade from classic access tokens to platform tokens (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-from-access-tokens-classic) — (latest environment) *"Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available."*</sub>
 > - <sub>[Dynatrace Terraform provider (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md) — *"The Dynatrace Terraform provider is officially supported by Dynatrace."*; Partner tier per the [Terraform Registry entry](https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest), checked 10/02/2026.</sub>
 > - <sub>[dtctl CLI (DT docs)](https://docs.dynatrace.com/latest/adopt/dtctl) — *"dtctl is compatible with Dynatrace SaaS environments only."*, *"In cases where OAuth isn't possible, such as in headless environments, you can also use platform tokens."*, *"You can also select a configured context with `DTCTL_CONTEXT` and pass a token with `DTCTL_TOKEN`. The environment URL always comes from the context."*</sub>
@@ -463,7 +464,8 @@ Dynatrace supports three types of credentials for automation tools. Which you ne
 > **Key Distinction:** Both platform tokens and OAuth clients act as a user. A platform token is limited to the permissions of the user or service user it belongs to (a scope only grants access if that user already has the permission). A client-credentials OAuth client is bound to a subject user, and its tokens get the intersection of the client's scopes and that user's permissions. For CI/CD, bind either one to a service user.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Settings API - POST an object (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-post) — *"Platform Token / OAuth: Required scope: settings:objects:write"*</sub>
+> - <sub>[Create a settings object (DT docs)](https://docs.dynatrace.com/latest/reference/platform-services/platform-settings-v1/objects-post) — *"To execute this request, you need a platform token or OAuth access token with settings:objects:write scope."*</sub>
+> - <sub>[Settings API - POST an object (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-post) — *"To execute this request, you need an access token with settings.write scope."*</sub>
 > - <sub>[Upgrade from classic access tokens to platform tokens (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-from-access-tokens-classic) — *"platform tokens are available alongside classic access tokens"* (hybrid); (latest environment) *"Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available."*</sub>
 > - <sub>[Monaco manage resources (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/configuration/monaco-manage-resources) — access-token minimum includes *"Access problem and event feed, metrics, and topology ( DataExport )"*</sub>
 > - <sub>[OAuth clients (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/oauth-clients) — *"For Client credentials only: provide the Subject user email"*</sub>

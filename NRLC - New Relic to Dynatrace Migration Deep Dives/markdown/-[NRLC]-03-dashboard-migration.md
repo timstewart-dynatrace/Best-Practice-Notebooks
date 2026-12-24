@@ -33,6 +33,7 @@ Dashboards are the highest-volume migration artifact and the most user-visible. 
 | **Optional depth** | NRLC-02 (translating NRQL by hand), NRLC-08 (validation reference), NRLC-09 (end-to-end runbook, configuration as code) |
 | **NR access** | Read access to the source dashboards and their JSON |
 | **DT access** | Permission to create and share documents, and to read the Grail data the tiles query |
+| **Permissions** | To run the example queries: `storage:spans:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="translation-ctx"></a>
 ## Embedded Translation Context — Dashboard Query Patterns

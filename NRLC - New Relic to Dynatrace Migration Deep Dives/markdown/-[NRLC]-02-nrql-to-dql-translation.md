@@ -30,6 +30,7 @@ Query translation is the technical core of any New Relic → Dynatrace migration
 | **Audience** | Engineers translating NRQL queries; reviewers of translated queries |
 | **Recommended** | NRLC-01 (platform comparison); familiarity with both NRQL and DQL syntax |
 | **Access** | Query access to the New Relic account and to the Dynatrace environment, so you can run both versions of a query over the same window |
+| **Permissions** | To run the example queries: `storage:spans:read`, `storage:user.events:read`, `storage:metrics:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="structure"></a>
 ## 1. Translate the Structure, Not the Text

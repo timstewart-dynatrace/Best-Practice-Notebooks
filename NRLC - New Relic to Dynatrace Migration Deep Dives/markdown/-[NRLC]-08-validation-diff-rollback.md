@@ -28,6 +28,7 @@ Validation is what separates a real migration from "we hope this works." This de
 | **Access** | Permission to run DQL and read configuration in the target tenant; write permission for each object type you may need to roll back |
 | **Optional tools** | Monaco or Terraform, if you manage the migrated configuration as code |
 | **Recommended reading** | NRLC-02 (how the DQL under test was translated from NRQL) |
+| **Permissions** | To run the `dt.system.events` query: `storage:system:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="tiers"></a>
 ## 1. Three-Tier Validation Model

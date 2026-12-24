@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-12: IAM Reference Architecture for a Former Management-Zone Estate</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 13 of 17 | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 13 of 17 | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>MZ2POL-04 explains policy and boundary syntax, and MZ2POL-08 scales it with templates. This notebook is the <strong>architecture</strong> layer above both: how the pieces combine into a design that reproduces what management zones did for access — and the places where a straight translation silently grants more than the zone ever did.</p>
@@ -354,14 +354,14 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td>Entity security context could be derived from zones (Settings &gt; Topology model &gt; Grail Security Context)</td>
-<td>Data records <em>&quot;do not inherit the management zones of that entity&quot;</em></td>
+<td>A policy that filters entities <em>&quot;will not filter related metrics, logs, or traces&quot;</em></td>
 <td>An MZ-derived entity security context does nothing for logs, spans or metrics — and stops matching for settings (§5)</td>
 </tr>
 </tbody>
 </table>
 <p>That last row is easy to miss on a real tenant. The Grail Security Context schema states that <em>&quot;By default, Grail uses the management zones to set the dt.security_context.&quot;</em> On the validation tenant (10/13/2026), <strong>every one of 23 classic host entities</strong> had a security context matching one of its management-zone names. Of the 15 that sent logs in the same hour, <strong>none</strong> had a log record whose security context matched any zone name — the entity and its data were scoped by unrelated values. Re-run 12/06/2026: 7 of 8 classic host entities had a security context matching a zone name, and none of the 9 hosts that sent logs in the hour had a log record whose security context matched one of its zones.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context">Grant access to entities with security context (DT docs)</a> — <em>&quot;Logs, spans, metrics, and events powered by Grail that are sent from an entity do not inherit the management zones of that entity.&quot;</em>, <a href="https://docs.dynatrace.com/latest/administer/access-management/advanced/migrate-roles">Upgrade role-based permissions to Dynatrace IAM policies (DT docs)</a> — <em>&quot;Make use of default policies whenever possible and define your business-specific access conditions in policy boundaries.&quot;</em>, <a href="https://docs.dynatrace.com/classic/administer/management-zones/management-zone-rules">Management-zone rules (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-monitoredentities-grail-security-context">builtin:monitoredentities.grail.security.context schema (DT docs)</a> — <em>&quot;By default, Grail uses the management zones to set the dt.security_context.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context">Grant access to entities with security context (DT docs)</a> — <em>&quot;Unlike management zones, an IAM policy that is set up to filter entities (<code>allow storage:entities:read</code>) will not filter related metrics, logs, or traces.&quot;</em>, <a href="https://docs.dynatrace.com/latest/administer/access-management/advanced/migrate-roles">Upgrade role-based permissions to Dynatrace IAM policies (DT docs)</a> — <em>&quot;Make use of default policies whenever possible and define your business-specific access conditions in policy boundaries.&quot;</em>, <a href="https://docs.dynatrace.com/classic/administer/management-zones/management-zone-rules">Management-zone rules (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-monitoredentities-grail-security-context">builtin:monitoredentities.grail.security.context schema (DT docs)</a> — <em>&quot;By default, Grail uses the management zones to set the dt.security_context.&quot;</em></sub></p>
 </blockquote>
 <p><a id="evaluation"></a></p>
 <h2>3. How a Request Is Evaluated</h2>

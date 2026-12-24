@@ -1,6 +1,6 @@
 # AUTOM-95 LAB: Terraform IAM Management
 
-> **Series:** AUTOM — Dynatrace Automation | **Reference:** 95 — Terraform IAM Management LAB | **Created:** May 2026 | **Last Updated:** 12/22/2026
+> **Series:** AUTOM — Dynatrace Automation | **Reference:** 95 — Terraform IAM Management LAB | **Created:** May 2026 | **Last Updated:** 12/24/2026
 
 ## Overview
 
@@ -853,12 +853,12 @@ The provider has flagged these deprecations since v1.96. Do **not** re-add them:
 
 | Deprecated | Replaced by | Notes |
 |---|---|---|
-| `dynatrace_iam_group.permissions {}` block | Policies + `dynatrace_iam_policy_bindings_v2` | The block let you grant permissions inline on a group. Use bindings instead — they decouple groups from policies and let multiple groups reuse the same policy. |
+| `dynatrace_iam_group.permissions {}` block | `dynatrace_iam_permission`, per the provider; this LAB uses policies + `dynatrace_iam_policy_bindings_v2` | The block let you grant permissions inline on a group. The provider docs say *"It is recommended to manage group permissions with the `dynatrace_iam_permission` resource."* This LAB grants access through policy bindings instead — they decouple groups from policies and let multiple groups reuse the same policy. |
 | `dynatrace_iam_policy.environment` argument | `account = var.account_uuid` | The `environment` argument let you scope a policy to one tenant. Account-scoped policies are the current model — they work across all tenants in the account. |
 
 **Not on this list:** `dynatrace_iam_policy_bindings` (V1). The provider docs do not mark it deprecated. It takes a flat `policies` list, and V2 *"also allows for specifying parameters and metadata to the bindings"* (per-policy `boundaries` / `parameters`) — which is why this LAB uses V2. Both overwrite the group's policy set (§10).
 
-> <sub>**Sources:** [`iam_policy_bindings_v2.md` (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/iam_policy_bindings_v2.md), [`iam_policy_bindings.md` (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/iam_policy_bindings.md).</sub>
+> <sub>**Sources:** [`iam_policy_bindings_v2.md` (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/iam_policy_bindings_v2.md), [`iam_policy_bindings.md` (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/iam_policy_bindings.md), [`iam_group.md` (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/iam_group.md).</sub>
 
 ### Why argument names shift between releases
 

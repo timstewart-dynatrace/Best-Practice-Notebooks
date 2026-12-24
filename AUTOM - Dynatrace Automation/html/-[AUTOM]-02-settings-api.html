@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-02: Settings API</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 2 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 2 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <p>The Settings API (also called Settings 2.0) is Dynatrace's modern REST API for configuration management. It provides a unified way to manage all Dynatrace settings through JSON objects with schema validation.</p>
 <hr />
@@ -305,7 +305,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
-<p>Start new automation with a platform token: it is the only option once the environment reaches Latest Dynatrace. The examples in this notebook use the platform-token header; on an environment that still has classic access tokens, the same calls work with the <code>Api-Token</code> header and the classic scopes:</p>
+<p>Start new automation with a platform token: it is the only option once the environment reaches Latest Dynatrace. The examples in this notebook use the platform-token header; on an environment that still has classic access tokens, the same calls work with the <code>Api-Token</code> header and the classic scopes.</p>
+<blockquote>
+<p><strong>Test the platform token with a read call first.</strong> The API authentication page accepts a platform token for the Dynatrace API, but the reference pages for these <code>/api/v2/settings</code> calls now name only the classic scopes and the personal access token permissions (read 12/23/2026). The platform Settings API below documents the platform-token scopes.</p>
+</blockquote>
 <p><strong>Platform token:</strong></p>
 <pre><code class="language-bash">curl &quot;https://{tenant}.live.dynatrace.com/api/v2/settings/schemas&quot; \
   -H &quot;Authorization: Bearer {platform-token}&quot;
@@ -317,8 +320,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-get">Settings API - List objects (DT docs)</a> — <em>&quot;Platform Token / OAuth: Required scope: settings:objects:read&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-post">Settings API - POST an object (DT docs)</a> — <em>&quot;Platform Token / OAuth: Required scope: settings:objects:write&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-get">Settings API - List objects (DT docs)</a> — <em>&quot;To execute this request, you need an access token with settings.read scope.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-post">Settings API - POST an object (DT docs)</a> — <em>&quot;To execute this request, you need an access token with settings.write scope.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/reference/platform-services/platform-settings-v1/objects-post">Create a settings object (DT docs)</a> — <em>&quot;To execute this request, you need a platform token or OAuth access token with settings:objects:write scope.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/reference/api-basics/api-authentication">Dynatrace API authentication (DT docs)</a> — <em>&quot;Platform tokens use the Bearer realm in the Authorization HTTP header.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-from-access-tokens-classic">Upgrade from classic access tokens to platform tokens (DT docs)</a> — <em>&quot;platform tokens are available alongside classic access tokens&quot;</em> (hybrid); (latest environment) <em>&quot;Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available.&quot;</em></sub></li>
 </ul>

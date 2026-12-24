@@ -55,6 +55,7 @@ The data layer is wider than drop, parsing and tag rules. Plan these New Relic c
 | **Standalone** | This notebook is self-contained for logs/tags/drops migration. No required prerequisite reading. |
 | **Optional depth** | NRLC-08 (validation), NRLC-09 (end-to-end runbook) |
 | **Recommended companion** | ORGNZ-02 / ORGNZ-99 (Grail bucket strategy this maps onto) |
+| **Permissions** | To run the example queries: `storage:logs:read`, `storage:entities:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="translation-ctx"></a>
 ## Embedded Translation Context — Log Filter & Parsing Patterns

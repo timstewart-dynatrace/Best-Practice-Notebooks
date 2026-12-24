@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-05: Migrating Management Zone Filtering to Segments</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 6 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 6 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/24/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Management Zones do three jobs: <strong>access control</strong>, <strong>filtering</strong>, and <strong>alerting</strong> (see MZ2POL-09 for the third). Most migration guidance — including the rest of this series — covers the <strong>access-control</strong> job, which becomes IAM policies, boundaries, and <code>dt.security_context</code>. This notebook covers the second job: <strong>filtering and scoping what people see</strong>, which becomes <strong>Segments</strong>.</p>
@@ -265,7 +265,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tbody>
 <tr>
 <td>MZ2POL-00 SDK analysis tool</td>
-<td>Exports <code>builtin:management-zones</code>, classifies each rule (tag-based / name-based / SELECTOR / host-group / complex-nested), scores migration readiness</td>
+<td>Exports <code>builtin:management-zones</code> (<code>ME</code>, <code>DIMENSION</code> and <code>SELECTOR</code> rules), flags conditions that need special translation, measures zone usage and record-level security-context coverage, and ends in a readiness summary table (classification by job is MZ2POL-03)</td>
 <td>Emits no segments — it is an inventory and triage aid</td>
 </tr>
 <tr>

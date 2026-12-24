@@ -36,6 +36,7 @@ With OneAgents reporting to SaaS and configurations migrated, the next challenge
 | **SaaS API Tokens** | Tokens with appropriate scopes for each integration |
 | **Integration Inventory** | List of all third-party integrations from Step 1 (Discover) |
 | **Access to External Systems** | Admin access to Slack, Teams, PagerDuty, ServiceNow, CI/CD tools |
+| **Permissions** | To run the DQL cells on the SaaS tenant: `storage:events:read`, `storage:metrics:read`, `storage:smartscape:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 > **Order of Operations — You Are Here**
 >

@@ -515,7 +515,7 @@ For a complete deep-dive on security context patterns, values, and IAM policy sy
 | **Events** | OpenPipeline **Permission** stage | Set based on `event.type` or other event fields |
 | **Business Events** | OpenPipeline **Permission** stage | Set based on `event.provider` or business unit |
 | **All signals from a host** | `dt.security_context` host tag (`oneagentctl --set-host-tag`) | *"used to automatically determine the security context for all logs, spans, metrics, and events that are sent from this host"* |
-| **Entities** | **Settings > Topology model > Grail Security Context**, host tag, or an extraction rule for generic types | Controls access to **entities only** — data sent from an entity does not inherit the entity's security context |
+| **Entities** | **Settings > Topology model > Grail Security Context**, host tag, or an extraction rule for generic types | Controls access to **entities only** — an entity filter does not filter the entity's logs, metrics or traces |
 
 ### Extension Metrics and Security Context
 
@@ -542,7 +542,7 @@ When the extension configuration cannot carry it, set `dt.security_context` in t
 
 Extension metric keys are whatever the extension defines (`postgres.*`, `sql-server.*`, …) — check the real keys with `metrics | filter startsWith(metric.key, "postgres")` before writing the matcher.
 
-> <sub>**Sources:** [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context) — *"Logs, spans, metrics, and events powered by Grail that are sent from an entity do not inherit the management zones of that entity."*, [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — Permission stage.</sub>
+> <sub>**Sources:** [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context) — *"Unlike management zones, an IAM policy that is set up to filter entities (`allow storage:entities:read`) will not filter related metrics, logs, or traces."*, [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — Permission stage.</sub>
 
 > **Structured context design:** For organisations with transversal teams (database, networking, OS) that need cross-application access, a flat context value (e.g., `"checkout"`) does not scale. Encoding `comp:<component>/bu:<business-unit>/app:<application>` into the context string, then using `MATCH('comp:db*')` in the IAM policy, enables precise transversal access without a per-application context per team. The dimension needed for transversal slicing should come first in the string for compatibility with Classic entity `startsWith` matching. See **IAM-04: Policy Authoring** for the complete design pattern and **IAM-05: Boundary Design** for boundary examples.
 

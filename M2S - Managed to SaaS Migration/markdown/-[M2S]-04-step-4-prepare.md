@@ -39,6 +39,7 @@ Before starting this notebook, you should have:
 | **Infrastructure access** | Ability to deploy new ActiveGate VMs/instances |
 | **Network changes approved** | Firewall rules from Design step implemented or in progress |
 | **Managed cluster version** | Align to the same *major* version as the target SaaS tenant (docs state no fixed minimum — verify the current requirement) |
+| **Permissions** | To run the DQL cells on the SaaS tenant: `storage:smartscape:read`, `storage:system:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 ---
 

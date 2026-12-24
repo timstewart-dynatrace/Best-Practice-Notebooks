@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-02: IAM and Authentication</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 2 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 2 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Setting Up Secure Access</h2>
 <p>Before inviting your team, configure authentication and permissions properly. This notebook covers SAML/SSO setup, API tokens, and the modern permission model.</p>
@@ -264,7 +264,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><strong>Google Workspace</strong> - Google-centric organizations</li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/identity-management">Identity management (DT docs)</a> — <em>&quot;an IdP with the supported federation protocols SAML and SCIM&quot;</em>; <a href="https://docs.dynatrace.com/latest/administer/iam-use-cases/access-enterprises-iam">Enterprise identity management (DT docs)</a> — <em>&quot;This is the recommended enterprise approach for most organizations.&quot;</em> (SAML + SCIM) and, for SAML alone, <em>&quot;You want fast deployment with minimal configuration for small or medium user bases&quot;</em>; <a href="https://docs.dynatrace.com/latest/administer/saml">SAML (DT docs)</a> — <em>&quot;No assertion encryption.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/identity-management">Identity management (DT docs)</a> — <em>&quot;federate them from your own identity provider (IdP) with the supported protocols SAML and SCIM&quot;</em>; <a href="https://docs.dynatrace.com/latest/administer/iam-use-cases/access-enterprises-iam">Enterprise identity management (DT docs)</a> — <em>&quot;This is the recommended enterprise approach for most organizations.&quot;</em> (SAML + SCIM) and, for SAML alone, <em>&quot;You want fast deployment with minimal configuration for small or medium user bases&quot;</em>; <a href="https://docs.dynatrace.com/latest/administer/saml">SAML (DT docs)</a> — <em>&quot;No assertion encryption.&quot;</em></sub></p>
 </blockquote>
 <p><a id="configuring-saml-sso"></a></p>
 <h2>3. Configuring SAML SSO</h2>
@@ -551,8 +551,8 @@ For environments where SVG doesn't render
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
 <li><sub><a href="https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-from-access-tokens-classic">Upgrade from access tokens classic (DT docs)</a> — (latest environment) <em>&quot;Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/latest/reference/api-environment-v1/deployment/deployment-installer-agent-os-type-installer-type-latest-get">Download latest OneAgent installer (DT docs)</a> — <em>&quot;Platform Token / OAuth: Required scope: fleet-management:oneagents:download&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/latest/reference/api-environment-v1/deployment/deployment-installer-gateway-os-type-latest-get">Download latest ActiveGate installer (DT docs)</a> — <em>&quot;Platform Token / OAuth: Required scope: fleet-management:activegates:download&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/reference/api-environment-v1/deployment/deployment-installer-agent-os-type-installer-type-latest-get">Download latest OneAgent installer (DT docs)</a> — the classic <code>InstallerDownload</code> scope</sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a> — <code>fleet-management:oneagents:download</code>: <em>&quot;Grants access to download OneAgent installers.&quot;</em>, <code>fleet-management:activegates:download</code>: <em>&quot;Grants access to download ActiveGate installers.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/operate/security">Workflow security (DT docs)</a> — <em>&quot;By default, the actor is the creator of the workflow.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/oauth-clients">OAuth clients (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/reference/api-basics/api-authentication">API authentication — token prefixes (DT docs)</a></sub></li>
 </ul>

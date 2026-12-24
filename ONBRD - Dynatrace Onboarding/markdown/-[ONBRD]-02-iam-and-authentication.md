@@ -1,6 +1,6 @@
 # ONBRD-02: IAM and Authentication
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 2 of 10 | **Created:** December 2025 | **Last Updated:** 12/22/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 2 of 10 | **Created:** December 2025 | **Last Updated:** 12/23/2026
 
 ## Setting Up Secure Access
 Before inviting your team, configure authentication and permissions properly. This notebook covers SAML/SSO setup, API tokens, and the modern permission model.
@@ -80,7 +80,7 @@ Dynatrace manages users either in its own user database or through an IdP using 
 - **PingFederate** - On-premises/hybrid
 - **Google Workspace** - Google-centric organizations
 
-> <sub>**Sources:** [Identity management (DT docs)](https://docs.dynatrace.com/latest/administer/identity-management) — *"an IdP with the supported federation protocols SAML and SCIM"*; [Enterprise identity management (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-enterprises-iam) — *"This is the recommended enterprise approach for most organizations."* (SAML + SCIM) and, for SAML alone, *"You want fast deployment with minimal configuration for small or medium user bases"*; [SAML (DT docs)](https://docs.dynatrace.com/latest/administer/saml) — *"No assertion encryption."*</sub>
+> <sub>**Sources:** [Identity management (DT docs)](https://docs.dynatrace.com/latest/administer/identity-management) — *"federate them from your own identity provider (IdP) with the supported protocols SAML and SCIM"*; [Enterprise identity management (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-enterprises-iam) — *"This is the recommended enterprise approach for most organizations."* (SAML + SCIM) and, for SAML alone, *"You want fast deployment with minimal configuration for small or medium user bases"*; [SAML (DT docs)](https://docs.dynatrace.com/latest/administer/saml) — *"No assertion encryption."*</sub>
 
 <a id="configuring-saml-sso"></a>
 ## 3. Configuring SAML SSO
@@ -285,8 +285,8 @@ Classic access tokens exist only on classic and hybrid environments — on a lat
 
 > <sub>**Sources:**</sub>
 > - <sub>[Upgrade from access tokens classic (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-from-access-tokens-classic) — (latest environment) *"Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available."*</sub>
-> - <sub>[Download latest OneAgent installer (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v1/deployment/deployment-installer-agent-os-type-installer-type-latest-get) — *"Platform Token / OAuth: Required scope: fleet-management:oneagents:download"*</sub>
-> - <sub>[Download latest ActiveGate installer (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v1/deployment/deployment-installer-gateway-os-type-latest-get) — *"Platform Token / OAuth: Required scope: fleet-management:activegates:download"*</sub>
+> - <sub>[Download latest OneAgent installer (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v1/deployment/deployment-installer-agent-os-type-installer-type-latest-get) — the classic `InstallerDownload` scope</sub>
+> - <sub>[IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `fleet-management:oneagents:download`: *"Grants access to download OneAgent installers."*, `fleet-management:activegates:download`: *"Grants access to download ActiveGate installers."*</sub>
 > - <sub>[Workflow security (DT docs)](https://docs.dynatrace.com/latest/operate/security) — *"By default, the actor is the creator of the workflow."*</sub>
 > - <sub>[OAuth clients (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/oauth-clients), [API authentication — token prefixes (DT docs)](https://docs.dynatrace.com/latest/reference/api-basics/api-authentication)</sub>
 

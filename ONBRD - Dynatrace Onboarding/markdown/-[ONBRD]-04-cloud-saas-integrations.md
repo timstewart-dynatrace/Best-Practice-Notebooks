@@ -274,7 +274,7 @@ Each extension defines its own monitoring-configuration schema — the endpoint,
 
 `scope` sets where the configuration runs (the example above is a host, as in the API reference); remote extensions run from the ActiveGate group you select. The API needs `extensions:configurations:write` (platform token) or `extensionConfigurations.write` (classic access token).
 
-> <sub>**Sources:** [Extensions (DT docs)](https://docs.dynatrace.com/latest/ingest/extensions) — *"Run extensions locally on the monitored host to collect data from local data sources with the EEC."*, [Extensions 2.0 API - POST a monitoring configuration (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/extensions-2-0/extensions-extension-name-monitoring-configurations-post) — *"Platform Token / OAuth: Required scope: extensions:configurations:write"*</sub>
+> <sub>**Sources:** [Extensions (DT docs)](https://docs.dynatrace.com/latest/ingest/extensions) — *"Run extensions locally on the monitored host to collect data from local data sources with the EEC."*, [Extensions 2.0 API - POST a monitoring configuration (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/extensions-2-0/extensions-extension-name-monitoring-configurations-post) — the classic `extensionConfigurations.write` scope, [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `extensions:configurations:write`: *"Grants permission to write (update/create/delete) extension monitoring configurations."*</sub>
 
 ### Creating Custom Extensions
 
