@@ -1,6 +1,6 @@
 # FAQ-04: How to manage OneAgent updates on Dynatrace SaaS
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 04 — Managing OneAgent Updates (SaaS) | **Created:** May 2026 | **Last Updated:** 12/22/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 04 — Managing OneAgent Updates (SaaS) | **Created:** May 2026 | **Last Updated:** 12/23/2026
 
 > **Applies to: Dynatrace SaaS.** Managed is noted briefly but isn't the focus.
 
@@ -41,6 +41,7 @@ The intent is not to talk anyone out of auto-update. For most fleets, **auto-upd
 | **Deployment** | Dynatrace SaaS (Managed is briefly noted; not the focus) |
 | **Related topic series** | ONBRD (Dynatrace Onboarding), K8S (Kubernetes Monitoring), AUTOM (Configuration Automation) |
 | **Related FAQ** | **FAQ-05: How to manage ActiveGate updates on Dynatrace SaaS** — sequencing depends on AG version |
+| **Permissions** | To run the query in this entry: `storage:entities:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="cadence"></a>
 ## 1. Why OneAgent Update Cadence Matters

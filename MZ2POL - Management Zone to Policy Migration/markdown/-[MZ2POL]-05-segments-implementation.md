@@ -1,6 +1,6 @@
 # MZ2POL-05: Migrating Management Zone Filtering to Segments
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 6 of 17 | **Created:** December 2025 | **Last Updated:** 12/22/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 6 of 17 | **Created:** December 2025 | **Last Updated:** 12/24/2026
 
 ## Overview
 
@@ -78,7 +78,7 @@ This matters for planning. A 200-zone estate is 200 hand-authored segment defini
 
 | Tool | What it does | What it does not do |
 |---|---|---|
-| MZ2POL-00 SDK analysis tool | Exports `builtin:management-zones`, classifies each rule (tag-based / name-based / SELECTOR / host-group / complex-nested), scores migration readiness | Emits no segments — it is an inventory and triage aid |
+| MZ2POL-00 SDK analysis tool | Exports `builtin:management-zones` (`ME`, `DIMENSION` and `SELECTOR` rules), flags conditions that need special translation, measures zone usage and record-level security-context coverage, and ends in a readiness summary table (classification by job is MZ2POL-03) | Emits no segments — it is an inventory and triage aid |
 | Filter Segments API (`POST /platform/storage/filter-segments/v1/filter-segments`, `storage:filter-segments:write`; SDK: [client-filter-segment-management (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-filter-segment-management/)) | Creates segments programmatically once you have written the definition | Does not derive the definition from an MZ. Segments are not a Settings 2.0 object — there is no `builtin:filter-segments` schema (the Settings API returns 404 for it) |
 | Terraform `dynatrace_segment` / Monaco `type: segment` (Monaco CLI 2.19.0+) | Manages segment definitions as code | Same — you write the include filters yourself, in segment filter syntax (not DQL; only variable definitions are DQL) |
 

@@ -44,6 +44,7 @@ The goal is to give a platform team, a security review, or an executive briefing
 | **Deployment** | Dynatrace SaaS (Gen3 / Platform). Generative and agentic AI is available on SaaS environments on the latest Dynatrace, not on Managed; the region decides where prompts are processed (§3). |
 | **Related topic series** | AIOPS (Dynatrace Intelligence), IAM (IAM Administration), WFLOW (Workflows and Alert Notifications) |
 | **Related FAQ** | FAQ-03 OneAgent and OTel (for AI Observability context on the instrumentation side) |
+| **Permissions** | To run the query in this entry: `storage:system:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="short-answer"></a>
 ## 1. Short Answer
@@ -230,7 +231,7 @@ Forecasts and anomaly detections come with their confidence ranges and the data 
 
 Assist interactions are auditable in two complementary ways:
 
-1. **Queryable GenAI events.** Generative AI interactions are recorded in `dt.system.events` as `GENAI_EVENT` records — skill invocations from Dynatrace Assist, and tool invocations through the Dynatrace MCP gateway — each carrying the user who made it. Reading them needs the `storage:system:read` permission:
+1. **Queryable GenAI events.** Generative AI interactions are recorded in `dt.system.events` as `GENAI_EVENT` records — skill invocations from Dynatrace Assist, and tool invocations through the Dynatrace MCP gateway — each carrying the user who made it. Reading them needs the `storage:system:read` and `storage:buckets:read` permissions:
 
    ```dql
    fetch dt.system.events, from:-30d

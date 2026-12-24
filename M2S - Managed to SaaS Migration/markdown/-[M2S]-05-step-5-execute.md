@@ -37,6 +37,7 @@ With your SaaS environment prepared, it is time to execute the migration. This s
 | **Configuration Archive** | Exported from Managed Cluster Management Console |
 | **API Tokens** | SaaS tokens with `settings.write`, `entities.read`, `logs.read`, `metrics.read` scopes |
 | **Change Windows** | Approved change windows for non-production and production waves |
+| **Permissions** | To run the DQL cells on the SaaS tenant: `storage:entities:read`, `storage:metrics:read`, `storage:spans:read`, `storage:logs:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 > **Order of Operations — You Are Here**
 >

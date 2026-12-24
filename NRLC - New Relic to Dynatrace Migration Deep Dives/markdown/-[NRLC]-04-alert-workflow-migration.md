@@ -34,6 +34,7 @@ Alerts are the highest-stakes migration artifact — they wake people up. This d
 | **Standalone** | This notebook is self-contained for alert + workflow migration. No required prerequisite reading. |
 | **Optional depth** | NRLC-02 (translating NRQL by hand), NRLC-08 (validation), NRLC-09 (end-to-end runbook, configuration as code) |
 | **High-stakes warning** | Alert migration affects on-call. Plan a dual-alert window of 1–2 weeks before NR alerts are silenced. |
+| **Permissions** | To run the example queries: `storage:spans:read`, `storage:events:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="translation-ctx"></a>
 ## Embedded Translation Context — Alert Condition Query Patterns

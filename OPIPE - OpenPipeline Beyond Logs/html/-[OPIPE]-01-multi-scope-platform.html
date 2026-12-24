@@ -1115,7 +1115,7 @@ fetch spans, from:-24h
 <tr>
 <td><strong>Entities</strong></td>
 <td><strong>Settings &gt; Topology model &gt; Grail Security Context</strong>, host tag, or an extraction rule for generic types</td>
-<td>Controls access to <strong>entities only</strong> — data sent from an entity does not inherit the entity's security context</td>
+<td>Controls access to <strong>entities only</strong> — an entity filter does not filter the entity's logs, metrics or traces</td>
 </tr>
 </tbody>
 </table>
@@ -1153,7 +1153,7 @@ fetch spans, from:-24h
 </table>
 <p>Extension metric keys are whatever the extension defines (<code>postgres.*</code>, <code>sql-server.*</code>, …) — check the real keys with <code>metrics | filter startsWith(metric.key, &quot;postgres&quot;)</code> before writing the matcher.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context">Grant access to entities with security context (DT docs)</a> — <em>&quot;Logs, spans, metrics, and events powered by Grail that are sent from an entity do not inherit the management zones of that entity.&quot;</em>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Processing in OpenPipeline (DT docs)</a> — Permission stage.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context">Grant access to entities with security context (DT docs)</a> — <em>&quot;Unlike management zones, an IAM policy that is set up to filter entities (<code>allow storage:entities:read</code>) will not filter related metrics, logs, or traces.&quot;</em>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Processing in OpenPipeline (DT docs)</a> — Permission stage.</sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Structured context design:</strong> For organisations with transversal teams (database, networking, OS) that need cross-application access, a flat context value (e.g., <code>&quot;checkout&quot;</code>) does not scale. Encoding <code>comp:&lt;component&gt;/bu:&lt;business-unit&gt;/app:&lt;application&gt;</code> into the context string, then using <code>MATCH('comp:db*')</code> in the IAM policy, enables precise transversal access without a per-application context per team. The dimension needed for transversal slicing should come first in the string for compatibility with Classic entity <code>startsWith</code> matching. See <strong>IAM-04: Policy Authoring</strong> for the complete design pattern and <strong>IAM-05: Boundary Design</strong> for boundary examples.</p>

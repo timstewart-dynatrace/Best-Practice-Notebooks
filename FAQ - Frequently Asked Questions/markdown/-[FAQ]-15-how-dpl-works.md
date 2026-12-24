@@ -41,7 +41,7 @@ Nearly everyone arrives at DPL fluent in regex, so § 3 handles that head-on: ex
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | SaaS with Grail. Every example runs as-is — `data record(...)` fabricates its own input, so no log data is required |
-| **Permissions** | `storage:logs:read` to parse real logs; none at all for the `data record(...)` examples in this entry |
+| **Permissions** | `storage:logs:read` and `storage:buckets:read` to parse real logs, `storage:spans:read` and `storage:buckets:read` for the span example ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)); none at all for the `data record(...)` examples in this entry |
 | **OpenPipeline (optional)** | `openpipeline.configurations.read` / `write` for the ingest-time half of § 9 |
 | **Audience** | Anyone writing a `parse` command, a Log Processing rule, or a masking processor; teams migrating Grok, regex, or SPL extractions |
 | **Related series** | **OPMIG-06** (DPL inside a pipeline), **OPLOGS-05** (DPL at query time), **OPMIG-08** (masking), **OPIPE** (OpenPipeline beyond logs), **FAQ-09** (metric-vs-log query economics) |

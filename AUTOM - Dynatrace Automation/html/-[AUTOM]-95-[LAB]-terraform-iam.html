@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-95 LAB: Terraform IAM Management</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Reference:</strong> 95 — Terraform IAM Management LAB | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Reference:</strong> 95 — Terraform IAM Management LAB | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/24/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This hands-on LAB walks the full lifecycle of managing Dynatrace <strong>account-level IAM</strong> with the <code>dynatrace-oss/dynatrace</code> Terraform provider: groups, policies, permission boundaries, and policy bindings. It assumes you have read <strong>AUTOM-04</strong> (Terraform Provider) and want to take IAM specifically to production.</p>
@@ -1055,8 +1055,8 @@ done
 <tbody>
 <tr>
 <td><code>dynatrace_iam_group.permissions {}</code> block</td>
-<td>Policies + <code>dynatrace_iam_policy_bindings_v2</code></td>
-<td>The block let you grant permissions inline on a group. Use bindings instead — they decouple groups from policies and let multiple groups reuse the same policy.</td>
+<td><code>dynatrace_iam_permission</code>, per the provider; this LAB uses policies + <code>dynatrace_iam_policy_bindings_v2</code></td>
+<td>The block let you grant permissions inline on a group. The provider docs say <em>&quot;It is recommended to manage group permissions with the <code>dynatrace_iam_permission</code> resource.&quot;</em> This LAB grants access through policy bindings instead — they decouple groups from policies and let multiple groups reuse the same policy.</td>
 </tr>
 <tr>
 <td><code>dynatrace_iam_policy.environment</code> argument</td>
@@ -1067,7 +1067,7 @@ done
 </table>
 <p><strong>Not on this list:</strong> <code>dynatrace_iam_policy_bindings</code> (V1). The provider docs do not mark it deprecated. It takes a flat <code>policies</code> list, and V2 <em>&quot;also allows for specifying parameters and metadata to the bindings&quot;</em> (per-policy <code>boundaries</code> / <code>parameters</code>) — which is why this LAB uses V2. Both overwrite the group's policy set (§10).</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/iam_policy_bindings_v2.md"><code>iam_policy_bindings_v2.md</code> (Dynatrace GitHub)</a>, <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/iam_policy_bindings.md"><code>iam_policy_bindings.md</code> (Dynatrace GitHub)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/iam_policy_bindings_v2.md"><code>iam_policy_bindings_v2.md</code> (Dynatrace GitHub)</a>, <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/iam_policy_bindings.md"><code>iam_policy_bindings.md</code> (Dynatrace GitHub)</a>, <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/iam_group.md"><code>iam_group.md</code> (Dynatrace GitHub)</a>.</sub></p>
 </blockquote>
 <h3>Why argument names shift between releases</h3>
 <p>IAM provider resources have had argument-name changes in past releases. Before bumping the provider version pin in <code>versions.tf</code>:</p>

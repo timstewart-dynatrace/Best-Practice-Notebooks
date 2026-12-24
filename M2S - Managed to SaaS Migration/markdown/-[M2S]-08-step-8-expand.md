@@ -38,6 +38,7 @@ With the migration complete and integrations reconnected, the real value of movi
 | **Grail Enabled** | Grail data lakehouse active and receiving data (default for SaaS) |
 | **Admin Access** | Environment admin permissions for OpenPipeline, Workflows, and Settings |
 | **Team Readiness** | Key stakeholders identified for each capability adoption |
+| **Permissions** | To run the DQL cells: `storage:logs:read`, `storage:spans:read`, `storage:events:read`, `storage:metrics:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="saas-exclusive-capabilities-overview"></a>
 

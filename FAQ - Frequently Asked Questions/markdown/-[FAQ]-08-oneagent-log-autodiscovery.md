@@ -1,6 +1,6 @@
 # FAQ-08: How Does OneAgent Decide Which Logs to Collect?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 08 — How OneAgent Decides Which Logs to Collect | **Created:** June 2026 | **Last Updated:** 12/22/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 08 — How OneAgent Decides Which Logs to Collect | **Created:** June 2026 | **Last Updated:** 12/23/2026
 
 > **Applies to: Dynatrace SaaS** with Grail.
 
@@ -53,7 +53,7 @@ If a file fails any gate, auto-discovery skips it — and the fix is almost alwa
 
 By default OneAgent auto-discovers logs from a wide range of technologies: **process log files, system logs (syslog), journald, IIS logs, Windows Event Log channels, and container `stdout`/`stderr`**. Log Monitoring is on by default; your **log ingest rules** then decide which of the discovered records are actually stored in Grail.
 
-> <sub>**Sources:** [Log autodiscovery (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/lma-log-ingestion-via-oa/lma-autodiscovery) — discovery runs "every 60 seconds"; [Log ingestion via OneAgent (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/lma-log-ingestion-via-oa) — *"Dynatrace log monitoring is enabled by default but only controls the OneAgent log module capability."*, default-detected source list and ingest-rule gating; [Which are the most important processes? (DT docs)](https://docs.dynatrace.com/latest/observe/infrastructure-and-operations/processes) — the "important" criteria. **Derived:** the "three gates" framing is a synthesis of the requirements, built-in rules, and file constraints documented separately on the autodiscovery page — Dynatrace documents the conditions but does not group them this way.</sub>
+> <sub>**Sources:** [Log autodiscovery (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/lma-log-ingestion-via-oa/lma-autodiscovery) — discovery runs "every 60 seconds"; [Log ingestion via OneAgent (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/lma-log-ingestion-via-oa) — *"Dynatrace log monitoring is enabled by default but only controls the OneAgent log module capability."*, default-detected source list and ingest-rule gating; [Which are the most important processes? (DT docs)](https://docs.dynatrace.com/classic/observe/infrastructure-observability/process-groups/which-are-the-most-important-processes-classic) — the "important" criteria. **Derived:** the "three gates" framing is a synthesis of the requirements, built-in rules, and file constraints documented separately on the autodiscovery page — Dynatrace documents the conditions but does not group them this way.</sub>
 
 <a id="three-gates"></a>
 ## 2. The Mental Model — Three Gates
@@ -81,7 +81,7 @@ Reading the gates in order is the fastest way to diagnose a missing log.
 
 A file is collected only when it clears **all three**. The gates are independent — passing two of three is not enough.
 
-> <sub>**Sources:** [Log autodiscovery (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/lma-log-ingestion-via-oa/lma-autodiscovery) — "The log file must be kept open by an important process"; [Which are the most important processes? (DT docs)](https://docs.dynatrace.com/latest/observe/infrastructure-and-operations/processes) — *"Processes with an open TCP listening port"*, the CPU/memory/network thresholds, and the user-defined criterion quoted above. **Derived:** "none requires code-module injection" reads the criteria list, which does not mention deep monitoring. **Derived:** the ordering of the three gates as a diagnostic sequence is an authoring synthesis, not a documented procedure.</sub>
+> <sub>**Sources:** [Log autodiscovery (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/lma-log-ingestion-via-oa/lma-autodiscovery) — "The log file must be kept open by an important process"; [Which are the most important processes? (DT docs)](https://docs.dynatrace.com/classic/observe/infrastructure-observability/process-groups/which-are-the-most-important-processes-classic) — *"Processes with an open TCP listening port"*, the CPU/memory/network thresholds, and the user-defined criterion quoted above. **Derived:** "none requires code-module injection" reads the criteria list, which does not mention deep monitoring. **Derived:** the ordering of the three gates as a diagnostic sequence is an authoring synthesis, not a documented procedure.</sub>
 
 <a id="requirements"></a>
 ## 3. The Auto-Discovery Requirements

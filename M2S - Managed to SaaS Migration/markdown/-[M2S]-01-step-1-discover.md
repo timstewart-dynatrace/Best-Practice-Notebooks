@@ -62,6 +62,7 @@ A complete discovery must cover ALL of these categories — missing any one will
 | **API Tokens** | Tokens with `entities.read`, `settings.read` scopes on Managed |
 | **Healthy source cluster** | Check the Managed cluster's health first with the DTM series (DTM-99 checklist) — a cluster with failing nodes, a full store or a broken backup carries its problems into the migration |
 | **Stakeholder Access** | Ability to document and share findings with decision-makers |
+| **Permissions** | To run the DQL cells on the SaaS tenant: `storage:entities:read`, `storage:smartscape:read`, `storage:events:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 ![SaaS Benefits Overview](images/01-saas-benefits.png)
 

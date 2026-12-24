@@ -37,6 +37,7 @@ If you read only one section, read **§5 (Standards)** and **§6 (Strategy)** �
 | **Audience** | Platform team, SRE leads, FinOps stakeholders, security architects, anyone deciding how to model ownership/attribution in Dynatrace |
 | **Format** | Decision-support document — presents sources, standards, and strategy; no hands-on lab |
 | **Related topic series** | OPIPE (primary fields at source, OpenPipeline enrichment), CLOUD (per-provider field mappings), IAM (`dt.security_context` as boundary), AUTOM (config-as-code for any remaining tag rules), K8S (Kubernetes label propagation), ORGNZ (segments and bucket strategy that consume tags) |
+| **Permissions** | To run the query in this entry: `storage:smartscape:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="what-tags-mean"></a>
 ## 1. What "Tags" Mean in Dynatrace

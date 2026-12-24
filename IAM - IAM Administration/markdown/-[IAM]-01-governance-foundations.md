@@ -1,6 +1,6 @@
 # IAM-01: IAM Governance Foundations
 
-> **Series:** IAM — IAM Administration | **Notebook:** 1 of 12 | **Created:** January 2026 | **Last Updated:** 12/22/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 1 of 12 | **Created:** January 2026 | **Last Updated:** 12/23/2026
 
 ## Building a Strong Foundation for Identity Management
 Effective IAM governance is the cornerstone of enterprise security. This notebook establishes the framework for managing identities, groups, policies, and access controls in Dynatrace's Gen3 IAM system.
@@ -64,13 +64,13 @@ Choose the right isolation mechanism for your needs:
 
 The Gen3 model provides several advantages over legacy Management Zones:
 
-- **Scalability**: Dynatrace describes its IAM as *"scalable, effortless, and flexible access management for the whole Dynatrace ecosystem"*
+- **Scalability**: One policy can be reused across teams, with a boundary per binding; Dynatrace calls policy boundaries *"a scalable component of the Dynatrace ABAC framework"*
 - **Flexibility**: Attribute-based rules adapt as your environment changes
 - **Separation of Concerns**: Policies (actions) separate from boundaries (visibility)
 - **Grail Integration**: Native support for Grail data lakehouse permissions
 - **Record-level Permissions**: Grail access scoped per record, e.g. by `dt.security_context`
 
-> <sub>**Sources:** [Identity and access management (DT docs)](https://docs.dynatrace.com/latest/administer/iam-overview) — *"We provide scalable, effortless, and flexible access management for the whole Dynatrace ecosystem"*</sub>
+> <sub>**Sources:** [Access management concepts (DT docs)](https://docs.dynatrace.com/latest/administer/access-management) — *"This makes policy boundaries a scalable component of the Dynatrace ABAC framework"*, *"ABAC is the recommended approach and it is the only option for new accounts."*</sub>
 
 > **Note:** If you're migrating from Management Zones, see the **MZ2POL** series for migration guidance. This series assumes you're using Gen3 IAM.
 

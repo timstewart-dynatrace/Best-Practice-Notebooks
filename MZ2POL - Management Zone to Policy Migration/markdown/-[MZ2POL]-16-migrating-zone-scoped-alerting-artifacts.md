@@ -1,6 +1,6 @@
 # MZ2POL-16: Migrating the Rest of Zone-Scoped Alerting
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 17 of 17 | **Created:** October 2026 | **Last Updated:** 12/22/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 17 of 17 | **Created:** October 2026 | **Last Updated:** 12/23/2026
 
 > **Purpose:** MZ2POL-09 moves zone-scoped alerting profiles and problem notifications onto problem-triggered workflows. A zone also scopes metric events, maintenance windows and classic SLOs, and notification payloads may have printed it. Each of these has its own successor, its own upgrade guide and its own trap. This notebook migrates them, then proves the result per problem before anything classic is switched off.
 
@@ -334,8 +334,8 @@ A notification can depend on a zone without filtering on one: the receiver may h
 
 ### Where a zone name could have come from
 
-- **No zone placeholder.** The classic problem-notification schema documents seventeen placeholders — `{State}`, `{ProblemID}`, `{PID}`, `{ProblemTitle}`, `{ProblemSeverity}`, `{ProblemImpact}`, `{ImpactedEntity}`, `{ImpactedEntities}`, `{ImpactedEntityNames}`, `{NamesOfImpactedEntities}`, `{Tags}`, `{ProblemDetailsText}`, `{ProblemDetailsMarkdown}`, `{ProblemDetailsHTML}`, `{ProblemDetailsJSON}`, `{ProblemDetailsJSONv2}`, and `{ProblemURL}`. None is a zone (read 10/14/2026).
-- **The classic JSON.** `{ProblemDetailsJSONv2}` is *"Problem as json object following the structure from the Dynatrace Problems V2 API"*, and that API's problem object has `managementZones`: *"A list of all management zones that the problem belongs to."* A receiver that parsed this payload may have read zone names from it.
+- **No zone placeholder.** The classic problem-notification schema (`builtin:problem.notifications`) describes seventeen placeholders — `{State}`, `{ProblemID}`, `{PID}`, `{ProblemTitle}`, `{ProblemSeverity}`, `{ProblemImpact}`, `{ImpactedEntity}`, `{ImpactedEntities}`, `{ImpactedEntityNames}`, `{NamesOfImpactedEntities}`, `{Tags}`, `{ProblemDetailsText}`, `{ProblemDetailsMarkdown}`, `{ProblemDetailsHTML}`, `{ProblemDetailsJSON}`, `{ProblemDetailsJSONv2}`, and `{ProblemURL}`. None is a zone (read from the validation tenant through the Settings API, 12/23/2026; the docs page for the schema no longer lists them).
+- **The classic JSON.** The schema describes `{ProblemDetailsJSONv2}` as the problem in the JSON structure of the Problems API v2, and that API's problem object has `managementZones`: *"A list of all management zones that the problem belongs to."* A receiver that parsed this payload may have read zone names from it.
 
 That second path does not survive: *"ProblemDetailsJSON and ProblemDetailsJSONv2 can't be reproduced from a workflow."* The guide offers two options — adapt the receiver to the Grail problem record (`{{ event() | to_json }}`), or build the payload explicitly from Grail fields. The problem record has no zone field (MZ2POL-09 §5 measured it), so either way the receiver loses the zone.
 
@@ -372,7 +372,7 @@ On the validation tenant (10/14/2026, 7 days, 5,290 problems): 1,391 carried a `
 WFLOW-06 covers templates and enrichment, and WFLOW-05 the receivers (ServiceNow, PagerDuty).
 
 > <sub>**Sources:**</sub>
-> - <sub>[Problem notifications settings schema (DT docs)](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-problem-notifications) — *"Problem as json object following the structure from the Dynatrace Problems V2 API"*</sub>
+> - <sub>**Tenant schema:** `builtin:problem.notifications`, read through the Settings API 12/23/2026: the seventeen placeholders and the `{ProblemDetailsJSONv2}` description. To read it in your environment: `GET /api/v2/settings/schemas/builtin:problem.notifications`. The [schema page (DT docs)](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-problem-notifications) covers the properties only</sub>
 > - <sub>[Problems API v2 - GET problem details (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/problems/problems-problem-id-get) — `managementZones`: *"A list of all management zones that the problem belongs to."*</sub>
 > - <sub>[Upgrade from Classic problem notification to simple workflows (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — *"ProblemDetailsJSON and ProblemDetailsJSONv2 can't be reproduced from a workflow."*; *"entity_tags still exists but is deprecated (Dynatrace Classic)"*; *"Access-scoping context propagated from the affected entities"*; *"If two affected services carry primary_tags.team with different values, the problem holds both. There is no way to determine which value came from which entity."*</sub>
 > - <sub>**Dictionary:** `dt.security_context` (`stable`), `dt.cost.costcenter` (`stable`), `entity_tags` (`deprecated`), `smartscape.affected_entities` (`stable`), read 11/26/2026. **Derived:** that a receiver may have read zone names from `{ProblemDetailsJSONv2}` combines the schema and Problems API quotes.</sub>

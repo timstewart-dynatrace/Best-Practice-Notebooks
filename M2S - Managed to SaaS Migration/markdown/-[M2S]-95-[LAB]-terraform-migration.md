@@ -1,6 +1,6 @@
 # M2S-95 LAB: Terraform for Managed-to-SaaS Migration
 
-> **Series:** M2S — Managed to SaaS Migration | **Reference:** 95 — Terraform Migration LAB | **Created:** July 2026 | **Last Updated:** 12/22/2026
+> **Series:** M2S — Managed to SaaS Migration | **Reference:** 95 — Terraform Migration LAB | **Created:** July 2026 | **Last Updated:** 12/23/2026
 
 An appendix LAB for teams migrating Dynatrace Managed to SaaS with the Terraform provider instead of — or alongside — the SaaS Upgrade Assistant.
 
@@ -45,6 +45,7 @@ This is **not** a Terraform tutorial. Provider installation, authentication mode
 | **SaaS target access** | A provisioned SaaS tenant (M2S-04 Step 4) with platform token or OAuth client |
 | **M2S context** | M2S-01 (inventory) and M2S-05 (execution waves) — this LAB slots into that sequence |
 | **Export utility** | The provider binary itself, invoked directly; no separate download |
+| **Permissions** | To run the DQL cells on the SaaS tenant: `storage:smartscape:read` and `storage:entities:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 > **Scope boundary.** Everything about *how Terraform works* lives in AUTOM. Everything about *what makes a Managed source different* lives here.
 

@@ -1,6 +1,6 @@
 # M2S-02: Step 2 — Strategize: Define Your Migration Approach
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 2 of 9 | **Phase:** Plan | **Step:** Strategize | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 2 of 9 | **Phase:** Plan | **Step:** Strategize | **Created:** March 2026 | **Last Updated:** 12/23/2026
 
 With your discovery complete, it's time to turn inventory into action. This notebook helps you select a migration approach, sequence your operations, assess risks, and build a timeline that earns stakeholder confidence.
 
@@ -36,6 +36,7 @@ With your discovery complete, it's time to turn inventory into action. This note
 | **Stakeholder Access** | Ability to engage infrastructure, security, and application teams |
 | **Dynatrace Account Team** | Contact established for licensing and migration support |
 | **Risk Tolerance Understood** | Organizational appetite for maintenance windows and parallel operation |
+| **Permissions** | To run the DQL cells on the SaaS tenant: `storage:entities:read`, `storage:smartscape:read`, `storage:events:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 ![Migration Framework](images/02-migration-framework.png)
 

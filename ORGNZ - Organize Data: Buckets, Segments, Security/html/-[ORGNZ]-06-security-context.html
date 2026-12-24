@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ORGNZ-06: Security Context</h1>
 <blockquote>
-<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 6 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 6 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>If permissions on deployment-level attributes or bucket level are insufficient, Dynatrace allows you to set up <strong>fine-grained permissions</strong> by adding a <code>dt.security_context</code> attribute to your data. This enables record-level access control that scales beyond bucket limits.</p>
@@ -509,11 +509,12 @@ ALLOW storage:logs:read WHERE storage:dt.security_context startsWith &quot;comp:
 <ol>
 <li>Go to <strong>Settings</strong> &gt; <strong>Topology model</strong> &gt; <strong>Grail Security Context</strong></li>
 <li>Define rules to assign security context to entities</li>
-<li>This scopes access to the <strong>entities</strong> only. Records sent from those entities are not scoped by it: <em>&quot;Logs, spans, metrics, and events powered by Grail that are sent from an entity do not inherit the management zones of that entity.&quot;</em> To scope a host's records, set <code>dt.security_context</code> as a host tag (see §3) — <em>&quot;After you set the security context on a host, it will be used to automatically determine the security context for all logs, spans, metrics, and events that are sent from this host.&quot;</em></li>
+<li>This scopes access to the <strong>entities</strong> only. Records sent from those entities are not scoped by it: <em>&quot;Unlike management zones, an IAM policy that is set up to filter entities (<code>allow storage:entities:read</code>) will not filter related metrics, logs, or traces.&quot;</em> To scope a host's records, set <code>dt.security_context</code> as a host tag (see §3) — <em>&quot;After you set the security context on a host, it will be used to automatically determine the security context for all logs, spans, metrics, and events that are sent from this host.&quot;</em></li>
 </ol>
 <p>This enables entity-level access control for services, hosts, and other monitored entities.</p>
+<p><strong>The docs now start with ingest enrichment.</strong> The guide's first option is a rule under <strong>Settings</strong> &gt; <strong>Collect and capture</strong> &gt; <strong>Ingest enrichment configuration</strong> that writes an existing attribute (a hostname, a tag, a Kubernetes namespace label) to <code>dt.security_context</code>. It needs OneAgent 1.343 or later, and Kubernetes rules have no effect until the new enrichment schema is turned on. The <em>Grail Security Context</em> setting above is still in the settings schema, but the guide no longer describes it.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context">Grant access to entities with security context (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context">Grant access to entities with security context (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/administer/tags/tags-central-enrichment">Configure ingest enrichment rules (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-monitoredentities-grail-security-context">Grail security context schema (DT docs)</a>.</sub></p>
 </blockquote>
 <h2>Next Steps</h2>
 <p>Continue with the ORGNZ series:</p>

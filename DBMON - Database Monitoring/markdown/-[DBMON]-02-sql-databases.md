@@ -1,6 +1,6 @@
 # DBMON-02: SQL Database Monitoring
 
-> **Series:** DBMON — Database Monitoring | **Notebook:** 2 of 7 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** DBMON — Database Monitoring | **Notebook:** 2 of 7 | **Created:** March 2026 | **Last Updated:** 12/24/2026
 
 ## Overview
 
@@ -35,7 +35,7 @@ This notebook focuses on monitoring relational SQL databases with Dynatrace. You
 
 ## 1. SQL Database Landscape
 
-Relational databases share a common monitoring model: they all execute SQL statements against tables in schemas. Dynatrace captures these calls consistently across vendors using the OpenTelemetry `db.*` span attributes.
+Relational databases share a common monitoring model: they all execute SQL statements against tables in schemas. Dynatrace captures these calls consistently across vendors in the `db.*` span attributes of its Semantic Dictionary (**DBMON-01** § 5 explains how `db.system` relates to OpenTelemetry's `db.system.name`).
 
 | Vendor | `db.system` Value | Common Operations | Default Port |
 |--------|-------------------|-------------------|--------------|

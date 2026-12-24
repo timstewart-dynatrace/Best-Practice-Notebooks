@@ -205,6 +205,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td><strong>Managed cluster version</strong></td>
 <td>Align to the same <em>major</em> version as the target SaaS tenant (docs state no fixed minimum — verify the current requirement)</td>
 </tr>
+<tr>
+<td><strong>Permissions</strong></td>
+<td>To run the DQL cells on the SaaS tenant: <code>storage:smartscape:read</code>, <code>storage:system:read</code> and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
+</tr>
 </tbody>
 </table>
 <hr />

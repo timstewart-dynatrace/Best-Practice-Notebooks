@@ -1,6 +1,6 @@
 # DTM-16: Backup, Upgrade, and Disaster Recovery
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 16 — Backup, Upgrade, and Disaster Recovery | **Created:** September 2026 | **Last Updated:** 12/22/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 16 — Backup, Upgrade, and Disaster Recovery | **Created:** September 2026 | **Last Updated:** 12/23/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -171,26 +171,24 @@ The docs don't prescribe a restore test. In community practice, a restore that h
 <a id="version-support"></a>
 ## 6. Version Support
 
-Updates run in a maintenance window you set: *"Define a suitable maintenance window in which the automatic update should run."* The release-notes page lists which versions are currently supported. As it stood when read on 11/10/2026 (page updated Nov 06, 2026):
+Updates run in a maintenance window you set: *"Define a suitable maintenance window in which the automatic update should run."* The docs no longer say which Managed versions are supported. The release-notes page (read 12/23/2026) lists each version with its rollout start only, and *How Dynatrace releases work* gives support periods for OneAgent and ActiveGate, not for Managed. The latest versions:
 
-| Version | Rollout start | Currently supported |
-|---------|---------------|---------------------|
-| 1.350 | Nov 05, 2026 | Yes |
-| 1.348 | Oct 27, 2026 | Yes |
-| 1.346 | Aug 31, 2026 | Yes |
-| 1.344 | Aug 03, 2026 | Only with Enterprise Success and Support |
+| Version | Rollout start |
+|---------|---------------|
+| 1.352 | Dec 07, 2026 |
+| 1.350 | Nov 05, 2026 |
+| 1.348 | Oct 27, 2026 |
+| 1.346 | Aug 31, 2026 |
 
-1.342 (rolled out Jul 06, 2026) is in the previous-versions table: standard support ended Oct 27, 2026, and Enterprise Success and Support ended Nov 05, 2026.
+Until 11/10/2026 the page also carried support-end dates, and they followed a pattern: standard support for a version ended when the release three versions later rolled out, and Enterprise Success and Support covered it for one more release. If that pattern still holds, 1.346 left standard support when 1.352 rolled out. Confirm the status of your version with your Dynatrace account team before you plan around it.
 
-The table of earlier versions shows the pattern. Standard support for a version ends when the release three versions later rolls out, and Enterprise Success and Support covers it for one more release. For example, 1.338 rolled out May 11, 2026; its standard support ended Aug 03, 2026 (when 1.344 rolled out), and Enterprise Success and Support ended Aug 31, 2026.
-
-**The cluster flags it too (Managed 1.346+).** *"When you're using an unsupported version of Dynatrace Managed, you will be informed with a notification and a special tag on the Licensing page."* A cluster older than 1.346 shows neither, and the note doesn't say whether the tag distinguishes Enterprise Success and Support coverage, so the release-notes table stays the check.
+**The cluster flags it too (Managed 1.346+).** *"When you're using an unsupported version of Dynatrace Managed, you will be informed with a notification and a special tag on the Licensing page."* A cluster older than 1.346 shows neither, and the note doesn't say whether the tag distinguishes Enterprise Success and Support coverage, so confirm the exact status with Dynatrace.
 
 **Managed's future.** No end-of-life has been announced. Dynatrace's annual report for fiscal 2026 still describes the offering: *"We also provide options to deploy our platform in customer-provisioned infrastructure, which we call Dynatrace Managed."* It also notes that *"The majority of our customers deploy Dynatrace as a Software-as-a-Service"*. For clusters planning that move, M2S is the series.
 
 **What falling behind costs** goes beyond support. Several changes in this series only reach you through updates: Cassandra and Elasticsearch fixes (DTM-12 §10, DTM-13 §9), and changes to ActiveGate compatibility and Mission Control ciphers (DTM-14).
 
-> <sub>**Sources:** [Update a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/updates/update-cluster), [Dynatrace Managed release notes (DT docs)](https://docs.dynatrace.com/managed/news/managed), [Managed 1.346 release notes (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-346). [Dynatrace FY2026 Form 10-K (Dynatrace IR)](https://ir.dynatrace.com/sec-filings/all-sec-filings/content/0001773383-26-000019/dt-20260331.htm). **Derived:** the "three versions later" pattern reads the rollout and support-end dates in the page's previous-versions table.</sub>
+> <sub>**Sources:** [Update a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/updates/update-cluster), [Dynatrace Managed release notes (DT docs)](https://docs.dynatrace.com/managed/news/managed), [How Dynatrace releases work (DT docs)](https://docs.dynatrace.com/managed/news/how-releases-work), [Managed 1.346 release notes (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-346). [Dynatrace FY2026 Form 10-K (Dynatrace IR)](https://ir.dynatrace.com/sec-filings/all-sec-filings/content/0001773383-26-000019/dt-20260331.htm). **Derived:** the "three versions later" pattern comes from the support-end dates the release-notes page showed on 11/10/2026; the page no longer shows them.</sub>
 
 <a id="pha"></a>
 ## 7. Premium High Availability and Data-Center Failover

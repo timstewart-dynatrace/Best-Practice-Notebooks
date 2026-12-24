@@ -208,6 +208,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td><strong>Related FAQ</strong></td>
 <td>FAQ-03 OneAgent and OTel (for AI Observability context on the instrumentation side)</td>
 </tr>
+<tr>
+<td><strong>Permissions</strong></td>
+<td>To run the query in this entry: <code>storage:system:read</code> and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
+</tr>
 </tbody>
 </table>
 <p><a id="short-answer"></a></p>
@@ -441,7 +445,7 @@ For environments where SVG doesn't render
 <p>Assist interactions are auditable in two complementary ways:</p>
 <ol>
 <li>
-<p><strong>Queryable GenAI events.</strong> Generative AI interactions are recorded in <code>dt.system.events</code> as <code>GENAI_EVENT</code> records — skill invocations from Dynatrace Assist, and tool invocations through the Dynatrace MCP gateway — each carrying the user who made it. Reading them needs the <code>storage:system:read</code> permission:</p>
+<p><strong>Queryable GenAI events.</strong> Generative AI interactions are recorded in <code>dt.system.events</code> as <code>GENAI_EVENT</code> records — skill invocations from Dynatrace Assist, and tool invocations through the Dynatrace MCP gateway — each carrying the user who made it. Reading them needs the <code>storage:system:read</code> and <code>storage:buckets:read</code> permissions:</p>
 <pre><code class="language-dql">fetch dt.system.events, from:-30d
 | filter event.kind == &quot;GENAI_EVENT&quot;
 | summarize {events = count(), users = countDistinct(user.id), with_prompt = countIf(isNotNull(user_input)), with_response = countIf(isNotNull(response))}, by:{event.provider, event.type}

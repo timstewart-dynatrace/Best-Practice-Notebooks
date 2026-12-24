@@ -1,6 +1,6 @@
 # AUTOM-02: Settings API
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 2 of 9 | **Created:** January 2026 | **Last Updated:** 12/22/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 2 of 9 | **Created:** January 2026 | **Last Updated:** 12/23/2026
 
 The Settings API (also called Settings 2.0) is Dynatrace's modern REST API for configuration management. It provides a unified way to manage all Dynatrace settings through JSON objects with schema validation.
 
@@ -95,7 +95,10 @@ Two token types work with the Settings API, and which ones your environment has 
 | **Platform token** (`dt0s16`) or OAuth client bearer token | `Authorization: Bearer <token>` | `settings:objects:read`, `settings:objects:write` | Hybrid and Latest environments |
 | **Classic access token** (`dt0c01`) | `Authorization: Api-Token <token>` | `settings.read`, `settings.write` | Classic and hybrid environments only — not in Latest Dynatrace |
 
-Start new automation with a platform token: it is the only option once the environment reaches Latest Dynatrace. The examples in this notebook use the platform-token header; on an environment that still has classic access tokens, the same calls work with the `Api-Token` header and the classic scopes:
+Start new automation with a platform token: it is the only option once the environment reaches Latest Dynatrace. The examples in this notebook use the platform-token header; on an environment that still has classic access tokens, the same calls work with the `Api-Token` header and the classic scopes.
+
+> **Test the platform token with a read call first.** The API authentication page accepts a platform token for the Dynatrace API, but the reference pages for these `/api/v2/settings` calls now name only the classic scopes and the personal access token permissions (read 12/23/2026). The platform Settings API below documents the platform-token scopes.
+
 
 **Platform token:**
 
@@ -112,8 +115,9 @@ curl "https://{tenant}.live.dynatrace.com/api/v2/settings/schemas" \
 ```
 
 > <sub>**Sources:**</sub>
-> - <sub>[Settings API - List objects (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-get) — *"Platform Token / OAuth: Required scope: settings:objects:read"*</sub>
-> - <sub>[Settings API - POST an object (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-post) — *"Platform Token / OAuth: Required scope: settings:objects:write"*</sub>
+> - <sub>[Settings API - List objects (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-get) — *"To execute this request, you need an access token with settings.read scope."*</sub>
+> - <sub>[Settings API - POST an object (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-post) — *"To execute this request, you need an access token with settings.write scope."*</sub>
+> - <sub>[Create a settings object (DT docs)](https://docs.dynatrace.com/latest/reference/platform-services/platform-settings-v1/objects-post) — *"To execute this request, you need a platform token or OAuth access token with settings:objects:write scope."*</sub>
 > - <sub>[Dynatrace API authentication (DT docs)](https://docs.dynatrace.com/latest/reference/api-basics/api-authentication) — *"Platform tokens use the Bearer realm in the Authorization HTTP header."*</sub>
 > - <sub>[Upgrade from classic access tokens to platform tokens (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-from-access-tokens-classic) — *"platform tokens are available alongside classic access tokens"* (hybrid); (latest environment) *"Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available."*</sub>
 
