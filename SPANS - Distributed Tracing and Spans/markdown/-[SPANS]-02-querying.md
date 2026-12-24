@@ -1,6 +1,6 @@
 # SPANS-02: Querying Spans with DQL
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 2 of 8 | **Created:** December 2025 | **Last Updated:** 12/23/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 2 of 8 | **Created:** December 2025 | **Last Updated:** 12/24/2026
 
 ## Mastering Span Queries in Dynatrace
 This notebook covers essential techniques for querying and filtering span data to find exactly what you need. You'll learn to filter by service, operation, and attributes to quickly locate relevant traces.
@@ -624,9 +624,11 @@ Two further traps:
 - **Mixed capture types collapse to string.** If the captured values have mixed types, all of them are converted to string and stored as a string array — so a numeric comparison that works in one environment can stop matching in another.
 - **The field name is yours.** `<name>` is whatever you called the request attribute in its configuration, so these fields are not discoverable by browsing the dictionary. Read them from the request-attribute configuration, or from a span that carries them.
 
+> **Confidential request attributes are sensitive fields.** The distributed-tracing permissions page: *"Dynatrace automatically identifies selected span attributes defined in the Global field reference and requests attributes marked as confidential."* and *"Only users with the builtin-sensitive-spans and builtin-request-attributes-spans field permissions can see these sensitive fields."*
+
 For the request-attribute question in its wider context — including what happened to the classic PurePath sub-timings and why external calls carry no endpoint — see **FAQ-22**.
 
-> <sub>**Sources:** [Request attributes (DT docs)](https://docs.dynatrace.com/docs/shortlink/request-attributes), [Semantic Dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary), [Sensitive spans fields (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/tags/sensitive-spans). Field names, `stable` levels, array typing, and the mixed-type-to-string rule read from `dt.semantic_dictionary.fields` on a live SaaS tenant, 08/04/2026; re-read 12/07/2026, when a string-typed `request_attribute` on the validation tenant matched `==` and `matchesValue()` alike.</sub>
+> <sub>**Sources:** [Request attributes (DT docs)](https://docs.dynatrace.com/docs/shortlink/request-attributes), [Semantic Dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary), [Sensitive spans fields (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/tags/sensitive-spans), [Distributed Tracing permissions (DT docs)](https://docs.dynatrace.com/latest/observe/distributed-tracing/permissions). Field names, `stable` levels, array typing, and the mixed-type-to-string rule read from `dt.semantic_dictionary.fields` on a live SaaS tenant, 08/04/2026; re-read 12/07/2026, when a string-typed `request_attribute` on the validation tenant matched `==` and `matchesValue()` alike.</sub>
 
 ```dql
 // Confirm the contract for both request-attribute field families

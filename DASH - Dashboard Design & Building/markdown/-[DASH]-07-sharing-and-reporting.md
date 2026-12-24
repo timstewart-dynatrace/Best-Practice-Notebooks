@@ -1,6 +1,6 @@
 # DASH-07: Sharing and Reporting
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 7 of 7 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 7 of 7 | **Created:** March 2026 | **Last Updated:** 12/24/2026
 
 ## Overview
 
@@ -279,6 +279,8 @@ Managing dashboards as code enables version control, peer review, and automated 
 
 > **Invalid query limits and Davis settings are removed — SaaS 1.350 (staged tenant rollout from 11/04/2026).** *"Dynatrace applies stricter rules to dashboards and will remove these options if they don't pass validation"*: query limits (`tiles.*.querySettings`) and analyze-and-alert options (`tiles.*.davis`). *"Dashboard tiles that contain invalid data in the querySettings or davis configuration in their JSON will see those settings removed."* This *"will mainly affect dashboards created or modified via the API or external AI tools."* *"The old configuration can be recovered from the version history and re-applied"*: select *Version history* from the dashboard menu, download a version from before the change, then paste its contents in *Edit JSON* — *"Errors in querySettings and davis will be shown, and you will need to resolve them to continue."* Verify the release has reached your tenant.
 
+> **Invalid visualization settings stop a dashboard from opening — SaaS 1.353 (staged tenant rollout from 12/14/2026).** *"Starting with Dynatrace version 1.353, Dynatrace applies stricter rules to dashboards and notebooks and will not open the dashboard if the visualization settings"* (`tiles.*.visualizationSettings` or `sections.*.visualizationSettings`) fail validation. *"And from Dynatrace version 1.354 these rules will even be stricter for tile"* color and threshold rules (`visualizationSetting.coloring`). *"This will mainly affect documents created or modified via the API or external AI tools."* Verify which version your tenant runs.
+
 The export → modify → review → deploy workflow described in §6 remains the working path. 1.346 raises the cost of skipping its validation step; it does not replace the workflow.
 
 ### Monaco Configuration Example
@@ -315,6 +317,7 @@ New dashboards are the Monaco **`document`** type (Monaco CLI 2.15.0+), not an `
 > <sub>**Sources:**</sub>
 > - <sub>[What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-346) — the stricter dashboard-validation rule quoted above</sub>
 > - <sub>[What's new in Dynatrace SaaS 1.350 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-350) — the `querySettings` / `davis` removal and version-history recovery quoted above</sub>
+> - <sub>[What's new in Dynatrace SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353) — the visualization-settings validation quoted above</sub>
 > - <sub>[Monaco configuration YAML file - list of type fields (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/configuration/yaml-configuration-saas-type-fields) — *"Since Dynatrace Monaco CLI version 2.15.0+, the `document` type is supported, and it represents the API for Dashboards and Notebooks."*</sub>
 > - <sub>[Monaco configuration YAML file structure (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/configuration/yaml-configuration-saas) — *"The `environment` type parameter allows you to reference an environment variable."*</sub>
 > - <sub>[Monaco API support and access permission handling (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/monaco-api-support-and-access-handling) — *"Dynatrace Monaco supports the following authentication options: Platform tokens OAuth clients"*</sub>

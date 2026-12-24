@@ -1,6 +1,6 @@
 # S2S-04: Step 4 — Prepare: Export and Pre-Stage
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 4 of 9 | **Phase:** Upgrade | **Step:** Prepare | **Created:** March 2026 | **Last Updated:** 12/23/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 4 of 9 | **Phase:** Upgrade | **Step:** Prepare | **Created:** March 2026 | **Last Updated:** 12/24/2026
 
 ## Overview
 
@@ -383,7 +383,7 @@ spec:
     capabilities:
       - routing
       - kubernetes-monitoring
-      - dynatrace-api
+      - dynatrace-api   # the docs require a custom certificate (tlsSecretName) for this capability
     resources:
       requests:
         cpu: 500m
@@ -410,7 +410,7 @@ helm upgrade dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operato
   --dry-run
 ```
 
-> <sub>**Sources:** [full-stack-observability (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s/deployment/full-stack-observability) — *"If you're using Helm version 4.0+, replace --atomic with --rollback-on-failure"*.</sub>
+> <sub>**Sources:** [full-stack-observability (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s/deployment/full-stack-observability) — *"If you're using Helm version 4.0+, replace --atomic with --rollback-on-failure"*, [DynaKube parameters (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-reference/dynakube-parameters) — *"A custom certificate is required for this capability."*</sub>
 
 > **Do not apply the DynaKube CR yet.** Applying it now would cause agents to start reporting to the target tenant before configuration is imported. Wait for Step 5. The Helm chart installs the Operator only — the tenant URL and tokens live in the DynaKube CR and its secret, not in Helm values.
 

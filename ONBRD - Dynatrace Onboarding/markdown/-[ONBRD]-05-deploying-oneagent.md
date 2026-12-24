@@ -1,6 +1,6 @@
 # ONBRD-05: Deploying OneAgent
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 5 of 10 | **Created:** December 2025 | **Last Updated:** 12/23/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 5 of 10 | **Created:** December 2025 | **Last Updated:** 12/24/2026
 
 ## Getting Data Into Dynatrace
 OneAgent is the foundation of Dynatrace monitoring. This notebook covers deployment strategies, installation methods, and verification steps to ensure your infrastructure is reporting data.
@@ -531,13 +531,13 @@ fetch dt.entity.host
 // classic-only field state, which has NO Smartscape node equivalent
 // (Smartscape expresses liveness via node lifetime, not a state field). Keep the classic
 // query above for state detail. For monitoring mode, do not use monitoringMode — it is
-// empty on Kubernetes and Fargate hosts; read billing events instead (see the billing query in this section).
+// empty on PaaS hosts (Fargate, application-only Kubernetes pods); read billing events instead (see the billing query in this section).
 // Other fields do map: entity.name -> name.
 ```
 
 ```dql
 // Check hosts by monitoring mode — read from billing, not from monitoringMode.
-// monitoringMode on dt.entity.host is empty for Kubernetes and Fargate hosts, even when
+// monitoringMode on dt.entity.host is empty for PaaS hosts (Fargate, application-only Kubernetes pods), even when
 // they are billed Full-Stack. A host billed for more than one capability (for example
 // Full-Stack and Code Monitoring) is counted in each row, so do not add the rows up.
 fetch dt.system.events, from:-24h
@@ -561,7 +561,7 @@ fetch dt.entity.host, from:-7d
 // classic-only field state, which has NO Smartscape node equivalent
 // (Smartscape expresses liveness via node lifetime, not a state field). Keep the classic
 // query above for state detail. For monitoring mode, do not use monitoringMode — it is
-// empty on Kubernetes and Fargate hosts; read billing events instead (see the billing query in this section).
+// empty on PaaS hosts (Fargate, application-only Kubernetes pods); read billing events instead (see the billing query in this section).
 // Other fields do map: entity.name -> name.
 ```
 

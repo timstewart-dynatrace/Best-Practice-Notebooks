@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-12: Coming from Another Tool — How Partial Enablement Handicaps Your Dynatrace Coverage</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 12 — Coming from Another Tool: How Partial Enablement Handicaps Your Coverage | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 12 — Coming from Another Tool: How Partial Enablement Handicaps Your Coverage | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/24/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS.</strong></p>
@@ -401,7 +401,7 @@ For environments where SVG doesn't render
 <p><strong>SaaS 1.347 — staged tenant rollout from 09/16/2026:</strong> billing usage events are moving their host ID from <code>dt.entity.host</code> to <code>dt.smartscape.host</code>. Verbatim: <em>&quot;If you use custom DQL queries that reference entity ID attributes in billing usage events, review and update them to the new Smartscape attribute names.&quot;</em> The query below reads <code>coalesce(toString(dt.smartscape.host), dt.entity.host)</code>, so it returns the same hosts before and after the change reaches your tenant (on the validation tenant both fields were written, with identical values, on 10/05/2026).</p>
 </blockquote>
 <pre><code class="language-dql">// Coverage audit — hosts by the monitoring capability they are billed for.
-// Not monitoringMode: that attribute is empty on Kubernetes and Fargate hosts, even Full-Stack ones.
+// Not monitoringMode: that attribute is empty on PaaS hosts (Fargate, application-only Kubernetes pods), even Full-Stack ones.
 // A host billed under two capabilities is counted in both rows.
 fetch dt.system.events, from:-24h
 | filter event.kind == &quot;BILLING_USAGE_EVENT&quot;
@@ -569,7 +569,7 @@ fetch user.sessions, from:-24h
 <tr>
 <td>4</td>
 <td>Auditing modes on the <code>monitoringMode</code> attribute</td>
-<td>Empty on Kubernetes and Fargate hosts in <code>fetch dt.entity.host</code> (26 of 33 on the validation tenant, all billed Full-Stack) and not exposed on <code>smartscapeNodes &quot;HOST&quot;</code> — most of a containerized estate shows no mode</td>
+<td>Empty on PaaS hosts (Fargate, application-only Kubernetes pods) in <code>fetch dt.entity.host</code> (26 of 33 on the validation tenant, all billed Full-Stack) and not exposed on <code>smartscapeNodes &quot;HOST&quot;</code> — most of a containerized estate shows no mode</td>
 <td>Read the mode from <code>BILLING_USAGE_EVENT</code> (§5, verified 10/02/2026)</td>
 </tr>
 <tr>

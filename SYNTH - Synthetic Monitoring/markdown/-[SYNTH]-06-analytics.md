@@ -1,6 +1,6 @@
 # SYNTH-06: Synthetic Analytics & Alerting
 
-> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 6 of 6 | **Created:** December 2025 | **Last Updated:** 12/22/2026
+> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 6 of 6 | **Created:** December 2025 | **Last Updated:** 12/24/2026
 
 ## Dashboards, SLOs, and Alerting Strategies
 This notebook covers advanced analytics for synthetic monitoring, including building dashboards, configuring SLOs, and implementing effective alerting strategies using the latest Dynatrace platform.
@@ -76,7 +76,7 @@ Example SLA Targets:
 >
 > **Monitor names are not unique.** A browser monitor and an HTTP monitor can share a name, so per-monitor queries group by `dt.synthetic.monitor.id` as well as `monitor.name`.
 >
-> **Maintenance windows don't pause monitors (as of 12/2026).** Executions during a window still run, so they count against availability and the error budget. Dynatrace marks them with `maintenance.is_under_maintenance = true`. The availability and SLO queries below drop them with `filter not(coalesce(maintenance.is_under_maintenance, false))` after the retry filter; the `coalesce` keeps every execution outside a window, where the field is not set. This filter has not yet been observed on a flagged synthetic execution on the validation tenant, where no maintenance window covers a monitor. On unflagged data it changes nothing (same count before and after, checked 12/15/2026). Test it against one of your own windows before relying on it.
+> **Maintenance windows don't pause monitors (as of 12/2026).** Executions during a window still run, so they count against availability and the error budget. Dynatrace marks them with `maintenance.is_under_maintenance = true`. The availability and SLO queries below drop them with `filter not(coalesce(maintenance.is_under_maintenance, false))` after the retry filter; the `coalesce` keeps every execution outside a window, where the field is not set. On the validation tenant (12/24/2026), a maintenance window has flagged synthetic executions since 12/17/2026: over 7 days, 27,871 of 66,894 monitor executions carried `maintenance.is_under_maintenance == true`, and the filter dropped exactly those. Test it against one of your own windows before relying on it.
 
 > <sub>**Sources:** [synthetic batch and browser model (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/synthetic/batch) — *"execution.type MUST be one of the following"* (the list includes `re-run` and `standard`; the tenant returned `RE_RUN` / `STANDARD` for browser until 12/03/2026 and `re-run` / `standard` since, and `standard` for HTTP; read 12/08/2026); [Upgrade maintenance windows (DT docs)](https://docs.dynatrace.com/latest/best-practices/upgrade-digital-experience-monitoring/upgrade-synthetic-monitoring/upgrade-maintenance-windows) — *"A maintenance window doesn't yet pause monitor execution."*, *"Executions during the window are marked with maintenance.is_under_maintenance = true."* and *"You can also filter on maintenance.is_under_maintenance in your DQL queries."*; [Maintenance window lifecycle (DT docs)](https://docs.dynatrace.com/latest/operate/maintenance-windows/maintenance-windows-lifecycle) — *"improve reporting and availability calculations"*. **Dictionary:** `maintenance.is_under_maintenance` (`stable`), read 12/15/2026.</sub>
 
@@ -312,6 +312,7 @@ fetch dt.synthetic.events, from: now() - 24h
 fetch dt.synthetic.events, from: now() - 24h
 | filter endsWith(event.type, "_monitor_execution")
 | filter not(coalesce(execution.retry_on_error, false) and result.state == "FAIL")  // one result per scheduled run
+| filter not(coalesce(maintenance.is_under_maintenance, false))  // drop runs inside a maintenance window
 | summarize {
     executions = count(),
     availability_pct = round(countIf(result.state == "SUCCESS") * 100.0 / count(), decimals: 2),

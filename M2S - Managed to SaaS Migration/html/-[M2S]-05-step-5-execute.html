@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-05: Step 5 — Execute: Migrate Configuration and Agents</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Execute | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Execute | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/24/2026</p>
 </blockquote>
 <p>With your SaaS environment prepared, it is time to execute the migration. This step covers deploying configurations via the SaaS Upgrade Assistant in dependency-ordered waves, redirecting OneAgents from Managed to SaaS, and validating data flow after each wave. By the end of this step, all hosts and services will be reporting to your SaaS tenant.</p>
 <blockquote>
@@ -700,7 +700,7 @@ For environments where SVG doesn't render
 </table>
 <p>None of these is dual reporting. <strong>A host cannot report to Managed and SaaS at the same time</strong> — so &quot;run both in parallel until we trust the new tenant&quot; is not an option to weigh. See <a href="#zero-gap-requirements">Zero-Gap Requirements</a> below for what to do instead.</p>
 <blockquote>
-<p><strong>&quot;Keeps the host install&quot; is not &quot;keeps the entity ID.&quot;</strong> Reconfiguring preserves the agent — its installation, host ID source and host tags — so the SaaS tenant recognizes the machine consistently from the first heartbeat. It does <strong>not</strong> carry the classic <code>HOST-…</code> entity ID across. Entity IDs are environment-scoped, and the SaaS tenant mints new ones for every entity it discovers. Anything referencing an entity ID — dashboard tiles, SLO definitions, alerting filters, workflow actions — needs remapping; the SaaS Upgrade Assistant handles this for the configuration types it supports and reports <code>Entity reference not found</code> for the rest (see <a href="#saas-upgrade-assistant-deploy-results">Deploy Results</a>). When you reconcile old and new IDs in DQL, note that <code>id == id_classic</code> on a Smartscape node is always false — compare <code>toString(id) == id_classic</code> instead (FAQ-25 § 4).</p>
+<p><strong>&quot;Keeps the host install&quot; is not &quot;keeps the entity ID.&quot;</strong> Reconfiguring preserves the agent — its installation, host ID source and host tags — so the SaaS tenant recognizes the machine consistently from the first heartbeat. It does <strong>not</strong> carry the classic <code>HOST-…</code> entity ID across. Entity IDs are environment-scoped, and the SaaS tenant mints new ones for every entity it discovers. Anything referencing an entity ID — dashboard tiles, SLO definitions, alerting filters, workflow actions — needs remapping; the SaaS Upgrade Assistant handles this for the configuration types it supports, and a configuration that still points at an entity that was not migrated fails with a <em>Given entity ID not found</em> issue (see <a href="#saas-upgrade-assistant-deploy-results">Deploy Results</a>). When you reconcile old and new IDs in DQL, note that <code>id == id_classic</code> on a Smartscape node is always false — compare <code>toString(id) == id_classic</code> instead (FAQ-25 § 4).</p>
 </blockquote>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/best-practices/up-execute-upgrade/up-migrate-oa">Migrate OneAgent (DT Managed docs)</a> — <em>&quot;There are several different ways to do this. Choose the method that works best for your situation.&quot;</em>; <em>&quot;You can use remote configuration management to modify the communication settings of OneAgents from the same environment in bulk mode&quot;</em>; <em>&quot;you trigger it and control it centrally from Deployment Status in the Dynatrace web UI.&quot;</em></sub></p>
@@ -1022,7 +1022,7 @@ fetch dt.entity.host, from:-2h
 <li><strong>Or exclude with justification</strong> — If the configuration is no longer needed or will be rebuilt differently in SaaS</li>
 </ol>
 <h3>Common Failure Reasons</h3>
-<p>The Upgrade Assistant docs list known deploy issues to fix in edit mode, including <em>Failed to store configuration (Unacceptable space in the configuration name)</em> and <em>Exception when parsing DQL query</em> (log matching rules must be converted from LQL to DQL before deployment). The other failures below are not on that list: in community practice, migration teams report causes like them. Read the error message the app shows for each failed configuration before acting.</p>
+<p>The Upgrade Assistant docs list known deploy issues to fix in edit mode, and name four: <em>Failed to store configuration (Unacceptable space in the configuration name)</em>, <em>Exception when parsing DQL query</em> (log matching rules must be converted from LQL to DQL before deployment), <em>Constraints violated</em> and <em>Given entity ID not found</em>. The <em>Unsupported configuration type</em>, <em>Duplicate name conflict</em> and <em>Permission denied</em> rows below are not on that list: in community practice, migration teams report causes like them. Read the error message the app shows for each failed configuration before acting.</p>
 <table>
 <thead>
 <tr>
@@ -1033,9 +1033,14 @@ fetch dt.entity.host, from:-2h
 </thead>
 <tbody>
 <tr>
-<td>Entity reference not found</td>
-<td>Entity ID changed between Managed and SaaS</td>
-<td>Update entity reference or let it auto-resolve after agents report</td>
+<td>Given entity ID not found</td>
+<td>The configuration references an entity that was not migrated; entity IDs differ between Managed and SaaS</td>
+<td>Remove the JSON node that holds the entity ID in edit mode, or exclude the configuration</td>
+</tr>
+<tr>
+<td>Constraints violated</td>
+<td>The configuration lacks a required element, for example a calculated service metric without a condition of a required type</td>
+<td>Add the required JSON node in edit mode</td>
 </tr>
 <tr>
 <td>Unsupported configuration type</td>
@@ -1071,7 +1076,7 @@ fetch dt.entity.host, from:-2h
 <p><strong>Best Practice:</strong> Store deploy result CSVs in your migration project repository alongside your migration runbook. This creates an auditable record of every configuration change.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://www.dynatrace.com/hub/detail/saas-upgrade-assistant/">SaaS Upgrade Assistant (Dynatrace Hub)</a> — <em>&quot;Troubleshoot failed and skipped configurations with ease thanks to error messages&quot;</em>, <em>&quot;download the deploy result with configurations' statuses&quot;</em>, <em>&quot;Added a warning if the permission upgrade-assistant:environments:write is not present.&quot;</em>; <a href="https://docs.dynatrace.com/managed/best-practices/saas-upgrade-assistant/sua-update-config">Update configuration in SaaS Upgrade Assistant (DT docs, Managed)</a> — <em>&quot;Use edit mode to solve known issues&quot;</em>, <em>&quot;Failed to store configuration (Unacceptable space in the configuration name)&quot;</em>, <em>&quot;Log matching rules must be converted from LQL to DQL&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://www.dynatrace.com/hub/detail/saas-upgrade-assistant/">SaaS Upgrade Assistant (Dynatrace Hub)</a> — <em>&quot;Troubleshoot failed and skipped configurations with ease thanks to error messages&quot;</em>, <em>&quot;download the deploy result with configurations' statuses&quot;</em>, <em>&quot;Added a warning if the permission upgrade-assistant:environments:write is not present.&quot;</em>; <a href="https://docs.dynatrace.com/managed/best-practices/saas-upgrade-assistant/sua-update-config">Update configuration in SaaS Upgrade Assistant (DT docs, Managed)</a> — <em>&quot;Use edit mode to solve known issues&quot;</em>, <em>&quot;Failed to store configuration (Unacceptable space in the configuration name)&quot;</em>, <em>&quot;Log matching rules must be converted from LQL to DQL&quot;</em>, <em>&quot;This can be resolved by adding an appropriate JSON node in edit mode.&quot;</em>, <em>&quot;Not all entities need to be migrated when upgrading from Managed to SaaS.&quot;</em>, <em>&quot;This can now be achieved by removing JSON nodes in edit mode.&quot;</em></sub></p>
 </blockquote>
 <p><a id="step-completion-checklist"></a></p>
 <h2>7. Step Completion Checklist</h2>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-01: Step 1 — Discover: Understand SaaS Differences</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 1 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Discover | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 1 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Discover | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/24/2026</p>
 </blockquote>
 <p>The first step in any Managed-to-SaaS migration is understanding what you are moving to and why. This notebook helps you document the benefits of Dynatrace SaaS for your organization, take inventory of your current Managed environment, and confirm your use cases and goals for the upgrade.</p>
 <blockquote>
@@ -914,9 +914,9 @@ smartscapeNodes &quot;ACTIVEGATE&quot;, from:-24h
 <td>Environments near these caps may sample. Compare captured-vs-total call volume before assuming 100% trace fidelity.</td>
 </tr>
 <tr>
-<td><strong>Dynatrace Platform Subscription (DPS) / ATM v3</strong></td>
+<td><strong>Dynatrace Platform Subscription (DPS)</strong></td>
 <td><strong>Adaptive</strong> — sampling adjusts to your licensed volume and typically approaches ~100% capture, with <strong>no fixed per-host-unit number</strong>.</td>
-<td>DPS tenants scale capture to licensed volume rather than a static cap. Verify your tenant's ATM version, as capture behavior differs from the classic model.</td>
+<td>DPS tenants scale capture to licensed volume rather than a static cap. Verify your tenant's licensing model (classic or DPS), as capture behavior differs between them.</td>
 </tr>
 </tbody>
 </table>

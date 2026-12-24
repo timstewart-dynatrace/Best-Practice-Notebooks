@@ -1,6 +1,6 @@
 # ONBRD-08: Your First Queries
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 8 of 10 | **Created:** December 2025 | **Last Updated:** 12/22/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 8 of 10 | **Created:** December 2025 | **Last Updated:** 12/24/2026
 
 ## Learning DQL Fundamentals
 Dynatrace Query Language (DQL) is how you access data in Grail. This notebook introduces the core concepts and patterns you'll use daily.
@@ -217,7 +217,7 @@ fetch dt.entity.host
 // classic-only field state, which has NO Smartscape node equivalent
 // (Smartscape expresses liveness via node lifetime, not a state field). Keep the classic
 // query above for state detail. For monitoring mode, do not use monitoringMode — it is
-// empty on Kubernetes and Fargate hosts; read billing events instead (ONBRD-05 § 6).
+// empty on PaaS hosts (Fargate, application-only Kubernetes pods); read billing events instead (ONBRD-05 § 6).
 // Other fields do map: osType -> os.type (LINUX -> OS_TYPE_LINUX); entity.name -> name.
 ```
 
@@ -413,7 +413,7 @@ fetch dt.entity.host, from:-7d
 // classic-only field state, which has NO Smartscape node equivalent
 // (Smartscape expresses liveness via node lifetime, not a state field). Keep the classic
 // query above for state detail. For monitoring mode, do not use monitoringMode — it is
-// empty on Kubernetes and Fargate hosts; read billing events instead (ONBRD-05 § 6).
+// empty on PaaS hosts (Fargate, application-only Kubernetes pods); read billing events instead (ONBRD-05 § 6).
 // Other fields do map: osType -> os.type (LINUX -> OS_TYPE_LINUX); cpuCores -> cores; entity.name -> name.
 ```
 

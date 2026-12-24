@@ -1,6 +1,6 @@
 # M2S-03: Step 3 — Design: Create Target Architecture
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 3 of 9 | **Phase:** Plan | **Step:** Design | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 3 of 9 | **Phase:** Plan | **Step:** Design | **Created:** March 2026 | **Last Updated:** 12/24/2026
 
 With discovery and strategy complete, it's time to design the target architecture for your Dynatrace SaaS environment. This step produces the technical blueprints that guide every subsequent migration activity—network connectivity, ActiveGate topology, security controls, and high availability.
 
@@ -183,15 +183,15 @@ When no ActiveGate in an agent's own zone is reachable, OneAgents try the zone's
 |---------------|---------|
 | **Any ActiveGate** (`ANY_ACTIVE_GATE`, default) | Traffic routes to any available ActiveGate in the environment |
 | **Only default zone** (`ONLY_DEFAULT_ZONE`) | Traffic routes only to ActiveGates in the default zone |
-| **None** (`NONE`) | Traffic is dropped rather than leaving the zone |
+| **None** (`NONE`) | Traffic stays within the primary zone and its alternative zones; if no ActiveGate there is available, OneAgents don't send data to another zone |
 
-Choose the mode deliberately: *Any ActiveGate* lets a zone failure land on ActiveGates sized for other zones, while *None* protects the fleet and drops data. FAQ-10 § 6 works through the sizing consequences.
+Choose the mode deliberately: *Any ActiveGate* lets a zone failure land on ActiveGates sized for other zones, while *None* protects the fleet, but OneAgents send no data while no ActiveGate in their zones is available. FAQ-10 § 6 works through the sizing consequences.
 
 ### Assigning Zones at Scale
 
 Zone membership is set per agent at install time (`--set-network-zone`) or afterwards with `oneagentctl --set-network-zone`. Drive it from the deployment automation you already use, keyed on the site, region or cloud account the host belongs to, so every new host lands in the right zone without a manual step.
 
-> <sub>**Sources:** [Get started with network zones (DT docs)](https://docs.dynatrace.com/classic/administer/network-zones-classic/network-zones-basic-info) — alternative zones and the three fallback modes; [Network zones - Settings API (DT docs)](https://docs.dynatrace.com/classic/administer/network-zones-classic/manage-via-settings-api) — *"Valid values: ANY_ACTIVE_GATE (default), ONLY_DEFAULT_ZONE, NONE"*.</sub>
+> <sub>**Sources:** [Get started with network zones (DT docs)](https://docs.dynatrace.com/classic/administer/network-zones-classic/network-zones-basic-info) — alternative zones and the three fallback modes, including *"If no ActiveGate in those zones is available, OneAgents don't send data to another zone."*; [Network zones - Settings API (DT docs)](https://docs.dynatrace.com/classic/administer/network-zones-classic/manage-via-settings-api) — *"Valid values: ANY_ACTIVE_GATE (default), ONLY_DEFAULT_ZONE, NONE"*.</sub>
 
 <a id="network-zones"></a>
 ## 2. Network Zones

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-03: Step 3 — Design: Create Target Architecture</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 3 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Design | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 3 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Design | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/24/2026</p>
 </blockquote>
 <p>With discovery and strategy complete, it's time to design the target architecture for your Dynatrace SaaS environment. This step produces the technical blueprints that guide every subsequent migration activity—network connectivity, ActiveGate topology, security controls, and high availability.</p>
 <blockquote>
@@ -437,15 +437,15 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td><strong>None</strong> (<code>NONE</code>)</td>
-<td>Traffic is dropped rather than leaving the zone</td>
+<td>Traffic stays within the primary zone and its alternative zones; if no ActiveGate there is available, OneAgents don't send data to another zone</td>
 </tr>
 </tbody>
 </table>
-<p>Choose the mode deliberately: <em>Any ActiveGate</em> lets a zone failure land on ActiveGates sized for other zones, while <em>None</em> protects the fleet and drops data. FAQ-10 § 6 works through the sizing consequences.</p>
+<p>Choose the mode deliberately: <em>Any ActiveGate</em> lets a zone failure land on ActiveGates sized for other zones, while <em>None</em> protects the fleet, but OneAgents send no data while no ActiveGate in their zones is available. FAQ-10 § 6 works through the sizing consequences.</p>
 <h3>Assigning Zones at Scale</h3>
 <p>Zone membership is set per agent at install time (<code>--set-network-zone</code>) or afterwards with <code>oneagentctl --set-network-zone</code>. Drive it from the deployment automation you already use, keyed on the site, region or cloud account the host belongs to, so every new host lands in the right zone without a manual step.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/administer/network-zones-classic/network-zones-basic-info">Get started with network zones (DT docs)</a> — alternative zones and the three fallback modes; <a href="https://docs.dynatrace.com/classic/administer/network-zones-classic/manage-via-settings-api">Network zones - Settings API (DT docs)</a> — <em>&quot;Valid values: ANY_ACTIVE_GATE (default), ONLY_DEFAULT_ZONE, NONE&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/administer/network-zones-classic/network-zones-basic-info">Get started with network zones (DT docs)</a> — alternative zones and the three fallback modes, including <em>&quot;If no ActiveGate in those zones is available, OneAgents don't send data to another zone.&quot;</em>; <a href="https://docs.dynatrace.com/classic/administer/network-zones-classic/manage-via-settings-api">Network zones - Settings API (DT docs)</a> — <em>&quot;Valid values: ANY_ACTIVE_GATE (default), ONLY_DEFAULT_ZONE, NONE&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="network-zones"></a></p>
 <h2>2. Network Zones</h2>

@@ -1,6 +1,6 @@
 # ONBRD-09: Setting Up Alerts
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 9 of 10 | **Created:** December 2025 | **Last Updated:** 12/22/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 9 of 10 | **Created:** December 2025 | **Last Updated:** 12/24/2026
 
 ## Getting Notified When Things Go Wrong
 Dynatrace's DAVIS AI automatically detects problems, but you need to configure where those alerts go. This notebook covers the Workflows app for modern alerting and notification routing.
@@ -372,8 +372,8 @@ For a simple workflow that page is not available: *"Execution logs for simple wo
 // Workflow runs by final state (last 7 days)
 fetch dt.system.events, from: now() - 7d
 | filter event.kind == "WORKFLOW_EVENT" and event.type == "WORKFLOW_EXECUTION"
-| filter in(dt.automation_engine.state, {"SUCCESS", "ERROR"})
-| summarize runs = count(), by: {dt.automation_engine.workflow.title, dt.automation_engine.state}
+| filter dt.automation_engine.state.is_final == true
+| summarize runs = countDistinctExact(dt.automation_engine.workflow_execution.id), by: {dt.automation_engine.workflow.title, dt.automation_engine.state}
 | sort runs desc
 ```
 

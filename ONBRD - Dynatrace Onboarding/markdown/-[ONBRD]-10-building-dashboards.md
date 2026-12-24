@@ -1,6 +1,6 @@
 # ONBRD-10: Building Dashboards
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 10 of 10 | **Created:** December 2025 | **Last Updated:** 12/23/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 10 of 10 | **Created:** December 2025 | **Last Updated:** 12/24/2026
 
 ## Visualizing Your Data
 Dashboards provide at-a-glance visibility into your environment's health and performance. This notebook covers dashboard creation, common visualization patterns, and sharing with your team.
@@ -222,7 +222,7 @@ fetch dt.entity.host
 // classic-only field state, which has NO Smartscape node equivalent
 // (Smartscape expresses liveness via node lifetime, not a state field). Keep the classic
 // query above for state detail. For monitoring mode, do not use monitoringMode — it is
-// empty on Kubernetes and Fargate hosts; read billing events instead (ONBRD-05 § 6).
+// empty on PaaS hosts (Fargate, application-only Kubernetes pods); read billing events instead (ONBRD-05 § 6).
 ```
 
 ```dql
@@ -253,7 +253,7 @@ fetch dt.entity.host
 // classic-only field state, which has NO Smartscape node equivalent
 // (Smartscape expresses liveness via node lifetime, not a state field). Keep the classic
 // query above for state detail. For monitoring mode, do not use monitoringMode — it is
-// empty on Kubernetes and Fargate hosts; read billing events instead (ONBRD-05 § 6).
+// empty on PaaS hosts (Fargate, application-only Kubernetes pods); read billing events instead (ONBRD-05 § 6).
 // Other fields do map: osType -> os.type (LINUX -> OS_TYPE_LINUX); cpuCores -> cores; entity.name -> name.
 ```
 
@@ -320,6 +320,7 @@ fetch dt.davis.problems, from: now() - 24h
 | **Specific users or groups** | Named users and groups, each with *Can view* or *Can edit* |
 | **Access for all** | *"let everyone in your Dynatrace environment view the document"* (view-only) |
 | **Share link** | Anyone in the environment who has the link, with the permission chosen when the link was created |
+| **Share externally** | *"External links let you share a dashboard with people who don't have a Dynatrace account."* To create one: *"You must be the owner and creator of the dashboard."* and *"You need the `public-access:shares:read` and `public-access:shares:write` permissions"*. *"viewer requests are billed like any other access to the dashboard"* |
 
 A share link can be forwarded: *"anyone in your Dynatrace environment could use it, and they would have the same permissions (Can edit or Can view) that you selected when you created the link."* Use it for view access, not edit.
 
@@ -341,9 +342,9 @@ The Dashboards documentation describes no saved presets. To give one dashboard s
 | **JSON** (*Download*) | Backup, migration: *"Download writes the dashboard to a JSON file that you can import"* |
 | **PDF** (*Print view*, SaaS 1.350) | Reports for readers without tenant access: *"You can export an entire dashboard as a PDF."* *"This functionality is available only in Chromium-based browsers, such as Chrome or Edge."* Staged rollout from 11/04/2026; verify it has reached your tenant |
 
-> **Edited or generated JSON can stop displaying (SaaS 1.346, staged rollout from 08/25/2026).** *"Starting with Dynatrace version 1.346, Dynatrace applies stricter validation rules to dashboards and won't display dashboards that fail validation until you fix them."* It *"will mainly affect dashboards created or modified via the API or external AI tools."* Import edited or generated JSON into a test environment first and confirm it displays (DASH-07). Tenants not yet on 1.346 still display such dashboards. From SaaS 1.350 (staged rollout from 11/04/2026), *"Dashboard tiles that contain invalid data in the querySettings or davis configuration in their JSON will see those settings removed"*, so a dashboard that displays may still have lost tile settings: check them after import. *"The old configuration can be recovered from the version history."*
+> **Edited or generated JSON can stop displaying (SaaS 1.346, staged rollout from 08/25/2026).** *"Starting with Dynatrace version 1.346, Dynatrace applies stricter validation rules to dashboards and won't display dashboards that fail validation until you fix them."* It *"will mainly affect dashboards created or modified via the API or external AI tools."* Import edited or generated JSON into a test environment first and confirm it displays (DASH-07). Tenants not yet on 1.346 still display such dashboards. From SaaS 1.350 (staged rollout from 11/04/2026), *"Dashboard tiles that contain invalid data in the querySettings or davis configuration in their JSON will see those settings removed"*, so a dashboard that displays may still have lost tile settings: check them after import. *"The old configuration can be recovered from the version history."* From SaaS 1.353 (staged rollout from 12/14/2026), Dynatrace *"will not open the dashboard if the visualization settings"* fail validation, *"And from Dynatrace version 1.354 these rules will even be stricter for tile"* color and threshold rules. Verify which version your tenant runs.
 
-> <sub>**Sources:** [Share documents (DT docs)](https://docs.dynatrace.com/latest/adopt/dynatrace-ui/share); [Dashboards (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new) — segments, variables and Download; [SaaS 1.346 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-346); [SaaS 1.350 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-350).</sub>
+> <sub>**Sources:** [Share documents (DT docs)](https://docs.dynatrace.com/latest/adopt/dynatrace-ui/share); [Dashboards (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new) — segments, variables and Download; [SaaS 1.346 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-346); [SaaS 1.350 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-350); [SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353); [Share a dashboard externally (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/share-dashboard-externally).</sub>
 
 <a id="next-steps"></a>
 ## 7. Next Steps
