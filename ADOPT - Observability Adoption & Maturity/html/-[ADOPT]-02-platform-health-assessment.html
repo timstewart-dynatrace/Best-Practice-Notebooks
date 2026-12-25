@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ADOPT-02: Platform Health Assessment</h1>
 <blockquote>
-<p><strong>Series:</strong> ADOPT — Observability Adoption &amp; Maturity | <strong>Notebook:</strong> 2 of 6 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> ADOPT — Observability Adoption &amp; Maturity | <strong>Notebook:</strong> 2 of 6 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/25/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>A healthy observability platform is the foundation for everything else — alerting, troubleshooting, capacity planning, and automation all depend on complete and accurate data. This notebook provides a structured approach to assessing Dynatrace platform health: OneAgent deployment coverage, data ingestion rates, entity monitoring completeness, ActiveGate status, and license consumption. The result is a platform health scorecard you can review regularly.</p>
@@ -289,10 +289,14 @@ fetch dt.entity.process_group, from:-24h
 | sort pg_count desc
 | limit 15
 
-// Smartscape note (dt.entity.* is deprecated but still functional): Smartscape models
-// individual processes, not process GROUPS — smartscapeNodes &quot;PROCESS&quot; is a different
-// granularity (process instances), so its results are not comparable to a process-group
-// query. Keep the classic dt.entity.process_group query above.
+// Smartscape route (dt.entity.* is deprecated but still functional): Smartscape has no
+// process-group node. Process groups are fields on PROCESS nodes, and the docs
+// (&quot;Transition queries from classic topology&quot;) recommend dt.process_group.id and
+// dt.process_group.detected_name. PROCESS nodes are processes, so group by the ID
+// and filter nulls:
+// smartscapeNodes &quot;PROCESS&quot;, from:-24h
+// | filter isNotNull(dt.process_group.id)
+// | summarize processes = count(), by:{dt.process_group.id, dt.process_group.detected_name}
 </code></pre>
 <p><a id="data-ingestion"></a></p>
 <h2>4. Data Ingestion Rates</h2>

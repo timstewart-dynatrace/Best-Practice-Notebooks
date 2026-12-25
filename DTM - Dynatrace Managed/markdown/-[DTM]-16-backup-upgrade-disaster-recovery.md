@@ -1,6 +1,6 @@
 # DTM-16: Backup, Upgrade, and Disaster Recovery
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 16 — Backup, Upgrade, and Disaster Recovery | **Created:** September 2026 | **Last Updated:** 12/23/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 16 — Backup, Upgrade, and Disaster Recovery | **Created:** September 2026 | **Last Updated:** 12/25/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -54,10 +54,10 @@ This notebook covers what a backup protects and what it doesn't, how to set back
 - **A missing backup mount can stop a node from starting.** *"If the shared file system mount point is not available on system boot, Dynatrace services will not start on that node"*. Make the mount persistent.
 - **Prepare the restore before you need it.** It needs the exact installer version from the backup, the same number of nodes (*"In exceptional cases"* up to two fewer), matching user IDs, and the old cluster stopped. Afterwards, backups are **off** until you turn them back on.
 - **Upgrades have built-in waits:** 24 hours after a download, and 24 hours between updates. Clusters under three nodes are unavailable while they update.
-- **Three releases are supported**, plus a fourth with Enterprise Success and Support. A new release arrives roughly every four weeks, so falling behind happens quickly.
+- **Support lasts 3 months, plus 1 month with Enterprise Success and Support.** A new release arrives roughly every four weeks, so falling behind happens quickly.
 - **Premium HA repairs a lost data center automatically for up to 72 hours — through Mission Control.** *"There is no manual or local failover option that bypasses MC."* After 72 hours, the data center has to be rebuilt.
 
-> <sub>**Sources:** [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster), [Update a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/updates/update-cluster), [Dynatrace Managed release notes (DT docs)](https://docs.dynatrace.com/managed/news/managed), [Mission Control proactive support (DT docs)](https://docs.dynatrace.com/managed/cluster/data-privacy/mission-control-proactive-support), [Multi-data center failover (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/failover), [Recover from another data center (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/recover-from-data-center).</sub>
+> <sub>**Sources:** [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster), [Update a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/updates/update-cluster), [Dynatrace Managed release notes (DT docs)](https://docs.dynatrace.com/managed/news/managed), [Offline and online mode differences (DT docs)](https://docs.dynatrace.com/managed/cluster/offline-mode/offline-and-online-mode-differences), [Mission Control proactive support (DT docs)](https://docs.dynatrace.com/managed/cluster/data-privacy/mission-control-proactive-support), [Multi-data center failover (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/failover), [Recover from another data center (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/recover-from-data-center).</sub>
 
 <a id="backup-scope"></a>
 ## 2. What a Backup Protects — and What It Doesn't
@@ -334,14 +334,16 @@ The OneAgent and user-action columns stay well below their limits at five and si
 3. **Check CMC Home's *Last backup* weekly.** Backup *problems* are never emailed; only a backup disabled for an unsupported configuration is.
 4. **Keep the restore kit ready:** node inventory, seed choice, matching UID:GID, and the installer version taken from the latest backup. After any restore, re-enable backups.
 5. **Let automatic updates run** in a weekly maintenance window, and plan around the two 24-hour waits.
-6. **Stay inside the supported releases.** Treat the "Currently supported" column as the deadline.
+6. **Stay inside the supported releases.** The documented support policy is *"3 months + 1 month with Enterprise Success and Support"*. The release notes no longer list support dates per version, so confirm your version's status with your Dynatrace account team (§6).
 7. **Size a second cluster for production plus its own load,** per dimension, with one-third headroom and one node lost (§8.2).
 8. **On Premium HA, know your 72 hours.** Stop the Server service in a failed data center, bring it back while it's still inside 72 hours, and treat anything longer as a rebuild.
+
+> <sub>**Sources:** [Offline and online mode differences (DT docs)](https://docs.dynatrace.com/managed/cluster/offline-mode/offline-and-online-mode-differences) — *"3 months + 1 month with Enterprise Success and Support"*.</sub>
 
 <a id="summary"></a>
 ## 11. Summary and Next Steps
 
-Lifecycle health is the layer you only find out about when it's needed. Backups restore configuration, longer-term metrics and (by default) user sessions. They don't restore transaction storage, recent fine-grained metrics, or log events you didn't opt into, and a missing backup mount can keep a node from starting. A restore needs the exact installer version, a matching node count and the old cluster stopped. Upgrades are paced by two 24-hour waits and the skip rule, and a version is supported for about three releases. Premium HA repairs a lost data center by itself for 72 hours; after that it's a rebuild.
+Lifecycle health is the layer you only find out about when it's needed. Backups restore configuration, longer-term metrics and (by default) user sessions. They don't restore transaction storage, recent fine-grained metrics, or log events you didn't opt into, and a missing backup mount can keep a node from starting. A restore needs the exact installer version, a matching node count and the old cluster stopped. Upgrades are paced by two 24-hour waits and the skip rule, and support lasts 3 months, plus 1 month with Enterprise Success and Support. Premium HA repairs a lost data center by itself for 72 hours; after that it's a rebuild.
 
 **Next in the series:**
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DTM-16: Backup, Upgrade, and Disaster Recovery</h1>
 <blockquote>
-<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 16 — Backup, Upgrade, and Disaster Recovery | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 16 — Backup, Upgrade, and Disaster Recovery | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/25/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Dynatrace Classic only.</strong> This series applies to <strong>Dynatrace Managed</strong>, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.</p>
@@ -222,11 +222,11 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><strong>A missing backup mount can stop a node from starting.</strong> <em>&quot;If the shared file system mount point is not available on system boot, Dynatrace services will not start on that node&quot;</em>. Make the mount persistent.</li>
 <li><strong>Prepare the restore before you need it.</strong> It needs the exact installer version from the backup, the same number of nodes (<em>&quot;In exceptional cases&quot;</em> up to two fewer), matching user IDs, and the old cluster stopped. Afterwards, backups are <strong>off</strong> until you turn them back on.</li>
 <li><strong>Upgrades have built-in waits:</strong> 24 hours after a download, and 24 hours between updates. Clusters under three nodes are unavailable while they update.</li>
-<li><strong>Three releases are supported</strong>, plus a fourth with Enterprise Success and Support. A new release arrives roughly every four weeks, so falling behind happens quickly.</li>
+<li><strong>Support lasts 3 months, plus 1 month with Enterprise Success and Support.</strong> A new release arrives roughly every four weeks, so falling behind happens quickly.</li>
 <li><strong>Premium HA repairs a lost data center automatically for up to 72 hours — through Mission Control.</strong> <em>&quot;There is no manual or local failover option that bypasses MC.&quot;</em> After 72 hours, the data center has to be rebuilt.</li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster">Backup and restore a cluster (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/updates/update-cluster">Update a cluster (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/news/managed">Dynatrace Managed release notes (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/data-privacy/mission-control-proactive-support">Mission Control proactive support (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/premium-high-availability/failover">Multi-data center failover (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/premium-high-availability/recover-from-data-center">Recover from another data center (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster">Backup and restore a cluster (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/updates/update-cluster">Update a cluster (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/news/managed">Dynatrace Managed release notes (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/offline-mode/offline-and-online-mode-differences">Offline and online mode differences (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/data-privacy/mission-control-proactive-support">Mission Control proactive support (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/premium-high-availability/failover">Multi-data center failover (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/premium-high-availability/recover-from-data-center">Recover from another data center (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="backup-scope"></a></p>
 <h2>2. What a Backup Protects — and What It Doesn't</h2>
@@ -675,13 +675,16 @@ For environments where SVG doesn't render
 <li><strong>Check CMC Home's <em>Last backup</em> weekly.</strong> Backup <em>problems</em> are never emailed; only a backup disabled for an unsupported configuration is.</li>
 <li><strong>Keep the restore kit ready:</strong> node inventory, seed choice, matching UID:GID, and the installer version taken from the latest backup. After any restore, re-enable backups.</li>
 <li><strong>Let automatic updates run</strong> in a weekly maintenance window, and plan around the two 24-hour waits.</li>
-<li><strong>Stay inside the supported releases.</strong> Treat the &quot;Currently supported&quot; column as the deadline.</li>
+<li><strong>Stay inside the supported releases.</strong> The documented support policy is <em>&quot;3 months + 1 month with Enterprise Success and Support&quot;</em>. The release notes no longer list support dates per version, so confirm your version's status with your Dynatrace account team (§6).</li>
 <li><strong>Size a second cluster for production plus its own load,</strong> per dimension, with one-third headroom and one node lost (§8.2).</li>
 <li><strong>On Premium HA, know your 72 hours.</strong> Stop the Server service in a failed data center, bring it back while it's still inside 72 hours, and treat anything longer as a rebuild.</li>
 </ol>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/cluster/offline-mode/offline-and-online-mode-differences">Offline and online mode differences (DT docs)</a> — <em>&quot;3 months + 1 month with Enterprise Success and Support&quot;</em>.</sub></p>
+</blockquote>
 <p><a id="summary"></a></p>
 <h2>11. Summary and Next Steps</h2>
-<p>Lifecycle health is the layer you only find out about when it's needed. Backups restore configuration, longer-term metrics and (by default) user sessions. They don't restore transaction storage, recent fine-grained metrics, or log events you didn't opt into, and a missing backup mount can keep a node from starting. A restore needs the exact installer version, a matching node count and the old cluster stopped. Upgrades are paced by two 24-hour waits and the skip rule, and a version is supported for about three releases. Premium HA repairs a lost data center by itself for 72 hours; after that it's a rebuild.</p>
+<p>Lifecycle health is the layer you only find out about when it's needed. Backups restore configuration, longer-term metrics and (by default) user sessions. They don't restore transaction storage, recent fine-grained metrics, or log events you didn't opt into, and a missing backup mount can keep a node from starting. A restore needs the exact installer version, a matching node count and the old cluster stopped. Upgrades are paced by two 24-hour waits and the skip rule, and support lasts 3 months, plus 1 month with Enterprise Success and Support. Premium HA repairs a lost data center by itself for 72 hours; after that it's a rebuild.</p>
 <p><strong>Next in the series:</strong></p>
 <table>
 <thead>

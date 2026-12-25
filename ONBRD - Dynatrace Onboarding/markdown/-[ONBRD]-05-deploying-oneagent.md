@@ -1,6 +1,6 @@
 # ONBRD-05: Deploying OneAgent
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 5 of 10 | **Created:** December 2025 | **Last Updated:** 12/24/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 5 of 10 | **Created:** December 2025 | **Last Updated:** 12/25/2026
 
 ## Getting Data Into Dynatrace
 OneAgent is the foundation of Dynatrace monitoring. This notebook covers deployment strategies, installation methods, and verification steps to ensure your infrastructure is reporting data.
@@ -363,7 +363,7 @@ spec:
 >
 > <sub>**Sources:**</sub>
 > - <sub>[DynaKube parameters (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-reference/dynakube-parameters) — *"DynaKube API version v1beta2 is no longer available with Dynatrace Operator version 1.7.0"*</sub>
-> - <sub>[Application observability setup (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s/deployment/application-observability) — *"CSI driver is optional (see step 2). If enabled, it gets deployed as DaemonSet and results in a CSI driver pod on each node."*</sub>
+> - <sub>[Application observability setup (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s/deployment/application-observability) — *"The CSI driver is optional. If enabled, it gets deployed as a DaemonSet and results in a CSI driver pod on each node."*</sub>
 > - <sub>[Operator 1.11.0 release notes (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-11-0)</sub>
 > - <sub>[Use image volumes for code modules injection (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-guides/configure-monitoring/use-image-volumes) — requirements, both annotations, and the registry limit</sub>
 > - <sub>[Migrate to image volumes (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-guides/migration/migrate-to-image-volume)</sub>
@@ -592,10 +592,14 @@ fetch dt.entity.process_group, from:-7d
 | sort entity.name
 | limit 50
 
-// Smartscape note (dt.entity.* is deprecated but still functional): Smartscape models
-// individual processes, not process GROUPS — smartscapeNodes "PROCESS" is a different
-// granularity (process instances), so its results are not comparable to a process-group
-// query. Keep the classic dt.entity.process_group query above.
+// Smartscape route (dt.entity.* is deprecated but still functional): Smartscape has no
+// process-group node. Process groups are fields on PROCESS nodes, and the docs
+// ("Transition queries from classic topology") recommend dt.process_group.id and
+// dt.process_group.detected_name. PROCESS nodes are processes, so group by the ID
+// and filter nulls:
+// smartscapeNodes "PROCESS", from:-7d
+// | filter isNotNull(dt.process_group.id)
+// | summarize processes = count(), by:{dt.process_group.id, dt.process_group.detected_name}
 ```
 
 ### Host Verification Commands

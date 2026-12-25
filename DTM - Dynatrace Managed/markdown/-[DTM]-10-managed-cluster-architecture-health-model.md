@@ -1,6 +1,6 @@
 # DTM-10: Managed Cluster Architecture and Health Model
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 10 — Managed Cluster Architecture and Health Model | **Created:** September 2026 | **Last Updated:** 12/23/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 10 — Managed Cluster Architecture and Health Model | **Created:** September 2026 | **Last Updated:** 12/25/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -40,7 +40,7 @@ This notebook is the map for the cluster-health notebooks, DTM-11 to DTM-16. It 
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace deployment** | A self-hosted **Dynatrace Managed** cluster. Nothing in this series applies to Dynatrace SaaS. |
-| **Access** | Cluster Management Console (CMC) administrator access; for the Cluster API, a cluster API token with the `ServiceProviderAPI` permission |
+| **Access** | Cluster Management Console (CMC) administrator access; for the Cluster API, a cluster API token with the scopes each request's page names (the v1 cluster pages name `ServiceProviderAPI`, `ControlManagement` and `Nodekeeper`) |
 | **Query language** | None. Managed has no Grail, so this series has **no DQL cells** — every check is a CMC view, a cluster event, or a Cluster API call |
 | **Version basis** | Written against the Managed documentation read 09/25/2026 and re-checked 12/23/2026, when 1.352 was the latest version. The docs no longer show which Managed versions are supported (DTM-16) |
 
@@ -193,11 +193,11 @@ Each cluster event has two delivery columns in the docs: **Email notification** 
 
 ### 6.3 Self-monitoring — which one you have depends on licensing
 
-*"Depending on your configuration, it stores data locally, sends it to Mission Control, or forwards it to a dedicated self-monitoring environment."* The three options aren't interchangeable:
+*"You control where the self-monitoring data resides and who can access it."* The docs describe three options (local, hosted and private self-monitoring), and they aren't interchangeable:
 
 | Option | What you get | The catch |
 |--------|--------------|-----------|
-| **Local self-monitoring** | An environment named `Local-Self-Monitoring` with `dsfm:` metrics and a **Cluster health self-monitoring** dashboard that shows *"an indicator of whether the Managed Cluster has sufficient capacity for the current load"*; it *"does not count toward license consumption"* | The docs disagree. The local self-monitoring page: *"available only for Dynatrace Managed customers using Davis data units (DDUs) licensing"*. The self-monitoring overview: *"Each Managed Cluster includes a dedicated local self-monitoring environment that keeps all data on-premises."* The hosted self-monitoring page: *"All Managed Clusters have a local self-monitoring environment with internal metrics."* A Dynatrace blog sides with the second two: *"A dedicated self-monitoring Dynatrace environment called Local self-monitoring is now enabled by default on all Dynatrace Managed Clusters."* Check your CMC |
+| **Local self-monitoring** | An environment named `Local-Self-Monitoring` with `dsfm:` metrics and a **Cluster health self-monitoring** dashboard that shows *"an indicator of whether the Managed Cluster has sufficient capacity for the current load"*; it *"does not count toward license consumption"* | The docs disagree. The local self-monitoring page: *"available only for Dynatrace Managed customers using Davis data units (DDUs) licensing"*. The hosted self-monitoring page: *"All Managed Clusters have a local self-monitoring environment with internal metrics."* A Dynatrace blog sides with the hosted page: *"A dedicated self-monitoring Dynatrace environment called Local self-monitoring is now enabled by default on all Dynatrace Managed Clusters."* Check your CMC |
 | **Hosted (premium) self-monitoring** | Data from the per-node Full-Stack OneAgents in a Dynatrace-hosted environment | *"only available and included in Enterprise Success and Support subscriptions"* |
 | **Private self-monitoring** | Your own environment monitoring the cluster, including cross-cluster setups (*"have a pre-production Managed Cluster monitor a production Managed Cluster, and vice versa"*) | *"requires installing OneAgent on your Cluster nodes, which consumes Dynatrace licenses"* |
 
@@ -205,9 +205,9 @@ Check which option applies to you **before** an incident. The dashboard you plan
 
 ### 6.4 The Cluster API
 
-For automation and external monitoring. Authenticate with a cluster API token in the `Authorization` header using the `Api-Token` realm. The node-list call needs the `ServiceProviderAPI` permission.
+For automation and external monitoring. Authenticate with a cluster API token in the `Authorization` header using the `Api-Token` realm. The node-list page says *"To execute this request, you need an access token with `ServiceProviderAPI`, `ControlManagement` and `Nodekeeper` scopes."* The authentication page lists only `ServiceProviderAPI` but says to *"See the description of each request to find out which permissions are required to use it"*, so follow the request's page.
 
-Every known node, with its `id`, `operationState` (for example `"RUNNING"`), build version, and JVM and OS details:
+Every known node, with its `id`, `operationState` (typed only as a string in the reference; DTM-11 §2 has the community list of values), build version, and JVM and OS details:
 
 ```bash
 curl -s "https://<your-cluster>/api/v1.0/onpremise/cluster" \
@@ -278,7 +278,7 @@ A health model is only as good as its thresholds. These were searched for in the
 
 | Gap | What the docs *do* give you |
 |-----|-----------------------------|
-| **A defined list of CMC node states** | Passing mentions only — nodes *"marked as Offline in the Cluster Management Console"* (backup and restore) and a Deployment status page listing *"all nodes healthy"* (recover from a backup) — plus the Cluster API's `operationState` field, with `"RUNNING"` as the documented example value. A Dynatrace product manager posted the full list of 12 values in 2020 ([state of nodes (Dynatrace community)](https://community.dynatrace.com/t/state-of-nodes/19542); DTM-11 §2) |
+| **A defined list of CMC node states** | Passing mentions only — nodes *"marked as Offline in the Cluster Management Console"* (backup and restore) and a Deployment status page listing *"all nodes healthy"* (recover from a backup) — plus the Cluster API's `operationState` field, which the reference types only as a string, with no values listed. A Dynatrace product manager posted the full list of 12 values in 2020 ([state of nodes (Dynatrace community)](https://community.dynatrace.com/t/state-of-nodes/19542); DTM-11 §2) |
 | **A Cluster API v2 endpoint for node health** | Nothing — v2 covers environments, tokens, users, remote access, license, Log Monitoring and Synthetic nodes. Node status is v1 only |
 | **Disk-usage percentage thresholds** for Cassandra or Elasticsearch | The *Insufficient disk space* event and the 2 TB / 4 TB metrics-store ceilings. Community KB articles add Elasticsearch's upstream watermarks and Cassandra's compaction headroom (DTM-12 §6, DTM-13 §5) |
 | **Which store holds Davis problems and events** | Nothing in the docs. A Dynatrace product manager's 2019 forum answer puts them in Elasticsearch ([what are the different type of data (Dynatrace community)](https://community.dynatrace.com/t/what-are-the-different-type-of-data/21768)). By contrast, RUM Classic user sessions and Log Monitoring data are documented: *"Data is stored in Elasticsearch store at DATASTORE_PATH/elasticsearch."* The backup-sizing page agrees: *"user sessions might take up to 99 percent of total Elasticsearch storage"* (DTM-13) |

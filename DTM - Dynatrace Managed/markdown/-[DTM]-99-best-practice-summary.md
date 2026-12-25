@@ -1,6 +1,6 @@
 # DTM-99: Best Practice Summary and Health-Check Checklist
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 99 — Best Practice Summary and Health-Check Checklist | **Created:** September 2026 | **Last Updated:** 12/22/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 99 — Best Practice Summary and Health-Check Checklist | **Created:** September 2026 | **Last Updated:** 12/25/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -32,7 +32,7 @@ Use it as the operating reference, and the earlier notebooks for the detail behi
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace deployment** | A self-hosted **Dynatrace Managed** cluster. Nothing in this series applies to Dynatrace SaaS. |
-| **Access** | Cluster Management Console (CMC) administrator access; root (or `sudo`) on the cluster nodes; a cluster API token with `ServiceProviderAPI` for the external checks |
+| **Access** | Cluster Management Console (CMC) administrator access; root (or `sudo`) on the cluster nodes; a cluster API token with the `ServiceProviderAPI`, `ControlManagement` and `Nodekeeper` scopes for the external checks |
 | **Query language** | None. Managed has no Grail, so this series has **no DQL cells** |
 | **Read first** | DTM-10. This notebook summarizes DTM-10 to DTM-16, and the design and configuration checks of DTM-01 to DTM-05, and points back to them |
 | **Version basis** | Written against the Managed documentation read 10/01/2026 and re-checked 11/10/2026, when every cited page was re-fetched. §3.1 was added 12/08/2026 against pages read that day; other rows added later carry their own date or Managed version |
@@ -95,13 +95,13 @@ Across all five, the most important habit is reading CMC **Events**. Many of the
 | Backups running | CMC **Home** → *Last backup* | Recent; no backup-problem events |
 | Backup mount | `fstab` or your disk tool | Persistent. Otherwise *"If the shared file system mount point isn't available on system boot, Dynatrace won't start on that node."* |
 | Restore readiness | Your restore kit | Exact installer version, node inventory, seed choice, matching UID:GID — and a step to re-enable backups, which a restore turns off |
-| Version | CMC user menu vs. the release table | Inside "Currently supported" |
+| Version | CMC user menu vs. the release table | A supported release (support policy: 3 months + 1 month with Enterprise Success and Support; confirm with your account team) |
 
 > <sub>**Sources:**</sub>
 > - <sub>[Get cluster information about known cluster nodes (DT docs)](https://docs.dynatrace.com/managed/reference/api-cluster-v1/cluster-get), [Start/stop/restart a node (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-nodes/start-stop-restart-node), [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements)</sub>
 > - <sub>[Start/stop/restart a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-nodes/start-stop-restart-cluster), [Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/single-cluster-high-availability), [Adaptive traffic management for Managed (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-oneagent/adaptive-traffic-management-managed)</sub>
 > - <sub>[Mission Control proactive support (DT docs)](https://docs.dynatrace.com/managed/cluster/data-privacy/mission-control-proactive-support), [Set up load balancer (DT docs)](https://docs.dynatrace.com/managed/cluster/network-and-endpoints/set-up-load-balancer), [Update Cluster ActiveGate (DT docs)](https://docs.dynatrace.com/managed/cluster/updates/update-dynatrace-managed-activegate)</sub>
-> - <sub>[Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster), [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-management-console), [Dynatrace Managed release notes (DT docs)](https://docs.dynatrace.com/managed/news/managed)</sub>
+> - <sub>[Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster), [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-management-console), [Dynatrace Managed release notes (DT docs)](https://docs.dynatrace.com/managed/news/managed), [Offline and online mode differences (DT docs)](https://docs.dynatrace.com/managed/cluster/offline-mode/offline-and-online-mode-differences) — *"3 months + 1 month with Enterprise Success and Support"*</sub>
 
 <a id="design-review"></a>
 ## 3. The Design and Configuration Review
@@ -146,14 +146,14 @@ Adding nodes or ActiveGates changes the cluster's layout, so the review above ap
 | Rack layout | Rack-aware clusters | Three racks, *"Each rack holds at least three nodes."* Each new node's rack is agreed in advance, and placement confirmed with Dynatrace support | DTM-01 §4, DTM-12 §10 |
 | Premium HA | Two data centers | Both sites grow together: *"Size both data centers symmetrically, with the same number of nodes and the same hardware, including disk storage, in each."* | DTM-01 §4, DTM-06 §9 |
 | Backup | Before and after | A recent successful backup before the first node. The restore kit is updated for the new node count, because a restore targets *"the same number of nodes as the backed-up Managed Cluster whenever possible."* | DTM-16 §4 |
-| Release level | Cluster version | Inside "Currently supported". In community practice, no cluster update is scheduled inside the expansion window | DTM-16 §6 |
+| Release level | Cluster version | A supported release (3 months + 1 month with Enterprise Success and Support). In community practice, no cluster update is scheduled inside the expansion window | DTM-16 §6 |
 | ActiveGates | Capacity and versions | Each pool stays under *"50% CPU and 80% memory"* with one ActiveGate down. Update mode and target version are set, and a manually updated pool is on one version, because *"Downgrade is prohibited"*. Cluster ActiveGates are within five versions | DTM-04 §4, §7, §8 |
 | Follow-ups | Planned, not remembered | Load balancer targets (*"This list needs to be updated after node join or removal."*), the Log Monitoring ingest limit, and environment quotas if load moves between environments | DTM-15 §6, §7 |
 
 > <sub>**Sources:**</sub>
 > - <sub>[Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements) — *"Both columns are limits, so check which one your environment reaches first."*</sub>
 > - <sub>[Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/single-cluster-high-availability), [Add a cluster node (DT docs)](https://docs.dynatrace.com/managed/cluster/installation/add-cluster-node), [Rack awareness (DT docs)](https://docs.dynatrace.com/managed/cluster/rack-awareness/overview)</sub>
-> - <sub>[Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster), [Set up load balancer (DT docs)](https://docs.dynatrace.com/managed/cluster/network-and-endpoints/set-up-load-balancer)</sub>
+> - <sub>[Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster), [Set up load balancer (DT docs)](https://docs.dynatrace.com/managed/cluster/network-and-endpoints/set-up-load-balancer), [Offline and online mode differences (DT docs)](https://docs.dynatrace.com/managed/cluster/offline-mode/offline-and-online-mode-differences) — *"3 months + 1 month with Enterprise Success and Support"*</sub>
 > - <sub>[Linux ActiveGate hardware and system requirements (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/linux/linux-activegate-hardware-and-system-requirements), [Update ActiveGate (DT docs)](https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/operation/update-activegate)</sub>
 > - <sub>**Derived:** the checklist gathers each documented precondition of a node or ActiveGate addition into one place. "Confirm rack placement with support" reflects that the add-node page doesn't describe rack placement. "No cluster update in the expansion window" is community practice.</sub>
 
@@ -273,7 +273,7 @@ Each notebook ends with its own gaps. Taken together, they say where to rely on 
 
 | Area | Gap | Notebook |
 |------|-----|----------|
-| Node state | An official list of `operationState` values (the docs show only `RUNNING`; a community-posted list of 12 exists) | DTM-10, DTM-11 |
+| Node state | An official list of `operationState` values (the reference types the field only as a string; a community-posted list of 12 exists) | DTM-10, DTM-11 |
 | Node operations | A procedure for restarting one node of a 3+ node cluster | DTM-11 |
 | Memory | What "memory emergency mode" does to processing | DTM-11 |
 | Storage | Dynatrace-set disk thresholds (community KBs cite Elasticsearch's upstream watermarks and Cassandra's compaction headroom) | DTM-12, DTM-13 |

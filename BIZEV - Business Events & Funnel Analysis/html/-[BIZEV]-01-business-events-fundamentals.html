@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>BIZEV-01: Business Events Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 1 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 1 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/25/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Business events are purpose-built telemetry that captures meaningful business transactions — purchases, logins, form submissions, API calls — as first-class observability data in Dynatrace Grail. Unlike generic events or logs that focus on infrastructure health, business events (<code>bizevents</code>) tie technical signals directly to business outcomes. This notebook introduces the business events data model, explains how they differ from generic events, and demonstrates the core DQL patterns for exploring business event data.</p>
@@ -159,8 +159,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><strong><code>dt.cost.costcenter</code> / <code>dt.cost.product</code></strong> and customer-defined <code>primary_tags.*</code> ride along too — funnel and conversion dashboards can segment by cost center or product line without per-event tagging in application code.</li>
 <li>For business events sent through the HTTP API or the RUM/mobile APIs (not OneAgent-captured), add equivalent fields at ingest with a processor in the OpenPipeline Processing stage.</li>
 </ul>
+<p>Business events have a later version gate on one path: the enrichment page's <em>Ingest enrichment configuration</em> section says <em>&quot;Full support for business events requires OneAgent version 1.345+.&quot;</em> On OneAgent 1.333–1.344, verify which enrichment fields reach your business events.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-attribute-enrichment">Primary Grail fields and tags enrichment through OneAgent (DT docs)</a> — <em>&quot;OneAgent can enrich telemetry data at the source with custom metadata before sending metrics, spans, logs, events, and entities.&quot;</em>; <a href="https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent">Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)</a></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-attribute-enrichment">Primary Grail fields and tags enrichment through OneAgent (DT docs)</a> — <em>&quot;OneAgent can enrich telemetry data at the source with custom metadata before sending metrics, spans, logs, events, and entities.&quot;</em>; <a href="https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent">Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)</a> — <em>&quot;Full support for business events requires OneAgent version 1.345+.&quot;</em></sub></p>
 </blockquote>
 <hr />
 <h2>Table of Contents</h2>

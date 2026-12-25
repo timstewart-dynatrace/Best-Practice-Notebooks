@@ -1,6 +1,6 @@
 # MOBL-99: Best Practice Summary
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/23/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/25/2026
 
 ## Overview
 
@@ -68,13 +68,15 @@ Best practices for ensuring crash data is complete, readable, and actionable.
 | 2 | Upload ProGuard/R8 mapping files for every Android release build | Not automatic in the Gradle build: use the DSSClient, the Mobile Symbolication API (`DssFileManagement` token), the Fastlane plugin, or the web UI — from CI | **Critical** | MOBL-03, MOBL-06 |
 | 3 | Upload React Native source maps | Settings > Web and mobile monitoring > Source maps and symbol files > React Native > Upload files (bundle file, name, version) | **Critical** | MOBL-04 |
 | 4 | Verify symbolication status after upload | Settings > Web and mobile monitoring > Source maps and symbol files; pin files you must keep (1 GiB quota); stack traces must show method names, not hex addresses | **Critical** | MOBL-06 |
-| 5 | For Bitcode iOS builds: download dSYMs from App Store Connect | Local dSYMs do not match Apple-recompiled binaries; download from Xcode Organizer | **Critical** | MOBL-06 |
+| 5 | For Bitcode iOS builds submitted before Xcode 14: download dSYMs from App Store Connect | Local dSYMs do not match Apple-recompiled binaries. Builds from Xcode 14 onward carry no bitcode: upload the locally generated dSYM | **Critical** | MOBL-06 |
 | 6 | Leave OneAgent's R8 keep rules intact | They ship with the agent and R8 applies them; configure a third-party obfuscator to honor them, and do not filter them out (`ignoreFrom`) | **Critical** | MOBL-03 |
 | 7 | Report handled exceptions via SDK API | iOS: `DTXAction.reportError(withName:error:)`; Android: `Dynatrace.reportError(name, exception)` | **Recommended** | MOBL-06 |
 | 8 | Use descriptive error names for reported errors | `"Payment Failed"` not `"Error"` -- enables meaningful DQL grouping | **Recommended** | MOBL-06 |
 | 9 | Report errors at catch boundaries, not in utility methods | Attach full context (user action, screen name) where the error is handled | **Recommended** | MOBL-06 |
 | 10 | Do not report transient/expected conditions as errors | Network retries, expected timeouts, and recoverable conditions create noise | **Recommended** | MOBL-12 |
 | 11 | Set a crash-free target from your baseline | Community starting bands: > 99.5% healthy, 98-99.5% review, < 98% act; re-baseline by app version after OneAgent for Mobile 8.351 changes the session rules; Google Play's user-perceived crash threshold is 1.09% (per user, not per session) | **Critical** | MOBL-10, MOBL-11 |
+
+> <sub>**Sources:** [Xcode 14 release notes (Apple Developer)](https://developer.apple.com/documentation/xcode-release-notes/xcode-14-release-notes) (row 5) — *"the App Store no longer accepts bitcode submissions from Xcode 14"*; *"Debug symbols can only be downloaded from App Store Connect / TestFlight for existing bitcode submissions and are no longer available for submissions made with Xcode 14."*</sub>
 
 <a id="user-action-instrumentation"></a>
 

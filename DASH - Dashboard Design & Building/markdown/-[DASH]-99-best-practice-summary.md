@@ -1,6 +1,6 @@
 # DASH-99: Best Practice Summary
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/25/2026
 
 ## Overview
 
@@ -78,7 +78,7 @@ This notebook consolidates every actionable best practice from the DASH series (
 
 | # | Best Practice | Recommended Setting/Value | Priority | Source |
 |---|--------------|-----------------|----------|--------|
-| 19 | Limit to 4-6 tiles maximum | Single-value and trend tiles only | Critical | DASH-02, DASH-03 |
+| 19 | Limit to 4-6 tiles maximum | Single-value and trend tiles dominate | Critical | DASH-02, DASH-03 |
 | 20 | Select KPIs using the SMART filter | Each KPI must be Specific, Measurable, Actionable, Relevant, Time-bound | Critical | DASH-03 |
 | 21 | Start with 4–5 KPIs, such as these | Availability %, MTTR, Active Problem Count, Problem Trend (7d), Overall Error Rate | Critical | DASH-03 |
 | 22 | Set availability thresholds | Green: >99.9%, Yellow: >99.5%, Red: <99.5% | Critical | DASH-03 |

@@ -1,6 +1,6 @@
 # ONBRD-01: Getting Started: Your First Steps in Dynatrace
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 1 of 10 | **Created:** December 2025 | **Last Updated:** 12/24/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 1 of 10 | **Created:** December 2025 | **Last Updated:** 12/25/2026
 
 ## Finding Your Way Around
 Welcome to Dynatrace. This notebook helps you get oriented in your new environment—where to find things, how to navigate, and what to do first.
@@ -162,7 +162,7 @@ Workflows don't use a token: each workflow runs as its **actor** (a user or serv
 
 For OneAgent and ActiveGate deployment, installer downloads work with a **platform token** carrying `fleet-management:oneagents:download` (OneAgent) or `fleet-management:activegates:download` (ActiveGate). On classic and hybrid environments, a classic access token with the `InstallerDownload` scope (from the **Access Tokens** app) also works; latest environments have no classic access tokens. Token management depth lives in **ONBRD-02**.
 
-> <sub>**Sources:** [Download latest OneAgent installer (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v1/deployment/deployment-installer-agent-os-type-installer-type-latest-get) — *"Platform Token / OAuth: Required scope: fleet-management:oneagents:download"*; [Workflow security (DT docs)](https://docs.dynatrace.com/latest/operate/security) — *"Every execution of a workflow task is performed in the context of a user."*; [Account Management (DT docs)](https://docs.dynatrace.com/latest/administer/introduction-account-management).</sub>
+> <sub>**Sources:** [Download latest OneAgent installer (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v1/deployment/deployment-installer-agent-os-type-installer-type-latest-get) — the classic `InstallerDownload` scope; [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `fleet-management:oneagents:download`: *"Grants access to download OneAgent installers."*, `fleet-management:activegates:download`: *"Grants access to download ActiveGate installers."*; [Upgrade from access tokens classic (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-from-access-tokens-classic) — *"Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available."*; [Workflow security (DT docs)](https://docs.dynatrace.com/latest/operate/security) — *"Every execution of a workflow task is performed in the context of a user."*; [Account Management (DT docs)](https://docs.dynatrace.com/latest/administer/introduction-account-management).</sub>
 
 <a id="checking-whats-already-there"></a>
 ## 5. Checking What's Already There

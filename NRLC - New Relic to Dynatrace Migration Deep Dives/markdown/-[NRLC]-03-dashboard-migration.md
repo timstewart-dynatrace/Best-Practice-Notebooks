@@ -1,6 +1,6 @@
 # NRLC-03: Dashboard Migration
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 3 of 9 | **Created:** April 2026 | **Last Updated:** 12/23/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 3 of 9 | **Created:** April 2026 | **Last Updated:** 12/25/2026
 
 ## Overview
 
@@ -141,7 +141,7 @@ Dynatrace Gen3 dashboards are stored as **Documents** in the Document API (`/pla
 
 ```json
 {
-  "version": 13,
+  "version": 21,
   "variables": [],
   "tiles": {
     "<tile-id>": {
@@ -320,7 +320,7 @@ After migration, validate dashboards with a three-tier check:
 
 This got sharper with **SaaS 1.346** (staged tenant rollout from 08/25/2026 — verify whether it has reached your tenant) ([What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-346)). Before 1.346, a dashboard failing validation still loaded and showed validation warnings, so a defect surfaced as a warning nobody read. Once 1.346 reaches your tenant it does not load at all, and Dynatrace names dashboards created or modified *"via the API or external AI tools"* as the most affected population — which includes any dashboard you import as JSON. The tiered strategy is unchanged; what changed is that a skipped Tier 1 open now produces a dead dashboard rather than a noisy one.
 
-Notebooks need the open-check too. With **SaaS 1.349** (staged tenant rollout from 10/27/2026 — verify whether it has reached your tenant), *"Dynatrace now validates notebook JSON when you upload or open a notebook"*, and for *"Notebooks with invalid sections: The valid sections are displayed and the invalid ones are omitted"* ([What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-349)). The notebook still opens, and *"The error notification lists the affected sections"* ([Notebooks (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/notebooks)). If you rebuild New Relic Data Apps as Dynatrace notebooks and upload them as JSON, nobody opens them during the upload, so that notification only appears when someone opens one: open each one and check for it.
+Notebooks need the open-check too. With **SaaS 1.349** (staged tenant rollout from 10/27/2026 — verify whether it has reached your tenant), *"Dynatrace now validates notebook JSON when you upload or open a notebook"*, and for *"Notebooks with invalid sections: The valid sections are displayed and the invalid ones are omitted"* ([What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-349)). The notebook still opens, and *"The error notification lists the affected sections"* ([Notebooks (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/notebooks)). If you rebuild New Relic Data Apps as Dynatrace notebooks and upload them as JSON in the Notebooks app, the upload itself reports invalid sections: *"If the uploaded notebook JSON fails validation, a notification lists the invalid sections"* ([Notebooks (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/notebooks)). If you create them through the Document API instead, no one is in the app to see a notification at that point, so open each one and check for it.
 
 **Recommended:** run Tier 3 on a 10–20% sample of dashboards. Full visual review is rarely cost-justified; sampling catches systemic issues (a wrong template or a wrong field mapping) without exhaustive manual work. Tier 1's open-and-check is cheaper than Tier 3's side-by-side comparison, so sample it more aggressively — or exhaustively for the first batch built from a new template.
 

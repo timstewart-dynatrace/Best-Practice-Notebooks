@@ -1,6 +1,6 @@
 # OTEL-05: Metrics Instrumentation
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 5 of 8 | **Created:** January 2026 | **Last Updated:** 12/24/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 5 of 8 | **Created:** January 2026 | **Last Updated:** 12/25/2026
 
 ## Creating Custom Metrics with OpenTelemetry
 OpenTelemetry metrics provide quantitative measurements of your application's behavior over time. This notebook covers metric types, instrumentation patterns, and integration with Dynatrace.
@@ -168,13 +168,13 @@ import psutil
 
 # Observable gauge for CPU
 def get_cpu_usage(options):
-    yield metrics.Observation(psutil.cpu_percent(), {})
+    yield metrics.Observation(psutil.cpu_percent() / 100, {})
 
 cpu_gauge = meter.create_observable_gauge(
-    name="system.cpu.usage",
+    name="myapp.cpu.utilization",
     callbacks=[get_cpu_usage],
-    description="CPU usage percentage",
-    unit="%"
+    description="CPU utilization as a fraction (0-1)",
+    unit="1"  # utilization is dimensionless: the semantic convention's unit 1, not %
 )
 
 # Observable counter for network bytes

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-08: Validation, Diff &amp; Rollback</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 8 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 8 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/25/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Validation is what separates a real migration from &quot;we hope this works.&quot; This deep dive covers checking that translated DQL parses, checking that what it refers to exists in your tenant, comparing New Relic and Dynatrace results during the dual run, comparing your changes with the configuration already in the tenant, keeping a record that lets you undo each wave, and documenting translation quality. Work through these safety nets before each cutover gate.</p>
@@ -426,7 +426,7 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td>Log volumes</td>
-<td>±5%</td>
+<td>±5%, measured before the Dynatrace-only drop rules (<strong>NRLC-07</strong> § 5) are enabled, or with the dropped classes excluded from both counts</td>
 </tr>
 </tbody>
 </table>
