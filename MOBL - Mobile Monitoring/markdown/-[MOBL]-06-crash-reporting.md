@@ -1,6 +1,6 @@
 # MOBL-06: Crash Reporting & ANR Detection
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 6 of 12 | **Created:** February 2026 | **Last Updated:** 12/23/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 6 of 12 | **Created:** February 2026 | **Last Updated:** 12/25/2026
 
 ## Overview
 
@@ -118,7 +118,9 @@ DTXDssClient -upload appid=<APPLICATION_ID> apitoken=<API_TOKEN> os=ios \
 
 ### Bitcode Considerations
 
-If your app uses Bitcode (now deprecated in Xcode 14+), Apple recompiles the binary on their servers before distributing to users. This means the dSYM you generate locally does **not** match the binary users actually run. You must download the App Store-generated dSYMs from App Store Connect (or via Xcode Organizer) and upload those to Dynatrace instead.
+If your app was submitted with Bitcode before Xcode 14, Apple recompiled the binary on their servers before distributing it to users, so the dSYM you generate locally does **not** match the binary users run. Download the App Store-generated dSYMs from App Store Connect / TestFlight (or via Xcode Organizer) and upload those to Dynatrace instead. From Xcode 14 the App Store no longer accepts bitcode submissions: for those builds, upload the locally generated dSYM.
+
+> <sub>**Sources:** [Xcode 14 release notes (Apple Developer)](https://developer.apple.com/documentation/xcode-release-notes/xcode-14-release-notes) — *"the App Store no longer accepts bitcode submissions from Xcode 14"*; *"Debug symbols can only be downloaded from App Store Connect / TestFlight for existing bitcode submissions and are no longer available for submissions made with Xcode 14."*</sub>
 
 ### Symbolication Status
 

@@ -1,6 +1,6 @@
 # K8S-02: DynaKube Operator Deployment
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 2 of 14 | **Created:** January 2026 | **Last Updated:** 12/24/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 2 of 14 | **Created:** January 2026 | **Last Updated:** 12/25/2026
 
 ## Installing and Configuring the Dynatrace Operator
 The DynaKube operator is the recommended way to deploy Dynatrace monitoring in Kubernetes. This notebook covers installation via Helm, configuration options, and the deployment flavors — with a diagram of the components and data paths for each one.
@@ -918,7 +918,7 @@ Dynatrace publishes Kubernetes compatibility per **Kubernetes version**, not per
 
 > **Older lines got the same CVE fix — GitHub only.** CVE-2026-111943 is also fixed in [**1.9.2** (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-9-2) (October 22, 2026), [**1.8.2** (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-8-2) (October 28, 2026) and [**1.7.4** (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-7-4) (November 3, 2026). Each *"will not be published to OperatorHub or supported cloud marketplaces"* — installs from those get the fix in 1.11.1. 1.7.4 has no FIPS-compliant image (*"If you need a FIPS-compliant image, upgrade to version 1.9.2 instead."*). 1.8.2 and 1.7.4 also exclude the CRD storage migration job's pods from code-module injection. A cluster pinned to one of these lines can take the patch without crossing a minor version. Moving up to 1.10.4 or 1.11.1 still means reading the breaking changes of every minor version on the way.
 
-> **Operator support window:** the trust-center support table covers OneAgents and ActiveGates (9 / 12 months), not the Operator. For the Operator, the release notes state the upgrade floor — *"Minimum operator version required for direct upgrade: 1.6.0"* in 1.11.0 — so a cluster below 1.6.0 has to upgrade in steps. The Operator's own support window is separate: *"Each Dynatrace Operator version is supported for 1 year after its release."* 1.10.x is supported until July 1, 2027 and 1.11.x until November 1, 2027 ([Dynatrace Operator end of support (DT docs)](https://docs.dynatrace.com/latest/news/end-of-support-news/dynatrace-operator)).
+> **Operator support window:** the trust-center support table covers OneAgents and ActiveGates (9 / 12 months), not the Operator. For the Operator, the release notes state the upgrade floor — *"Minimum operator version required for direct upgrade: 1.6.0"* in 1.11.0 — so a cluster below 1.6.0 has to upgrade in steps. Coming from 1.7.x or earlier, go through 1.8.x or 1.9.x first ([Operator 1.10.0 (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-10-0): *"If you upgrade from Dynatrace Operator 1.7.x or earlier, first upgrade to 1.8.x or 1.9.x before moving to 1.10.0."* — *"skipping the intermediate version leaves stale StatefulSet, Service, and Secret resources in the cluster"*). The Operator's own support window is separate: *"Each Dynatrace Operator version is supported for 1 year after its release."* 1.10.x is supported until July 1, 2027 and 1.11.x until November 1, 2027 ([Dynatrace Operator end of support (DT docs)](https://docs.dynatrace.com/latest/news/end-of-support-news/dynatrace-operator)).
 
 ### Rollback if Needed
 
