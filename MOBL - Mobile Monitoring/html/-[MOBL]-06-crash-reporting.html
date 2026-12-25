@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-06: Crash Reporting &amp; ANR Detection</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 6 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 6 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/25/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Mobile app crashes are the single most damaging event for user retention and app store ratings. Dynatrace automatically captures, symbolizes, and groups crashes across iOS and Android -- including Application Not Responding (ANR) events on Android and iOS. This notebook explains how crash reporting works end-to-end, how to configure symbolication for readable stack traces, and how to query crash data with DQL to identify trends and prioritize fixes.</p>
@@ -309,7 +309,10 @@ For environments where SVG doesn't render
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/observe/mobile/analyze/upload-and-manage-symbol-files">Upload and manage symbol files (DT docs)</a> — <em>&quot;For iOS or tvOS symbolication, you need to preprocess dSYM files using the DSSClient before you can upload them to Dynatrace.&quot;</em>; <em>&quot;Symbolication of system library stack trace lines is not supported.&quot;</em></sub></p>
 </blockquote>
 <h3>Bitcode Considerations</h3>
-<p>If your app uses Bitcode (now deprecated in Xcode 14+), Apple recompiles the binary on their servers before distributing to users. This means the dSYM you generate locally does <strong>not</strong> match the binary users actually run. You must download the App Store-generated dSYMs from App Store Connect (or via Xcode Organizer) and upload those to Dynatrace instead.</p>
+<p>If your app was submitted with Bitcode before Xcode 14, Apple recompiled the binary on their servers before distributing it to users, so the dSYM you generate locally does <strong>not</strong> match the binary users run. Download the App Store-generated dSYMs from App Store Connect / TestFlight (or via Xcode Organizer) and upload those to Dynatrace instead. From Xcode 14 the App Store no longer accepts bitcode submissions: for those builds, upload the locally generated dSYM.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://developer.apple.com/documentation/xcode-release-notes/xcode-14-release-notes">Xcode 14 release notes (Apple Developer)</a> — <em>&quot;the App Store no longer accepts bitcode submissions from Xcode 14&quot;</em>; <em>&quot;Debug symbols can only be downloaded from App Store Connect / TestFlight for existing bitcode submissions and are no longer available for submissions made with Xcode 14.&quot;</em></sub></p>
+</blockquote>
 <h3>Symbolication Status</h3>
 <table>
 <thead>
