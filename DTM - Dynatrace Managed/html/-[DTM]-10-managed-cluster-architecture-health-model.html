@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DTM-10: Managed Cluster Architecture and Health Model</h1>
 <blockquote>
-<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 10 — Managed Cluster Architecture and Health Model | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 10 — Managed Cluster Architecture and Health Model | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/25/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Dynatrace Classic only.</strong> This series applies to <strong>Dynatrace Managed</strong>, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.</p>
@@ -194,7 +194,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Access</strong></td>
-<td>Cluster Management Console (CMC) administrator access; for the Cluster API, a cluster API token with the <code>ServiceProviderAPI</code> permission</td>
+<td>Cluster Management Console (CMC) administrator access; for the Cluster API, a cluster API token with the scopes each request's page names (the v1 cluster pages name <code>ServiceProviderAPI</code>, <code>ControlManagement</code> and <code>Nodekeeper</code>)</td>
 </tr>
 <tr>
 <td><strong>Query language</strong></td>
@@ -456,7 +456,7 @@ For environments where SVG doesn't render
 <p>The built-in alarm system (§7). Recipients are set in CMC under <strong>Settings &gt; Emails &gt; Email notifications</strong>; how mail is delivered (your SMTP server, with or without Mission Control as fallback, or Mission Control alone) is set under <strong>Settings &gt; Emails &gt; SMTP server</strong>. The same page holds the <strong>emergency contacts</strong>, who <em>&quot;receive notifications from Dynatrace product experts in the event of catastrophic Managed Cluster states&quot;</em>.</p>
 <p>Each cluster event has two delivery columns in the docs: <strong>Email notification</strong> and <strong>MC notification</strong> (Mission Control). They differ event by event — some always email, some never do, and some are <em>Configurable</em>, which <em>&quot;means that you can turn the email notification for that event on or off through the Settings API&quot;</em> through the <code>builtin:cluster-events-notification-settings</code> schema at <code>/api/cluster/v2/settings/objects</code>. When no settings object exists, <em>&quot;all notifications trigger an email to configured recipients&quot;</em> — that default applies to the configurable events, not to events whose email column is <em>No</em>. <strong>The page contradicts itself, though.</strong> Its own example under <em>&quot;If the items list is empty, the default value is used&quot;</em> sets <code>transactionStorageTruncation</code> and <code>adaptiveLoadReductionActivated</code> to <code>sendEmail: false</code>. Don't rely on either reading: create the settings object explicitly (§9, step 3).</p>
 <h3>6.3 Self-monitoring — which one you have depends on licensing</h3>
-<p><em>&quot;Depending on your configuration, it stores data locally, sends it to Mission Control, or forwards it to a dedicated self-monitoring environment.&quot;</em> The three options aren't interchangeable:</p>
+<p><em>&quot;You control where the self-monitoring data resides and who can access it.&quot;</em> The docs describe three options (local, hosted and private self-monitoring), and they aren't interchangeable:</p>
 <table>
 <thead>
 <tr>
@@ -469,7 +469,7 @@ For environments where SVG doesn't render
 <tr>
 <td><strong>Local self-monitoring</strong></td>
 <td>An environment named <code>Local-Self-Monitoring</code> with <code>dsfm:</code> metrics and a <strong>Cluster health self-monitoring</strong> dashboard that shows <em>&quot;an indicator of whether the Managed Cluster has sufficient capacity for the current load&quot;</em>; it <em>&quot;does not count toward license consumption&quot;</em></td>
-<td>The docs disagree. The local self-monitoring page: <em>&quot;available only for Dynatrace Managed customers using Davis data units (DDUs) licensing&quot;</em>. The self-monitoring overview: <em>&quot;Each Managed Cluster includes a dedicated local self-monitoring environment that keeps all data on-premises.&quot;</em> The hosted self-monitoring page: <em>&quot;All Managed Clusters have a local self-monitoring environment with internal metrics.&quot;</em> A Dynatrace blog sides with the second two: <em>&quot;A dedicated self-monitoring Dynatrace environment called Local self-monitoring is now enabled by default on all Dynatrace Managed Clusters.&quot;</em> Check your CMC</td>
+<td>The docs disagree. The local self-monitoring page: <em>&quot;available only for Dynatrace Managed customers using Davis data units (DDUs) licensing&quot;</em>. The hosted self-monitoring page: <em>&quot;All Managed Clusters have a local self-monitoring environment with internal metrics.&quot;</em> A Dynatrace blog sides with the hosted page: <em>&quot;A dedicated self-monitoring Dynatrace environment called Local self-monitoring is now enabled by default on all Dynatrace Managed Clusters.&quot;</em> Check your CMC</td>
 </tr>
 <tr>
 <td><strong>Hosted (premium) self-monitoring</strong></td>
@@ -485,8 +485,8 @@ For environments where SVG doesn't render
 </table>
 <p>Check which option applies to you <strong>before</strong> an incident. The dashboard you plan to open may not exist on your licensing model.</p>
 <h3>6.4 The Cluster API</h3>
-<p>For automation and external monitoring. Authenticate with a cluster API token in the <code>Authorization</code> header using the <code>Api-Token</code> realm. The node-list call needs the <code>ServiceProviderAPI</code> permission.</p>
-<p>Every known node, with its <code>id</code>, <code>operationState</code> (for example <code>&quot;RUNNING&quot;</code>), build version, and JVM and OS details:</p>
+<p>For automation and external monitoring. Authenticate with a cluster API token in the <code>Authorization</code> header using the <code>Api-Token</code> realm. The node-list page says <em>&quot;To execute this request, you need an access token with <code>ServiceProviderAPI</code>, <code>ControlManagement</code> and <code>Nodekeeper</code> scopes.&quot;</em> The authentication page lists only <code>ServiceProviderAPI</code> but says to <em>&quot;See the description of each request to find out which permissions are required to use it&quot;</em>, so follow the request's page.</p>
+<p>Every known node, with its <code>id</code>, <code>operationState</code> (typed only as a string in the reference; DTM-11 §2 has the community list of values), build version, and JVM and OS details:</p>
 <pre><code class="language-bash">curl -s &quot;https://&lt;your-cluster&gt;/api/v1.0/onpremise/cluster&quot; \
   -H &quot;accept: application/json&quot; \
   -H &quot;Authorization: Api-Token &lt;cluster-api-token&gt;&quot;
@@ -611,7 +611,7 @@ For environments where SVG doesn't render
 <tbody>
 <tr>
 <td><strong>A defined list of CMC node states</strong></td>
-<td>Passing mentions only — nodes <em>&quot;marked as Offline in the Cluster Management Console&quot;</em> (backup and restore) and a Deployment status page listing <em>&quot;all nodes healthy&quot;</em> (recover from a backup) — plus the Cluster API's <code>operationState</code> field, with <code>&quot;RUNNING&quot;</code> as the documented example value. A Dynatrace product manager posted the full list of 12 values in 2020 (<a href="https://community.dynatrace.com/t/state-of-nodes/19542">state of nodes (Dynatrace community)</a>; DTM-11 §2)</td>
+<td>Passing mentions only — nodes <em>&quot;marked as Offline in the Cluster Management Console&quot;</em> (backup and restore) and a Deployment status page listing <em>&quot;all nodes healthy&quot;</em> (recover from a backup) — plus the Cluster API's <code>operationState</code> field, which the reference types only as a string, with no values listed. A Dynatrace product manager posted the full list of 12 values in 2020 (<a href="https://community.dynatrace.com/t/state-of-nodes/19542">state of nodes (Dynatrace community)</a>; DTM-11 §2)</td>
 </tr>
 <tr>
 <td><strong>A Cluster API v2 endpoint for node health</strong></td>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DTM-17: Running a Cluster Health Assessment</h1>
 <blockquote>
-<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 17 — Running a Cluster Health Assessment | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 17 — Running a Cluster Health Assessment | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/25/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Dynatrace Classic only.</strong> This series applies to <strong>Dynatrace Managed</strong>, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.</p>
@@ -194,7 +194,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Access</strong></td>
-<td>Cluster Management Console (CMC) access for the reviewer; root (or <code>sudo</code>) on the nodes for whoever runs the node commands; a cluster API token with <code>ServiceProviderAPI</code> for the node-list call</td>
+<td>Cluster Management Console (CMC) access for the reviewer; root (or <code>sudo</code>) on the nodes for whoever runs the node commands; a cluster API token with the <code>ServiceProviderAPI</code>, <code>ControlManagement</code> and <code>Nodekeeper</code> scopes for the node-list call</td>
 </tr>
 <tr>
 <td><strong>Query language</strong></td>
@@ -463,7 +463,7 @@ For environments where SVG doesn't render
 <td>U1</td>
 <td>Installed version</td>
 <td><code>onpremise/cluster</code> (<code>buildVersion</code>); the release-notes table</td>
-<td>The same build on every node, inside &quot;Currently supported&quot;</td>
+<td>The same build on every node, on a supported release (support policy: 3 months + 1 month with Enterprise Success and Support; confirm with your account team)</td>
 <td>DTM-11 §2, DTM-16 §6</td>
 </tr>
 <tr>
@@ -944,7 +944,7 @@ For environments where SVG doesn't render
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/cluster/cluster-management-console">Cluster Management Console (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/observe/metrics-classic/self-monitoring-metrics">Self-monitoring metrics (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/best-practices/up-information">Pre-upgrade information (DT docs)</a>. Every other value is quoted, with its source, in the notebook named in the Detail column. <strong>Derived:</strong> the daily-volume formula is unit arithmetic; the doubling applies the two-copy rule in DTM-13 §2.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/cluster/cluster-management-console">Cluster Management Console (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/observe/metrics-classic/self-monitoring-metrics">Self-monitoring metrics (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/best-practices/up-information">Pre-upgrade information (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/offline-mode/offline-and-online-mode-differences">Offline and online mode differences (DT docs)</a> — <em>&quot;3 months + 1 month with Enterprise Success and Support&quot;</em>. Every other value is quoted, with its source, in the notebook named in the Detail column. <strong>Derived:</strong> the daily-volume formula is unit arithmetic; the doubling applies the two-copy rule in DTM-13 §2.</sub></p>
 </blockquote>
 <p><a id="roll-up"></a></p>
 <h2>7. Rolling Up the Findings</h2>

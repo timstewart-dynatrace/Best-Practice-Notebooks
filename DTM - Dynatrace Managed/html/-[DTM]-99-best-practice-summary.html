@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DTM-99: Best Practice Summary and Health-Check Checklist</h1>
 <blockquote>
-<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 99 — Best Practice Summary and Health-Check Checklist | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 99 — Best Practice Summary and Health-Check Checklist | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/25/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Dynatrace Classic only.</strong> This series applies to <strong>Dynatrace Managed</strong>, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.</p>
@@ -186,7 +186,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Access</strong></td>
-<td>Cluster Management Console (CMC) administrator access; root (or <code>sudo</code>) on the cluster nodes; a cluster API token with <code>ServiceProviderAPI</code> for the external checks</td>
+<td>Cluster Management Console (CMC) administrator access; root (or <code>sudo</code>) on the cluster nodes; a cluster API token with the <code>ServiceProviderAPI</code>, <code>ControlManagement</code> and <code>Nodekeeper</code> scopes for the external checks</td>
 </tr>
 <tr>
 <td><strong>Query language</strong></td>
@@ -368,7 +368,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>Version</td>
 <td>CMC user menu vs. the release table</td>
-<td>Inside &quot;Currently supported&quot;</td>
+<td>A supported release (support policy: 3 months + 1 month with Enterprise Success and Support; confirm with your account team)</td>
 </tr>
 </tbody>
 </table>
@@ -378,7 +378,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><sub><a href="https://docs.dynatrace.com/managed/reference/api-cluster-v1/cluster-get">Get cluster information about known cluster nodes (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/cluster-nodes/start-stop-restart-node">Start/stop/restart a node (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements">Hardware requirements (DT docs)</a></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/managed/cluster/cluster-nodes/start-stop-restart-cluster">Start/stop/restart a cluster (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/single-cluster-high-availability">Single-cluster high availability (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/ingest/dynatrace-oneagent/adaptive-traffic-management-managed">Adaptive traffic management for Managed (DT docs)</a></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/managed/cluster/data-privacy/mission-control-proactive-support">Mission Control proactive support (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/network-and-endpoints/set-up-load-balancer">Set up load balancer (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/updates/update-dynatrace-managed-activegate">Update Cluster ActiveGate (DT docs)</a></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster">Backup and restore a cluster (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/cluster-management-console">Cluster Management Console (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/news/managed">Dynatrace Managed release notes (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster">Backup and restore a cluster (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/cluster-management-console">Cluster Management Console (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/news/managed">Dynatrace Managed release notes (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/offline-mode/offline-and-online-mode-differences">Offline and online mode differences (DT docs)</a> — <em>&quot;3 months + 1 month with Enterprise Success and Support&quot;</em></sub></li>
 </ul>
 </blockquote>
 <p><a id="design-review"></a></p>
@@ -580,7 +580,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>Release level</td>
 <td>Cluster version</td>
-<td>Inside &quot;Currently supported&quot;. In community practice, no cluster update is scheduled inside the expansion window</td>
+<td>A supported release (3 months + 1 month with Enterprise Success and Support). In community practice, no cluster update is scheduled inside the expansion window</td>
 <td>DTM-16 §6</td>
 </tr>
 <tr>
@@ -602,7 +602,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <ul>
 <li><sub><a href="https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements">Hardware requirements (DT docs)</a> — <em>&quot;Both columns are limits, so check which one your environment reaches first.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/managed/cluster/single-cluster-high-availability">Single-cluster high availability (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/installation/add-cluster-node">Add a cluster node (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/rack-awareness/overview">Rack awareness (DT docs)</a></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster">Backup and restore a cluster (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/network-and-endpoints/set-up-load-balancer">Set up load balancer (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster">Backup and restore a cluster (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/network-and-endpoints/set-up-load-balancer">Set up load balancer (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/offline-mode/offline-and-online-mode-differences">Offline and online mode differences (DT docs)</a> — <em>&quot;3 months + 1 month with Enterprise Success and Support&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/linux/linux-activegate-hardware-and-system-requirements">Linux ActiveGate hardware and system requirements (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/ingest/dynatrace-activegate/operation/update-activegate">Update ActiveGate (DT docs)</a></sub></li>
 <li><sub><strong>Derived:</strong> the checklist gathers each documented precondition of a node or ActiveGate addition into one place. &quot;Confirm rack placement with support&quot; reflects that the add-node page doesn't describe rack placement. &quot;No cluster update in the expansion window&quot; is community practice.</sub></li>
 </ul>
@@ -943,7 +943,7 @@ For environments where SVG doesn't render
 <tbody>
 <tr>
 <td>Node state</td>
-<td>An official list of <code>operationState</code> values (the docs show only <code>RUNNING</code>; a community-posted list of 12 exists)</td>
+<td>An official list of <code>operationState</code> values (the reference types the field only as a string; a community-posted list of 12 exists)</td>
 <td>DTM-10, DTM-11</td>
 </tr>
 <tr>

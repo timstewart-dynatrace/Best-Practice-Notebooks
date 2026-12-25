@@ -1,6 +1,6 @@
 # DTM-17: Running a Cluster Health Assessment
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 17 — Running a Cluster Health Assessment | **Created:** October 2026 | **Last Updated:** 12/22/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 17 — Running a Cluster Health Assessment | **Created:** October 2026 | **Last Updated:** 12/25/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -40,7 +40,7 @@ A review like that needs things the routine doesn't: a way to rate each check, a
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace deployment** | A self-hosted **Dynatrace Managed** cluster. Nothing in this series applies to Dynatrace SaaS. |
-| **Access** | Cluster Management Console (CMC) access for the reviewer; root (or `sudo`) on the nodes for whoever runs the node commands; a cluster API token with `ServiceProviderAPI` for the node-list call |
+| **Access** | Cluster Management Console (CMC) access for the reviewer; root (or `sudo`) on the nodes for whoever runs the node commands; a cluster API token with the `ServiceProviderAPI`, `ControlManagement` and `Nodekeeper` scopes for the node-list call |
 | **Query language** | None. Managed has no Grail, so this series has **no DQL cells** |
 | **Read first** | DTM-10 (the five-layer health model) and DTM-99 (the routine checklist this one extends) |
 | **Version basis** | Written against the Managed documentation read 10/29/2026 |
@@ -155,7 +155,7 @@ Each area maps to one or more of the five layers from DTM-10 (1 node and process
 
 | ID | Check | Evidence | Healthy | Detail |
 |----|-------|----------|---------|--------|
-| U1 | Installed version | `onpremise/cluster` (`buildVersion`); the release-notes table | The same build on every node, inside "Currently supported" | DTM-11 §2, DTM-16 §6 |
+| U1 | Installed version | `onpremise/cluster` (`buildVersion`); the release-notes table | The same build on every node, on a supported release (support policy: 3 months + 1 month with Enterprise Success and Support; confirm with your account team) | DTM-11 §2, DTM-16 §6 |
 | U2 | Update mode and holds **(owner)** | CMC *Settings > Automatic update*; the owner | Automatic updates in a maintenance window, or a manual routine that keeps up; any hold has an owner and a reason | DTM-16 §5 |
 | U3 | Install partition | Node `df` output | At least 5 GB free on the partition where Managed is installed | DTM-16 §5.2 |
 | U4 | Certificates **(owner)** | CMC node detail; the owner's certificate inventory | Expiry tracked outside the cluster, with a named owner. The expiry events never email | DTM-14 §5 |
@@ -253,7 +253,7 @@ In community practice, reviewers take the agent total from one place, not by add
 | G6 | Sign-in and access | CMC *User authentication* | LDAP or SSO; the installation administrator kept as a break-glass account; a small cluster-admin group | DTM-02 §6, DTM-03 §4–§6 |
 | G7 | Host hardening **(owner)** | The owner | Nodes patched to one level and hardened to the organisation's standard | DTM-01 §6, DTM-11 §5 |
 
-> <sub>**Sources:** [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-management-console), [Self-monitoring metrics (DT docs)](https://docs.dynatrace.com/managed/observe/metrics-classic/self-monitoring-metrics), [Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/best-practices/up-information). Every other value is quoted, with its source, in the notebook named in the Detail column. **Derived:** the daily-volume formula is unit arithmetic; the doubling applies the two-copy rule in DTM-13 §2.</sub>
+> <sub>**Sources:** [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-management-console), [Self-monitoring metrics (DT docs)](https://docs.dynatrace.com/managed/observe/metrics-classic/self-monitoring-metrics), [Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/best-practices/up-information), [Offline and online mode differences (DT docs)](https://docs.dynatrace.com/managed/cluster/offline-mode/offline-and-online-mode-differences) — *"3 months + 1 month with Enterprise Success and Support"*. Every other value is quoted, with its source, in the notebook named in the Detail column. **Derived:** the daily-volume formula is unit arithmetic; the doubling applies the two-copy rule in DTM-13 §2.</sub>
 
 <a id="roll-up"></a>
 ## 7. Rolling Up the Findings

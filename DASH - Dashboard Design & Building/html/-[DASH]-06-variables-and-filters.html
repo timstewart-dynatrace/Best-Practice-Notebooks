@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DASH-06: Variables and Filters</h1>
 <blockquote>
-<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/25/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Variables transform a static dashboard into a dynamic, reusable tool. Instead of building separate dashboards for each service, environment, or team, a single template dashboard with variables can serve everyone. This notebook covers variable types in Dynatrace dashboards, filter propagation across tiles, variable-driven DQL queries, DQL-populated dropdowns for services and hosts, and strategies for building template dashboards that work across environments.</p>
@@ -331,6 +331,11 @@ fetch dt.entity.host
 // the same from: on both) and can report fewer entities than
 // the classic entity store; for a pre-migration inventory keep the classic query above.
 </code></pre>
+<h3>Mapping the Dropdown to IDs and Names</h3>
+<p>Both queries above return two fields. With SaaS 1.353 (rollout start December 14, 2026; verify it has reached your tenant), a DQL variable <em>&quot;uses the values of the first suitable field until you choose other fields in Data mapping&quot;</em>. In the variable's <strong>Data mapping</strong>, set <strong>Value</strong> to <code>id</code> and <strong>Label</strong> to <code>entity.name</code> (<code>name</code> for the Smartscape queries), so the dropdown shows names while <code>$service</code> and <code>$host</code> carry the ID. Before 1.353, <em>&quot;A DQL variable used every field and nested value of its result as options&quot;</em>: until 1.353 reaches your tenant, return only <code>id</code> from the variable query so that every option is an ID the filters can match.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new/dashboard-component-variable">dashboard-component-variable (DT docs)</a> — <em>&quot;If the result has several fields, choose the Value and Label fields in Data mapping.&quot;</em>; <a href="https://docs.dynatrace.com/latest/news/saas/sprint-353">SaaS 1.353 (DT docs)</a> — <em>&quot;For example, a variable can use host IDs in your queries while the dropdown shows host names.&quot;</em>; <em>&quot;Rollout start: December 14, 2026&quot;</em>. <strong>Derived:</strong> returning only <code>id</code> before 1.353 follows from the earlier behavior quoted above.</sub></p>
+</blockquote>
 <p><a id="string-variables"></a></p>
 <h2>3. List and Free-Text Variables</h2>
 <p>A <strong>List</strong> variable offers a fixed set of values you type as a comma-separated list; a <strong>Free text</strong> variable takes whatever the viewer types. Both suit attributes like environment, namespace, or log level. When the set changes often, make it a DQL variable instead, using a discovery query like the ones below.</p>

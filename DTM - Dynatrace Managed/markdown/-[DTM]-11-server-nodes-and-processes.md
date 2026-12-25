@@ -1,6 +1,6 @@
 # DTM-11: Server Nodes and Processes
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 11 — Server Nodes and Processes | **Created:** September 2026 | **Last Updated:** 12/22/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 11 — Server Nodes and Processes | **Created:** September 2026 | **Last Updated:** 12/25/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -43,7 +43,7 @@ This notebook covers how to see node and process state (in the Cluster Managemen
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace deployment** | A self-hosted **Dynatrace Managed** cluster. Nothing in this series applies to Dynatrace SaaS. |
-| **Access** | Cluster Management Console (CMC) administrator access; root (or `sudo`) on the cluster nodes; for the Cluster API, a cluster API token with the `ServiceProviderAPI` permission |
+| **Access** | Cluster Management Console (CMC) administrator access; root (or `sudo`) on the cluster nodes; for the Cluster API, a cluster API token with the `ServiceProviderAPI`, `ControlManagement` and `Nodekeeper` scopes that the v1 cluster pages name |
 | **Query language** | None. Managed has no Grail, so this series has **no DQL cells**. Every check is a CMC view, a cluster event, a node command, or a Cluster API call |
 | **Read first** | DTM-10 — the node components and the five-layer health model |
 | **Version basis** | Written against the Managed documentation read 09/28/2026 |
@@ -51,7 +51,7 @@ This notebook covers how to see node and process state (in the Cluster Managemen
 <a id="short-answer"></a>
 ## 1. Short Answer
 
-- **Two views of node state.** CMC **Deployment status** is for people. `GET /api/v1.0/onpremise/cluster` is for automation, and its `operationState` field is the only node state the API documents. `RUNNING` is the only value the docs show; a Dynatrace product manager has posted the full list of 12 (§2).
+- **Two views of node state.** CMC **Deployment status** is for people. `GET /api/v1.0/onpremise/cluster` is for automation, and its `operationState` field is the only node state the API documents. The API reference types it only as a string and lists no values; a Dynatrace product manager has posted the full list of 12 (§2).
 - **`dynatrace.sh status` and `check` are your on-node health check.** Between them they cover the seven Dynatrace services, the firewall rules, and the listening ports.
 - **Services start in a fixed order**: firewall → Elasticsearch → Cassandra → Server → everything else. Each storage layer must be healthy on every node before the next one starts.
 - **Whole cluster or one node — different procedures.** At three or more nodes, starting or stopping the *whole* cluster uses the gated cluster procedure. Maintenance on *one* node uses `dynatrace.sh stop` / `start` on that node only, as the OS-patch page documents (§5.1 records where the docs pages differ).
@@ -69,16 +69,16 @@ This notebook covers how to see node and process state (in the Cluster Managemen
 
 ### 2.2 Through the Cluster API
 
-All four calls below are v1 and need the `ServiceProviderAPI` permission. DTM-10 §6.4 shows the request format.
+All four calls below are v1, and each page asks for a token with the `ServiceProviderAPI`, `ControlManagement` and `Nodekeeper` scopes. DTM-10 §6.4 shows the request format.
 
 | Call | Returns | Fields that matter for health |
 |------|---------|-------------------------------|
-| `GET /api/v1.0/onpremise/cluster` | *"cluster information about known nodes"* | `id`, `operationState`, `buildVersion`, `jvmInfo`, `osInfo` |
-| `GET /api/v1.0/onpremise/cluster/configuration` | *"the cluster nodes configuration"* | `id`, `ipAddress`, `webUI`, `agent`, `datacenter` |
-| `GET /api/v1.0/onpremise/cluster/configuration/status` | *"the current configuration status for cluster nodes"* | `state`, with per-step states for `DOMAIN_UPDATE`, `OPERATION_STATE`, `AGENT_TRAFFIC`, `WEB_UI` |
+| `GET /api/v1.0/onpremise/cluster` | *"Get information about known servers"* | `id`, `operationState`, `buildVersion`, `jvmInfo`, `osInfo` |
+| `GET /api/v1.0/onpremise/cluster/configuration` | The nodes configuration (the reference documents no response schema) | `id`, `ipAddress`, `webUI`, `agent`, `datacenter` |
+| `GET /api/v1.0/onpremise/cluster/configuration/status` | *"Get statuses of all cluster nodes configuration updates (current and previous)"* | `state`, with per-step states for `DOMAIN_UPDATE`, `OPERATION_STATE`, `AGENT_TRAFFIC`, `WEB_UI` |
 | `GET /api/v1.0/onpremise/cluster/maintenance` | *"details about the current cluster maintenance state"* | `reason` — documented values `CONVERT_TO_ONLINE` and `IP_MIGRATION` |
 
-**The full list of states.** The docs show only `RUNNING`. In 2020 a Dynatrace product manager posted the whole list on the Dynatrace community ([state of nodes (Dynatrace community)](https://community.dynatrace.com/t/state-of-nodes/19542/1)). It is a community source, not documentation, so treat it as community practice and confirm against your own cluster:
+**The full list of states.** The API reference types `operationState` only as a string and lists no values. In 2020 a Dynatrace product manager posted the whole list on the Dynatrace community ([state of nodes (Dynatrace community)](https://community.dynatrace.com/t/state-of-nodes/19542/1)). It is a community source, not documentation, so treat it as community practice and confirm against your own cluster:
 
 | `operationState` | Meaning, as posted |
 |------------------|--------------------|
@@ -223,7 +223,7 @@ The reason is the copy count from DTM-10: *"Dynatrace Managed continues to opera
 
 ### 5.3 Draining a node without stopping it
 
-To stop a node processing monitoring data without removing it, use the first step of the removal flow: *"Select Disable OneAgent traffic to stop monitoring data processing on the node. If you want to temporarily exclude the node from a Managed Cluster, stop here and enable the node later."* Disabling OneAgent traffic sets the node to *"idle mode"*, and the docs give two ways to do it: *"To configure OneAgent traffic or web UI traffic on a Cluster node, follow the steps for the Cluster Management Console or the Cluster REST API."* The API route is `POST /api/v1.0/onpremise/cluster/configuration`, which *"configures cluster nodes responsibilities"* through each node's `agent` and `webUI` flags. While agent traffic is off, the node's `agent` flag in `GET /onpremise/cluster/configuration` should therefore read `false`.
+To stop a node processing monitoring data without removing it, use the first step of the removal flow: *"Select Disable OneAgent traffic to stop monitoring data processing on the node. If you want to temporarily exclude the node from a Managed Cluster, stop here and enable the node later."* Disabling OneAgent traffic sets the node to *"idle mode"*, and the docs give two ways to do it: *"To configure OneAgent traffic or web UI traffic on a Cluster node, follow the steps for the Cluster Management Console or the Cluster REST API."* The API route is `POST /api/v1.0/onpremise/cluster/configuration`, which the reference describes as *"Configure cluster nodes responsibilities (web UI and agent traffic)"*, through each node's `agent` and `webUI` flags. While agent traffic is off, the node's `agent` flag in `GET /onpremise/cluster/configuration` should therefore read `false`.
 
 > <sub>**Sources:**</sub>
 > - <sub>[Start/stop/restart a node (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-nodes/start-stop-restart-node), [Start/stop/restart a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-nodes/start-stop-restart-cluster)</sub>
@@ -272,7 +272,7 @@ The sizing rules come first: *"CPU and RAM must be exclusively available for Dyn
 
 The Server reports heap pressure through four events, from mildest to worst: a *soft* cleanup, a *hard* cleanup, entering *emergency mode*, and ending it (*"Heap memory: Server %d ended memory emergency mode."*). None of them email you (§6). What emergency mode actually does to processing is not documented. In community practice, any hard cleanup or emergency-mode event is treated as a capacity signal — take it to DTM-15.
 
-To compare heap across nodes, use `GET /api/v1.0/onpremise/cluster`: each node's `jvmInfo` carries its JVM settings, and the docs' example includes `maxHeap`. Memory also caps throughput. *"Dynatrace Managed environments can process a limited number of service calls per minute (depending on the node CPU amount and memory availability)"*. Past that limit, adaptive load reduction starts dropping traces (DTM-10 §7).
+To compare heap across nodes, use `GET /api/v1.0/onpremise/cluster` and read each node's `jvmInfo` field. The reference types it only as a string, so check what your cluster returns in it before you compare nodes. Memory also caps throughput. *"Dynatrace Managed environments can process a limited number of service calls per minute (depending on the node CPU amount and memory availability)"*. Past that limit, adaptive load reduction starts dropping traces (DTM-10 §7).
 
 ### 7.2 Time
 
@@ -335,7 +335,7 @@ Searched for in the Managed documentation on 09/28/2026 and **not found**:
 | A Managed troubleshooting page, or the exact directories of `server.log` and the Nodekeeper logs (the storage-location page places all component logs under `LOG_PATH`, `DATASTORE_PATH/log`; the one Server-side path found is `<datastore_dir>/log/server/audit.rest.proxy.log`, on the Mission Control data-exchange page) | Use the diagnostic archive |
 | A dedicated "disable node" API | The documented route is the `agent` / `webUI` flags on the configuration endpoint (§5.3) |
 
-Two documentation quirks to be aware of. The `get-cluster-nodes-configuration-current-status` page's own `curl` example calls `/configuration`, while its Request URL is `/configuration/status` (use the latter). The node-script page's sample output predates the current install paths (§3).
+One documentation quirk to be aware of: the node-script page's sample output predates the current install paths (§3).
 
 > <sub>**Sources:** [Get cluster nodes configuration current status (DT docs)](https://docs.dynatrace.com/managed/reference/api-cluster-v1/cluster-configuration-status-get), [Get cluster information about known cluster nodes (DT docs)](https://docs.dynatrace.com/managed/reference/api-cluster-v1/cluster-get), [Mission Control data exchange (DT docs)](https://docs.dynatrace.com/managed/cluster/data-privacy/mission-control-data-exchange), [Configure Cluster capabilities (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/configure-cluster-capabilities), [Change storage location (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-nodes/change-storage-location). **Observed 09/28/2026:** none of the five gaps then listed was filled; the single-node restart gap was removed on 10/14/2026 because the OS-patch page documents it (§5.1). The four remaining gaps are not filled anywhere in the 140 pages under `/managed/managed-cluster/` and `/managed/dynatrace-api/cluster-api/` (crawled and searched for `operationState` values, restart procedures, `emergency`, log paths and troubleshooting pages).</sub>
 

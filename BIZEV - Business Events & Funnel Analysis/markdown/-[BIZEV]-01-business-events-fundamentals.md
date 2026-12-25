@@ -1,6 +1,6 @@
 # BIZEV-01: Business Events Fundamentals
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/25/2026
 
 ## Overview
 
@@ -14,7 +14,9 @@ OneAgent can stamp **primary Grail fields and primary tags** onto the telemetry 
 - **`dt.cost.costcenter` / `dt.cost.product`** and customer-defined `primary_tags.*` ride along too — funnel and conversion dashboards can segment by cost center or product line without per-event tagging in application code.
 - For business events sent through the HTTP API or the RUM/mobile APIs (not OneAgent-captured), add equivalent fields at ingest with a processor in the OpenPipeline Processing stage.
 
-> <sub>**Sources:** [Primary Grail fields and tags enrichment through OneAgent (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-attribute-enrichment) — *"OneAgent can enrich telemetry data at the source with custom metadata before sending metrics, spans, logs, events, and entities."*; [Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent)</sub>
+Business events have a later version gate on one path: the enrichment page's *Ingest enrichment configuration* section says *"Full support for business events requires OneAgent version 1.345+."* On OneAgent 1.333–1.344, verify which enrichment fields reach your business events.
+
+> <sub>**Sources:** [Primary Grail fields and tags enrichment through OneAgent (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-attribute-enrichment) — *"OneAgent can enrich telemetry data at the source with custom metadata before sending metrics, spans, logs, events, and entities."*; [Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent) — *"Full support for business events requires OneAgent version 1.345+."*</sub>
 
 ---
 

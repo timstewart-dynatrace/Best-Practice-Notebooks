@@ -1,6 +1,6 @@
 # DASH-03: Executive Dashboards
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 3 of 7 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 3 of 7 | **Created:** March 2026 | **Last Updated:** 12/25/2026
 
 ## Overview
 
@@ -113,7 +113,7 @@ Calculate availability as the percentage of successful server-side requests.
 > | Written as | Reads on a healthy estate |
 > |---|---|
 > | `countIf(otel.status_code != "ERROR")` | **0** — the field does not exist at all (no row in `dt.semantic_dictionary.fields`; the real field is `span.status_code`) |
-> | `countIf(span.status_code != "ERROR")` | **0** — right field, wrong case. Grail values are lowercase `"error"` |
+> | `countIf(span.status_code != "ERROR")` | **≈0** — right field, wrong case. Grail values are lowercase `"error"`, so it counts only the spans that carry a status (`"ok"` or `"error"`); successful spans carry none (next row) |
 > | `countIf(span.status_code != "error")` | **≈0** — right field, right case, wrong logic. `span.status_code` is **null on successful spans**, and `!=` against null yields null, not true |
 > | **`total - countIf(span.status_code == "error" or http.response.status_code >= 500)`** | **99.91%** — the correct figure for a 24 h window on a validation tenant, 12/02/2026. Count HTTP 5xx too: a server span can fail with a 5xx and no error status |
 >

@@ -1,6 +1,6 @@
 # FAQ-18: How Do I Monitor Adobe Experience Manager as a Cloud Service?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 18 — Monitoring AEM as a Cloud Service | **Created:** July 2026 | **Last Updated:** 12/22/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 18 — Monitoring AEM as a Cloud Service | **Created:** July 2026 | **Last Updated:** 12/25/2026
 
 > **Applies to: Dynatrace SaaS and Managed.** Managed also needs a reachable ActiveGate and its port.
 
@@ -132,7 +132,7 @@ Take **`tenantUUID`** (the environment ID) and **`tenantToken`** from the respon
 mint it first (**Access tokens → Generate new token →** scope `PaaS integration - Installer download`),
 then use it to obtain the two values.
 
-**On a Latest Dynatrace environment this step needs adjusting.** Adobe's procedure assumes a classic access token, and the scope it names is now labelled **Download OneAgent and ActiveGate installers** (`InstallerDownload`) in the token UI. Latest Dynatrace environments have no classic access tokens at all. There, the connection-info call accepts a platform token with the `fleet-management:oneagent.connection-info:read` scope (send it as `Authorization: Bearer <token>`). Adobe does not publish which credential its integration accepts in that case, so confirm it with Adobe before you open the ticket (§ 10).
+**On a Latest Dynatrace environment this step needs adjusting.** Adobe's procedure assumes a classic access token, and the scope it names is now labelled **Download OneAgent and ActiveGate installers** (`InstallerDownload`) in the token UI. Latest Dynatrace environments have no classic access tokens at all. There, use a platform token with the `fleet-management:oneagent.connection-info:read` scope (send it as `Authorization: Bearer <token>`): SaaS 1.342 added platform tokens for the classic OneAgent APIs, though the connection-info endpoint page still names only `InstallerDownload`, so test the call on your environment first. Adobe does not publish which credential its integration accepts in that case, so confirm it with Adobe before you open the ticket (§ 10).
 
 Adobe classifies **both the environment token and the API access token** as secrets.
 
@@ -149,7 +149,10 @@ Two practices worth adding on your side:
 > - <sub>[Dynatrace — AEM as a Cloud Service (Adobe Experience League)](https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/using-cloud-manager/dynatrace) — *"which the customer support ticket can reference, along with the password."*</sub>
 > - <sub>[Access tokens (DT docs)](https://docs.dynatrace.com/classic/administer/access-tokens) — the PaaS scope *Download OneAgent and ActiveGate installers* (`InstallerDownload`): *"Allows download of installers via Deployment API."*</sub>
 > - <sub>[Upgrade from access tokens (classic) (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-from-access-tokens-classic) — (latest environment) *"Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available."*</sub>
-> - <sub>[Get connectivity information for OneAgent (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v1/deployment/deployment-installer-agent-connectioninfo-get) — platform-token scope *"fleet-management:oneagent.connection-info:read"*</sub>
+> - <sub>[Get connectivity information for OneAgent (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v1/deployment/deployment-installer-agent-connectioninfo-get) — *"you need an access token with InstallerDownload scope"*</sub>
+> - <sub>[IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `fleet-management:oneagent.connection-info:read`: *"Grants access to read OneAgent connection details."*</sub>
+> - <sub>[SaaS 1.342 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-342) — *"Added support for platform tokens for classic OneAgent REST APIs."*</sub>
+> - <sub>**Derived:** the platform-token path for the connection-info call combines the 1.342 note with the IAM permission; no page states it for this endpoint.</sub>
 > - <sub>**Derived:** the separate-channel password, dedicated-token and least-scope practices apply standard credential hygiene to Adobe's stated transmission method; neither vendor states them for this integration.</sub>
 
 <a id="the-control-boundary"></a>
@@ -291,7 +294,7 @@ Beyond that, several reasonable questions are **not settled by either vendor's p
 | Do **AEM logs** flow into Grail through this integration? | Not stated publicly. Adobe provides its own log-access mechanisms; whether they connect here is unconfirmed |
 | Is **RUM** included, or configured separately? | Dynatrace describes RUM, Session Replay, and synthetic monitoring as part of the broader AEM story, but these are tenant-side capabilities you configure — treat them as **separate from** the container agent enablement |
 | Can you influence **OneAgent version**? | Not stated publicly; § 5 assumes not |
-| Which **credential** does the integration accept on a **Latest Dynatrace** environment? | Not stated publicly. Adobe's procedure assumes a classic access token, which Latest environments do not have; the connection-info call accepts a platform token (§ 4). Confirm with Adobe |
+| Which **credential** does the integration accept on a **Latest Dynatrace** environment? | Not stated publicly. Adobe's procedure assumes a classic access token, which Latest environments do not have; the connection-info call should accept a platform token (§ 4; test it first). Confirm with Adobe |
 
 Being explicit about this beats a confident guess: an AEM estate has real tiers in front of the author and publish services, and a monitoring plan that silently assumes they are covered will have a gap exactly where customer-facing latency lives.
 

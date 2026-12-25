@@ -1,6 +1,6 @@
 # ONBRD-07: Understanding Your Data
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 7 of 10 | **Created:** December 2025 | **Last Updated:** 12/24/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 7 of 10 | **Created:** December 2025 | **Last Updated:** 12/25/2026
 
 ## Exploring What Dynatrace Discovered
 With OneAgent deployed, Dynatrace has automatically discovered your infrastructure, processes, and services. This notebook helps you understand what's been found and how to explore your data.
@@ -291,10 +291,14 @@ fetch dt.entity.process_group, from:-7d
 | sort entity.name
 | limit 50
 
-// Smartscape note (dt.entity.* is deprecated but still functional): Smartscape models
-// individual processes, not process GROUPS — smartscapeNodes "PROCESS" is a different
-// granularity (process instances), so its results are not comparable to a process-group
-// query. Keep the classic dt.entity.process_group query above.
+// Smartscape route (dt.entity.* is deprecated but still functional): Smartscape has no
+// process-group node. Process groups are fields on PROCESS nodes, and the docs
+// ("Transition queries from classic topology") recommend dt.process_group.id and
+// dt.process_group.detected_name. PROCESS nodes are processes, so group by the ID
+// and filter nulls:
+// smartscapeNodes "PROCESS", from:-7d
+// | filter isNotNull(dt.process_group.id)
+// | summarize processes = count(), by:{dt.process_group.id, dt.process_group.detected_name}
 ```
 
 ```dql
@@ -302,10 +306,14 @@ fetch dt.entity.process_group, from:-7d
 fetch dt.entity.process_group, from:-7d
 | summarize count = count()
 
-// Smartscape note (dt.entity.* is deprecated but still functional): Smartscape models
-// individual processes, not process GROUPS — smartscapeNodes "PROCESS" is a different
-// granularity (process instances), so its results are not comparable to a process-group
-// query. Keep the classic dt.entity.process_group query above.
+// Smartscape route (dt.entity.* is deprecated but still functional): Smartscape has no
+// process-group node. Process groups are fields on PROCESS nodes, and the docs
+// ("Transition queries from classic topology") recommend dt.process_group.id and
+// dt.process_group.detected_name. PROCESS nodes are processes, so group by the ID
+// and filter nulls:
+// smartscapeNodes "PROCESS", from:-7d
+// | filter isNotNull(dt.process_group.id)
+// | summarize count = countDistinctExact(dt.process_group.id)
 ```
 
 ### Log Discovery

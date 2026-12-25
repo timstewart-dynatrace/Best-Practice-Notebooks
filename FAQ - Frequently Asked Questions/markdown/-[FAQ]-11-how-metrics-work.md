@@ -1,6 +1,6 @@
 # FAQ-11: How Do Metrics Work in Dynatrace?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 11 — How Metrics Work in Dynatrace | **Created:** July 2026 | **Last Updated:** 12/22/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 11 — How Metrics Work in Dynatrace | **Created:** July 2026 | **Last Updated:** 12/25/2026
 
 > **Applies to: Dynatrace SaaS.** The Grail sections need Grail; the Metrics Classic sections cover the classic surfaces.
 
@@ -250,7 +250,8 @@ For technology you cannot instrument directly, an extension is a **declarative Y
 
 > <sub>**Sources:**</sub>
 > - <sub>[Metrics Classic (DT docs)](https://docs.dynatrace.com/classic/observe/metrics-classic) — 10-second capture, 1-minute aggregates, service-metric derivation</sub>
-> - <sub>[POST ingest data points (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/metrics/metrics-ingest-post) — endpoint, partial-failure semantics; auth: *"Platform Token / OAuth: One of the following scopes is required: openpipeline:metrics:ingest"*, or an `Api-Token` with `metrics.ingest`</sub>
+> - <sub>[POST ingest data points (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/metrics/metrics-ingest-post) — endpoint, partial-failure semantics; auth: *"you need an access token with metrics.ingest scope"*</sub>
+> - <sub>[API authentication (DT docs)](https://docs.dynatrace.com/latest/reference/api-basics/api-authentication) — *"Platform tokens work across ingest endpoints and require a scope that matches the signal type"*, listing `openpipeline:metrics:ingest` for metrics</sub>
 > - <sub>[Access limit (DT docs)](https://docs.dynatrace.com/latest/reference/api-basics/access-limit) — *"The payload size is limited to 1 MB."*</sub>
 > - <sub>[Metric ingestion protocol (DT docs)](https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-metrics/metric-ingestion-protocol)</sub>
 > - <sub>[OneAgent metric API (DT docs)](https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-metrics/oneagent-metric-api) — port 14499, local-only, 1,000 lines, host enrichment; *"You only need to enable the OneAgent metric API at the environment or host level."*</sub>

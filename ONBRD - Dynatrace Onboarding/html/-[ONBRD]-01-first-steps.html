@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-01: Getting Started: Your First Steps in Dynatrace</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 1 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/24/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 1 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/25/2026</p>
 </blockquote>
 <h2>Finding Your Way Around</h2>
 <p>Welcome to Dynatrace. This notebook helps you get oriented in your new environment—where to find things, how to navigate, and what to do first.</p>
@@ -336,7 +336,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p>Workflows don't use a token: each workflow runs as its <strong>actor</strong> (a user or service user), so grant permissions to the actor.</p>
 <p>For OneAgent and ActiveGate deployment, installer downloads work with a <strong>platform token</strong> carrying <code>fleet-management:oneagents:download</code> (OneAgent) or <code>fleet-management:activegates:download</code> (ActiveGate). On classic and hybrid environments, a classic access token with the <code>InstallerDownload</code> scope (from the <strong>Access Tokens</strong> app) also works; latest environments have no classic access tokens. Token management depth lives in <strong>ONBRD-02</strong>.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/api-environment-v1/deployment/deployment-installer-agent-os-type-installer-type-latest-get">Download latest OneAgent installer (DT docs)</a> — <em>&quot;Platform Token / OAuth: Required scope: fleet-management:oneagents:download&quot;</em>; <a href="https://docs.dynatrace.com/latest/operate/security">Workflow security (DT docs)</a> — <em>&quot;Every execution of a workflow task is performed in the context of a user.&quot;</em>; <a href="https://docs.dynatrace.com/latest/administer/introduction-account-management">Account Management (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/api-environment-v1/deployment/deployment-installer-agent-os-type-installer-type-latest-get">Download latest OneAgent installer (DT docs)</a> — the classic <code>InstallerDownload</code> scope; <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a> — <code>fleet-management:oneagents:download</code>: <em>&quot;Grants access to download OneAgent installers.&quot;</em>, <code>fleet-management:activegates:download</code>: <em>&quot;Grants access to download ActiveGate installers.&quot;</em>; <a href="https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-from-access-tokens-classic">Upgrade from access tokens classic (DT docs)</a> — <em>&quot;Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available.&quot;</em>; <a href="https://docs.dynatrace.com/latest/operate/security">Workflow security (DT docs)</a> — <em>&quot;Every execution of a workflow task is performed in the context of a user.&quot;</em>; <a href="https://docs.dynatrace.com/latest/administer/introduction-account-management">Account Management (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="checking-whats-already-there"></a></p>
 <h2>5. Checking What's Already There</h2>

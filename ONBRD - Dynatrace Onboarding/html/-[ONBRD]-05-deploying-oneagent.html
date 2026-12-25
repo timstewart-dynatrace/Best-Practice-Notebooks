@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-05: Deploying OneAgent</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/24/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/25/2026</p>
 </blockquote>
 <h2>Getting Data Into Dynatrace</h2>
 <p>OneAgent is the foundation of Dynatrace monitoring. This notebook covers deployment strategies, installation methods, and verification steps to ensure your infrastructure is reporting data.</p>
@@ -638,7 +638,7 @@ spec:
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
 <li><sub><a href="https://docs.dynatrace.com/latest/ingest/k8s-reference/dynakube-parameters">DynaKube parameters (DT docs)</a> — <em>&quot;DynaKube API version v1beta2 is no longer available with Dynatrace Operator version 1.7.0&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/latest/ingest/setup-on-k8s/deployment/application-observability">Application observability setup (DT docs)</a> — <em>&quot;CSI driver is optional (see step 2). If enabled, it gets deployed as DaemonSet and results in a CSI driver pod on each node.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/setup-on-k8s/deployment/application-observability">Application observability setup (DT docs)</a> — <em>&quot;The CSI driver is optional. If enabled, it gets deployed as a DaemonSet and results in a CSI driver pod on each node.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-11-0">Operator 1.11.0 release notes (DT docs)</a></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/ingest/k8s-guides/configure-monitoring/use-image-volumes">Use image volumes for code modules injection (DT docs)</a> — requirements, both annotations, and the registry limit</sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/ingest/k8s-guides/migration/migrate-to-image-volume">Migrate to image volumes (DT docs)</a></sub></li>
@@ -863,10 +863,14 @@ fetch dt.entity.process_group, from:-7d
 | sort entity.name
 | limit 50
 
-// Smartscape note (dt.entity.* is deprecated but still functional): Smartscape models
-// individual processes, not process GROUPS — smartscapeNodes &quot;PROCESS&quot; is a different
-// granularity (process instances), so its results are not comparable to a process-group
-// query. Keep the classic dt.entity.process_group query above.
+// Smartscape route (dt.entity.* is deprecated but still functional): Smartscape has no
+// process-group node. Process groups are fields on PROCESS nodes, and the docs
+// (&quot;Transition queries from classic topology&quot;) recommend dt.process_group.id and
+// dt.process_group.detected_name. PROCESS nodes are processes, so group by the ID
+// and filter nulls:
+// smartscapeNodes &quot;PROCESS&quot;, from:-7d
+// | filter isNotNull(dt.process_group.id)
+// | summarize processes = count(), by:{dt.process_group.id, dt.process_group.detected_name}
 </code></pre>
 <h3>Host Verification Commands</h3>
 <p><strong>Linux:</strong></p>

@@ -1,6 +1,6 @@
 # BIZEV-04: Revenue Impact Analysis
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 12/25/2026
 
 ## Overview
 
@@ -198,10 +198,10 @@ fetch bizevents, from:-14d
 
 ## 6. SLA Impact Measurement
 
-Service Level Agreements (SLAs) often include business availability targets. By correlating problem duration with business event volume, you can measure whether SLAs were met.
+Service Level Agreements (SLAs) often include business availability targets. By correlating problem duration with business event volume, you can see how much business activity coincided with problems; whether SLAs were met comes from an SLO (**SLO-02**, **SLO-03**).
 
-> **Impact-hours are not downtime, and cannot become an SLA percentage.** Problems overlap — Dynatrace
-> opens one per affected entity and many run concurrently — so summing their durations counts the same
+> **Impact-hours are not downtime, and cannot become an SLA percentage.** Problems overlap — many run
+> concurrently — so summing their durations counts the same
 > wall-clock minutes many times over. On a live tenant over 7 days (08/25/2026) the sum reached **3,748
 > hours** against a 40-hour business week; the SLA formula that previously lived here returned
 > **-9,271% availability**. The sum is genuinely useful as *entity-hours of impact* — it is what the

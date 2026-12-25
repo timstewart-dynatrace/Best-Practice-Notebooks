@@ -1,6 +1,6 @@
 # DASH-06: Variables and Filters
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/25/2026
 
 ## Overview
 
@@ -113,6 +113,12 @@ fetch dt.entity.host
 // the same from: on both) and can report fewer entities than
 // the classic entity store; for a pre-migration inventory keep the classic query above.
 ```
+
+### Mapping the Dropdown to IDs and Names
+
+Both queries above return two fields. With SaaS 1.353 (rollout start December 14, 2026; verify it has reached your tenant), a DQL variable *"uses the values of the first suitable field until you choose other fields in Data mapping"*. In the variable's **Data mapping**, set **Value** to `id` and **Label** to `entity.name` (`name` for the Smartscape queries), so the dropdown shows names while `$service` and `$host` carry the ID. Before 1.353, *"A DQL variable used every field and nested value of its result as options"*: until 1.353 reaches your tenant, return only `id` from the variable query so that every option is an ID the filters can match.
+
+> <sub>**Sources:** [dashboard-component-variable (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new/dashboard-component-variable) — *"If the result has several fields, choose the Value and Label fields in Data mapping."*; [SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353) — *"For example, a variable can use host IDs in your queries while the dropdown shows host names."*; *"Rollout start: December 14, 2026"*. **Derived:** returning only `id` before 1.353 follows from the earlier behavior quoted above.</sub>
 
 <a id="string-variables"></a>
 

@@ -1,6 +1,6 @@
 # ADOPT-02: Platform Health Assessment
 
-> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 2 of 6 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 2 of 6 | **Created:** March 2026 | **Last Updated:** 12/25/2026
 
 ## Overview
 
@@ -158,10 +158,14 @@ fetch dt.entity.process_group, from:-24h
 | sort pg_count desc
 | limit 15
 
-// Smartscape note (dt.entity.* is deprecated but still functional): Smartscape models
-// individual processes, not process GROUPS — smartscapeNodes "PROCESS" is a different
-// granularity (process instances), so its results are not comparable to a process-group
-// query. Keep the classic dt.entity.process_group query above.
+// Smartscape route (dt.entity.* is deprecated but still functional): Smartscape has no
+// process-group node. Process groups are fields on PROCESS nodes, and the docs
+// ("Transition queries from classic topology") recommend dt.process_group.id and
+// dt.process_group.detected_name. PROCESS nodes are processes, so group by the ID
+// and filter nulls:
+// smartscapeNodes "PROCESS", from:-24h
+// | filter isNotNull(dt.process_group.id)
+// | summarize processes = count(), by:{dt.process_group.id, dt.process_group.detected_name}
 ```
 
 <a id="data-ingestion"></a>

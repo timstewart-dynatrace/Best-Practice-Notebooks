@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OTEL-05: Metrics Instrumentation</h1>
 <blockquote>
-<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 5 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/24/2026</p>
+<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 5 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/25/2026</p>
 </blockquote>
 <h2>Creating Custom Metrics with OpenTelemetry</h2>
 <p>OpenTelemetry metrics provide quantitative measurements of your application's behavior over time. This notebook covers metric types, instrumentation patterns, and integration with Dynatrace.</p>
@@ -413,13 +413,13 @@ def handle_request(request):
 
 # Observable gauge for CPU
 def get_cpu_usage(options):
-    yield metrics.Observation(psutil.cpu_percent(), {})
+    yield metrics.Observation(psutil.cpu_percent() / 100, {})
 
 cpu_gauge = meter.create_observable_gauge(
-    name=&quot;system.cpu.usage&quot;,
+    name=&quot;myapp.cpu.utilization&quot;,
     callbacks=[get_cpu_usage],
-    description=&quot;CPU usage percentage&quot;,
-    unit=&quot;%&quot;
+    description=&quot;CPU utilization as a fraction (0-1)&quot;,
+    unit=&quot;1&quot;  # utilization is dimensionless: the semantic convention's unit 1, not %
 )
 
 # Observable counter for network bytes

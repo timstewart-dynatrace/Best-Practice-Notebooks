@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/25/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the MOBL series (notebooks 01 through 12) into a single reference. Each best practice gives a concrete setting or value to start from, its priority level, and which category it belongs to; adjust it to your environment. Use this as a checklist when instrumenting, configuring, and operating Dynatrace native mobile monitoring.</p>
@@ -342,8 +342,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>5</td>
-<td>For Bitcode iOS builds: download dSYMs from App Store Connect</td>
-<td>Local dSYMs do not match Apple-recompiled binaries; download from Xcode Organizer</td>
+<td>For Bitcode iOS builds submitted before Xcode 14: download dSYMs from App Store Connect</td>
+<td>Local dSYMs do not match Apple-recompiled binaries. Builds from Xcode 14 onward carry no bitcode: upload the locally generated dSYM</td>
 <td><strong>Critical</strong></td>
 <td>MOBL-06</td>
 </tr>
@@ -391,6 +391,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://developer.apple.com/documentation/xcode-release-notes/xcode-14-release-notes">Xcode 14 release notes (Apple Developer)</a> (row 5) — <em>&quot;the App Store no longer accepts bitcode submissions from Xcode 14&quot;</em>; <em>&quot;Debug symbols can only be downloaded from App Store Connect / TestFlight for existing bitcode submissions and are no longer available for submissions made with Xcode 14.&quot;</em></sub></p>
+</blockquote>
 <p><a id="user-action-instrumentation"></a></p>
 <h2>3. User Action Instrumentation</h2>
 <p>Best practices for tracking user interactions accurately and meaningfully.</p>

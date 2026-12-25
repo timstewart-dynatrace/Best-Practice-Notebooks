@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2D-05: Alert Migration - Workflow-Based Alerts</h1>
 <blockquote>
-<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/24/2026</p>
+<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/25/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>While Davis Anomaly Detectors are preferred for continuous monitoring, some Splunk alerts are better suited for workflow-based alerting. This notebook explains when and how to use Dynatrace Workflows for alert migration.</p>
@@ -520,7 +520,7 @@ fetch logs, from:-24h
 | makeTimeseries count = count(default: 0), interval:1m
 </code></pre>
 <blockquote>
-<p><strong>Turn off the missing-data alert for this query.</strong> Off-hours minutes have no matching records, so <code>makeTimeseries</code> leaves them null: on a test tenant (11/29/2026) the preview above returned 840 null points out of 1,441 over 24 hours. With the missing-data alert on, Dynatrace <em>&quot;regularly checks whether the sliding window of the anomaly detection configuration contains any measurements&quot;</em>, and the docs <em>&quot;recommend disabling missing data alerts for sparse data streams, where measurements are not expected in regular intervals, as it will result in alert storms.&quot;</em></p>
+<p><strong>Turn off the missing-data alert for this query.</strong> With <code>default: 0</code>, off-hours minutes count as 0 instead of null, so this query has no gaps while any record exists in the window. Without <code>default: 0</code>, off-hours minutes have no matching records and <code>makeTimeseries</code> leaves them null: on a test tenant (12/25/2026) the same preview returned 841 null points out of 1,441 over 24 hours. With the missing-data alert on, Dynatrace <em>&quot;regularly checks whether the sliding window of the anomaly detection configuration contains any measurements&quot;</em>, and the docs <em>&quot;recommend disabling missing data alerts for sparse data streams, where measurements are not expected in regular intervals, as it will result in alert storms.&quot;</em></p>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/intelligence/anomaly-detection-configuration">Anomaly detection configuration (DT docs)</a> — <em>&quot;If the alert is active, Dynatrace regularly checks whether the sliding window of the anomaly detection configuration contains any measurements.&quot;</em></sub></p>
 </blockquote>
 <h3>Option B: Workflow to Enable/Disable Detector</h3>

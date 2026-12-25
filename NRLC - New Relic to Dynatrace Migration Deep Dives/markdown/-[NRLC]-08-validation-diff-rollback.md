@@ -1,6 +1,6 @@
 # NRLC-08: Validation, Diff & Rollback
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 8 of 9 | **Created:** April 2026 | **Last Updated:** 12/23/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 8 of 9 | **Created:** April 2026 | **Last Updated:** 12/25/2026
 
 ## Overview
 
@@ -156,7 +156,7 @@ Use an absolute window that has already closed. With a relative window such as "
 | Alert thresholds | ±10% during dual-alert tuning |
 | SLO SLI values | ±0.5% |
 | Synthetic availability | ±0.5% |
-| Log volumes | ±5% |
+| Log volumes | ±5%, measured before the Dynatrace-only drop rules (**NRLC-07** § 5) are enabled, or with the dropped classes excluded from both counts |
 
 <a id="diff"></a>
 ## 5. Diff Against Live Config

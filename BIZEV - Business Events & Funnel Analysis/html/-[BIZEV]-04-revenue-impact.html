@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>BIZEV-04: Revenue Impact Analysis</h1>
 <blockquote>
-<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 4 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 4 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/25/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>When a Dynatrace detected problem fires, the immediate question from stakeholders is: &quot;What is the business impact?&quot; This notebook demonstrates how to correlate Dynatrace Intelligence problems with business event data to quantify revenue loss during incidents, measure SLA impact, compare incident periods against baselines, and filter analysis to business hours. The goal is to translate technical incidents into business language that executives and product owners understand.</p>
@@ -323,10 +323,10 @@ fetch bizevents, from:-14d
 </code></pre>
 <p><a id="sla-impact-measurement"></a></p>
 <h2>6. SLA Impact Measurement</h2>
-<p>Service Level Agreements (SLAs) often include business availability targets. By correlating problem duration with business event volume, you can measure whether SLAs were met.</p>
+<p>Service Level Agreements (SLAs) often include business availability targets. By correlating problem duration with business event volume, you can see how much business activity coincided with problems; whether SLAs were met comes from an SLO (<strong>SLO-02</strong>, <strong>SLO-03</strong>).</p>
 <blockquote>
-<p><strong>Impact-hours are not downtime, and cannot become an SLA percentage.</strong> Problems overlap — Dynatrace
-opens one per affected entity and many run concurrently — so summing their durations counts the same
+<p><strong>Impact-hours are not downtime, and cannot become an SLA percentage.</strong> Problems overlap — many run
+concurrently — so summing their durations counts the same
 wall-clock minutes many times over. On a live tenant over 7 days (08/25/2026) the sum reached <strong>3,748
 hours</strong> against a 40-hour business week; the SLA formula that previously lived here returned
 <strong>-9,271% availability</strong>. The sum is genuinely useful as <em>entity-hours of impact</em> — it is what the
