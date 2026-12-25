@@ -1,6 +1,6 @@
 # IAM-97: IAM Permission Reference — What Each Permission Actually Does
 
-> **Series:** IAM — IAM Administration | **Reference:** 97 — IAM Permission Reference | **Created:** October 2026 | **Last Updated:** 12/23/2026
+> **Series:** IAM — IAM Administration | **Reference:** 97 — IAM Permission Reference | **Created:** October 2026 | **Last Updated:** 12/24/2026
 
 ## Overview
 
@@ -85,7 +85,7 @@ A manifest entry shows that an app **may** call an API, not that every screen do
 | [Default policies — Standard User (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/default-policies#standard-user) | 12/23/2026 | 11/25/2026 | 78 permissions |
 | Built-in app manifests + platform API specs (validation tenant, via `dtctl`) | 10/19/2026 | — | 118 built-in apps, 34 of 37 published APIs |
 
-**This reference:** 112 permissions — 78 from the docs *Standard User* policy (✅) and 34 reader-persona or companion permissions that are not in it (➕). **Basis:** 77 Docs, 27 Tested, 5 Inference, 3 Unknown.
+**This reference:** 112 permissions — 78 from the docs *Standard User* policy (✅) and 34 reader-persona or companion permissions that are not in it (➕). **Basis:** 78 Docs, 26 Tested, 5 Inference, 3 Unknown.
 <a id="generated-stamp-end"></a>
 
 > <sub>**Sources:** [Add permission scopes (Dynatrace Developer)](https://developer.dynatrace.com/develop/guides/security/add-permission-scopes-to-use-dynatrace-apis/); [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements); [Default policies (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/default-policies).</sub>
@@ -120,7 +120,7 @@ export default async function () {
 }
 ```
 
-Tested on the validation tenant (10/19/2026): it returns one row per app and permission. That is how this appendix found that the Problems app declares `openpipeline:events.davis:ingest` *"Write problem comments and close problems"*. From a shell, `dtctl get apps -o json --limit 0` returns the same manifests.
+Tested on the validation tenant (10/19/2026): it returns one row per app and permission. That is how this appendix found that the Problems app declares `openpipeline:events.davis:ingest` *"Write problem comments and close problems"*, the same reason the app's docs page gives. From a shell, `dtctl get apps -o json --limit 0` returns the same manifests.
 
 ### 2.2 Platform API specs
 
@@ -158,6 +158,7 @@ Two permissions are easy to confuse here:
 > <sub>**Sources:**</sub>
 > - <sub>[Add permission scopes (Dynatrace Developer)](https://developer.dynatrace.com/develop/guides/security/add-permission-scopes-to-use-dynatrace-apis/)</sub>
 > - <sub>[App Engine registry SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-app-engine-registry/)</sub>
+> - <sub>[Introduction to Problems app (DT docs)](https://docs.dynatrace.com/latest/intelligence/introduction-problems-app) — *"Write problem comments and close problems"*</sub>
 > - <sub>[Manage users, groups, and permissions (DT docs)](https://docs.dynatrace.com/latest/administer/identity-access-management)</sub>
 > - <sub>[Upgrade role-based permissions to IAM (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/advanced/migrate-roles) — effective-permissions API path</sub>
 > - <sub>[Platform management SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-platform-management-service/) — *"Get the effective permissions of the calling user"*</sub>
@@ -173,7 +174,7 @@ Until 11/19/2026 the docs *Standard User* policy also included `state-management
 <a id="generated-group-states-begin"></a>
 | Permission | Std User | Reference says *(generated)* | Conditions *(generated)* | What it really grants | Scope | Risk | Basis |
 |---|---|---|---|---|---|---|---|
-| `state:app-states:read` | ✅ | Grants permission to read app-states | `shared:app-id` (IN, NOT IN, startsWith, NOT startsWith, =, !=) | Read the key-value state an app keeps for all of its users (caches, shared flags). | Per app, shared by every user | Low | **Docs** — *"internal global states or user-specific states"* ([Store app and user states](https://developer.dynatrace.com/develop/data/state/)) |
+| `state:app-states:read` | ✅ | Grants permission to read app-states | `shared:app-id` (IN, NOT IN, startsWith, NOT startsWith, =, !=) | Read the key-value state an app keeps for all of its users (caches, shared flags). | Per app, shared by every user | Low | **Docs** — *"internal global states or user-specific states"* ([Store app and user states](https://developer.dynatrace.com/develop/guides/data/store-app-user-state/)) |
 | `state:app-states:write` | ✅ | Grants permission to write app-states | `shared:app-id` (IN, NOT IN, startsWith, NOT startsWith, =, !=) | Change an app's shared state; the change is seen by every user of that app. | Per app, shared by every user | Medium | **Inference** — Follows from app states being shared (state service page); 18 built-in apps declare it, e.g. `dynatrace.discovery.coverage` *"write mute state"*. |
 | `state:app-states:delete` | ✅ | Grants permission to delete app-states | `shared:app-id` (IN, NOT IN, startsWith, NOT startsWith, =, !=) | Delete an app's shared state for every user of the app. | Per app, shared by every user | Medium | **Inference** — Same reasoning as write; the state service page shows a delete that *"completely reset[s] the app's states"*. |
 | `state:user-app-states:read` | ✅ | Grants permission to read user-app-states | `shared:app-id` (IN, NOT IN, startsWith, NOT startsWith, =, !=) | Read the caller's own per-app state (saved views, timeframes, dock favorites). | Per user, per app | Low | **Tested** — `dynatrace.dashboards` manifest: *"read view settings like the selected timeframe or variable values"* — validation tenant, 10/19/2026 |
@@ -196,7 +197,7 @@ Until 11/19/2026 the docs *Standard User* policy also included `state-management
 | `state-management:app-states:delete` | Admins. | Everyone else. | `dynatrace.hub` | `DELETE /{appId}/app-states (/platform/state-management/v1)` |
 <a id="generated-group-states-end"></a>
 
-> <sub>**Sources:** [Store app and user states (Dynatrace Developer)](https://developer.dynatrace.com/develop/data/state/) — *"internal global states or user-specific states"*; [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements); [Default policies changelog (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/default-policies/default-policies-changelog) — *"Removed from **States** section: `state-management:user-app-states:delete-all`."*.</sub>
+> <sub>**Sources:** [Store app and user states (Dynatrace Developer)](https://developer.dynatrace.com/develop/guides/data/store-app-user-state/) — *"internal global states or user-specific states"*; [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements); [Default policies changelog (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/default-policies/default-policies-changelog) — *"Removed from **States** section: `state-management:user-app-states:delete-all`."*.</sub>
 
 <a id="documents"></a>
 ## 4. Documents
@@ -367,8 +368,8 @@ Owner-based schemas give each object to the user who first stores it; `*:objects
 | `settings:schemas:read` | ✅ | Enables reading settings schemas | `settings:schemaId` (IN, =, !=, startsWith, NOT startsWith)<br>`shared:app-id` (IN, NOT IN, startsWith, NOT startsWith, =, !=)<br>`settings:schemaGroup` (IN, =) | Read settings schema definitions — not values. | Per schema | Low | **Docs** — *"Enables reading settings schemas"* ([IAM policy reference](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 | `settings:objects:write` | ✅ | Enables writing of settings objects belonging to the schema | `settings:schemaId` (IN, =, !=, startsWith, NOT startsWith)<br>`shared:app-id` (IN, NOT IN, startsWith, NOT startsWith, =, !=)<br>`settings:schemaGroup` (IN, =)<br>`settings:entity.hostGroup` (IN, =, !=)<br>`settings:scope` (IN, =, !=, startsWith, NOT startsWith)<br>`environment:management-zone` (IN, =, startsWith, MATCH)<br>`settings:dt.security_context` (IN, =, startsWith, MATCH) | Change settings objects. With `settings:scope startsWith 'user-'` it covers only the user's own preferences. | Per schema / scope. *Standard User* grants it only for the user's own preference schemas | High when unscoped | **Docs** — *"Enables writing of settings objects belonging to the schema"* ([IAM policy reference](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 | `settings:objects:admin` | ➕ | Enables using admin-mode to access, change ownership and share permissions of any object. Admin-mode only bypasses the ownership check - so to do anything useful, settings:objects:read and/or settings:objects:write are needed as well | `settings:schemaId` (IN, =, !=, startsWith, NOT startsWith)<br>`shared:app-id` (IN, NOT IN, startsWith, NOT startsWith, =, !=)<br>`settings:schemaGroup` (IN, =) | Bypass the ownership check on owner-based settings objects. | Environment-wide | High | **Docs** — *"Admin-mode only bypasses the ownership check"* ([IAM policy reference](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
-| `app-settings:objects:read` | ✅ | Grants permission to read app settings objects belonging to the schema | `settings:schemaId` (IN, =, !=, startsWith, NOT startsWith)<br>`shared:app-id` (IN, NOT IN, startsWith, NOT startsWith, =, !=) | Read objects of app-defined schemas, such as workflow connector connections. | Per app schema; some schemas are owner-based | Low to medium | **Docs** — *"All authenticated users of the app can read app settings."* ([Store app settings](https://developer.dynatrace.com/develop/data/app-settings/)) |
-| `app-settings:objects:write` | ➕ | Grants permission to write settings objects belonging to the schema | `settings:schemaId` (IN, =, !=, startsWith, NOT startsWith)<br>`shared:app-id` (IN, NOT IN, startsWith, NOT startsWith, =, !=) | Create or change app-schema objects. For most schemas, the change affects every user; owner-based schemas limit it to the owner. | Per app schema | Medium | **Docs** — *"the user that first stores a settings object is the owner"* ([Store app settings](https://developer.dynatrace.com/develop/data/app-settings/)) |
+| `app-settings:objects:read` | ✅ | Grants permission to read app settings objects belonging to the schema | `settings:schemaId` (IN, =, !=, startsWith, NOT startsWith)<br>`shared:app-id` (IN, NOT IN, startsWith, NOT startsWith, =, !=) | Read objects of app-defined schemas, such as workflow connector connections. | Per app schema; some schemas are owner-based | Low to medium | **Docs** — *"All authenticated users of the app can read app settings."* ([Store app settings](https://developer.dynatrace.com/develop/guides/data/store-app-settings/)) |
+| `app-settings:objects:write` | ➕ | Grants permission to write settings objects belonging to the schema | `settings:schemaId` (IN, =, !=, startsWith, NOT startsWith)<br>`shared:app-id` (IN, NOT IN, startsWith, NOT startsWith, =, !=) | Create or change app-schema objects. For most schemas, the change affects every user; owner-based schemas limit it to the owner. | Per app schema | Medium | **Docs** — *"the user that first stores a settings object is the owner"* ([Store app settings](https://developer.dynatrace.com/develop/guides/data/store-app-settings/)) |
 | `app-settings:objects:admin` | ➕ | Enables using admin-mode to access, change ownership and share permissions of any object. Admin-mode only bypasses the ownership check - so to do anything useful, app-settings:objects:read and/or app-settings:objects:write are needed as well | `settings:schemaId` (IN, =, !=, startsWith, NOT startsWith)<br>`shared:app-id` (IN, NOT IN, startsWith, NOT startsWith, =, !=) | Bypass the ownership check on owner-based app-schema objects (e.g. read others' connector credentials). | Environment-wide | High | **Tested** — `dynatrace.jenkins.connector` manifest: *"Reading and editing Connection credentials … as an admin"* — validation tenant, 10/19/2026 |
 
 | Permission | Allow when | Avoid when | Built-in apps that request it *(generated)* | API operations that declare it *(generated)* |
@@ -382,7 +383,7 @@ Owner-based schemas give each object to the user who first stores it; `*:objects
 | `app-settings:objects:admin` | Admins. | Everyone else. | `dynatrace.azure.connector`, `dynatrace.github.connector`, `dynatrace.gitlab.connector`, `dynatrace.jenkins.connector`, `dynatrace.jira`, `dynatrace.jsm.connector`, +8 more | no published operation declares it |
 <a id="generated-group-settings-end"></a>
 
-> <sub>**Sources:** [Store app settings (Dynatrace Developer)](https://developer.dynatrace.com/develop/data/app-settings/) — *"By default, only the owner can access these objects"*; [Upgrade security policies for scoped settings (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-scoped-settings-objects); [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements).</sub>
+> <sub>**Sources:** [Store app settings (Dynatrace Developer)](https://developer.dynatrace.com/develop/guides/data/store-app-settings/) — *"By default, only the owner can access these objects"*; [Upgrade security policies for scoped settings (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-scoped-settings-objects); [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements).</sub>
 
 <a id="notifications"></a>
 ## 9. Email and notifications
@@ -476,7 +477,7 @@ The two rows share a prefix and nothing else: one reads pipeline configuration, 
 | Permission | Std User | Reference says *(generated)* | Conditions *(generated)* | What it really grants | Scope | Risk | Basis |
 |---|---|---|---|---|---|---|---|
 | `openpipeline:configurations:read` | ✅ | Grants permission to read the OpenPipeline configuration | none | Read pipeline configuration (processing, masking, routing, security-context rules); also drives DQL-matcher autocomplete. | Environment-wide | Low | **Tested** — `dynatrace.observability.settings` manifest: *"required for DQL matcher autocomplete"* — validation tenant, 10/19/2026 |
-| `openpipeline:events.davis:ingest` | ✅ | Grants permission to ingest davis events into OpenPipeline | `openpipeline:event-type` (=, IN, startsWith, MATCH)<br>`openpipeline:event-provider` (=, IN, startsWith, MATCH) | Write Davis events. With provider `PROBLEM_APP` and type `CUSTOM_ANNOTATION`, the Problems app uses it for comments and closing problems. | Environment-wide; conditioned by provider and type. *Standard User* grants it only for provider `PROBLEM_APP` and type `CUSTOM_ANNOTATION` | Low to medium | **Tested** — `dynatrace.davis.problems` manifest: *"Write problem comments and close problems"* — validation tenant, 10/19/2026 |
+| `openpipeline:events.davis:ingest` | ✅ | Grants permission to ingest davis events into OpenPipeline | `openpipeline:event-type` (=, IN, startsWith, MATCH)<br>`openpipeline:event-provider` (=, IN, startsWith, MATCH) | Write Davis events. With provider `PROBLEM_APP` and type `CUSTOM_ANNOTATION`, the Problems app uses it for comments and closing problems. | Environment-wide; conditioned by provider and type. *Standard User* grants it only for provider `PROBLEM_APP` and type `CUSTOM_ANNOTATION` | Low to medium | **Docs** — *"Write problem comments and close problems"* ([Introduction to Problems app](https://docs.dynatrace.com/latest/intelligence/introduction-problems-app)) |
 
 | Permission | Allow when | Avoid when | Built-in apps that request it *(generated)* | API operations that declare it *(generated)* |
 |---|---|---|---|---|
@@ -858,8 +859,8 @@ python3 scripts/generate_iam_permission_reference.py --check
 - [PUT a synthetic location (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/synthetic/synthetic-locations-location-id-put)
 - [Manage users, groups, and permissions (DT docs)](https://docs.dynatrace.com/latest/administer/identity-access-management)
 - [Upgrade role-based permissions to IAM (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/advanced/migrate-roles)
-- [Store app and user states (Dynatrace Developer)](https://developer.dynatrace.com/develop/data/state/)
-- [Store app settings (Dynatrace Developer)](https://developer.dynatrace.com/develop/data/app-settings/)
+- [Store app and user states (Dynatrace Developer)](https://developer.dynatrace.com/develop/guides/data/store-app-user-state/)
+- [Store app settings (Dynatrace Developer)](https://developer.dynatrace.com/develop/guides/data/store-app-settings/)
 - [Add permission scopes (Dynatrace Developer)](https://developer.dynatrace.com/develop/guides/security/add-permission-scopes-to-use-dynatrace-apis/)
 - [App Engine registry SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-app-engine-registry/)
 - [Platform management SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-platform-management-service/)

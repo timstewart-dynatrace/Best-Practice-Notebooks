@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2D-04: Alert Migration - Anomaly Detectors</h1>
 <blockquote>
-<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 4 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 4 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/24/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook explains how to translate Splunk alert conditions into Dynatrace Anomaly Detectors. Understanding the fundamental differences between scheduled queries and continuous monitoring is essential for successful alert migration.</p>
@@ -352,11 +352,11 @@ fetch logs
 | filter status == &quot;ERROR&quot;
 | filter k8s.cluster.name == &quot;production&quot;
 | filter matchesPhrase(k8s.deployment.name, &quot;checkout-service&quot;)
-| makeTimeseries count = count(), by:{dt.entity.cloud_application}, interval:1m
+| makeTimeseries count = count(default: 0), by:{dt.entity.cloud_application}, interval:1m
 </code></pre>
 <p><code>matchesPhrase</code> matches the phrase as a token anywhere in the value, so <code>&quot;checkout-service&quot;</code> also matches <code>legacy-checkout-service</code>. When deployment names overlap, match the exact value instead, and include the <code>-*</code> form. On OneAgent-collected Kubernetes logs, <code>k8s.deployment.name</code> can carry a <code>-*</code> suffix (the log-ingestion page's example shows <code>&quot;k8s.deployment.name&quot;: &quot;frontend-*&quot;</code>), so a bare <code>k8s.deployment.name == &quot;checkout-service&quot;</code> can match nothing. Use <code>in(k8s.deployment.name, {&quot;checkout-service&quot;, &quot;checkout-service-*&quot;})</code>. Cluster and namespace filters use <code>==</code> because those values carry no suffix.</p>
 <blockquote>
-<p><strong>Query cost.</strong> A DQL custom alert runs its query every minute, and a log query is billed per GiB scanned on every run. Dynatrace's log-alerting guidance calls this method <em>&quot;not typically recommended as the primary alerting strategy&quot;</em> and marks metrics based on logs as recommended. On a validation tenant (10/23/2026), one hour of <code>filter status == &quot;ERROR&quot; | makeTimeseries count = count(), interval:1m</code> over all logs scanned 348 MB. The same per-minute counts from the built-in <code>dt.log.status_per_entity_count</code> metric scanned 0 bytes and matched the log query exactly.</p>
+<p><strong>Query cost.</strong> A DQL custom alert runs its query every minute, and a log query is billed per GiB scanned on every run. Dynatrace's log-alerting guidance calls this method <em>&quot;not typically recommended as the primary alerting strategy&quot;</em> and marks metrics based on logs as recommended. On a validation tenant (10/23/2026), one hour of <code>filter status == &quot;ERROR&quot; | makeTimeseries count = count(default: 0), interval:1m</code> over all logs scanned 348 MB. The same per-minute counts from the built-in <code>dt.log.status_per_entity_count</code> metric scanned 0 bytes and matched the log query exactly.</p>
 <p>Where its dimensions fit, alert on the metric instead. On that tenant it carried <code>status</code>, <code>k8s.cluster.name</code>, <code>k8s.namespace.name</code>, <code>k8s.workload.name</code> and <code>dt.entity.cloud_application</code>, but not <code>k8s.deployment.name</code>, so filter on the workload:</p>
 <pre><code class="language-dql">// Metric form of the custom-alert query: no log scan on each evaluation
 timeseries count = sum(dt.log.status_per_entity_count), filter:{status == &quot;ERROR&quot; and k8s.cluster.name == &quot;production&quot; and k8s.workload.name == &quot;checkout-service&quot;}, by:{dt.entity.cloud_application}, interval:1m
@@ -373,7 +373,7 @@ fetch logs, from:-24h
 | filter status == &quot;ERROR&quot;
 | filter k8s.cluster.name == &quot;production&quot;
 | filter matchesPhrase(k8s.deployment.name, &quot;checkout-service&quot;)
-| makeTimeseries count = count(), by:{dt.entity.cloud_application}, interval:1m
+| makeTimeseries count = count(default: 0), by:{dt.entity.cloud_application}, interval:1m
 </code></pre>
 <h3>Option 2: Single-Minute Spike</h3>
 <p><strong>Strategy:</strong> Use the Splunk total as a per-minute threshold, with a single violating sample.</p>
@@ -403,7 +403,7 @@ fetch logs, from:-24h
 | filter status == &quot;ERROR&quot;
 | filter k8s.cluster.name == &quot;production&quot;
 | filter matchesPhrase(k8s.deployment.name, &quot;checkout-service&quot;)
-| makeTimeseries count = count(), by:{dt.entity.cloud_application}, interval:1m
+| makeTimeseries count = count(default: 0), by:{dt.entity.cloud_application}, interval:1m
 </code></pre>
 <h3>Option 3: Sustained Presence</h3>
 <p><strong>Strategy:</strong> Divide the Splunk total by the sliding window for a per-minute threshold, and require every sample to violate it.</p>
@@ -506,6 +506,10 @@ fetch logs, from:-4h
 <blockquote>
 <p><sub><strong>Dictionary:</strong> <code>dt.entity.cloud_application</code> (<code>deprecated</code>), <code>dt.smartscape.k8s_deployment</code> (<code>stable</code>), <code>k8s.workload.name</code> (<code>stable</code>); <code>dt.semantic_dictionary.models</code> maps <code>dt.entity.cloud_application</code> to the six <code>K8S_*</code> node types above; read 10/14/2026.</sub></p>
 </blockquote>
+<p><strong>Count with <code>default: 0</code>.</strong> Without it, a minute with no matching logs is a missing measurement (null), not 0. With it, the minute counts as a normal sample below the threshold. A <em>Missing data alert</em> then no longer sees quiet minutes as missing, which suits error counts: Dynatrace recommends <em>&quot;disabling missing data alerts for sparse data streams&quot;</em>. To be told when a source goes silent, use a separate alert on its total log volume.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/aggregation-commands#maketimeseries">Aggregation commands (DT docs)</a> — <em>&quot;Not setting this parameter results in <code>NULL</code> values for the bins.&quot;</em>; <a href="https://docs.dynatrace.com/latest/intelligence/anomaly-detection-configuration">Anomaly detection configuration (DT docs)</a> — <em>&quot;We recommend disabling missing data alerts for sparse data streams, where measurements are not expected in regular intervals, as it will result in alert storms.&quot;</em></sub></p>
+</blockquote>
 <p><strong>Custom-alert template:</strong></p>
 <pre><code class="language-dql">// Paste into the custom alert WITHOUT from:/to:
 // dt.entity.cloud_application is deprecated (semantic dictionary); its Smartscape successors are not on log records yet (10/2026)
@@ -513,7 +517,7 @@ fetch logs
 | filter status == &quot;ERROR&quot;
 | filter k8s.cluster.name == &quot;your-cluster&quot;
 | filter k8s.namespace.name == &quot;your-namespace&quot;
-| makeTimeseries count = count(), by:{dt.entity.cloud_application}, interval:1m
+| makeTimeseries count = count(default: 0), by:{dt.entity.cloud_application}, interval:1m
 </code></pre>
 <p>Notebook preview of the same template:</p>
 <pre><code class="language-dql">// Notebook PREVIEW of the custom-alert template above
@@ -523,7 +527,7 @@ fetch logs, from:-24h
 | filter status == &quot;ERROR&quot;
 | filter k8s.cluster.name == &quot;your-cluster&quot;
 | filter k8s.namespace.name == &quot;your-namespace&quot;
-| makeTimeseries count = count(), by:{dt.entity.cloud_application}, interval:1m
+| makeTimeseries count = count(default: 0), by:{dt.entity.cloud_application}, interval:1m
 </code></pre>
 <h3>Step 2: Configure Detector Settings</h3>
 <table>
@@ -633,7 +637,7 @@ fetch logs, from:-24h
 fetch logs, from:now()-24h
 | filter status == &quot;ERROR&quot;
 | filter matchesPhrase(k8s.deployment.name, &quot;checkout-service&quot;)
-| makeTimeseries count = count(), by:{dt.entity.cloud_application}, interval:1m
+| makeTimeseries count = count(default: 0), by:{dt.entity.cloud_application}, interval:1m
 | limit 100
 </code></pre>
 <h2>Next Steps</h2>

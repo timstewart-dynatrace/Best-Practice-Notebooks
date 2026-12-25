@@ -1,6 +1,6 @@
 # S2D-03: SPL to DQL Translation
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 3 of 9 | **Created:** January 2026 | **Last Updated:** 12/22/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 3 of 9 | **Created:** January 2026 | **Last Updated:** 12/24/2026
 
 ## Overview
 
@@ -16,7 +16,7 @@ This notebook provides a comprehensive guide for translating Splunk SPL (Search 
 | `\| stats count by host` | `\| summarize count = count(), by:{host.name}` |
 | `\| table field1, field2` | `\| fields field1, field2` |
 | `\| sort -count` | `\| sort count desc` |
-| `\| timechart span=5m count` | `\| makeTimeseries count(), interval:5m` |
+| `\| timechart span=5m count` | `\| makeTimeseries count(default: 0), interval:5m` |
 
 Key: use `==` for equality; use `{"a","b"}` for arrays; alias aggregations for sort.
 For environments where SVG doesn't render

@@ -1,6 +1,6 @@
 # NR2DT-04: Step 4 — Translate
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 4 of 10 | **Created:** April 2026 | **Last Updated:** 12/23/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 4 of 10 | **Created:** April 2026 | **Last Updated:** 12/24/2026
 
 ## Overview
 
@@ -92,7 +92,7 @@ These constructs translate to DQL that parses and runs, but can return the wrong
 ```dql
 fetch spans, from:-1h
 | filter isNotNull(endpoint.name)
-| makeTimeseries requests = count(), interval:1m
+| makeTimeseries requests = count(default: 0), interval:1m
 | fieldsAdd requests_5m = arrayMovingSum(requests, 5)
 ```
 

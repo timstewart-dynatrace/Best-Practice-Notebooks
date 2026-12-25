@@ -1,6 +1,6 @@
 # S2D-06: ArrayMovingSum for Extended Timeframes
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 6 of 9 | **Created:** January 2026 | **Last Updated:** 12/22/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 6 of 9 | **Created:** January 2026 | **Last Updated:** 12/24/2026
 
 ## Overview
 
@@ -84,7 +84,7 @@ Create a 60-minute rolling sum of error logs:
 // 60-minute rolling sum of error logs
 fetch logs, from:-24h
 | filter status == "ERROR"
-| makeTimeseries error_count = count(), interval:1m
+| makeTimeseries error_count = count(default: 0), interval:1m
 | fieldsAdd error_count_last_1h = arrayMovingSum(error_count, 60)
 | fieldsRemove error_count
 ```
@@ -134,7 +134,7 @@ For Anomaly Detectors, you must use `interval:1m` and `window:60`.
 fetch logs
 | filter status == "ERROR"
 | filter matchesPhrase(k8s.deployment.name, "checkout-service")
-| makeTimeseries error_count = count(), by:{dt.entity.cloud_application}, interval:1m
+| makeTimeseries error_count = count(default: 0), by:{dt.entity.cloud_application}, interval:1m
 | fieldsAdd error_count_1h = arrayMovingSum(error_count, 60)
 | fieldsRemove error_count
 ```
@@ -148,7 +148,7 @@ Notebook preview of the same query:
 fetch logs, from:-24h
 | filter status == "ERROR"
 | filter matchesPhrase(k8s.deployment.name, "checkout-service")
-| makeTimeseries error_count = count(), by:{dt.entity.cloud_application}, interval:1m
+| makeTimeseries error_count = count(default: 0), by:{dt.entity.cloud_application}, interval:1m
 | fieldsAdd error_count_1h = arrayMovingSum(error_count, 60)
 | fieldsRemove error_count
 ```
@@ -181,7 +181,7 @@ For dashboards and reports (not Anomaly Detectors), you can use longer intervals
 // Intervals snap to supported values - check the returned `interval` field
 fetch logs, from:now()-24h
 | filter status == "ERROR"
-| makeTimeseries error_count = count(), interval:5m
+| makeTimeseries error_count = count(default: 0), interval:5m
 | fieldsAdd error_count_4h = arrayMovingSum(error_count, 48)
 | fieldsRemove error_count
 ```

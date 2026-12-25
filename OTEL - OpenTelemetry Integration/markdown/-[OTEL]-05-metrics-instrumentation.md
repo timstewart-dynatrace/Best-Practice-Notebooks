@@ -1,6 +1,6 @@
 # OTEL-05: Metrics Instrumentation
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 5 of 8 | **Created:** January 2026 | **Last Updated:** 12/23/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 5 of 8 | **Created:** January 2026 | **Last Updated:** 12/24/2026
 
 ## Creating Custom Metrics with OpenTelemetry
 OpenTelemetry metrics provide quantitative measurements of your application's behavior over time. This notebook covers metric types, instrumentation patterns, and integration with Dynatrace.
@@ -99,7 +99,7 @@ meter = metrics.get_meter(__name__)
 request_counter = meter.create_counter(
     name="http.server.request.count",
     description="Total HTTP requests",
-    unit="1"
+    unit="{request}"
 )
 
 # Histogram
@@ -598,7 +598,7 @@ fetch spans, from:-1h
 |---------|---------|-------------|
 | `<domain>.<component>.<metric>` | `myapp.orders.processed` | Hierarchical naming; reuse semantic-convention names only with their defined instrument and unit |
 | Use lowercase | `request_count` not `RequestCount` | Consistency |
-| Include units | `duration_ms`, `size_bytes` | Clarity |
+| Put units in metadata | `unit="s"` on the instrument; a suffix only when it *"provides additional meaning to the metric name"* | OTel semantic conventions: metrics with a unit in metadata *"SHOULD NOT include the units in the metric name"* |
 
 ### Performance Tips
 
@@ -639,6 +639,7 @@ In this notebook, you learned:
 - [Dynatrace OTLP Metrics Ingest](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/about-metrics-ingest)
 - [Configure OTLP Metrics](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/configure-otlp-metrics)
 - [About OTLP metrics ingest (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/about-metrics-ingest) — instrument-to-metric-type mapping
+- [General metrics semantic conventions (OpenTelemetry GitHub)](https://raw.githubusercontent.com/open-telemetry/semantic-conventions/main/docs/general/metrics.md)
 - [HTTP metrics semantic conventions (opentelemetry.io)](https://opentelemetry.io/docs/specs/semconv/http/http-metrics/)
 
 ---

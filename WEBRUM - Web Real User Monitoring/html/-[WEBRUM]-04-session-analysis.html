@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WEBRUM-04: Session Analysis</h1>
 <blockquote>
-<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/24/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>User session analysis is the foundation of understanding how real users interact with your web applications. A session represents a complete visit — from the first page load to the last interaction before timeout. By analyzing sessions, you can identify user journey patterns, measure engagement, track conversions, calculate bounce rates, and understand how geographic location and device type impact the user experience.</p>
@@ -440,7 +440,8 @@ fetch user.sessions, from:-24h
 fetch user.sessions, from:-7d
 | filter dt.rum.user_type == &quot;real_user&quot;
 | fieldsAdd is_bounce = if(user_action_count == 1, 1, else: 0)
-| makeTimeseries {total = count(), bounces = sum(is_bounce)}, interval:24h
+| makeTimeseries {total = count(), bounces = sum(is_bounce, default: 0)}, interval:24h
+// total has no default: a day without sessions stays a gap, not a 0% bounce rate
 | fieldsAdd bounce_rate = bounces[] * 100.0 / total[]   // per-day rate, not one collapsed number
 </code></pre>
 <p><a id="geographic-analysis"></a></p>

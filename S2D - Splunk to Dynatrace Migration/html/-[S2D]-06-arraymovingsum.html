@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2D-06: ArrayMovingSum for Extended Timeframes</h1>
 <blockquote>
-<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 6 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 6 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/24/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Anomaly Detectors have a maximum sliding window of 60 minutes. The <code>arrayMovingSum</code> function gives a rolling sum <em>within</em> that window for an anomaly detector, and over longer windows on dashboards and reports. It does not extend a detector past 60 minutes: for an alert over a longer lookback, use a records-based custom alert (S2D-04) or Workflows (S2D-05).</p>
@@ -244,7 +244,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <pre><code class="language-dql">// 60-minute rolling sum of error logs
 fetch logs, from:-24h
 | filter status == &quot;ERROR&quot;
-| makeTimeseries error_count = count(), interval:1m
+| makeTimeseries error_count = count(default: 0), interval:1m
 | fieldsAdd error_count_last_1h = arrayMovingSum(error_count, 60)
 | fieldsRemove error_count
 </code></pre>
@@ -323,7 +323,7 @@ fetch logs, from:-24h
 fetch logs
 | filter status == &quot;ERROR&quot;
 | filter matchesPhrase(k8s.deployment.name, &quot;checkout-service&quot;)
-| makeTimeseries error_count = count(), by:{dt.entity.cloud_application}, interval:1m
+| makeTimeseries error_count = count(default: 0), by:{dt.entity.cloud_application}, interval:1m
 | fieldsAdd error_count_1h = arrayMovingSum(error_count, 60)
 | fieldsRemove error_count
 </code></pre>
@@ -334,7 +334,7 @@ fetch logs
 fetch logs, from:-24h
 | filter status == &quot;ERROR&quot;
 | filter matchesPhrase(k8s.deployment.name, &quot;checkout-service&quot;)
-| makeTimeseries error_count = count(), by:{dt.entity.cloud_application}, interval:1m
+| makeTimeseries error_count = count(default: 0), by:{dt.entity.cloud_application}, interval:1m
 | fieldsAdd error_count_1h = arrayMovingSum(error_count, 60)
 | fieldsRemove error_count
 </code></pre>
@@ -382,7 +382,7 @@ fetch logs, from:-24h
 // Intervals snap to supported values - check the returned `interval` field
 fetch logs, from:now()-24h
 | filter status == &quot;ERROR&quot;
-| makeTimeseries error_count = count(), interval:5m
+| makeTimeseries error_count = count(default: 0), interval:5m
 | fieldsAdd error_count_4h = arrayMovingSum(error_count, 48)
 | fieldsRemove error_count
 </code></pre>

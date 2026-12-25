@@ -21,7 +21,7 @@ Integrating OpenTelemetry with Dynatrace for observability.
 99. [Best Practice Summary](markdown/-[OTEL]-99-best-practice-summary.md) — Consolidated best practices from the OTEL series
 
 ## Usage
-1. Open a notebook from the lineup below. Each one is also available as a Dynatrace notebook (JSON) to import into your tenant, so its queries run against your own data, and as a PDF for print.
+1. Open a notebook from the lineup. Each one is also available as a Dynatrace notebook (JSON) to import into your tenant, so its queries run against your own data, and as a PDF for print.
 2. Start with Fundamentals, then follow the sequence based on your instrumentation needs.
 
 ---

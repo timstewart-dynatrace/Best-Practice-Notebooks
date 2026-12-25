@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2D-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/24/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the S2D (Splunk to Dynatrace) migration series into a single reference. Each practice gives a concrete setting, value, or action to start from; adjust it to your environment.</p>
@@ -418,7 +418,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>25</td>
 <td>Translate <code>timechart span=5m count by level</code> to <code>makeTimeseries</code></td>
-<td><code>makeTimeseries count = count(), by:{loglevel}, interval:5m</code></td>
+<td><code>makeTimeseries count = count(default: 0), by:{loglevel}, interval:5m</code></td>
 <td>Critical</td>
 <td>Syntax</td>
 </tr>

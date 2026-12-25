@@ -1,6 +1,6 @@
 # WEBRUM-04: Session Analysis
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 4 of 10 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 4 of 10 | **Created:** March 2026 | **Last Updated:** 12/24/2026
 
 ## Overview
 
@@ -253,7 +253,8 @@ fetch user.sessions, from:-24h
 fetch user.sessions, from:-7d
 | filter dt.rum.user_type == "real_user"
 | fieldsAdd is_bounce = if(user_action_count == 1, 1, else: 0)
-| makeTimeseries {total = count(), bounces = sum(is_bounce)}, interval:24h
+| makeTimeseries {total = count(), bounces = sum(is_bounce, default: 0)}, interval:24h
+// total has no default: a day without sessions stays a gap, not a 0% bounce rate
 | fieldsAdd bounce_rate = bounces[] * 100.0 / total[]   // per-day rate, not one collapsed number
 ```
 

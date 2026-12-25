@@ -21,7 +21,7 @@
 
 The first time through an Onboarding or Migration playbook, you reach a working state — tenant operational, domains covered, dashboards and alerts running. That is not the end; that is the starting line for ongoing improvement.
 
-The [ADOPT](../ADOPT%20-%20Observability%20Adoption%20&%20Maturity/) series provides a framework for continuously assessing and improving the practice: maturity model, platform health assessment, success metrics, team enablement, and optimization roadmap. Together they form a loop: assess → measure → enable → roadmap → execute → repeat.
+The [ADOPT](../ADOPT%20-%20Observability%20Adoption%20&%20Maturity/) series provides a framework for continuously assessing and improving the practice: maturity model, platform health assessment, success metrics, team enablement, optimization roadmap, and a coverage-audit and staged-enablement program. Together they form a loop: assess → measure → enable → roadmap → execute → repeat.
 
 This module is referenced from each doorway as the final step. It is also the right reading when you take stock of an existing practice that has been running for a while.
 
@@ -29,7 +29,7 @@ This module is referenced from each doorway as the final step. It is also the ri
 
 ## ADOPT Reading Order
 
-6 notebooks in [ADOPT](../ADOPT%20-%20Observability%20Adoption%20&%20Maturity/). Read in order on the first pass; revisit individual notebooks as needs arise.
+7 notebooks in [ADOPT](../ADOPT%20-%20Observability%20Adoption%20&%20Maturity/). Read in order on the first pass; revisit individual notebooks as needs arise.
 
 | # | Notebook | Priority | When to read |
 |---|---|---|---|
@@ -38,6 +38,7 @@ This module is referenced from each doorway as the final step. It is also the ri
 | 03 | Success Metrics | Recommended | First pass: define what "improvement" means for your team |
 | 04 | Team Enablement | Recommended | When the team is hitting its skill ceiling |
 | 05 | Optimization Roadmap | Mandatory | First pass: build a 6–12 month plan |
+| 06 | Maximizing Platform Value — Coverage Audit and Staged Enablement | Recommended | After 02, when the health assessment shows coverage gaps |
 | 99 | Best Practice Summary | Reference | One-page synthesis |
 
 ---

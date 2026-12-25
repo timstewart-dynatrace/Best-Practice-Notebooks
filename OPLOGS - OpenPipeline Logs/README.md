@@ -21,7 +21,7 @@ End-to-end guidance for managing logs with Dynatrace OpenPipeline.
 99. [Best Practice Summary](markdown/-[OPLOGS]-99-best-practice-summary.md) — Consolidated best practices from the OPLOGS series
 
 ## Usage
-1. Open a notebook from the lineup below. Each one is also available as a Dynatrace notebook (JSON) to import into your tenant, so its queries run against your own data, and as a PDF for print.
+1. Open a notebook from the lineup. Each one is also available as a Dynatrace notebook (JSON) to import into your tenant, so its queries run against your own data, and as a PDF for print.
 2. Start with Fundamentals before progressing to advanced topics.
 
 ---

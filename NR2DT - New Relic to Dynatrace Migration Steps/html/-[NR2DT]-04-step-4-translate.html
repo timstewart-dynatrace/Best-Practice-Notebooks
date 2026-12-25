@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NR2DT-04: Step 4 — Translate</h1>
 <blockquote>
-<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/24/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> convert every NRQL query in the inventory to DQL. Translate the direct queries, check the constructs that commonly go wrong, and redesign what has no equivalent. Resolve every gap before any artifact migrates.</p>
@@ -287,7 +287,7 @@ fetch spans, from:-1h
 <p><code>TIMESERIES 5 minutes SLIDE BY 1 minute</code> on a request count (the first four points cover partial windows):</p>
 <pre><code class="language-dql">fetch spans, from:-1h
 | filter isNotNull(endpoint.name)
-| makeTimeseries requests = count(), interval:1m
+| makeTimeseries requests = count(default: 0), interval:1m
 | fieldsAdd requests_5m = arrayMovingSum(requests, 5)
 </code></pre>
 <p><strong>Process:</strong> run the NRQL and the DQL over the same window and compare the results. Mark each query approved or needs-work in the CSV. A needs-work query goes to §4.</p>

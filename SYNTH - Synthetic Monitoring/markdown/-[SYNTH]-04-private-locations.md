@@ -323,9 +323,10 @@ fetch dt.synthetic.events, from: now() - 7d
 | filter endsWith(event.type, "_monitor_execution")
 | filter not(coalesce(execution.retry_on_error, false) and result.state == "FAIL")  // one result per scheduled run
 | makeTimeseries {
-    success_count = countIf(result.state == "SUCCESS"),
+    success_count = countIf(result.state == "SUCCESS", default: 0),
     total_count = count()
   }, interval: 1h, by: {dt.smartscape.synthetic_location}
+// total_count has no default: an hour without executions stays a gap, not 0% availability
 | fieldsAdd availability_pct = success_count[] * 100.0 / total_count[]
 ```
 

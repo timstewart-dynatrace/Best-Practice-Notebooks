@@ -1,6 +1,6 @@
 # NRLC-06: SLO & Workload Migration
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 6 of 9 | **Created:** April 2026 | **Last Updated:** 12/23/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 6 of 9 | **Created:** April 2026 | **Last Updated:** 12/24/2026
 
 ## Overview
 
@@ -65,6 +65,7 @@ SELECT percentage(count(*), WHERE duration < 0.5) FROM Transaction
 fetch spans
 | filter isNotNull(endpoint.name)
 | makeTimeseries {total = count(), good = countIf(duration < 500ms, default: 0)}
+// total has no default: an interval without requests has no SLI, not a bad one
 | fieldsAdd sli = 100.0 * good[] / total[]
 // target: 99
 ```
@@ -160,6 +161,7 @@ SELECT percentage(count(*), WHERE duration < 0.5) FROM Transaction
 fetch spans
 | filter isNotNull(endpoint.name)
 | makeTimeseries {total = count(), good = countIf(duration < 500ms, default: 0)}
+// total has no default: an interval without requests has no SLI, not a bad one
 | fieldsAdd sli = 100.0 * good[] / total[]
 // target: 99
 ```

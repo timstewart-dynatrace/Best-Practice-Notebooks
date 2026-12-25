@@ -1,6 +1,6 @@
 # WEBRUM-08: Dashboards and Alerting
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 8 of 10 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 8 of 10 | **Created:** March 2026 | **Last Updated:** 12/24/2026
 
 ## Overview
 
@@ -153,9 +153,10 @@ fetch user.events, from:-7d
     is_tolerating = if(load_sec > 3 and load_sec <= 12, 0.5, else: 0.0)
 | makeTimeseries {
     total_actions = count(),
-    satisfied_score = sum(is_satisfied),
-    tolerating_score = sum(is_tolerating)},
+    satisfied_score = sum(is_satisfied, default: 0),
+    tolerating_score = sum(is_tolerating, default: 0)},
     interval:24h
+// total_actions has no default: a day without page loads has no Apdex, not an Apdex of 0
 | fieldsAdd apdex = (satisfied_score[] + tolerating_score[]) / total_actions[]
 ```
 
@@ -297,8 +298,8 @@ fetch user.sessions, from:-6h
 | expand frontend.name   // array on sessions: a multi-frontend session counts once per frontend
 | fieldsAdd has_error = if(error.count > 0, 1.0, else: 0.0)
 | makeTimeseries
-    {total_sessions = count(),
-    error_sessions = sum(has_error)},
+    {total_sessions = count(default: 0),
+    error_sessions = sum(has_error, default: 0)},
     interval:15m,
     by:{frontend.name}
 ```

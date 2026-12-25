@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-06: Dashboard Conversion</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 6 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 6 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/24/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> rebuild in-scope Sumo dashboards in Dynatrace using Notebooks (for analytical dashboards) or Dashboards (for operational/executive views). Map each Sumo panel to a DQL section + visualization. Do <strong>not</strong> migrate every dashboard — only those that survived cut-scope (SL2DT-02).</p>
@@ -337,7 +337,7 @@ sub { font-size: .8em; vertical-align: baseline; }
   &quot;title&quot;: &quot;Error Rate by Service&quot;,
   &quot;state&quot;: {
     &quot;input&quot;: {
-      &quot;value&quot;: &quot;fetch logs, from:-1h | filter sumo.source_category == \&quot;prod/api\&quot; | makeTimeseries c = count(), interval:1m, by:{k8s.workload.name}&quot;,
+      &quot;value&quot;: &quot;fetch logs, from:-1h | filter sumo.source_category == \&quot;prod/api\&quot; | makeTimeseries c = count(default: 0), interval:1m, by:{k8s.workload.name}&quot;,
       &quot;timeframe&quot;: { &quot;from&quot;: &quot;now()-1h&quot;, &quot;to&quot;: &quot;now()&quot; }
     },
     &quot;visualization&quot;: &quot;lineChart&quot;,

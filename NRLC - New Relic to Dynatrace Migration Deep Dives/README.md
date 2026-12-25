@@ -21,7 +21,7 @@ Technical deep-dive companion to the NR2DT series — focused reference notebook
 9. [End-to-End Migration Runbook & Configuration as Code](markdown/-[NRLC]-09-toolchain-reference.md) — Phases, build waves and gates from preparation to decommission, then managing the result with Monaco or Terraform
 
 ## Usage
-1. Open a notebook from the lineup below. Each one is also available as a Dynatrace notebook (JSON) to import into your tenant, so its queries run against your own data, and as a PDF for print.
+1. Open a notebook from the lineup. Each one is also available as a Dynatrace notebook (JSON) to import into your tenant, so its queries run against your own data, and as a PDF for print.
 2. Use alongside the NR2DT step-by-step series for full migration context.
 
 ---
