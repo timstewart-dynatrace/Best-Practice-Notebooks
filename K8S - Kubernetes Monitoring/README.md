@@ -27,7 +27,7 @@ Best practices for monitoring Kubernetes with Dynatrace.
 99. [Best Practice Summary](markdown/-[K8S]-99-best-practice-summary.md) — Consolidated best practices from the K8S series
 
 ## Usage
-1. Open a notebook from the lineup below. Each one is also available as a Dynatrace notebook (JSON) to import into your tenant, so its queries run against your own data, and as a PDF for print.
+1. Open a notebook from the lineup. Each one is also available as a Dynatrace notebook (JSON) to import into your tenant, so its queries run against your own data, and as a PDF for print.
 2. Start with Fundamentals and Dynakube Deployment, then explore advanced topics.
 
 ---

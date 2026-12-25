@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-97: IAM Permission Reference — What Each Permission Actually Does</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Reference:</strong> 97 — IAM Permission Reference | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Reference:</strong> 97 — IAM Permission Reference | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/24/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>The IAM policy reference lists every permission with a one-line description, and most of those lines restate the permission's name. This appendix adds what the reference leaves out: what each permission really grants, its scope, when to grant it and when not to, its risk, and which built-in apps ask for it.</p>
@@ -327,7 +327,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
-<p><strong>This reference:</strong> 112 permissions — 78 from the docs <em>Standard User</em> policy (✅) and 34 reader-persona or companion permissions that are not in it (➕). <strong>Basis:</strong> 77 Docs, 27 Tested, 5 Inference, 3 Unknown.
+<p><strong>This reference:</strong> 112 permissions — 78 from the docs <em>Standard User</em> policy (✅) and 34 reader-persona or companion permissions that are not in it (➕). <strong>Basis:</strong> 78 Docs, 26 Tested, 5 Inference, 3 Unknown.
 <a id="generated-stamp-end"></a></p>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://developer.dynatrace.com/develop/guides/security/add-permission-scopes-to-use-dynatrace-apis/">Add permission scopes (Dynatrace Developer)</a>; <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>; <a href="https://docs.dynatrace.com/latest/administer/access-management/default-policies">Default policies (DT docs)</a>.</sub></p>
@@ -355,7 +355,7 @@ export default async function () {
   return rows.sort((a, b) =&gt; a.permission.localeCompare(b.permission) || a.app.localeCompare(b.app));
 }
 </code></pre>
-<p>Tested on the validation tenant (10/19/2026): it returns one row per app and permission. That is how this appendix found that the Problems app declares <code>openpipeline:events.davis:ingest</code> <em>&quot;Write problem comments and close problems&quot;</em>. From a shell, <code>dtctl get apps -o json --limit 0</code> returns the same manifests.</p>
+<p>Tested on the validation tenant (10/19/2026): it returns one row per app and permission. That is how this appendix found that the Problems app declares <code>openpipeline:events.davis:ingest</code> <em>&quot;Write problem comments and close problems&quot;</em>, the same reason the app's docs page gives. From a shell, <code>dtctl get apps -o json --limit 0</code> returns the same manifests.</p>
 <h3>2.2 Platform API specs</h3>
 <p>Each platform API publishes an OpenAPI spec that names the required permission per operation. <code>dtctl describe api &lt;name&gt;</code> prints that index, for example:</p>
 <pre><code class="language-bash">dtctl describe api /platform/state-management/v1
@@ -396,6 +396,7 @@ export default async function () {
 <ul>
 <li><sub><a href="https://developer.dynatrace.com/develop/guides/security/add-permission-scopes-to-use-dynatrace-apis/">Add permission scopes (Dynatrace Developer)</a></sub></li>
 <li><sub><a href="https://developer.dynatrace.com/develop/sdks/client-app-engine-registry/">App Engine registry SDK (Dynatrace Developer)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/intelligence/introduction-problems-app">Introduction to Problems app (DT docs)</a> — <em>&quot;Write problem comments and close problems&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/administer/identity-access-management">Manage users, groups, and permissions (DT docs)</a></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/administer/access-management/advanced/migrate-roles">Upgrade role-based permissions to IAM (DT docs)</a> — effective-permissions API path</sub></li>
 <li><sub><a href="https://developer.dynatrace.com/develop/sdks/client-platform-management-service/">Platform management SDK (Dynatrace Developer)</a> — <em>&quot;Get the effective permissions of the calling user&quot;</em></sub></li>
@@ -429,7 +430,7 @@ export default async function () {
 <td>Read the key-value state an app keeps for all of its users (caches, shared flags).</td>
 <td>Per app, shared by every user</td>
 <td>Low</td>
-<td><strong>Docs</strong> — <em>&quot;internal global states or user-specific states&quot;</em> (<a href="https://developer.dynatrace.com/develop/data/state/">Store app and user states</a>)</td>
+<td><strong>Docs</strong> — <em>&quot;internal global states or user-specific states&quot;</em> (<a href="https://developer.dynatrace.com/develop/guides/data/store-app-user-state/">Store app and user states</a>)</td>
 </tr>
 <tr>
 <td><code>state:app-states:write</code></td>
@@ -597,7 +598,7 @@ export default async function () {
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://developer.dynatrace.com/develop/data/state/">Store app and user states (Dynatrace Developer)</a> — <em>&quot;internal global states or user-specific states&quot;</em>; <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>; <a href="https://docs.dynatrace.com/latest/administer/access-management/default-policies/default-policies-changelog">Default policies changelog (DT docs)</a> — <em>&quot;Removed from <strong>States</strong> section: <code>state-management:user-app-states:delete-all</code>.&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://developer.dynatrace.com/develop/guides/data/store-app-user-state/">Store app and user states (Dynatrace Developer)</a> — <em>&quot;internal global states or user-specific states&quot;</em>; <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>; <a href="https://docs.dynatrace.com/latest/administer/access-management/default-policies/default-policies-changelog">Default policies changelog (DT docs)</a> — <em>&quot;Removed from <strong>States</strong> section: <code>state-management:user-app-states:delete-all</code>.&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="documents"></a></p>
 <h2>4. Documents</h2>
@@ -1589,7 +1590,7 @@ export default async function () {
 <td>Read objects of app-defined schemas, such as workflow connector connections.</td>
 <td>Per app schema; some schemas are owner-based</td>
 <td>Low to medium</td>
-<td><strong>Docs</strong> — <em>&quot;All authenticated users of the app can read app settings.&quot;</em> (<a href="https://developer.dynatrace.com/develop/data/app-settings/">Store app settings</a>)</td>
+<td><strong>Docs</strong> — <em>&quot;All authenticated users of the app can read app settings.&quot;</em> (<a href="https://developer.dynatrace.com/develop/guides/data/store-app-settings/">Store app settings</a>)</td>
 </tr>
 <tr>
 <td><code>app-settings:objects:write</code></td>
@@ -1599,7 +1600,7 @@ export default async function () {
 <td>Create or change app-schema objects. For most schemas, the change affects every user; owner-based schemas limit it to the owner.</td>
 <td>Per app schema</td>
 <td>Medium</td>
-<td><strong>Docs</strong> — <em>&quot;the user that first stores a settings object is the owner&quot;</em> (<a href="https://developer.dynatrace.com/develop/data/app-settings/">Store app settings</a>)</td>
+<td><strong>Docs</strong> — <em>&quot;the user that first stores a settings object is the owner&quot;</em> (<a href="https://developer.dynatrace.com/develop/guides/data/store-app-settings/">Store app settings</a>)</td>
 </tr>
 <tr>
 <td><code>app-settings:objects:admin</code></td>
@@ -1683,7 +1684,7 @@ export default async function () {
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://developer.dynatrace.com/develop/data/app-settings/">Store app settings (Dynatrace Developer)</a> — <em>&quot;By default, only the owner can access these objects&quot;</em>; <a href="https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-scoped-settings-objects">Upgrade security policies for scoped settings (DT docs)</a>; <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://developer.dynatrace.com/develop/guides/data/store-app-settings/">Store app settings (Dynatrace Developer)</a> — <em>&quot;By default, only the owner can access these objects&quot;</em>; <a href="https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-scoped-settings-objects">Upgrade security policies for scoped settings (DT docs)</a>; <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="notifications"></a></p>
 <h2>9. Email and notifications</h2>
@@ -2157,7 +2158,7 @@ export default async function () {
 <td>Write Davis events. With provider <code>PROBLEM_APP</code> and type <code>CUSTOM_ANNOTATION</code>, the Problems app uses it for comments and closing problems.</td>
 <td>Environment-wide; conditioned by provider and type. <em>Standard User</em> grants it only for provider <code>PROBLEM_APP</code> and type <code>CUSTOM_ANNOTATION</code></td>
 <td>Low to medium</td>
-<td><strong>Tested</strong> — <code>dynatrace.davis.problems</code> manifest: <em>&quot;Write problem comments and close problems&quot;</em> — validation tenant, 10/19/2026</td>
+<td><strong>Docs</strong> — <em>&quot;Write problem comments and close problems&quot;</em> (<a href="https://docs.dynatrace.com/latest/intelligence/introduction-problems-app">Introduction to Problems app</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -4260,8 +4261,8 @@ python3 scripts/generate_iam_permission_reference.py --check
 <li><a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/synthetic/synthetic-locations-location-id-put">PUT a synthetic location (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/latest/administer/identity-access-management">Manage users, groups, and permissions (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/latest/administer/access-management/advanced/migrate-roles">Upgrade role-based permissions to IAM (DT docs)</a></li>
-<li><a href="https://developer.dynatrace.com/develop/data/state/">Store app and user states (Dynatrace Developer)</a></li>
-<li><a href="https://developer.dynatrace.com/develop/data/app-settings/">Store app settings (Dynatrace Developer)</a></li>
+<li><a href="https://developer.dynatrace.com/develop/guides/data/store-app-user-state/">Store app and user states (Dynatrace Developer)</a></li>
+<li><a href="https://developer.dynatrace.com/develop/guides/data/store-app-settings/">Store app settings (Dynatrace Developer)</a></li>
 <li><a href="https://developer.dynatrace.com/develop/guides/security/add-permission-scopes-to-use-dynatrace-apis/">Add permission scopes (Dynatrace Developer)</a></li>
 <li><a href="https://developer.dynatrace.com/develop/sdks/client-app-engine-registry/">App Engine registry SDK (Dynatrace Developer)</a></li>
 <li><a href="https://developer.dynatrace.com/develop/sdks/client-platform-management-service/">Platform management SDK (Dynatrace Developer)</a></li>

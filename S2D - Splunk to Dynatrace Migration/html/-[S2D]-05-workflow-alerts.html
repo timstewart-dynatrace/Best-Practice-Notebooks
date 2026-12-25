@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2D-05: Alert Migration - Workflow-Based Alerts</h1>
 <blockquote>
-<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/24/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>While Davis Anomaly Detectors are preferred for continuous monitoring, some Splunk alerts are better suited for workflow-based alerting. This notebook explains when and how to use Dynatrace Workflows for alert migration.</p>
@@ -508,7 +508,7 @@ fetch logs
 | filter status == &quot;ERROR&quot;
 | fieldsAdd hour = getHour(timestamp, timezone:&quot;America/New_York&quot;)
 | filter hour &gt;= 8 and hour &lt; 18
-| makeTimeseries count = count(), interval:1m
+| makeTimeseries count = count(default: 0), interval:1m
 </code></pre>
 <p>Notebook preview of the same query:</p>
 <pre><code class="language-dql">// Filter logs to business hours only (8 AM - 6 PM in YOUR time zone - set it explicitly)
@@ -517,7 +517,7 @@ fetch logs, from:-24h
 | filter status == &quot;ERROR&quot;
 | fieldsAdd hour = getHour(timestamp, timezone:&quot;America/New_York&quot;)
 | filter hour &gt;= 8 and hour &lt; 18
-| makeTimeseries count = count(), interval:1m
+| makeTimeseries count = count(default: 0), interval:1m
 </code></pre>
 <blockquote>
 <p><strong>Turn off the missing-data alert for this query.</strong> Off-hours minutes have no matching records, so <code>makeTimeseries</code> leaves them null: on a test tenant (11/29/2026) the preview above returned 840 null points out of 1,441 over 24 hours. With the missing-data alert on, Dynatrace <em>&quot;regularly checks whether the sliding window of the anomaly detection configuration contains any measurements&quot;</em>, and the docs <em>&quot;recommend disabling missing data alerts for sparse data streams, where measurements are not expected in regular intervals, as it will result in alert storms.&quot;</em></p>

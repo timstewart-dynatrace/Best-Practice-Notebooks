@@ -1,6 +1,6 @@
 # SLO-02: Defining SLIs
 
-> **Series:** SLO — Service Level Objectives | **Notebook:** 2 of 7 | **Created:** June 2026 | **Last Updated:** 12/23/2026
+> **Series:** SLO — Service Level Objectives | **Notebook:** 2 of 7 | **Created:** June 2026 | **Last Updated:** 12/24/2026
 
 ## Overview
 
@@ -150,6 +150,7 @@ The query above is the notebook read-out. The SLO-ready form uses `makeTimeserie
 fetch spans, from:-1h
 | filter transaction.is_root_span == true and transaction.is_endpoint_request == true
 | makeTimeseries { good = countIf(duration < 500ms, default: 0), total = count() }, interval:5m
+// total has no default: a bin without requests has no SLI, not a bad one
 | fieldsAdd sli = (good[] * 100.0) / total[]
 ```
 
@@ -200,6 +201,7 @@ The query above is the notebook read-out. The SLO-ready form uses `makeTimeserie
 fetch bizevents, from:-24h
 | filter event.type == "checkout"
 | makeTimeseries { good = countIf(checkout.result == "success", default: 0), total = count() }, interval:1h
+// total has no default: a bin without checkouts has no SLI, not a bad one
 | fieldsAdd sli = (good[] * 100.0) / total[]
 ```
 

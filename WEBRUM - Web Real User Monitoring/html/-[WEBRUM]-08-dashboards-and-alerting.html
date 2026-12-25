@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WEBRUM-08: Dashboards and Alerting</h1>
 <blockquote>
-<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/24/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>An effective RUM monitoring strategy requires both visibility (dashboards) and proactive detection (alerting). Dashboards provide at-a-glance health views for different audiences — executives care about business impact and Apdex trends, while operations teams need real-time error rates and performance breakdowns.</p>
@@ -366,9 +366,10 @@ fetch user.events, from:-7d
     is_tolerating = if(load_sec &gt; 3 and load_sec &lt;= 12, 0.5, else: 0.0)
 | makeTimeseries {
     total_actions = count(),
-    satisfied_score = sum(is_satisfied),
-    tolerating_score = sum(is_tolerating)},
+    satisfied_score = sum(is_satisfied, default: 0),
+    tolerating_score = sum(is_tolerating, default: 0)},
     interval:24h
+// total_actions has no default: a day without page loads has no Apdex, not an Apdex of 0
 | fieldsAdd apdex = (satisfied_score[] + tolerating_score[]) / total_actions[]
 </code></pre>
 <pre><code class="language-dql">// Page-load time corrected 10/05/2026: performance.load_event_end on navigation events
@@ -562,8 +563,8 @@ fetch user.sessions, from:-6h
 | expand frontend.name   // array on sessions: a multi-frontend session counts once per frontend
 | fieldsAdd has_error = if(error.count &gt; 0, 1.0, else: 0.0)
 | makeTimeseries
-    {total_sessions = count(),
-    error_sessions = sum(has_error)},
+    {total_sessions = count(default: 0),
+    error_sessions = sum(has_error, default: 0)},
     interval:15m,
     by:{frontend.name}
 </code></pre>

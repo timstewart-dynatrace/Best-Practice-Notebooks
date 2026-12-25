@@ -1,6 +1,6 @@
 # S2D-04: Alert Migration - Anomaly Detectors
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 4 of 9 | **Created:** January 2026 | **Last Updated:** 12/22/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 4 of 9 | **Created:** January 2026 | **Last Updated:** 12/24/2026
 
 ## Overview
 
@@ -149,12 +149,12 @@ fetch logs
 | filter status == "ERROR"
 | filter k8s.cluster.name == "production"
 | filter matchesPhrase(k8s.deployment.name, "checkout-service")
-| makeTimeseries count = count(), by:{dt.entity.cloud_application}, interval:1m
+| makeTimeseries count = count(default: 0), by:{dt.entity.cloud_application}, interval:1m
 ```
 
 `matchesPhrase` matches the phrase as a token anywhere in the value, so `"checkout-service"` also matches `legacy-checkout-service`. When deployment names overlap, match the exact value instead, and include the `-*` form. On OneAgent-collected Kubernetes logs, `k8s.deployment.name` can carry a `-*` suffix (the log-ingestion page's example shows `"k8s.deployment.name": "frontend-*"`), so a bare `k8s.deployment.name == "checkout-service"` can match nothing. Use `in(k8s.deployment.name, {"checkout-service", "checkout-service-*"})`. Cluster and namespace filters use `==` because those values carry no suffix.
 
-> **Query cost.** A DQL custom alert runs its query every minute, and a log query is billed per GiB scanned on every run. Dynatrace's log-alerting guidance calls this method *"not typically recommended as the primary alerting strategy"* and marks metrics based on logs as recommended. On a validation tenant (10/23/2026), one hour of `filter status == "ERROR" | makeTimeseries count = count(), interval:1m` over all logs scanned 348 MB. The same per-minute counts from the built-in `dt.log.status_per_entity_count` metric scanned 0 bytes and matched the log query exactly.
+> **Query cost.** A DQL custom alert runs its query every minute, and a log query is billed per GiB scanned on every run. Dynatrace's log-alerting guidance calls this method *"not typically recommended as the primary alerting strategy"* and marks metrics based on logs as recommended. On a validation tenant (10/23/2026), one hour of `filter status == "ERROR" | makeTimeseries count = count(default: 0), interval:1m` over all logs scanned 348 MB. The same per-minute counts from the built-in `dt.log.status_per_entity_count` metric scanned 0 bytes and matched the log query exactly.
 >
 > Where its dimensions fit, alert on the metric instead. On that tenant it carried `status`, `k8s.cluster.name`, `k8s.namespace.name`, `k8s.workload.name` and `dt.entity.cloud_application`, but not `k8s.deployment.name`, so filter on the workload:
 >
@@ -178,7 +178,7 @@ fetch logs, from:-24h
 | filter status == "ERROR"
 | filter k8s.cluster.name == "production"
 | filter matchesPhrase(k8s.deployment.name, "checkout-service")
-| makeTimeseries count = count(), by:{dt.entity.cloud_application}, interval:1m
+| makeTimeseries count = count(default: 0), by:{dt.entity.cloud_application}, interval:1m
 ```
 
 ### Option 2: Single-Minute Spike
@@ -210,7 +210,7 @@ fetch logs, from:-24h
 | filter status == "ERROR"
 | filter k8s.cluster.name == "production"
 | filter matchesPhrase(k8s.deployment.name, "checkout-service")
-| makeTimeseries count = count(), by:{dt.entity.cloud_application}, interval:1m
+| makeTimeseries count = count(default: 0), by:{dt.entity.cloud_application}, interval:1m
 ```
 
 ### Option 3: Sustained Presence
@@ -297,6 +297,10 @@ fetch logs, from:-4h
 
 > <sub>**Dictionary:** `dt.entity.cloud_application` (`deprecated`), `dt.smartscape.k8s_deployment` (`stable`), `k8s.workload.name` (`stable`); `dt.semantic_dictionary.models` maps `dt.entity.cloud_application` to the six `K8S_*` node types above; read 10/14/2026.</sub>
 
+**Count with `default: 0`.** Without it, a minute with no matching logs is a missing measurement (null), not 0. With it, the minute counts as a normal sample below the threshold. A *Missing data alert* then no longer sees quiet minutes as missing, which suits error counts: Dynatrace recommends *"disabling missing data alerts for sparse data streams"*. To be told when a source goes silent, use a separate alert on its total log volume.
+
+> <sub>**Sources:** [Aggregation commands (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/aggregation-commands#maketimeseries) — *"Not setting this parameter results in `NULL` values for the bins."*; [Anomaly detection configuration (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-configuration) — *"We recommend disabling missing data alerts for sparse data streams, where measurements are not expected in regular intervals, as it will result in alert storms."*</sub>
+
 **Custom-alert template:**
 
 ```dql
@@ -306,7 +310,7 @@ fetch logs
 | filter status == "ERROR"
 | filter k8s.cluster.name == "your-cluster"
 | filter k8s.namespace.name == "your-namespace"
-| makeTimeseries count = count(), by:{dt.entity.cloud_application}, interval:1m
+| makeTimeseries count = count(default: 0), by:{dt.entity.cloud_application}, interval:1m
 ```
 
 Notebook preview of the same template:
@@ -319,7 +323,7 @@ fetch logs, from:-24h
 | filter status == "ERROR"
 | filter k8s.cluster.name == "your-cluster"
 | filter k8s.namespace.name == "your-namespace"
-| makeTimeseries count = count(), by:{dt.entity.cloud_application}, interval:1m
+| makeTimeseries count = count(default: 0), by:{dt.entity.cloud_application}, interval:1m
 ```
 
 ### Step 2: Configure Detector Settings
@@ -374,7 +378,7 @@ Before creating an Anomaly Detector, validate your query returns expected result
 fetch logs, from:now()-24h
 | filter status == "ERROR"
 | filter matchesPhrase(k8s.deployment.name, "checkout-service")
-| makeTimeseries count = count(), by:{dt.entity.cloud_application}, interval:1m
+| makeTimeseries count = count(default: 0), by:{dt.entity.cloud_application}, interval:1m
 | limit 100
 ```
 

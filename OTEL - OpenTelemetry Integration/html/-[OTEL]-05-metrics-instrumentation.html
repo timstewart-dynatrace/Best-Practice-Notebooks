@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OTEL-05: Metrics Instrumentation</h1>
 <blockquote>
-<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 5 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 5 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/24/2026</p>
 </blockquote>
 <h2>Creating Custom Metrics with OpenTelemetry</h2>
 <p>OpenTelemetry metrics provide quantitative measurements of your application's behavior over time. This notebook covers metric types, instrumentation patterns, and integration with Dynatrace.</p>
@@ -350,7 +350,7 @@ meter = metrics.get_meter(__name__)
 request_counter = meter.create_counter(
     name=&quot;http.server.request.count&quot;,
     description=&quot;Total HTTP requests&quot;,
-    unit=&quot;1&quot;
+    unit=&quot;{request}&quot;
 )
 
 # Histogram
@@ -913,9 +913,9 @@ fetch spans, from:-1h
 <td>Consistency</td>
 </tr>
 <tr>
-<td>Include units</td>
-<td><code>duration_ms</code>, <code>size_bytes</code></td>
-<td>Clarity</td>
+<td>Put units in metadata</td>
+<td><code>unit=&quot;s&quot;</code> on the instrument; a suffix only when it <em>&quot;provides additional meaning to the metric name&quot;</em></td>
+<td>OTel semantic conventions: metrics with a unit in metadata <em>&quot;SHOULD NOT include the units in the metric name&quot;</em></td>
 </tr>
 </tbody>
 </table>
@@ -988,6 +988,7 @@ fetch spans, from:-1h
 <li><a href="https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/about-metrics-ingest">Dynatrace OTLP Metrics Ingest</a></li>
 <li><a href="https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/configure-otlp-metrics">Configure OTLP Metrics</a></li>
 <li><a href="https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/about-metrics-ingest">About OTLP metrics ingest (DT docs)</a> — instrument-to-metric-type mapping</li>
+<li><a href="https://raw.githubusercontent.com/open-telemetry/semantic-conventions/main/docs/general/metrics.md">General metrics semantic conventions (OpenTelemetry GitHub)</a></li>
 <li><a href="https://opentelemetry.io/docs/specs/semconv/http/http-metrics/">HTTP metrics semantic conventions (opentelemetry.io)</a></li>
 </ul>
 <hr />

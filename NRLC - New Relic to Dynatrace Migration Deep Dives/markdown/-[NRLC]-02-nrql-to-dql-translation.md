@@ -1,6 +1,6 @@
 # NRLC-02: NRQL → DQL Translation
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 2 of 9 | **Created:** April 2026 | **Last Updated:** 12/23/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 2 of 9 | **Created:** April 2026 | **Last Updated:** 12/24/2026
 
 ## Overview
 
@@ -199,7 +199,7 @@ fetch spans, from:-1h
 | fieldsAdd requests_per_min = requests / 60.0
 ```
 
-**Check:** the divisor. Without `TIMESERIES`, New Relic returns one rate averaged over the window, so the DQL divides the window's count by its length in minutes (60 for one hour; `60.0` avoids integer division). With `TIMESERIES`, NRQL `rate(count, N)` is a per-interval count: over event data DQL expresses it with `makeTimeseries requests = count(), interval:1m`; `timeseries` reads stored metrics and needs a metric key (`timeseries count = count()` fails with *missing: metricKey*). For request counts, `timeseries requests = sum(dt.service.request.count, rollup: sum), interval:1m, from:-1h` reads the same rate from the service metric.
+**Check:** the divisor. Without `TIMESERIES`, New Relic returns one rate averaged over the window, so the DQL divides the window's count by its length in minutes (60 for one hour; `60.0` avoids integer division). With `TIMESERIES`, NRQL `rate(count, N)` is a per-interval count: over event data DQL expresses it with `makeTimeseries requests = count(default: 0), interval:1m`; `timeseries` reads stored metrics and needs a metric key (`timeseries count = count()` fails with *missing: metricKey*). For request counts, `timeseries requests = sum(dt.service.request.count, rollup: sum), interval:1m, from:-1h` reads the same rate from the service metric.
 
 ### COMPARE WITH (time-shifted append)
 
@@ -324,7 +324,7 @@ NRQL's `FROM` references NR event classes; DQL's `fetch` references Grail data o
 | `latest(field)` | `takeLast(field)` | with `sort start_time asc` on spans, `sort timestamp asc` on logs (after a descending sort `takeLast` returns the oldest value) |
 | `earliest(field)` | `takeFirst(field)` | |
 | `uniques(field)` | `collectDistinct(field)` | |
-| `rate(count(*), 1 minute)` | `summarize n = count()` then `fieldsAdd per_min = n / <window in minutes>.0`; with `TIMESERIES`, `makeTimeseries count(), interval:1m` | without `TIMESERIES` NR returns one value averaged over the window; `timeseries` needs a metric key |
+| `rate(count(*), 1 minute)` | `summarize n = count()` then `fieldsAdd per_min = n / <window in minutes>.0`; with `TIMESERIES`, `makeTimeseries count(default: 0), interval:1m` | without `TIMESERIES` NR returns one value averaged over the window; `timeseries` needs a metric key |
 | `percentage(count(*), WHERE x)` | `100.0 * countIf(x) / count()` | |
 | `filter(count(*), WHERE x)` | `countIf(x)` | |
 | `filter(sum(field), WHERE x)` | `sum(if(x, field))` | |

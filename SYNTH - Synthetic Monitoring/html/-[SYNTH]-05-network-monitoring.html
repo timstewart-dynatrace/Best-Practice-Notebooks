@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SYNTH-05: Synthetic Network Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 5 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 5 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/24/2026</p>
 </blockquote>
 <h2>Network Availability, DNS, and ICMP Monitoring</h2>
 <p>This notebook covers Dynatrace Synthetic <strong>Network Availability Monitors</strong> (multi-protocol monitors), which test ICMP (ping), DNS, and TCP port reachability.</p>
@@ -697,9 +697,10 @@ fetch dt.synthetic.events, from: now() - 24h
 fetch dt.synthetic.events, from: now() - 7d
 | filter event.type == &quot;network_availability_monitor_execution&quot;
 | makeTimeseries {
-    success_count = countIf(result.state == &quot;SUCCESS&quot;),
+    success_count = countIf(result.state == &quot;SUCCESS&quot;, default: 0),
     total_count = count()
   }, interval: 1h, by: {monitor.name}
+// total_count has no default: an hour without executions stays a gap, not 0% availability
 | fieldsAdd availability_pct = success_count[] * 100.0 / total_count[]
 </code></pre>
 <pre><code class="language-dql">// Duration trend for network monitors (last 24h)

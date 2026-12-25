@@ -1,6 +1,6 @@
 # S2D-99: Best Practice Summary
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/24/2026
 
 ## Overview
 
@@ -76,7 +76,7 @@ This notebook consolidates every actionable best practice from the S2D (Splunk t
 | 22 | Translate `sort -field` to `sort field desc` | Explicit `asc`/`desc` keyword | Recommended | Syntax |
 | 23 | Translate `head N` to `limit N` | `limit 100` | Recommended | Syntax |
 | 24 | Translate `rename old AS new` to `fieldsRename` | `fieldsRename old, alias:new` | Recommended | Syntax |
-| 25 | Translate `timechart span=5m count by level` to `makeTimeseries` | `makeTimeseries count = count(), by:{loglevel}, interval:5m` | Critical | Syntax |
+| 25 | Translate `timechart span=5m count by level` to `makeTimeseries` | `makeTimeseries count = count(default: 0), by:{loglevel}, interval:5m` | Critical | Syntax |
 | 26 | Translate `rex` field extraction to `parse` with DPL | `parse content, "DATA? 'user=' WORD:username"` (lead with `DATA?`: `parse` anchors at the field start) | Recommended | Syntax |
 | 27 | Translate `*value*` wildcard to `contains()` | `contains(field, "value", caseSensitive:false)`; `matchesPhrase()` matches whole words only | Critical | Syntax |
 | 28 | Translate `field IN ("a","b")` to `in()` function | `in(field, {"a", "b"})` | Critical | Syntax |

@@ -1,6 +1,6 @@
 # S2D-05: Alert Migration - Workflow-Based Alerts
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 5 of 9 | **Created:** January 2026 | **Last Updated:** 12/22/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 5 of 9 | **Created:** January 2026 | **Last Updated:** 12/24/2026
 
 ## Overview
 
@@ -305,7 +305,7 @@ fetch logs
 | filter status == "ERROR"
 | fieldsAdd hour = getHour(timestamp, timezone:"America/New_York")
 | filter hour >= 8 and hour < 18
-| makeTimeseries count = count(), interval:1m
+| makeTimeseries count = count(default: 0), interval:1m
 ```
 
 Notebook preview of the same query:
@@ -317,7 +317,7 @@ fetch logs, from:-24h
 | filter status == "ERROR"
 | fieldsAdd hour = getHour(timestamp, timezone:"America/New_York")
 | filter hour >= 8 and hour < 18
-| makeTimeseries count = count(), interval:1m
+| makeTimeseries count = count(default: 0), interval:1m
 ```
 
 > **Turn off the missing-data alert for this query.** Off-hours minutes have no matching records, so `makeTimeseries` leaves them null: on a test tenant (11/29/2026) the preview above returned 840 null points out of 1,441 over 24 hours. With the missing-data alert on, Dynatrace *"regularly checks whether the sliding window of the anomaly detection configuration contains any measurements"*, and the docs *"recommend disabling missing data alerts for sparse data streams, where measurements are not expected in regular intervals, as it will result in alert storms."*

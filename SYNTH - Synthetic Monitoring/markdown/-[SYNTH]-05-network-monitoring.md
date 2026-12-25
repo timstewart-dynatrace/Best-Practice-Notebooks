@@ -1,6 +1,6 @@
 # SYNTH-05: Synthetic Network Monitoring
 
-> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 5 of 6 | **Created:** December 2025 | **Last Updated:** 12/22/2026
+> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 5 of 6 | **Created:** December 2025 | **Last Updated:** 12/24/2026
 
 ## Network Availability, DNS, and ICMP Monitoring
 This notebook covers Dynatrace Synthetic **Network Availability Monitors** (multi-protocol monitors), which test ICMP (ping), DNS, and TCP port reachability.
@@ -346,9 +346,10 @@ fetch dt.synthetic.events, from: now() - 24h
 fetch dt.synthetic.events, from: now() - 7d
 | filter event.type == "network_availability_monitor_execution"
 | makeTimeseries {
-    success_count = countIf(result.state == "SUCCESS"),
+    success_count = countIf(result.state == "SUCCESS", default: 0),
     total_count = count()
   }, interval: 1h, by: {monitor.name}
+// total_count has no default: an hour without executions stays a gap, not 0% availability
 | fieldsAdd availability_pct = success_count[] * 100.0 / total_count[]
 ```
 

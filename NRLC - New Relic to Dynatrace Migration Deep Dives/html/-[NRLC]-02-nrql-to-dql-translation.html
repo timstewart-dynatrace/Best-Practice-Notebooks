@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-02: NRQL → DQL Translation</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 2 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 2 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/24/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Query translation is the technical core of any New Relic → Dynatrace migration. NRQL is SQL-like and declarative; DQL is pipeline-based. A direct string substitution doesn't work — the structure, source resolution, and time semantics all differ. This deep dive is a guide to translating NRQL to DQL by hand: a repeatable set of steps, the source, function and time mappings each step needs, worked examples, the constructs that need review, and a loop for checking the result against New Relic.</p>
@@ -500,7 +500,7 @@ WHERE appName = 'checkout' SINCE 1 hour ago FACET host
 | summarize requests = count()
 | fieldsAdd requests_per_min = requests / 60.0
 </code></pre>
-<p><strong>Check:</strong> the divisor. Without <code>TIMESERIES</code>, New Relic returns one rate averaged over the window, so the DQL divides the window's count by its length in minutes (60 for one hour; <code>60.0</code> avoids integer division). With <code>TIMESERIES</code>, NRQL <code>rate(count, N)</code> is a per-interval count: over event data DQL expresses it with <code>makeTimeseries requests = count(), interval:1m</code>; <code>timeseries</code> reads stored metrics and needs a metric key (<code>timeseries count = count()</code> fails with <em>missing: metricKey</em>). For request counts, <code>timeseries requests = sum(dt.service.request.count, rollup: sum), interval:1m, from:-1h</code> reads the same rate from the service metric.</p>
+<p><strong>Check:</strong> the divisor. Without <code>TIMESERIES</code>, New Relic returns one rate averaged over the window, so the DQL divides the window's count by its length in minutes (60 for one hour; <code>60.0</code> avoids integer division). With <code>TIMESERIES</code>, NRQL <code>rate(count, N)</code> is a per-interval count: over event data DQL expresses it with <code>makeTimeseries requests = count(default: 0), interval:1m</code>; <code>timeseries</code> reads stored metrics and needs a metric key (<code>timeseries count = count()</code> fails with <em>missing: metricKey</em>). For request counts, <code>timeseries requests = sum(dt.service.request.count, rollup: sum), interval:1m, from:-1h</code> reads the same rate from the service metric.</p>
 <h3>COMPARE WITH (time-shifted append)</h3>
 <p><strong>NRQL:</strong></p>
 <pre><code class="language-sql">SELECT count(*) FROM Transaction COMPARE WITH 1 week ago SINCE 1 day ago
@@ -713,7 +713,7 @@ FACET CASES(WHERE duration &lt; 0.1 AS 'fast', WHERE duration &lt; 1 AS 'ok', WH
 </tr>
 <tr>
 <td><code>rate(count(*), 1 minute)</code></td>
-<td><code>summarize n = count()</code> then <code>fieldsAdd per_min = n / &lt;window in minutes&gt;.0</code>; with <code>TIMESERIES</code>, <code>makeTimeseries count(), interval:1m</code></td>
+<td><code>summarize n = count()</code> then <code>fieldsAdd per_min = n / &lt;window in minutes&gt;.0</code>; with <code>TIMESERIES</code>, <code>makeTimeseries count(default: 0), interval:1m</code></td>
 <td>without <code>TIMESERIES</code> NR returns one value averaged over the window; <code>timeseries</code> needs a metric key</td>
 </tr>
 <tr>

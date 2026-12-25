@@ -1,6 +1,6 @@
 # SL2DT-99: Summary & Runbook Index
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 11 of 11 | **Created:** April 2026 | **Last Updated:** 12/22/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 11 of 11 | **Created:** April 2026 | **Last Updated:** 12/24/2026
 
 ## Overview
 
@@ -166,7 +166,8 @@ fetch logs, from:-1h
 fetch logs, from:-1h
 | filter sumo.source_category == "prod/api"
 | fieldsAdd is_error = if(status == "ERROR", 1, else:0)
-| makeTimeseries {total = count(), errors = sum(is_error)}, interval:1m
+// errors defaults to 0; total does not, so a minute without logs stays empty instead of 0%
+| makeTimeseries {total = count(), errors = sum(is_error, default: 0)}, interval:1m
 | fieldsAdd error_pct = 100.0 * errors[] / total[]
 
 ```

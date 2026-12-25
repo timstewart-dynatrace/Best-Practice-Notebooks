@@ -1,6 +1,6 @@
 # SL2DT-06: Dashboard Conversion
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 6 of 11 | **Created:** April 2026 | **Last Updated:** 12/22/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 6 of 11 | **Created:** April 2026 | **Last Updated:** 12/24/2026
 
 ## Overview
 
@@ -98,7 +98,7 @@ Each Sumo panel becomes one DQL section (with `visualization` field) in the note
   "title": "Error Rate by Service",
   "state": {
     "input": {
-      "value": "fetch logs, from:-1h | filter sumo.source_category == \"prod/api\" | makeTimeseries c = count(), interval:1m, by:{k8s.workload.name}",
+      "value": "fetch logs, from:-1h | filter sumo.source_category == \"prod/api\" | makeTimeseries c = count(default: 0), interval:1m, by:{k8s.workload.name}",
       "timeframe": { "from": "now()-1h", "to": "now()" }
     },
     "visualization": "lineChart",

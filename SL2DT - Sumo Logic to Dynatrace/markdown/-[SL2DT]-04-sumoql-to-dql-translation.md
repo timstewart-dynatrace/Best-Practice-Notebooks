@@ -1,6 +1,6 @@
 # SL2DT-04: SumoQL → DQL Translation
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 4 of 11 | **Created:** April 2026 | **Last Updated:** 12/22/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 4 of 11 | **Created:** April 2026 | **Last Updated:** 12/24/2026
 
 ## Overview
 
@@ -362,7 +362,8 @@ DQL:
 fetch logs, from:-1h
 | filter sumo.source_category == "prod/api"
 | fieldsAdd is_error = if(contains(content, "ERROR"), 1, else:0)
-| makeTimeseries {errors = sum(is_error), total = count()}, interval:1m
+// errors defaults to 0; total does not, so a minute without logs stays empty instead of 0%
+| makeTimeseries {errors = sum(is_error, default: 0), total = count()}, interval:1m
 | fieldsAdd error_pct = 100.0 * errors[] / total[]                 // one value per minute, like _timeslice
 
 ```

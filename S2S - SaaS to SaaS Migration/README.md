@@ -24,8 +24,8 @@ Comprehensive guide to migrating between Dynatrace SaaS environments, covering e
 99. [Best Practice Summary](markdown/-[S2S]-99-best-practice-summary.md) — Comprehensive reference of all best practices from the S2S series
 
 ## Usage
-1. Open a notebook from the lineup below. Each one is also available as a Dynatrace notebook (JSON) to import into your tenant, so its queries run against your own data, and as a PDF for print.
-2. Start with Migration Scenarios and Readiness Assessment for an overview, then follow the numbered sequence through each migration phase.
+1. Open a notebook from the lineup. Each one is also available as a Dynatrace notebook (JSON) to import into your tenant, so its queries run against your own data, and as a PDF for print.
+2. Start with **S2S-01 — Step 1 — Discover (Migration Scenarios and Inventory)** for an overview, then follow the numbered sequence through each migration phase.
 
 ---
 

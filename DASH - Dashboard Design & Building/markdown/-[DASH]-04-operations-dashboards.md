@@ -1,6 +1,6 @@
 # DASH-04: Operations Dashboards
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 12/24/2026
 
 ## Overview
 
@@ -90,11 +90,12 @@ fetch spans, from:-1h
 // Overall error rate trend — operations line chart
 // Divide the arrays element by element so each 5-minute bucket gets its own rate;
 // arrayAvg(errors) / arrayAvg(total) would collapse the trend to a single number.
-// coalesce() turns buckets with no errors (null) into 0 instead of a gap.
+// default: 0 makes a bucket with no errors 0 instead of null. total has no default, so a
+// bucket with no requests stays a gap, not a 0% error rate.
 fetch spans, from:-2h
 | filter span.kind == "server"
-| makeTimeseries {total = count(), errors = countIf(span.status_code == "error" or http.response.status_code >= 500)}, interval:5m
-| fieldsAdd error_rate = 100.0 * coalesce(errors[], 0) / total[]
+| makeTimeseries {total = count(), errors = countIf(span.status_code == "error" or http.response.status_code >= 500, default: 0)}, interval:5m
+| fieldsAdd error_rate = 100.0 * errors[] / total[]
 | fieldsKeep timeframe, interval, error_rate
 ```
 

@@ -41,7 +41,7 @@ Frequently asked questions and answers across the Dynatrace Best-Practice Notebo
 29. [How Do I Add Nodes to a Dynatrace Managed Cluster Safely?](markdown/-[FAQ]-29-adding-nodes-to-a-managed-cluster.md) — Managed only: the node-expansion runbook in order. Covers eligibility and disk minimum, headroom at the new size, adding one node at a time until it shows `UN`, a single Cassandra cleanup after the last node, the load balancer and ingest-limit follow-ups, the new restore node count, rack awareness and Premium HA prerequisites, and Environment ActiveGates. Includes a worked three-to-six example.
 
 ## Usage
-1. Open a notebook from the lineup below. Each one is also available as a Dynatrace notebook (JSON) to import into your tenant, so its queries run against your own data, and as a PDF for print.
+1. Open a notebook from the lineup. Each one is also available as a Dynatrace notebook (JSON) to import into your tenant, so its queries run against your own data, and as a PDF for print.
 2. FAQ entries are independent — read only the entries relevant to your current question.
 
 ---
