@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-01: OpenPipeline Migration Guide: Part 1</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 1 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 1 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/25/2026</p>
 </blockquote>
 <h2>Introduction &amp; Why Migrate from Classic to OpenPipeline</h2>
 <blockquote>
@@ -655,8 +655,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h2>Real-World Migration Scenarios</h2>
 <blockquote>
 <p>These are <strong>illustrative</strong> scenarios, not customer case studies. Measure your own volume mix with the assessment queries below before you plan to a number.</p>
-<p><strong>Dropping logs lowers storage and query usage, not Ingest &amp; Process.</strong> On DPS, dropped logs still count for Ingest &amp; Process, so a 70% drop is not a 70% lower bill.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption">Log Analytics DPS consumption (DT docs)</a> — <em>&quot;Ingest &amp; Process is billed on the raw volume sent to Dynatrace, before enrichment and transformation, so logs you filter out or drop during processing still count.&quot;</em></sub></p>
+<p><strong>Dropping logs lowers Retain consumption, not Ingest &amp; Process.</strong> On DPS, dropped logs still count for Ingest &amp; Process, so a 70% drop is not a 70% lower bill.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption">Log Analytics DPS consumption (DT docs)</a> — <em>&quot;Ingest &amp; Process is billed on the raw volume sent to Dynatrace, before enrichment and transformation, so logs you filter out or drop during processing still count.&quot;</em>, <em>&quot;Dropped logs are not stored, so they don't generate Retain or Retain with Included Queries consumption.&quot;</em></sub></p>
 </blockquote>
 <h3>Scenario 1: E-Commerce Platform</h3>
 <p><strong>Challenge:</strong></p>
@@ -778,7 +778,7 @@ fetch logs, from: now() - 24h
 | fieldsAdd coverage_pct = round((toDouble(structured) / toDouble(total)) * 100, decimals: 1)
 </code></pre>
 <pre><code class="language-dql">// Identify logs that could be dropped to store less
-// Dropped logs still count for Ingest &amp; Process on DPS; dropping saves retention and query usage
+// Dropped logs still count for Ingest &amp; Process on DPS; they generate no Retain consumption
 // Debug logs and health checks are common candidates
 fetch logs, from: now() - 24h
 | summarize {

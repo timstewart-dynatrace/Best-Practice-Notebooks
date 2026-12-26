@@ -1,6 +1,6 @@
 # OPMIG-01: OpenPipeline Migration Guide: Part 1
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 1 of 10 | **Created:** December 2025 | **Last Updated:** 12/23/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 1 of 10 | **Created:** December 2025 | **Last Updated:** 12/25/2026
 
 ## Introduction & Why Migrate from Classic to OpenPipeline
 
@@ -274,9 +274,9 @@ For a built-in API source, `dt.openpipeline.source` holds the endpoint **path**,
 
 > These are **illustrative** scenarios, not customer case studies. Measure your own volume mix with the assessment queries below before you plan to a number.
 >
-> **Dropping logs lowers storage and query usage, not Ingest & Process.** On DPS, dropped logs still count for Ingest & Process, so a 70% drop is not a 70% lower bill.
+> **Dropping logs lowers Retain consumption, not Ingest & Process.** On DPS, dropped logs still count for Ingest & Process, so a 70% drop is not a 70% lower bill.
 >
-> <sub>**Sources:** [Log Analytics DPS consumption (DT docs)](https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption) — *"Ingest & Process is billed on the raw volume sent to Dynatrace, before enrichment and transformation, so logs you filter out or drop during processing still count."*</sub>
+> <sub>**Sources:** [Log Analytics DPS consumption (DT docs)](https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption) — *"Ingest & Process is billed on the raw volume sent to Dynatrace, before enrichment and transformation, so logs you filter out or drop during processing still count."*, *"Dropped logs are not stored, so they don't generate Retain or Retain with Included Queries consumption."*</sub>
 
 ### Scenario 1: E-Commerce Platform
 
@@ -415,7 +415,7 @@ fetch logs, from: now() - 24h
 
 ```dql
 // Identify logs that could be dropped to store less
-// Dropped logs still count for Ingest & Process on DPS; dropping saves retention and query usage
+// Dropped logs still count for Ingest & Process on DPS; they generate no Retain consumption
 // Debug logs and health checks are common candidates
 fetch logs, from: now() - 24h
 | summarize {

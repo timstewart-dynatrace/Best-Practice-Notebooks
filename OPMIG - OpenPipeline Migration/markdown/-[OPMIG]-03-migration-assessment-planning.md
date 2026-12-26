@@ -1,6 +1,6 @@
 # OPMIG-03: OpenPipeline Migration Guide: Part 3
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 3 of 10 | **Created:** December 2025 | **Last Updated:** 12/23/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 3 of 10 | **Created:** December 2025 | **Last Updated:** 12/25/2026
 
 ## Migration Assessment & Planning
 ---
@@ -389,7 +389,7 @@ fetch logs, from: now() - 1h
 
 ```dql
 // Estimate how many records you could stop storing by dropping debug/noise
-// Dropped logs still count for Ingest & Process on DPS; dropping saves retention and query usage
+// Dropped logs still count for Ingest & Process on DPS; they generate no Retain consumption
 fetch logs, from: now() - 7d
 | summarize {
     total = count(),
@@ -409,7 +409,7 @@ fetch logs, from: now() - 7d
 ## Migration Priority Scoring Matrix
 Use this data-driven approach to prioritize which log sources to migrate first.
 
-> **Droppable volume is not the same as cost saved.** On DPS, dropped logs still count for Ingest & Process. Dropping them saves retention and query usage only.
+> **Droppable volume is not the same as cost saved.** On DPS, dropped logs still count for Ingest & Process. They aren't stored, so they generate no Retain or Retain with Included Queries consumption.
 >
 > <sub>**Sources:** [Log Analytics DPS consumption (DT docs)](https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption) — *"Ingest & Process is billed on the raw volume sent to Dynatrace, before enrichment and transformation, so logs you filter out or drop during processing still count."*, *"Dropped logs are not stored, so they don't generate Retain or Retain with Included Queries consumption."*</sub>
 
