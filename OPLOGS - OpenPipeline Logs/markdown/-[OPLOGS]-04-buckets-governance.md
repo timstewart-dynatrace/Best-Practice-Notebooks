@@ -383,7 +383,7 @@ fetch dt.system.events, from: now() - 24h
 fetch dt.system.events, from: now() - 24h
 | filter event.kind == "BILLING_USAGE_EVENT" and event.type == "Log Management & Analytics - Ingest & Process"
 | dedup event.id
-| makeTimeseries {ingested_bytes = sum(billed_bytes)}, by: {usage.bucket}, interval: 1h
+| makeTimeseries {ingested_bytes = sum(billed_bytes, default: 0)}, by: {usage.bucket}, interval: 1h
 ```
 
 <a id="cost-optimization-strategies"></a>

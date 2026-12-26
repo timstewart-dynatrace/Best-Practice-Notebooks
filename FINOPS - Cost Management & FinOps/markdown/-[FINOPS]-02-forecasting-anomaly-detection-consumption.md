@@ -159,7 +159,7 @@ fetch dt.system.events, from:-30d@d, to:@d
 | filter event.type == "Log Management & Analytics - Ingest & Process"
 | dedup event.id
 | fieldsAdd gib = toDouble(billed_bytes) / 1073741824
-| makeTimeseries daily_gib = sum(gib), by:{ usage.bucket }, interval:24h
+| makeTimeseries daily_gib = sum(gib, default: 0), by:{ usage.bucket }, interval:24h
 ```
 
 **Worked example — week-over-week comparison in one fetch, split by timestamp:**

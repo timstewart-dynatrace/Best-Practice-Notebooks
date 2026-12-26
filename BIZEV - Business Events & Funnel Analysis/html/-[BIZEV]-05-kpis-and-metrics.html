@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>BIZEV-05: KPIs and Metrics</h1>
 <blockquote>
-<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 5 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 5 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/26/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Business events contain the raw signals needed to compute meaningful Key Performance Indicators (KPIs) — transaction volume, average order value, error rates by business process, and more. This notebook shows how to define and compute business KPIs from event data using DQL, extract metrics from business events via OpenPipeline for long-term retention, build composite business health scores, and perform trend analysis to detect shifts in business performance.</p>
@@ -302,7 +302,7 @@ fetch bizevents, from:-24h
 fetch bizevents, from:-24h
 | filter event.type == &quot;com.myapp.order.completed&quot;
 | filter isNotNull(amount)
-| makeTimeseries hourly_revenue = sum(toDouble(amount)), interval:1h
+| makeTimeseries hourly_revenue = sum(toDouble(amount), default: 0), interval:1h
 </code></pre>
 <pre><code class="language-dql">// Average order value trend — daily for the past week
 fetch bizevents, from:-7d
