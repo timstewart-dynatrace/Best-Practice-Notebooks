@@ -1,6 +1,6 @@
 # OPIPE-01: OpenPipeline as a Multi-Scope Platform
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/24/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/26/2026
 
 ## Beyond Logs: Processing Spans, Metrics, and Events at Ingestion
 
@@ -139,7 +139,7 @@ A field whose name is prefixed **`dt.temp.`** (with the dot) lives for the durat
 
 Use it for intermediate calculations feeding extraction. Do **not** use it for enrichment you intend to query later — the field will not be there. SaaS 1.345 released 08/11/2026 with a **staged tenant rollout**; verify availability in your tenant before relying on the prefix, and note that a `dt.temp.` field written on a tenant that does not yet support the semantics would simply persist as an ordinary attribute.
 
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — *"Prefix a field name with dt.temp. to create a temporary field."*; `dt.temp` used as a field name itself *"is not a temporary field and is stored normally"*; *"Temporary fields are available to the subsequent processors within the same pipeline, starting from the processor that defines them."*; *"Temporary fields aren't applicable to Smartscape upsert events."*; [SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353) — *"The default (classic) logs and bizevents pipelines now also strip `dt.temp.*` fields when `OPEN_PIPELINE_STRIP_DT_TEMP_FIELDS` is enabled, like all other pipelines."*</sub>
+> <sub>**Sources:** [Stages and processors (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — *"Prefix a field name with dt.temp. to create a temporary field."*; `dt.temp` used as a field name itself *"is not a temporary field and is stored normally"*; *"Temporary fields are available to the subsequent processors within the same pipeline, starting from the processor that defines them."*; *"Temporary fields aren't applicable to Smartscape upsert events."*; [SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353) — *"The default (classic) logs and bizevents pipelines now also strip `dt.temp.*` fields when `OPEN_PIPELINE_STRIP_DT_TEMP_FIELDS` is enabled, like all other pipelines."*</sub>
 
 ![Multi-Scope Architecture](images/01-multi-scope-architecture.png)
 
@@ -168,7 +168,7 @@ Every scope follows the same **data flow** (Ingest → Routing → Processing �
 
 > **Stage order is fixed.** Per *Processing in OpenPipeline*, *"The sequence of stages is fixed for all pipelines and cannot be modified."* Masking, parsing, and dropping happen in the first stage (Processing); Metric extraction, Alerts (formerly Davis), and Data extraction run **after** Bucket assignment. Within a stage, processors run in the order you list them, and each stage executes either all matching processors or only the first match.
 >
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — stage table, in execution order; [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-351) — *"The Davis stage is now called Alerts stage"*; *"The change affects names in the UI only."*; [OpenPipeline limits (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/limits) — per-scope, per-pipeline and record-size limits in the diagram; [Ingest sources in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/ingest-sources) — ingest-source types table, *"Routing option Dynamic Dynamic, static Dynamic, static"* (built-in, ready-made, custom), re-read 11/30/2026; [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines), [Temporary fields (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/temporary-fields).</sub>
+> <sub>**Sources:** [Stages and processors (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — stage table, in execution order; [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-351) — *"The Davis stage is now called Alerts stage"*; *"The change affects names in the UI only."*; [OpenPipeline limits (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/limits) — per-scope, per-pipeline and record-size limits in the diagram; [Ingest sources in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/ingest-sources) — ingest-source types table, *"Routing option Dynamic Dynamic, static Dynamic, static"* (built-in, ready-made, custom), re-read 11/30/2026; [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines), [Temporary fields (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/temporary-fields).</sub>
 
 ### Sprint 1.346 (August 2026): `dt.bindplane.*` Is a Reserved Namespace
 
@@ -184,7 +184,7 @@ If you understand how to build a log pipeline (route to a pipeline → mask, dro
 
 ### Processors Available Per Scope
 
-Not every processor is available in every scope. The following table shows key differences (refresh against [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) for the current list):
+Not every processor is available in every scope. The following table shows key differences (refresh against [Stages and processors (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) for the current list):
 
 | Processor | Logs | Spans | Metrics | Events | Bizevents |
 |-----------|------|-------|---------|--------|-----------|
@@ -436,7 +436,7 @@ There is no grouping construct for processors inside a stage. Each processor has
 
 > **SaaS 1.344+:** OpenPipeline matchers support **Duration**-type record fields, with the operators `=`, `!=`, `>`, `>=`, `<`, and `<=` ([rollout from 07/29/2026](https://docs.dynatrace.com/latest/news/saas/sprint-344)). On a tenant that has not yet reached 1.344, match on an equivalent **numeric** field instead (for example a millisecond-valued field carried alongside the record rather than the duration field itself).
 
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — processor anatomy and the per-stage "All matches" / "First match only" column, [Processing stage (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/processing-stage) — *"Set a specific matching condition on each processor to narrow down the records it applies to."*, [DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/dql-matcher-in-openpipeline) — *"true — the processor (DQL query) will be applied to all records"*, [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines).</sub>
+> <sub>**Sources:** [Stages and processors (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — processor anatomy and the per-stage "All matches" / "First match only" column, [Processing stage (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/processing-stage) — *"Set a specific matching condition on each processor to narrow down the records it applies to."*, [DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/dql-matcher-in-openpipeline) — *"true — the processor (DQL query) will be applied to all records"*, [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines).</sub>
 
 ### Parse Once, Match on the Result
 
@@ -478,7 +478,7 @@ In the Spans scope, a single pipeline processes server and client spans but need
 | A central team must enforce the same stages (for example masking) on many teams' pipelines | **Pipeline groups** — a composition of base pipelines that *"can restrict or mandate stages"* for its member pipelines; **OPIPE-07** covers running one |
 | Blast-radius isolation | **Separate pipelines** — a bad processor in one pipeline cannot affect another |
 
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — custom pipelines and owner-based access control, [Pipeline groups (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/pipeline-groups) — compositions, base and member pipelines.</sub>
+> <sub>**Sources:** [Stages and processors (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — custom pipelines and owner-based access control, [Pipeline groups (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/pipeline-groups) — compositions, base and member pipelines.</sub>
 
 ### Common Mistakes
 
@@ -542,7 +542,7 @@ When the extension configuration cannot carry it, set `dt.security_context` in t
 
 Extension metric keys are whatever the extension defines (`postgres.*`, `sql-server.*`, …) — check the real keys with `metrics | filter startsWith(metric.key, "postgres")` before writing the matcher.
 
-> <sub>**Sources:** [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context) — *"Unlike management zones, an IAM policy that is set up to filter entities (`allow storage:entities:read`) will not filter related metrics, logs, or traces."*, [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — Permission stage.</sub>
+> <sub>**Sources:** [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context) — *"Unlike management zones, an IAM policy that is set up to filter entities (`allow storage:entities:read`) will not filter related metrics, logs, or traces."*, [Stages and processors (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — Permission stage.</sub>
 
 > **Structured context design:** For organisations with transversal teams (database, networking, OS) that need cross-application access, a flat context value (e.g., `"checkout"`) does not scale. Encoding `comp:<component>/bu:<business-unit>/app:<application>` into the context string, then using `MATCH('comp:db*')` in the IAM policy, enables precise transversal access without a per-application context per team. The dimension needed for transversal slicing should come first in the string for compatibility with Classic entity `startsWith` matching. See **IAM-04: Policy Authoring** for the complete design pattern and **IAM-05: Boundary Design** for boundary examples.
 
@@ -646,7 +646,7 @@ Continue to **OPIPE-02: Span Processing & Enrichment** to configure OpenPipeline
 
 - [OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow)
 - [What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-346) — the `dt.bindplane.*` namespace reservation quoted in §2
-- [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors)
+- [Stages and processors (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors)
 - [OpenPipeline data flow (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow)
 - [Metric extraction stage (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/metric-extraction)
 - [Davis stage (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/davis-stage)

@@ -1,6 +1,6 @@
 # OPIPE-02: Span Processing & Enrichment
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 2 of 7 | **Created:** March 2026 | **Last Updated:** 12/23/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 2 of 7 | **Created:** March 2026 | **Last Updated:** 12/26/2026
 
 ## Filtering, Enriching, and Routing Distributed Traces at Ingestion
 
@@ -290,7 +290,7 @@ Continue to **OPIPE-03: Sampling-Aware Metrics** to learn how to extract accurat
 ## References
 
 - [Extraction stages in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/extraction)
-- [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors)
+- [Stages and processors (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors)
 - [Data extraction stage (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/data-extraction)
 - [Davis stage (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/davis-stage)
 - [OpenPipeline self-monitoring metrics (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/self-monitoring-metrics)

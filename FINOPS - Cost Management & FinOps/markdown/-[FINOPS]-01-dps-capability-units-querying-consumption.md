@@ -1,6 +1,6 @@
 # FINOPS-01: DPS Capability Units and Querying Consumption with DQL
 
-> **Series:** FINOPS — Cost Management & FinOps | **Reference:** 01 — DPS Capability Units and Querying Consumption with DQL | **Created:** May 2026 | **Last Updated:** 12/23/2026
+> **Series:** FINOPS — Cost Management & FinOps | **Reference:** 01 — DPS Capability Units and Querying Consumption with DQL | **Created:** May 2026 | **Last Updated:** 12/26/2026
 
 ## Overview
 
@@ -39,12 +39,12 @@
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | SaaS on the Dynatrace Platform Subscription (DPS). Classic licensing reports consumption through its own DDU metrics (*"The following metrics are available for retrieving DDU consumption details per pool via the API"*); verify which billing data your tenant has before reusing these queries. |
-| **Permissions** | `storage:system:read` and `storage:buckets:read` for `fetch dt.system.events`; `storage:metrics:read` for the `dt.billing.*` metric series; `account-management` role at the account level for cross-checking against the Subscription portal. |
+| **Permissions** | `storage:system:read` and `storage:buckets:read` for `fetch dt.system.events`; `storage:metrics:read` for the `dt.billing.*` metric series; the **View account** Account Management permission for cross-checking against the Subscription portal. |
 | **Audience** | Platform / Observability Lead (primary); Executive / Procurement (TL;DR and §12). |
-| **Related series** | ORGNZ (bucket strategy, retention), OPLOGS (sampling and ingestion control), AUTOM (Cost Allocation app deployment), ADOPT-05 (optimization roadmap and ROI framing). |
+| **Related series** | ORGNZ (bucket strategy, retention), OPLOGS (sampling and ingestion control), ADOPT-05 (optimization roadmap and ROI framing). |
 | **Companion FINOPS entries** | FINOPS-02 (forecasting + anomaly detection on consumption), FINOPS-03 (the Cut / Tune / Filter optimization decision framework). |
 
-> <sub>**Sources:** [iam-policystatements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `storage:system:read`: *"Grants permission to read records from all system tables"*; `storage:buckets:read`: *"Required additionally to a table permission."*; [Davis data units (DT docs)](https://docs.dynatrace.com/latest/administer/license/classic-licensing/davis-data-units).</sub>
+> <sub>**Sources:** [iam-policystatements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `storage:system:read`: *"Grants permission to read records from all system tables"*; `storage:buckets:read`: *"Required additionally to a table permission."*; [Davis data units (DT docs)](https://docs.dynatrace.com/latest/administer/license/classic-licensing/davis-data-units); [Account Management (DT docs)](https://docs.dynatrace.com/docs/shortlink/account-management) — *"Viewing the subscription requires the View account permission."*</sub>
 
 <a id="short-answer"></a>
 ## 1. Short Answer
@@ -548,7 +548,7 @@ fetch dt.system.events, from:-24h
 | sort avg_retained_gib desc
 ```
 
-Retain is the case where pitfall #6 bites after an `expand`: each record is an hourly snapshot of the bucket's retained size, so summing a day of records multiplies the stored volume by 24. On a validation tenant (10/05/2026) this query returned two cost centers: `unassigned` (~16 TiB retained on average over the day) and `not-allowlisted` (~0.4 TiB); a plain `sum()` over the same day read 383,119 GiB — 24× too high. `unassigned` is a key in these per-record `dt.cost.costcenter` arrays, not a bucket; the pre-aggregated metric query above shows unlabelled log ingest as a null `dt.cost.costcenter` row instead, so do not look for `unassigned` there. No docs page found defines it or says every tenant has it, so check your own tenant: a re-run on 12/10/2026 still put nearly all Log Retain volume under `unassigned`. Reducing its share by populating proper cost-center labels at ingest time is the upstream lever.
+Retain is the case where pitfall #6 bites after an `expand`: each record is an hourly snapshot of the bucket's retained size, so summing a day of records multiplies the stored volume by 24. On a validation tenant (10/05/2026) this query returned two cost centers: `unassigned` (~16 TiB retained on average over the day) and `not-allowlisted` (under 1 GiB); a plain `sum()` over the same day read 383,119 GiB — 24× too high. `unassigned` is a key in these per-record `dt.cost.costcenter` arrays, not a bucket; the pre-aggregated metric query above shows unlabelled log ingest as a null `dt.cost.costcenter` row instead, so do not look for `unassigned` there. No docs page found defines it or says every tenant has it, so check your own tenant: a re-run on 12/10/2026 still put nearly all Log Retain volume under `unassigned`. Reducing its share by populating proper cost-center labels at ingest time is the upstream lever.
 
 **Defining cost-center / product labels:** The values come from data ingested with `dt.cost.costcenter` and `dt.cost.product` attributes — typically applied via OneAgent host properties (covered in the FAQ series entry on tagging sources, standards, and strategy) or via OpenPipeline enrichment rules at ingest. Where host-group granularity is enough, Dynatrace names a preferred route: *"If cost attribution at the host group level is sufficient, the preferred approach is to map deployment-level primary Grail fields such as dt.host_group.id or host.name to dt.cost.costcenter and dt.cost.product via the Cost Allocation stage in OpenPipeline."* Use host tags or `DT_TAGS` when you need finer granularity than the host group. Reducing the `unassigned` share is part of the FINOPS-03 optimization framework.
 

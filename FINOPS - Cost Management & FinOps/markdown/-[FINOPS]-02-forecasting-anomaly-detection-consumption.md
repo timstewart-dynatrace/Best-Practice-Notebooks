@@ -1,6 +1,6 @@
 # FINOPS-02: Forecasting and Anomaly Detection on DPS Consumption
 
-> **Series:** FINOPS — Cost Management & FinOps | **Reference:** 02 — Forecasting and Anomaly Detection on DPS Consumption | **Created:** May 2026 | **Last Updated:** 12/22/2026
+> **Series:** FINOPS — Cost Management & FinOps | **Reference:** 02 — Forecasting and Anomaly Detection on DPS Consumption | **Created:** May 2026 | **Last Updated:** 12/26/2026
 
 ## Overview
 
@@ -36,11 +36,11 @@ Knowing *current* consumption (covered in FINOPS-01) is operational. Knowing *pr
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | SaaS on DPS. Davis Predictive AI is available platform-wide. Cost Monitors and Budget Alerts require Account Management portal access (separate IAM scope from tenant IAM). |
-| **Permissions** | `storage:system:read` and `storage:buckets:read` for the `fetch dt.system.events` queries; `storage:metrics:read` for `timeseries dt.billing.*` queries; `davis:analyzers:execute` for the forecast and seasonal baseline analyzers; `automation:workflows:write` for workflow-based burn-rate alerts; account-level admin or finance role for Cost Monitors and Budget Alerts configuration. |
+| **Permissions** | `storage:system:read` and `storage:buckets:read` for the `fetch dt.system.events` queries; `storage:metrics:read` for `timeseries dt.billing.*` queries; `davis:analyzers:execute` for the forecast and seasonal baseline analyzers; `automation:workflows:write` for workflow-based burn-rate alerts; the **View and manage account and billing information** Account Management permission to configure Cost Monitors and Budget Alerts. |
 | **FINOPS-01 understanding** | This entry assumes familiarity with `dt.billing.*` vs `dt.system.events` and the per-capability schema. |
 | **Audience** | Platform / Observability Lead (DIY surfaces), Executive / Procurement (native surfaces and §11 recommendation). |
 
-> <sub>**Sources:** [iam-policystatements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `storage:system:read`: *"Grants permission to read records from all system tables"*; `storage:buckets:read`: *"Required additionally to a table permission."*</sub>
+> <sub>**Sources:** [iam-policystatements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `storage:system:read`: *"Grants permission to read records from all system tables"*; `storage:buckets:read`: *"Required additionally to a table permission."*; [Account Management (DT docs)](https://docs.dynatrace.com/docs/shortlink/account-management) — *"Cost management requires View and manage account and billing information."*</sub>
 
 <a id="short-answer"></a>
 ## 1. Short Answer
@@ -153,8 +153,8 @@ Budget Alerts are coarse — account-, environment-, or capability-level, evalua
 For host-based capabilities, prefer `timeseries dt.billing.*` (covered in FINOPS-01 §5). For byte- and count-based capabilities, use `fetch dt.system.events | makeTimeseries` to build a time-aligned trend series:
 
 ```dql
-// Daily log ingest GiB per bucket — 30-day trend
-fetch dt.system.events, from:-30d
+// Daily log ingest GiB per bucket — 30-day trend (aligned to midnight so the first and last days are complete)
+fetch dt.system.events, from:-30d@d, to:@d
 | filter event.kind == "BILLING_USAGE_EVENT"
 | filter event.type == "Log Management & Analytics - Ingest & Process"
 | dedup event.id
@@ -203,8 +203,9 @@ Input series (28-day history, hourly):
 
 ```dql
 // Forecast input — 28-day Full-Stack Monitoring history at hourly granularity
+// Aligned to the hour (from:-28d@h, to:@h) so the series ends on a complete hour, not the current partial one
 timeseries hourlyUsage = sum(dt.billing.full_stack_monitoring.usage, rate:1h),
-  from:-28d, interval:1h
+  from:-28d@h, to:@h, interval:1h
 ```
 
 Feed this query into the forecast analyzer. The horizon is counted in data points and capped at 600, so at hourly granularity the longest horizon is 25 days — for a full 30 days, rebuild the input at `interval:24h` and forecast 30 points. Output: forecasted usage per step with a prediction interval (default coverage probability 0.9).
@@ -292,7 +293,7 @@ Suppose this returns `mtd_gib = 540`. The team has consumed 540 GiB in the first
 
 **Step 3 — Davis-forecast projection (better):**
 
-Run the 28-day input through the forecast analyzer (`dt.statistics.GenericForecastAnalyzer`) for a 12-day horizon (the rest of the month). The forecast accounts for daily / weekly seasonality (e.g., lower weekend traffic), which the naive projection ignores.
+Run a 28-day daily log-ingest series through the forecast analyzer (`dt.statistics.GenericForecastAnalyzer`) for a 12-day horizon (the rest of the month): the §5 trend query with `from:-28d@d, to:@d` and no `by:` split, so it totals the same ingest as Step 1. (The §6 input measures Full-Stack host-hours, not log GiB.) The forecast accounts for weekly seasonality (e.g., lower weekend traffic), which the naive projection ignores.
 
 **Step 4 — Decision:**
 
@@ -310,7 +311,7 @@ In community practice, the decision rule is simple. If both projections agree th
 |------|-----------|--------|
 | 1 | Schedule trigger | Weekly, Monday 09:00 (platform-team time zone) |
 | 2 | DQL query | timeseries dt.billing.* — 28-day daily history per capability |
-| 3 | Davis analyzer | Seasonal baseline anomaly detection analyzer scores the last complete day |
+| 3 | Davis analyzer | Seasonal baseline anomaly detection analyzer checks the last complete day against its confidence band |
 | 4 | Conditional | Outside the confidence band? |
 | 5 | Notify + drill-down | Slack/email with capability + link to FINOPS-01 §10 attribution query |
 Two-step diagnosis: anomaly says WHAT is up; attribution says WHO is driving it.

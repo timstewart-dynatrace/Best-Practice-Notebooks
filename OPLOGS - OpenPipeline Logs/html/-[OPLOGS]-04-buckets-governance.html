@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-04: Buckets &amp; Data Governance</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/26/2026</p>
 </blockquote>
 <h2>Strategic Storage Management for OpenPipeline Logs</h2>
 <p>This notebook covers Grail bucket architecture, retention policies, routing configuration, access control, and cost optimization strategies.</p>
@@ -462,7 +462,7 @@ fetch logs, from: now() - 24h
 <li>A last processor with condition <code>true</code> makes the fallback explicit; in community practice, records that match none land in the default bucket</li>
 </ol>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Processing in OpenPipeline (DT docs)</a> — Bucket assignment stage: <em>&quot;Assign records to the best-fit bucket.&quot;</em>, executed <em>first match only</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Stages and processors (DT docs)</a> — Bucket assignment stage: <em>&quot;Assign records to the best-fit bucket.&quot;</em>, executed <em>first match only</em>.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Preview routing decision logic over the whole hour (the summarize bounds the output;
 // a limit before it lets the first records decide the mix and hides whole branches)

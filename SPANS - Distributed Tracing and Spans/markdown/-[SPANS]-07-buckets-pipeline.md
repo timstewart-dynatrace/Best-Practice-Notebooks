@@ -1,6 +1,6 @@
 # SPANS-07: Grail Buckets & OpenPipeline
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 7 of 8 | **Created:** December 2025 | **Last Updated:** 12/22/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 7 of 8 | **Created:** December 2025 | **Last Updated:** 12/26/2026
 
 ## Data Architecture and Processing for Distributed Traces
 This notebook covers Dynatrace Grail's bucket architecture for span storage, OpenPipeline configuration patterns, and data governance strategies.
@@ -524,7 +524,7 @@ For configuring span processing pipelines, see **OPIPE-02: Span Processing & Enr
 
 ## References
 
-- [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors)
+- [Stages and processors (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors)
 - [Adaptive Traffic Management with DPS (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/adaptive-traffic-management/adaptive-traffic-management-saas-dps)
 - [Sampling with the OTel Collector (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/collector-use-cases/sampling)
 - [Data retention periods (DT docs)](https://docs.dynatrace.com/latest/administer/data-privacy/data-retention-periods)

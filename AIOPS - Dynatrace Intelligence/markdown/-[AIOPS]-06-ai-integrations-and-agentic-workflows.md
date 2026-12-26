@@ -1,6 +1,6 @@
 # AIOPS-06: AI Integrations and Agentic Workflows
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 6 of 8 | **Created:** May 2026 | **Last Updated:** 12/25/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 6 of 8 | **Created:** May 2026 | **Last Updated:** 12/26/2026
 
 ## Overview
 
@@ -45,11 +45,11 @@ For environments where SVG doesn't render
 | **Dynatrace Environment** | SaaS Gen3 |
 | **Apps** | Workflows app; Notebooks app |
 | **Permissions** | `davis:analyzers:execute`, `storage:events:read`, `storage:buckets:read`, `storage:spans:read` (§1a), `storage:metrics:read` (§4), `storage:system:read` (§2 `dt.system.query_executions` query), `automation:workflows:run`, `automation:workflows:write` (§2–§4 build workflows) |
-| **For MCP integrations (§5)** | A Dynatrace plugin or MCP server connection in your agent (Claude Code, Cursor, GitHub Copilot), and a platform token or OAuth client with `mcp-gateway:servers:invoke` and `mcp-gateway:servers:read` |
+| **For MCP integrations (§5)** | A Dynatrace plugin or MCP server connection in your agent (Claude Code, Cursor, GitHub Copilot), and a platform token or OAuth client with `mcp-gateway:servers:invoke` and `mcp-gateway:servers:read`; the MCP analyzer tools also need `storage:buckets:read`, `davis:analyzers:read` and `davis:analyzers:execute` |
 | **For external LLMs** | Provider credentials (OpenAI / Anthropic / Bedrock / Vertex) configured as Dynatrace credentials |
 | **For the generative AI tutorials (§2–§3)** | `davis-copilot:conversations:execute` permission, and a DPS license that includes AI Units capabilities |
 
-> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — *"storage:spans:read Grants permission to read records from the spans-table"* and *"storage:metrics:read Grants permission to read timeseries from the metrics-table"*; [Generative AI in workflows: DQL cost (DT docs)](https://docs.dynatrace.com/latest/intelligence/dynatrace-generative-ai-in-workflows-dql) and [Generative AI in workflows: examples (DT docs)](https://docs.dynatrace.com/latest/intelligence/generative-ai-in-workflows-examples) — prerequisites: *"Conversational recommender ( ALLOW davis-copilot:conversations:execute; ) permission."* and *"DPS license that includes AI Units capabilities."*</sub>
+> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — *"storage:spans:read Grants permission to read records from the spans-table"* and *"storage:metrics:read Grants permission to read timeseries from the metrics-table"*; [Generative AI in workflows: DQL cost (DT docs)](https://docs.dynatrace.com/latest/intelligence/dynatrace-generative-ai-in-workflows-dql) and [Generative AI in workflows: examples (DT docs)](https://docs.dynatrace.com/latest/intelligence/generative-ai-in-workflows-examples) — prerequisites: *"Conversational recommender ( ALLOW davis-copilot:conversations:execute; ) permission."* and *"DPS license that includes AI Units capabilities."*; [Dynatrace MCP server (DT docs)](https://docs.dynatrace.com/latest/intelligence/dynatrace-mcp) — *"Both the user and the token require `storage:buckets:read`, `davis:analyzers:read`, and `davis:analyzers:execute` permissions."*</sub>
 
 <a id="surfaces"></a>
 ## 1. Three Integration Surfaces
@@ -191,7 +191,7 @@ fetch dt.system.query_executions, from:-7d
 
 Drop `user.email` from the `by:` clause and add `query_string` (truncated) to surface the biggest individual queries. Then pass the top queries to a Dynatrace Intelligence generative AI task in the same workflow for a plain-English explanation and optimization suggestion — the pattern in the *Optimize DQL cost with Workflows* tutorial. (The MCP Explain query tool does the same job for an external agent. Inside a workflow, the agentic Run agent action works *"by using Dynatrace agentic tools"* and needs `mcp-gateway:servers:invoke`.)
 
-> <sub>**Sources:** [Optimize DQL cost with Workflows (DT docs)](https://docs.dynatrace.com/latest/intelligence/dynatrace-generative-ai-in-workflows-dql). [Run agents in Workflows (DT docs)](https://docs.dynatrace.com/latest/intelligence/dynatrace-intelligence-run-agent-workflows) — *"ensure that you have the following permissions: ai:operator:execute app-engine:apps:run mcp-gateway:servers:invoke mcp-gateway:servers:read document:documents:read. Depending on the tools you use, you might need additional permissions."*</sub>
+> <sub>**Sources:** [Optimize DQL cost with Workflows (DT docs)](https://docs.dynatrace.com/latest/intelligence/dynatrace-generative-ai-in-workflows-dql). [Run agents in Workflows (DT docs)](https://docs.dynatrace.com/latest/intelligence/dynatrace-intelligence-run-agent-workflows) — *"ensure that you have the following permissions: ai:operator:execute app-engine:apps:run mcp-gateway:servers:invoke mcp-gateway:servers:read document:documents:read. … Depending on the tools you use, you might need additional permissions."*</sub>
 
 <a id="wf-summary"></a>
 ## 3. Workflow Tutorial: Summarize Open Problems
@@ -314,7 +314,7 @@ Dynatrace Documentation is published in forms an agent reads directly. Pointing 
 - *Incident response*: the agent investigates a deployed service, calls List problems and Run query, and summarizes the findings.
 - *Custom agents*: your own LangChain or LangGraph agent uses the Dynatrace MCP server as one of many tools.
 
-The MCP integration is bound to your IAM policy: the analyzer tools need the same `davis:analyzers:execute` scope as the Anomaly Detection app, and the problem tools the same `storage:events:read`.
+The MCP integration is bound to your IAM policy: the analyzer tools need the same `davis:analyzers:execute` scope as the Anomaly Detection app, plus `davis:analyzers:read` and `storage:buckets:read` (§5c), and the problem tools the same `storage:events:read`.
 
 > **Custom alerts move from the app to Settings (SaaS 1.344).** *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings. Because Anomaly Detection is deprecated, we highly recommend that you use Settings to access your existing configurations and create new ones."* SaaS 1.344 rolls out to tenants in stages — check your tenant's version before following either path. On earlier versions the **Anomaly Detection** app is where custom alerts are created, and it is the app the scope comparison above refers to.
 
@@ -339,6 +339,10 @@ Agentic workflows are an emerging area in 2026. The intent: detect a problem (Ca
 > **SaaS 1.349 (rollout from 10/27/2026): the SRE Agent as a ready-made agent.** The 1.349 release notes list it under the **Run agent** workflow action: *"Run agent: run a ready-made agent as a workflow step, with no prompt to write. The first is the SRE Agent, pre-configured by Dynatrace with its instructions and tool selection."* Verify the release has reached your tenant; until it has, the 1.344 template above remains the working path.
 >
 > <sub>**Sources:** [What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-349), [Set up SRE Agent (DT docs)](https://docs.dynatrace.com/latest/intelligence/sre-agent) — *"The Site Reliability Engineering (SRE) Agent is a Dynatrace agentic workflow that uses agentic AI to analyze triggered problems"*</sub>
+
+> **SaaS 1.353 (rollout from 12/14/2026): skill selection for the Prompt agentic AI action.** The 1.353 release notes say *"Users can now select which skills are available to agents running in the Prompt agentic AI action in Workflows."* Verify the release has reached your tenant before relying on it.
+>
+> <sub>**Sources:** [What's new in Dynatrace SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353) — *"Users can now select which skills are available to agents running in the Prompt agentic AI action in Workflows."*</sub>
 
 > **Run agent workflow action — licensing, permission and limits (Dynatrace 1.347+).** *"Starting with Dynatrace version 1.347+, using Dynatrace Intelligence AI outside the Assist UI, Dashboards, and Notebooks is subject to license consumption according to your existing licensing agreement and requires a DPS license that includes AI Units capabilities."* On a non-DPS licensing model, or without that capability, you are *"no longer able to use agentic AI workflow actions."* The action needs `ai:operator:execute` and `app-engine:apps:run` alongside `mcp-gateway:servers:invoke`, `mcp-gateway:servers:read` and `document:documents:read`, and the standard agentic and generative AI limits apply: 50 requests per 15 minutes per user, 150 per 15 minutes across the environment, and 120 seconds per request. A frequently scheduled agent workflow can throttle every other agentic and generative AI use in the environment.
 >

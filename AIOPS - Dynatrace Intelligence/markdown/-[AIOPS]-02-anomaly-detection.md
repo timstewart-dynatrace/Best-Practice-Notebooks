@@ -1,6 +1,6 @@
 # AIOPS-02: Anomaly Detection
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 2 of 8 | **Created:** May 2026 | **Last Updated:** 12/22/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 2 of 8 | **Created:** May 2026 | **Last Updated:** 12/26/2026
 
 ## Overview
 
@@ -46,11 +46,11 @@ For environments where SVG doesn't render
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | SaaS Gen3 with Anomaly Detection app installed (custom alerts are created in **Settings** from SaaS 1.344 — § 3) |
-| **Permissions** | `davis:analyzers:execute`, `settings:objects:read/write`, `storage:events:read`, `storage:buckets:read`, `storage:metrics:read` (§4, §5), `storage:logs:read` (§4 Step 1a) |
+| **Permissions** | `davis:analyzers:execute`, `davis:analyzers:read` (§7 MCP analyzer tools), `settings:objects:read/write`, `storage:events:read`, `storage:buckets:read`, `storage:metrics:read` (§4, §5), `storage:logs:read` (§4 Step 1a) |
 | **MCP** | Dynatrace MCP server (for AIOPS-04 / AIOPS-06 integration); four of the five analyzers also run from the Davis AI panel in Notebooks and Dashboards (§7) |
 | **Optional** | Monaco / Terraform for config-as-code (see AUTOM-03 / AUTOM-04) |
 
-> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — *"storage:metrics:read Grants permission to read timeseries from the metrics-table"* and *"storage:logs:read Grants permission to read records from the logs-table"*</sub>
+> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — *"storage:metrics:read Grants permission to read timeseries from the metrics-table"* and *"storage:logs:read Grants permission to read records from the logs-table"*; [Dynatrace MCP server (DT docs)](https://docs.dynatrace.com/latest/intelligence/dynatrace-mcp) — *"Both the user and the token require `storage:buckets:read`, `davis:analyzers:read`, and `davis:analyzers:execute` permissions."*</sub>
 
 <a id="mechanisms"></a>
 ## 1. The Five Detection Mechanisms
@@ -205,7 +205,7 @@ Alongside the analyzer, the custom-alert editor offers **Set scope** (Simple or 
 
 > **Do not duplicate a filter the segment already applies.** Segment filters are injected into the query at execution time, so re-stating them in the `timeseries` query is redundant and makes the detector harder to reason about.
 
-**This is the only place segments touch alerting.** Segments scope *detection* — which signals get evaluated — and they scope *queries*. They do **not** scope workflow triggers, notification routing, or problem visibility. If you are migrating off Management Zones and expecting segments to carry your alert routing, see MZ2POL-09: routing moves to problem-triggered workflows filtered on affected-entity tags, not to segments.
+**This is the only place segments touch alerting.** Segments scope *detection* — which signals get evaluated — and they scope *queries*. They do **not** scope workflow triggers or notification routing, and they do not decide who can see a problem: segments filter the problem list in the Problems app, but they are not permissions (access control stays with IAM policies). If you are migrating off Management Zones and expecting segments to carry your alert routing, see MZ2POL-09: routing moves to problem-triggered workflows filtered on affected-entity tags, not to segments.
 
 **A detector transformed from a zone-scoped metric event arrives here unscoped.** The zone does not carry over (§6), so this Segments field is where its scope has to be restored before the alert is relied on.
 
@@ -256,6 +256,9 @@ None of these three are analyzer tuning — they're structural, and a mistuned a
 > - <sub>[Ingest an event — POST /api/v2/events/ingest (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/events/events-ingest-post) — *"If not set, the event is associated with the environment"* (scoped to events posted through this API)</sub>
 > - <sub>[What's new in Dynatrace SaaS 1.344 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-344)</sub>
 > - <sub>[Standardized event severity (DT docs)](https://docs.dynatrace.com/latest/operate/standardized-event-severity) — *"they don't raise problems on their own"* (Warning and Informational events)</sub>
+> - <sub>[Use segments with Anomaly Detection custom alerts (DT docs)](https://docs.dynatrace.com/latest/intelligence/use-segments-anomaly-detection) — *"Segment filters are automatically applied to your query during execution."*</sub>
+> - <sub>[Problems app (DT docs)](https://docs.dynatrace.com/latest/intelligence/introduction-problems-app) — *"you or your team can utilize a predefined set of team-specific segments"* (to filter problem tables)</sub>
+> - <sub>[Segments overview (DT docs)](https://docs.dynatrace.com/latest/administer/segments) — *"Segments don't replace the access control role of management zones; for access control, use IAM policies."*</sub>
 
 <a id="dql-alerts"></a>
 ## 5. Custom Alerts via DQL
@@ -321,17 +324,17 @@ The Dynatrace MCP server exposes Davis analyzers as callable tools. Useful when 
 
 | MCP tool | What it does | Permission |
 |----------|--------------|-----------|
-| `mcp__dynatrace__static-threshold-analyzer` | Test a static threshold against a series | `davis:analyzers:execute` |
-| `mcp__dynatrace__seasonal-baseline-anomaly-detector` | Detect anomalies vs. seasonal pattern | `davis:analyzers:execute` |
-| `mcp__dynatrace__adaptive-anomaly-detector` | Detect anomalies vs. learned baseline | `davis:analyzers:execute` |
-| `mcp__dynatrace__timeseries-novelty-detection` | Flag never-seen patterns | `davis:analyzers:execute` |
-| `mcp__dynatrace__timeseries-forecast` | Forecast future series; capacity planning | `davis:analyzers:execute` |
+| `mcp__dynatrace__static-threshold-analyzer` | Test a static threshold against a series | `storage:buckets:read`, `davis:analyzers:read`, `davis:analyzers:execute` |
+| `mcp__dynatrace__seasonal-baseline-anomaly-detector` | Detect anomalies vs. seasonal pattern | `storage:buckets:read`, `davis:analyzers:read`, `davis:analyzers:execute` |
+| `mcp__dynatrace__adaptive-anomaly-detector` | Detect anomalies vs. learned baseline | `storage:buckets:read`, `davis:analyzers:read`, `davis:analyzers:execute` |
+| `mcp__dynatrace__timeseries-novelty-detection` | Flag never-seen patterns | `storage:buckets:read`, `davis:analyzers:read`, `davis:analyzers:execute` |
+| `mcp__dynatrace__timeseries-forecast` | Forecast future series; capacity planning | `storage:buckets:read`, `davis:analyzers:read`, `davis:analyzers:execute` |
 
 **Workflow pattern:** write a `timeseries` query that returns the metric you care about, then pass the query to the analyzer. The analyzer's output is structured (anomalies, forecast bands, novelty flags) and can be embedded in workflows or notebooks.
 
 **In the UI**, four of the five run from the **Davis AI** panel of a DQL or metrics section in Notebooks or Dashboards — static threshold, auto-adaptive threshold, seasonal baseline and forecast: *"On the Davis AI panel, set Analyzers to the analyzer you want to use, and then configure the analyzer."* The Notebooks page names no GUI surface for novelty detection, so use the MCP tool for it. A detector you want to keep is saved as a custom alert — in Settings from SaaS 1.344 (staged tenant rollout), in the Anomaly Detection app on earlier versions (§ 3). The MCP tools are the same analyzers accessed programmatically.
 
-> <sub>**Sources:** [Notebooks (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/notebooks) — *"On the Davis AI panel, set Analyzers to the analyzer you want to use, and then configure the analyzer."*</sub>
+> <sub>**Sources:** [Dynatrace MCP server (DT docs)](https://docs.dynatrace.com/latest/intelligence/dynatrace-mcp) — *"Both the user and the token require `storage:buckets:read`, `davis:analyzers:read`, and `davis:analyzers:execute` permissions."*; [Notebooks (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/notebooks) — *"On the Davis AI panel, set Analyzers to the analyzer you want to use, and then configure the analyzer."*</sub>
 
 <a id="volume"></a>
 ## 8. Anomaly Volume in Your Tenant
@@ -393,6 +396,8 @@ Real output from a demonstration tenant over seven days, **measured 07/30/2026**
 > **Field stability and scan cost.** `dt.settings.object_id` and `dt.smartscape_source.id` are both `stable` in the semantic dictionary ([Dynatrace settings fields (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/fields/dt-settings)). A seven-day unfiltered scan of `dt.davis.events` is not cheap: the run above scanned 12.9 GB and the 30-day version below 52.6 GB on 07/30/2026; the same 7-day scan read about 5.9 GB on 09/24/2026 — scan cost moves with event volume. Narrow the window for routine checks (FAQ-09, FINOPS-03).
 
 For what counts as "too noisy" in the first place, ALERT-99 §3 carries the 0.1%-of-observed-time yardstick and the audit cadence that uses it.
+
+**A ready-made version of this analysis.** The [Alert Reduction Agent (DT docs)](https://docs.dynatrace.com/latest/intelligence/alert-reduction-agent) workflow *"identifies overalerting configurations using the `dt.settings.object_id` reference field."* *"Through DQL queries, the workflow counts alerts per configuration and entity, highlighting noisy or excessive alerts."*
 
 ### Measuring what a shadow-deployed detector would have done
 

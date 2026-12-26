@@ -1,6 +1,6 @@
 # MZ2POL-01: Introduction - Why Migrate from Management Zones
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 2 of 17 | **Created:** December 2025 | **Last Updated:** 12/23/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 2 of 17 | **Created:** December 2025 | **Last Updated:** 12/26/2026
 
 ## Overview
 
@@ -206,9 +206,9 @@ fetch dt.entity.service, from:-7d
 - In community practice, the Latest Dynatrace apps are where new capability lands, and they filter with segments
 - Alerting profiles give way to **problem-triggered workflows** — not to Segments (see §5)
 
-> <sub>**Sources:** [Upgrade guide: management zones to segments (DT docs)](https://docs.dynatrace.com/latest/best-practices/foundations/upgrade-guide-segments) — *"Segments do not replace this aspect of management zones."* (access control, which policies take over).</sub>
+> <sub>**Sources:** [Upgrade guide: management zones to segments (DT docs)](https://docs.dynatrace.com/latest/best-practices/foundations/upgrade-guide-segments) — *"Segments do not replace this aspect of management zones."* (access control, which policies take over); [Problems app (DT docs)](https://docs.dynatrace.com/latest/intelligence/introduction-problems-app) — *"you or your team can utilize a predefined set of team-specific segments"* (to filter problem tables); [Segments overview (DT docs)](https://docs.dynatrace.com/latest/administer/segments) — *"Segments don't replace the access control role of management zones; for access control, use IAM policies."*</sub>
 
-> **Segments do not scope alerting.** A common misreading of this migration is that alerting profiles will eventually accept a segment the way a dashboard does. They will not. Alerting profiles are scoped by Management Zone plus severity-rule tag matching; their Gen3 successor is a problem-triggered workflow whose trigger filters on affected-entity tags and an optional DQL matcher. Segments touch alerting in exactly one place — scoping an *anomaly detector* — and never scope triggers, notifications, or problem visibility. §5 gives the full mapping.
+> **Segments do not scope alerting.** A common misreading of this migration is that alerting profiles will eventually accept a segment the way a dashboard does. They will not. Alerting profiles are scoped by Management Zone plus severity-rule tag matching; their Gen3 successor is a problem-triggered workflow whose trigger filters on affected-entity tags and an optional DQL matcher. Segments touch alerting in exactly one place — scoping an *anomaly detector* — and never scope triggers or notifications. They do not decide who can see a problem either: segments filter the problem list in the Problems app, but they are not permissions (access control stays with IAM policies). §5 gives the full mapping.
 
 ---
 

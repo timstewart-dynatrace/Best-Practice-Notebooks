@@ -1,6 +1,6 @@
 # AIOPS-03: Davis AI — Problems and Root Cause Analysis
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 3 of 8 | **Created:** May 2026 | **Last Updated:** 12/22/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 3 of 8 | **Created:** May 2026 | **Last Updated:** 12/26/2026
 
 ## Overview
 
@@ -302,7 +302,7 @@ None of these three call for action. They're worth distinguishing from a fourth 
 
 Setting this expectation with stakeholders matters as much as the mechanism itself — a target of 100% RCA coverage treats every empty field as a miss, when a meaningful share of them are Causal AI doing exactly what it's designed to do.
 
-> <sub>**Sources:** [Avoid overalerting (DT docs)](https://docs.dynatrace.com/latest/best-practices/intelligence/avoid-overalerting) — *"alerts from different entities are merged when the entities are causally connected in the Smartscape topology"*, [Dynatrace Intelligence (DT docs)](https://docs.dynatrace.com/latest/intelligence) — *"deterministic, causation-based analysis"*. **Derived:** an empty root cause is expected when no second signal sits on a causally connected entity.</sub>
+> <sub>**Sources:** [Avoid overalerting (DT docs)](https://docs.dynatrace.com/latest/best-practices/intelligence/avoid-overalerting) — *"alerts from different entities are merged when the entities are causally connected in the Smartscape topology"*, [Dynatrace Intelligence overview (DT docs)](https://docs.dynatrace.com/latest/intelligence/overview) — *"deterministic, causation-based analysis"*. **Derived:** an empty root cause is expected when no second signal sits on a causally connected entity.</sub>
 
 **Track this as a trend, not a snapshot.** The bucketing query below characterizes a point in time; the same root-cause fields trended daily show whether the expected-empty population is holding steady or whether something upstream — topology, tagging, correlation — is regressing.
 

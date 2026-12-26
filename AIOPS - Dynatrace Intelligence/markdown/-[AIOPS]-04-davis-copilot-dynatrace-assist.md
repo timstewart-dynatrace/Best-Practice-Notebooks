@@ -1,6 +1,6 @@
 # AIOPS-04: Davis CoPilot — Dynatrace Assist for Investigation
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 4 of 8 | **Created:** May 2026 | **Last Updated:** 12/22/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 4 of 8 | **Created:** May 2026 | **Last Updated:** 12/26/2026
 
 ## Overview
 
@@ -69,9 +69,9 @@ Six capability buckets, in roughly the order you'll use them:
 
 The first two are the daily-driver uses. Problem summarization is high-value during incidents. Documentation and troubleshooting retrieval are most useful via MCP from your IDE (covered in AIOPS-06).
 
-### Agentic Mode, Personalization, Context and Discovery (SaaS 1.344–1.352)
+### Agentic Mode, Personalization, Context and Discovery (SaaS 1.344–1.353)
 
-Seven releases since this notebook was first written change what Assist does:
+Eight releases since this notebook was first written change what Assist does:
 
 | Release | Change | What it means for you |
 |---|---|---|
@@ -82,10 +82,11 @@ Seven releases since this notebook was first written change what Assist does:
 | **SaaS 1.350** (rollout from 11/04/2026) | **Reads environment configuration and content.** *"Assist can now read settings, dashboards, notebooks, segments, lookup tables, and much more"* | *"Access is read-only and respects your existing permissions."* What Assist can see is what the asking user can see |
 | **SaaS 1.351** (rollout from 11/11/2026) | **Dynatrace Intelligence on by default for new environments.** *"New Dynatrace environments now come with Dynatrace Intelligence enabled out of the box"* | Applies to new environments only. *"New environments have PII blocking off by default"*: review the PII-blocking setting in §7 before wide use |
 | **SaaS 1.352** (rollout from 12/01/2026) | **Environment Discovery Agent.** *"With the new Environment Discovery Agent, Dynatrace Assist can now build a foundational understanding of your Dynatrace environment"* and *"keeps a summary of your environment up to date on a schedule you choose."* | Fewer setup questions in a new chat. Verify the release has reached your tenant |
+| **SaaS 1.353** (rollout from 12/14/2026) | **Charts in the conversation, a new default model, and Explain error.** *"Dynatrace Assist can now show charts directly in the conversation."* *"Dynatrace Assist now uses Claude Sonnet 5.5 as its default model."* *"Error Inspector now includes an Explain error button in the error details view."* | Assist *"writes the DQL query, picks the chart type that fits the result, and adds the chart to its answer."* To check the query, open the chart in Notebooks or Dashboards. Explain error *"starts a conversation with Dynatrace Assist that includes the context of the selected error group"*. Verify the release has reached your tenant |
 
 The capabilities above remain the baseline: on a tenant that has not reached a release, Assist behaves as described before this table.
 
-> <sub>**Sources:** [What's new in Dynatrace SaaS 1.344 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-344), [What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-346), [What's new in Dynatrace SaaS 1.347 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-347), [What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-348), [What's new in Dynatrace SaaS 1.350 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-350), [What's new in Dynatrace SaaS 1.351 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-351), [What's new in Dynatrace SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352).</sub>
+> <sub>**Sources:** [What's new in Dynatrace SaaS 1.344 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-344), [What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-346), [What's new in Dynatrace SaaS 1.347 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-347), [What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-348), [What's new in Dynatrace SaaS 1.350 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-350), [What's new in Dynatrace SaaS 1.351 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-351), [What's new in Dynatrace SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352), [What's new in Dynatrace SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353).</sub>
 
 <a id="surfaces"></a>
 ## 2. Where It Surfaces in the Product
@@ -144,7 +145,7 @@ fetch logs, from:-1h
 // status == "ERROR" also counts SEVERE, CRITICAL and FATAL logs; loglevel == "ERROR" misses them
 | filter status == "ERROR"
 | parse content,
-    "LD 'user_id=' DATA:user_id LD 'request_id=' DATA:request_id"
+    "LD? 'user_id=' [a-zA-Z0-9_-]+:user_id LD 'request_id=' [a-zA-Z0-9_-]+:request_id"
 | filter isNotNull(user_id) and isNotNull(request_id)
 | summarize error_count = count(), by:{user_id, k8s.namespace.name}
 | sort error_count desc

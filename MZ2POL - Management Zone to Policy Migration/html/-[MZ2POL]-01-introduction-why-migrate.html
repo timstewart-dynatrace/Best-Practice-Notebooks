@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-01: Introduction - Why Migrate from Management Zones</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 2 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 2 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/26/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook introduces the migration from <strong>Management Zones (MZs)</strong> in classic Dynatrace to the modern <strong>Policies, Boundaries, and Segments</strong> framework. Understanding why this migration is necessary and what benefits it brings is essential for planning a successful transition.</p>
@@ -399,10 +399,10 @@ fetch dt.entity.service, from:-7d
 <li>Alerting profiles give way to <strong>problem-triggered workflows</strong> — not to Segments (see §5)</li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/best-practices/foundations/upgrade-guide-segments">Upgrade guide: management zones to segments (DT docs)</a> — <em>&quot;Segments do not replace this aspect of management zones.&quot;</em> (access control, which policies take over).</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/best-practices/foundations/upgrade-guide-segments">Upgrade guide: management zones to segments (DT docs)</a> — <em>&quot;Segments do not replace this aspect of management zones.&quot;</em> (access control, which policies take over); <a href="https://docs.dynatrace.com/latest/intelligence/introduction-problems-app">Problems app (DT docs)</a> — <em>&quot;you or your team can utilize a predefined set of team-specific segments&quot;</em> (to filter problem tables); <a href="https://docs.dynatrace.com/latest/administer/segments">Segments overview (DT docs)</a> — <em>&quot;Segments don't replace the access control role of management zones; for access control, use IAM policies.&quot;</em></sub></p>
 </blockquote>
 <blockquote>
-<p><strong>Segments do not scope alerting.</strong> A common misreading of this migration is that alerting profiles will eventually accept a segment the way a dashboard does. They will not. Alerting profiles are scoped by Management Zone plus severity-rule tag matching; their Gen3 successor is a problem-triggered workflow whose trigger filters on affected-entity tags and an optional DQL matcher. Segments touch alerting in exactly one place — scoping an <em>anomaly detector</em> — and never scope triggers, notifications, or problem visibility. §5 gives the full mapping.</p>
+<p><strong>Segments do not scope alerting.</strong> A common misreading of this migration is that alerting profiles will eventually accept a segment the way a dashboard does. They will not. Alerting profiles are scoped by Management Zone plus severity-rule tag matching; their Gen3 successor is a problem-triggered workflow whose trigger filters on affected-entity tags and an optional DQL matcher. Segments touch alerting in exactly one place — scoping an <em>anomaly detector</em> — and never scope triggers or notifications. They do not decide who can see a problem either: segments filter the problem list in the Problems app, but they are not permissions (access control stays with IAM policies). §5 gives the full mapping.</p>
 </blockquote>
 <hr />
 <p><a id="migration-timeline-considerations"></a></p>

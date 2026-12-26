@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPIPE-06: Cross-Scope Design Patterns</h1>
 <blockquote>
-<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/26/2026</p>
 </blockquote>
 <h2>Correlating Logs, Spans, Metrics, and Events Across Scopes</h2>
 <p>OpenPipeline's scopes process data independently — but observability value comes from <strong>correlating</strong> across them. A slow API response (span) may be caused by a database timeout (log) that triggers a detected problem (event) and degrades an SLO metric. This notebook covers design patterns that connect the dots across scopes, cascade processing for derived data, and a production readiness checklist.</p>
@@ -274,7 +274,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </table>
 <p>The <strong>Inline lookup</strong> processor (SaaS 1.345+, staged rollout from 08/11/2026) maps <em>&quot;an existing attribute on a record to a new or updated value using a lookup table you define directly in the pipeline&quot;</em>. Processing <em>&quot;is based on available records and doesn't take into account record enrichment from external services&quot;</em>, so the mapping has to come from the record itself or from a table you maintain.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-345">SaaS 1.345 release notes (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Processing in OpenPipeline (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines">Pipelines in OpenPipeline (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-345">SaaS 1.345 release notes (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Stages and processors (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines">Pipelines in OpenPipeline (DT docs)</a>.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Cross-scope: Correlate error logs with error spans by service entity
 fetch logs, from:-1h
@@ -379,7 +379,7 @@ fetch logs, from:-1h
 </table>
 <p>Use a <strong>business event</strong> for step 2, not a Davis event: the Metric extraction stage supports the business-events scope, but not the Davis-events scope, so a Davis event cannot feed step 3.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/data-extraction">Data extraction stage (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Processing in OpenPipeline (DT docs)</a> — stage table, supported data types per stage.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/data-extraction">Data extraction stage (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Stages and processors (DT docs)</a> — stage table, supported data types per stage.</sub></p>
 </blockquote>
 <h3>Design Considerations</h3>
 <ul>
@@ -562,7 +562,7 @@ fetch logs, from:-1h
 <h2>References</h2>
 <ul>
 <li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow">OpenPipeline (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Processing in OpenPipeline (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Stages and processors (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/data-extraction">Data extraction stage (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/latest/operate/dynatrace-grail">Grail data lakehouse (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language">DQL cross-data queries (DT docs)</a></li>

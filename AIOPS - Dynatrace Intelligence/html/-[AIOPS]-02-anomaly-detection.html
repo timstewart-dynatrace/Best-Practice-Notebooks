@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AIOPS-02: Anomaly Detection</h1>
 <blockquote>
-<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/26/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Anomaly detection in Dynatrace is <strong>Predictive AI in action</strong> — the platform learns what normal looks like and surfaces deviations. Five mechanisms cover the practical detection landscape: static thresholds, auto-adaptive thresholds, seasonal baselines, multi-dimensional baselines, and novelty / forecasting.</p>
@@ -195,7 +195,7 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>davis:analyzers:execute</code>, <code>settings:objects:read/write</code>, <code>storage:events:read</code>, <code>storage:buckets:read</code>, <code>storage:metrics:read</code> (§4, §5), <code>storage:logs:read</code> (§4 Step 1a)</td>
+<td><code>davis:analyzers:execute</code>, <code>davis:analyzers:read</code> (§7 MCP analyzer tools), <code>settings:objects:read/write</code>, <code>storage:events:read</code>, <code>storage:buckets:read</code>, <code>storage:metrics:read</code> (§4, §5), <code>storage:logs:read</code> (§4 Step 1a)</td>
 </tr>
 <tr>
 <td><strong>MCP</strong></td>
@@ -208,7 +208,7 @@ For environments where SVG doesn't render
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a> — <em>&quot;storage:metrics:read Grants permission to read timeseries from the metrics-table&quot;</em> and <em>&quot;storage:logs:read Grants permission to read records from the logs-table&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a> — <em>&quot;storage:metrics:read Grants permission to read timeseries from the metrics-table&quot;</em> and <em>&quot;storage:logs:read Grants permission to read records from the logs-table&quot;</em>; <a href="https://docs.dynatrace.com/latest/intelligence/dynatrace-mcp">Dynatrace MCP server (DT docs)</a> — <em>&quot;Both the user and the token require <code>storage:buckets:read</code>, <code>davis:analyzers:read</code>, and <code>davis:analyzers:execute</code> permissions.&quot;</em></sub></p>
 </blockquote>
 <p><a id="mechanisms"></a></p>
 <h2>1. The Five Detection Mechanisms</h2>
@@ -411,7 +411,7 @@ For environments where SVG doesn't render
 <blockquote>
 <p><strong>Do not duplicate a filter the segment already applies.</strong> Segment filters are injected into the query at execution time, so re-stating them in the <code>timeseries</code> query is redundant and makes the detector harder to reason about.</p>
 </blockquote>
-<p><strong>This is the only place segments touch alerting.</strong> Segments scope <em>detection</em> — which signals get evaluated — and they scope <em>queries</em>. They do <strong>not</strong> scope workflow triggers, notification routing, or problem visibility. If you are migrating off Management Zones and expecting segments to carry your alert routing, see MZ2POL-09: routing moves to problem-triggered workflows filtered on affected-entity tags, not to segments.</p>
+<p><strong>This is the only place segments touch alerting.</strong> Segments scope <em>detection</em> — which signals get evaluated — and they scope <em>queries</em>. They do <strong>not</strong> scope workflow triggers or notification routing, and they do not decide who can see a problem: segments filter the problem list in the Problems app, but they are not permissions (access control stays with IAM policies). If you are migrating off Management Zones and expecting segments to carry your alert routing, see MZ2POL-09: routing moves to problem-triggered workflows filtered on affected-entity tags, not to segments.</p>
 <p><strong>A detector transformed from a zone-scoped metric event arrives here unscoped.</strong> The zone does not carry over (§6), so this Segments field is where its scope has to be restored before the alert is relied on.</p>
 <h3>Step 3 — The event template (this is what makes routing possible)</h3>
 <p>When the detector fires it emits a Davis event whose shape <em>you</em> define: an event <strong>name</strong> and <strong>description</strong> (both support <code>{dims:...}</code> placeholders that interpolate the breaching dimensions), an event <strong>type</strong> (<code>CUSTOM_ALERT</code>, <code>ERROR_EVENT</code>, <code>PERFORMANCE_EVENT</code>, …), and <strong>properties</strong> — key/value pairs such as team, area, or service.</p>
@@ -454,6 +454,9 @@ timeseries avg(dt.kubernetes.container.cpu_usage), by:{dt.entity.cloud_applicati
 <li><sub><a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/events/events-ingest-post">Ingest an event — POST /api/v2/events/ingest (DT docs)</a> — <em>&quot;If not set, the event is associated with the environment&quot;</em> (scoped to events posted through this API)</sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/news/saas/sprint-344">What's new in Dynatrace SaaS 1.344 (DT docs)</a></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/operate/standardized-event-severity">Standardized event severity (DT docs)</a> — <em>&quot;they don't raise problems on their own&quot;</em> (Warning and Informational events)</sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/intelligence/use-segments-anomaly-detection">Use segments with Anomaly Detection custom alerts (DT docs)</a> — <em>&quot;Segment filters are automatically applied to your query during execution.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/intelligence/introduction-problems-app">Problems app (DT docs)</a> — <em>&quot;you or your team can utilize a predefined set of team-specific segments&quot;</em> (to filter problem tables)</sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/administer/segments">Segments overview (DT docs)</a> — <em>&quot;Segments don't replace the access control role of management zones; for access control, use IAM policies.&quot;</em></sub></li>
 </ul>
 </blockquote>
 <p><a id="dql-alerts"></a></p>
@@ -540,34 +543,34 @@ timeseries {
 <tr>
 <td><code>mcp__dynatrace__static-threshold-analyzer</code></td>
 <td>Test a static threshold against a series</td>
-<td><code>davis:analyzers:execute</code></td>
+<td><code>storage:buckets:read</code>, <code>davis:analyzers:read</code>, <code>davis:analyzers:execute</code></td>
 </tr>
 <tr>
 <td><code>mcp__dynatrace__seasonal-baseline-anomaly-detector</code></td>
 <td>Detect anomalies vs. seasonal pattern</td>
-<td><code>davis:analyzers:execute</code></td>
+<td><code>storage:buckets:read</code>, <code>davis:analyzers:read</code>, <code>davis:analyzers:execute</code></td>
 </tr>
 <tr>
 <td><code>mcp__dynatrace__adaptive-anomaly-detector</code></td>
 <td>Detect anomalies vs. learned baseline</td>
-<td><code>davis:analyzers:execute</code></td>
+<td><code>storage:buckets:read</code>, <code>davis:analyzers:read</code>, <code>davis:analyzers:execute</code></td>
 </tr>
 <tr>
 <td><code>mcp__dynatrace__timeseries-novelty-detection</code></td>
 <td>Flag never-seen patterns</td>
-<td><code>davis:analyzers:execute</code></td>
+<td><code>storage:buckets:read</code>, <code>davis:analyzers:read</code>, <code>davis:analyzers:execute</code></td>
 </tr>
 <tr>
 <td><code>mcp__dynatrace__timeseries-forecast</code></td>
 <td>Forecast future series; capacity planning</td>
-<td><code>davis:analyzers:execute</code></td>
+<td><code>storage:buckets:read</code>, <code>davis:analyzers:read</code>, <code>davis:analyzers:execute</code></td>
 </tr>
 </tbody>
 </table>
 <p><strong>Workflow pattern:</strong> write a <code>timeseries</code> query that returns the metric you care about, then pass the query to the analyzer. The analyzer's output is structured (anomalies, forecast bands, novelty flags) and can be embedded in workflows or notebooks.</p>
 <p><strong>In the UI</strong>, four of the five run from the <strong>Davis AI</strong> panel of a DQL or metrics section in Notebooks or Dashboards — static threshold, auto-adaptive threshold, seasonal baseline and forecast: <em>&quot;On the Davis AI panel, set Analyzers to the analyzer you want to use, and then configure the analyzer.&quot;</em> The Notebooks page names no GUI surface for novelty detection, so use the MCP tool for it. A detector you want to keep is saved as a custom alert — in Settings from SaaS 1.344 (staged tenant rollout), in the Anomaly Detection app on earlier versions (§ 3). The MCP tools are the same analyzers accessed programmatically.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/notebooks">Notebooks (DT docs)</a> — <em>&quot;On the Davis AI panel, set Analyzers to the analyzer you want to use, and then configure the analyzer.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/intelligence/dynatrace-mcp">Dynatrace MCP server (DT docs)</a> — <em>&quot;Both the user and the token require <code>storage:buckets:read</code>, <code>davis:analyzers:read</code>, and <code>davis:analyzers:execute</code> permissions.&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/notebooks">Notebooks (DT docs)</a> — <em>&quot;On the Davis AI panel, set Analyzers to the analyzer you want to use, and then configure the analyzer.&quot;</em></sub></p>
 </blockquote>
 <p><a id="volume"></a></p>
 <h2>8. Anomaly Volume in Your Tenant</h2>
@@ -665,6 +668,7 @@ fetch dt.davis.events, from:-7d
 <p><strong>Field stability and scan cost.</strong> <code>dt.settings.object_id</code> and <code>dt.smartscape_source.id</code> are both <code>stable</code> in the semantic dictionary (<a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/fields/dt-settings">Dynatrace settings fields (DT docs)</a>). A seven-day unfiltered scan of <code>dt.davis.events</code> is not cheap: the run above scanned 12.9 GB and the 30-day version below 52.6 GB on 07/30/2026; the same 7-day scan read about 5.9 GB on 09/24/2026 — scan cost moves with event volume. Narrow the window for routine checks (FAQ-09, FINOPS-03).</p>
 </blockquote>
 <p>For what counts as &quot;too noisy&quot; in the first place, ALERT-99 §3 carries the 0.1%-of-observed-time yardstick and the audit cadence that uses it.</p>
+<p><strong>A ready-made version of this analysis.</strong> The <a href="https://docs.dynatrace.com/latest/intelligence/alert-reduction-agent">Alert Reduction Agent (DT docs)</a> workflow <em>&quot;identifies overalerting configurations using the <code>dt.settings.object_id</code> reference field.&quot;</em> <em>&quot;Through DQL queries, the workflow counts alerts per configuration and entity, highlighting noisy or excessive alerts.&quot;</em></p>
 <h3>Measuring what a shadow-deployed detector would have done</h3>
 <p>The calibration pattern in Section 4 needs evidence before promotion. This measures the firing frequency of a detector running in observation mode as <code>CUSTOM_INFO</code> or <code>WARNING</code>:</p>
 <pre><code class="language-dql">// How often would this observation-mode detector have fired?

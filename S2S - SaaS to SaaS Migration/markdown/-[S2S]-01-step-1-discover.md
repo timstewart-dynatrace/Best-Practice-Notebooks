@@ -1,6 +1,6 @@
 # S2S-01: Step 1 — Discover: Migration Scenarios and Inventory
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 1 of 9 | **Phase:** Plan | **Step:** Discover | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 1 of 9 | **Phase:** Plan | **Step:** Discover | **Created:** March 2026 | **Last Updated:** 12/26/2026
 
 The first step in any SaaS-to-SaaS migration is understanding *why* you are migrating between tenants, inventorying what you have, and confirming what migrates automatically versus what requires manual effort. This notebook guides you through discovery, scenario identification, and tool selection.
 
@@ -255,7 +255,7 @@ smartscapeNodes "ACTIVEGATE", from:-7d
 // This cell previously fell back to counting `fetch dt.entity.host`, which returns the HOST count,
 // not the ActiveGate count — a workaround for the missing entity type that silently reported the
 // wrong number. The ACTIVEGATE node makes the workaround unnecessary.
-// ActiveGate 1.343 (published 07/15/2026, staged tenant rollout from 07/28/2026) deprecates
+// ActiveGate 1.343 (staged tenant rollout from 07/28/2026) deprecates
 // GET /api/v2/activeGates, /api/v2/activeGates/{agId} and /api/v2/activeGates/groups in favour of
 // this same Smartscape node — the classic REST endpoints are deprecated on SaaS, not
 // removed. If you need a REST surface in the meantime, the classic Entities API v2 selector

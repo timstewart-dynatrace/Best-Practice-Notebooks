@@ -1,6 +1,6 @@
 # OTEL-99: Best Practice Summary
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/23/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/26/2026
 
 ## Introduction
 
@@ -122,7 +122,7 @@ This notebook consolidates every actionable best practice from the OTEL series (
 
 | # | Best Practice | Recommended Setting/Value | Priority | Source |
 |---|---|---|---|---|
-| 58 | Choose the correct instrument type | Counter for monotonic; Histogram for durations/sizes; UpDownCounter for gauges; ObservableGauge for current state | Critical | OTEL-05 |
+| 58 | Choose the correct instrument type | Counter for monotonic; Histogram for durations/sizes; UpDownCounter for values that rise and fall (active requests); ObservableGauge for current state | Critical | OTEL-05 |
 | 59 | Use hierarchical metric naming | `<domain>.<component>.<metric>` e.g. `http.server.request.duration` | Recommended | OTEL-05 |
 | 60 | Use the semantic-convention unit | `http.server.request.duration` is a Histogram in `s` (seconds); `unit="By"` for bytes. Never reuse a convention name with a different unit | Recommended | OTEL-05 |
 | 61 | Keep attribute cardinality low | Use route templates (`/users/{id}`), status classes (`2xx`), never user IDs or timestamps | Critical | OTEL-05 |

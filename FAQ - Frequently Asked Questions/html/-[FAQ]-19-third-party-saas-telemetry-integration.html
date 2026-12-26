@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-19: How Do I Bring a Third-Party SaaS Platform's Telemetry Into Dynatrace?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 19 — Integrating Third-Party SaaS Telemetry | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 19 — Integrating Third-Party SaaS Telemetry | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/26/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS</strong> with Grail and OpenPipeline.</p>
@@ -240,7 +240,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Processing in OpenPipeline (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/smartscape-extraction">Smartscape node and edge extraction in OpenPipeline (DT docs)</a>. <strong>Derived:</strong> the four-decision ordering is this entry's framing — the platform imposes no order, but route constrains retention options and topology depends on fields that survive processing.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Stages and processors (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/smartscape-extraction">Smartscape node and edge extraction in OpenPipeline (DT docs)</a>. <strong>Derived:</strong> the four-decision ordering is this entry's framing — the platform imposes no order, but route constrains retention options and topology depends on fields that survive processing.</sub></p>
 </blockquote>
 <hr />
 <p><a id="signal-classes"></a></p>
@@ -586,7 +586,7 @@ For environments where SVG doesn't render
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Processing in OpenPipeline (DT docs)</a> — stage order and both processor definitions quoted above</sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Stages and processors (DT docs)</a> — stage order and both processor definitions quoted above</sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/ingest/logs/lma-bucket-assignment">Configure data storage and retention for logs (DT docs)</a> — <em>&quot;the record continues through all configured pipeline stages and is not stored only at the end of the pipeline. This means you can extract metrics and generate alerts from records that you won't store.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/extraction">Extraction stages in OpenPipeline (DT docs)</a></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/news/saas/sprint-351">What's new in SaaS 1.351 (DT docs)</a> — <em>&quot;The Davis stage is now called Alerts stage&quot;</em>; <em>&quot;The change affects names in the UI only&quot;</em>; <em>&quot;Your existing configurations, automations, and API references keep working&quot;</em></sub></li>
@@ -775,7 +775,7 @@ fetch logs, from:-1h
 </table>
 <p>Hashing deserves a caveat: it preserves correlation, which is the point, but a hash of a low-cardinality value is reversible by anyone who can enumerate the input space. Usernames drawn from a known directory are a good example. Hashing is a control against casual exposure, not against a determined analyst.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/logs/lma-bucket-assignment">Configure data storage and retention for logs (DT docs)</a> — bucket assignment processor and per-bucket permission assignment via Account Management, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Processing in OpenPipeline (DT docs)</a>. <strong>Derived:</strong> the hash-reversibility caveat is a general property of hashing low-cardinality inputs, not a Dynatrace-specific behavior.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/logs/lma-bucket-assignment">Configure data storage and retention for logs (DT docs)</a> — bucket assignment processor and per-bucket permission assignment via Account Management, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Stages and processors (DT docs)</a>. <strong>Derived:</strong> the hash-reversibility caveat is a general property of hashing low-cardinality inputs, not a Dynatrace-specific behavior.</sub></p>
 </blockquote>
 <hr />
 <p><a id="normalizing"></a></p>
@@ -820,7 +820,7 @@ fetch logs, from:-1h
 <p>For feeds that are not JSON, parsing happens here too — see <strong>FAQ-15</strong> for DPL, and note especially that DPL does not backtrack, which trips up patterns ported from regex.</p>
 <hr />
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Processing in OpenPipeline (DT docs)</a> — the Processing stage is where field renames happen, and it runs before the extraction stages, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/extraction">Extraction stages in OpenPipeline (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/smartscape-extraction">Smartscape node and edge extraction in OpenPipeline (DT docs)</a> — ID components are read at extraction time, which is what makes normalize-before-extract load-bearing. <strong>Derived:</strong> the canonical-dimension list is this entry's recommendation, not a documented set.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Stages and processors (DT docs)</a> — the Processing stage is where field renames happen, and it runs before the extraction stages, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/extraction">Extraction stages in OpenPipeline (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/smartscape-extraction">Smartscape node and edge extraction in OpenPipeline (DT docs)</a> — ID components are read at extraction time, which is what makes normalize-before-extract load-bearing. <strong>Derived:</strong> the canonical-dimension list is this entry's recommendation, not a documented set.</sub></p>
 </blockquote>
 <p><a id="downstream"></a></p>
 <h2>8. Where This Plugs Into the Rest of the Corpus</h2>

@@ -1,6 +1,6 @@
 # OPMIG-09: Troubleshooting & Validation
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 9 of 10 | **Created:** December 2025 | **Last Updated:** 12/23/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 9 of 10 | **Created:** December 2025 | **Last Updated:** 12/26/2026
 > **Level:** Intermediate  
 > **Prerequisites:** OPMIG-01 through OPMIG-08  
 > **Estimated Time:** 45 minutes  
@@ -1309,7 +1309,7 @@ Migration complete? Move to **OPLOGS-01: OpenPipeline Fundamentals** for day-to-
 
 ## References
 
-- [openpipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline)
+- [OpenPipeline overview (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline)
 - [processing-stage (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/processing-stage)
 - [dynatrace-query-language (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language)
 - [openpipeline-limits (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/limits) — Concrete numeric limits

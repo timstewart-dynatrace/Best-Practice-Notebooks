@@ -1,6 +1,6 @@
 # FAQ-10: How Do I Size and Scale ActiveGates?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 10 — ActiveGate Sizing and Scaling | **Created:** July 2026 | **Last Updated:** 12/23/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 10 — ActiveGate Sizing and Scaling | **Created:** July 2026 | **Last Updated:** 12/26/2026
 
 > **Applies to: Dynatrace SaaS.** On **Dynatrace Managed**, the 50% CPU / 80% memory rule also applies, and the host-based baselines broadly transfer (see the scope note in §1). Every DQL query in §7 needs Grail and **won't run on Managed**. Read the same signals from the classic `dsfm:active_gate.*` metrics (§7, *The classic (Gen2) counterpart*) through Data Explorer or the Metrics API v2, and check the CMC's **Deployment status > ActiveGates** view. Managed ActiveGate design is in **DTM-04**, and Cluster ActiveGate health and sizing in **DTM-14**. Adding cluster nodes is in **FAQ-29**.
 
@@ -176,7 +176,7 @@ The guide also publishes its own health thresholds — effectively the container
 
 > **ActiveGate 1.343 and 1.345 — a pod-scope reading can move without the workload changing.** Both releases change how the Kubernetes CPU and memory **request and limit** metrics are reported, and both are narrower than they first look:
 >
-> - **1.343** (published 07/15/2026, rollout from 07/28/2026): *"When init containers require more resources than the running containers, the difference is reflected as an additional data point, so aggregating at pod scope shows the true effective resource reservation."* Only **pod-scope** aggregations change, and only for pods whose init containers out-request the app containers.
+> - **1.343** (rollout from 07/28/2026): *"When init containers require more resources than the running containers, the difference is reflected as an additional data point, so aggregating at pod scope shows the true effective resource reservation."* Only **pod-scope** aggregations change, and only for pods whose init containers out-request the app containers.
 > - **1.345** (published 08/12/2026, staged rollout from 08/25/2026): the same mechanism for **Kubernetes 1.34+ pod-level resources** — and *"For limits, this difference can be negative if the sum of container-level limits exceeds the pod-level limit."* So a pod-scope limit can also go down.
 > - **1.347** (published 10/01/2026, staged rollout from 09/30/2026) fixed an *"incorrect calculation of effective pod resource requests and limits when a restartable init container (native sidecar) preceded one or more non-restartable init containers."*
 >
@@ -301,7 +301,7 @@ A live-tenant enumeration (July 2026) shows ~53 keys in the namespace. By area:
 
 > **ActiveGate 1.351 — the old `volume` and `module_name` dimensions are removed from the disk-space metrics.** The ActiveGate 1.351 release notes (published 11/17/2026, staged rollout from 12/01/2026) say: *"Removed the volume and module_name dimensions from these ActiveGate disk space self-monitoring metrics."* The list covers `storage.volume.total`, `storage.volume.free`, `storage.directory.size` and `storage.directory.limit`, and the action is *"If your dashboards, alerts, or queries use these dimensions, switch to storage.volume.mountpoint and storage.volume.path instead."* Until 1.351 reaches your ActiveGates, grouping by whichever dimension your fleet emits (above) still works; move any rule that still groups by `volume` before it does.
 
-> **ActiveGate 1.343 — `kubernetes.api.query_count` steps *down* at the upgrade, and that is the improvement.** ActiveGate 1.343 (published 07/15/2026, rollout from 07/28/2026) changed the Kubernetes module to call the Kubernetes API **once per minute**, down from multiple calls per collection cycle. So at the upgrade `kubernetes.api.query_count` drops sharply — this is the efficiency change landing, **not** the ActiveGate going quiet or the module failing.
+> **ActiveGate 1.343 — `kubernetes.api.query_count` steps *down* at the upgrade, and that is the improvement.** ActiveGate 1.343 (rollout from 07/28/2026) changed the Kubernetes module to call the Kubernetes API **once per minute**, down from multiple calls per collection cycle. So at the upgrade `kubernetes.api.query_count` drops sharply — this is the efficiency change landing, **not** the ActiveGate going quiet or the module failing.
 >
 > The trap is in the direction of the reading. Falling query counts otherwise look like a module that has stopped collecting, and a rule written to alert on a *drop* will fire on the upgrade. Conversely, a rule reading the post-upgrade level as headroom is comparing against a baseline that no longer exists. **Re-baseline `kubernetes.api.query_count` after the upgrade reaches the cluster before treating its trend as a saturation signal at all** — and correlate against `kubernetes.events.observed` / `.processed` and `kubernetes.pipeline_duration`, which reflect whether work is actually still being done. Verify the ActiveGate version in the cluster to know which side of the change a series is on.
 
