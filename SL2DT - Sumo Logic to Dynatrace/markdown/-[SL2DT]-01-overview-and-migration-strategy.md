@@ -1,6 +1,6 @@
 # SL2DT-01: Overview & Migration Strategy
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 1 of 11 | **Created:** April 2026 | **Last Updated:** 12/22/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 1 of 11 | **Created:** April 2026 | **Last Updated:** 12/26/2026
 
 ## Overview
 
@@ -260,6 +260,7 @@ If you're just here for a specific question:
 - Query translation? → SL2DT-04 and the `sumoql-to-dql` skill
 - Monitor conversion? → SL2DT-05
 - Automation? → SL2DT-08
+- Telegraf-collected metrics? → SL2DT-10, a parallel track to run alongside the log steps
 
 ### Companion assets
 

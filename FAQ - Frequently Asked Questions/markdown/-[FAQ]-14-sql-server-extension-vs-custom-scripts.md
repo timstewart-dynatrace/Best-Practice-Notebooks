@@ -1,6 +1,6 @@
 # FAQ-14: Should I Replace My Custom SQL Server Monitoring Scripts with the Dynatrace Extension?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 14 — Custom SQL Server Scripts vs. the Dynatrace Extension | **Created:** July 2026 | **Last Updated:** 12/22/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 14 — Custom SQL Server Scripts vs. the Dynatrace Extension | **Created:** July 2026 | **Last Updated:** 12/26/2026
 
 > **Applies to: Dynatrace SaaS** with Grail.
 
@@ -117,7 +117,9 @@ In community practice, the monitor set below is the one seen most often in scrip
 | tempdb version-store pressure | ❌ Not collected | The one recurring hard gap — see section 7 |
 | Filegroup-level %-of-maxsize rollup | ⚠️ File-level only | No filegroup dimension exists on the file metrics |
 
-> <sub>**Sources:** [Microsoft SQL Server extension (DT docs)](https://docs.dynatrace.com/latest/observe/databases/extensions/microsoft-sql-server-2).</sub>
+> **Database discovery (Dynatrace 1.351+, ActiveGate 1.351+, extension version 5+).** The extension page now documents database discovery, which lets one endpoint *"automatically monitor databases running on an instance without configuring a separate endpoint for each one"*. You can give it a list of databases or let it discover all of them. It is *"not supported for Azure SQL database"*. Check that your tenant, ActiveGates and extension have reached these versions before you rely on it. The page does not say whether discovered databases also report used and empty space, so keep treating the Database file space row as a partial gap until your own data shows otherwise.
+
+> <sub>**Sources:** [Microsoft SQL Server extension (DT docs)](https://docs.dynatrace.com/latest/observe/databases/extensions/microsoft-sql-server-2) — *"Database discovery requires Dynatrace version 1.351+, ActiveGate version 1.351+, and extension version `5` or later."*; *"The extension discovers and monitors all databases running on the instance."*</sub>
 
 <a id="beyond-the-numbers"></a>
 ## 5. What You Gain Beyond the Numbers

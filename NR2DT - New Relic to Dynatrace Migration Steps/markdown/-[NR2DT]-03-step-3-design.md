@@ -1,6 +1,6 @@
 # NR2DT-03: Step 3 — Design
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 3 of 10 | **Created:** April 2026 | **Last Updated:** 12/23/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 3 of 10 | **Created:** April 2026 | **Last Updated:** 12/26/2026
 
 ## Overview
 
@@ -55,7 +55,7 @@ Use the recommended pattern from **ORGNZ-02 — Understanding Grail Buckets** (w
 | `<org>_events` | 90 days | Usage-based | Platform events |
 | `<org>_bizevents` | 90 days | Usage-based | Business events |
 
-*Retain with Included Queries* is a Log Management & Analytics option — *"You can split a log bucket's retention period into two parts"* — and covers only the first 10–35 days (*"Retain with Included Queries is available only for the first 10–35 days of retention."*). The Traces and Events capabilities bill retention and queries as separate rate-card items (*"These are measured using the Traces - Ingest & Process, Traces - Retain, and Traces - Query rate card items, respectively."*), with no included-queries option, so keep span, event and business-event buckets usage-based.
+*Retain with Included Queries* is a Log Management & Analytics option — *"You can split a log bucket's retention period into two parts"* — and covers only the first 10–35 days (*"Retain with Included Queries is available only for the first 10 to 35 days of retention, according to your configured retention period."*). The Traces and Events capabilities bill retention and queries as separate rate-card items (*"These are measured using the Traces - Ingest & Process, Traces - Retain, and Traces - Query rate card items, respectively."*), with no included-queries option, so keep span, event and business-event buckets usage-based.
 
 > <sub>**Sources:** [Log Management & Analytics (DT docs)](https://docs.dynatrace.com/latest/administer/license/log-analytics), [Retain with Included Queries (DT docs)](https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption), [DPS capabilities (DT docs)](https://docs.dynatrace.com/latest/administer/license/concepts), [Traces (DT docs)](https://docs.dynatrace.com/latest/administer/license/telemetry/traces), [Events (DT docs)](https://docs.dynatrace.com/latest/administer/license/telemetry/events) — *"These are measured using the Events - Ingest & Process, Events - Retain, and Events - Query rate card items, respectively."* Read 11/28/2026.</sub>
 

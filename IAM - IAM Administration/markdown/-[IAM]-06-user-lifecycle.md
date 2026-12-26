@@ -1,6 +1,6 @@
 # IAM-06: User Lifecycle and Provisioning
 
-> **Series:** IAM — IAM Administration | **Notebook:** 6 of 12 | **Created:** January 2026 | **Last Updated:** 12/22/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 6 of 12 | **Created:** January 2026 | **Last Updated:** 12/26/2026
 
 ## Automating User Management at Scale
 Manual user management doesn't scale. This notebook covers user lifecycle automation including SCIM provisioning, JIT access, service accounts, token management, and inviting external users from other domains.
@@ -395,7 +395,7 @@ API tokens provide access for scripts, tools, and legacy integrations.
 4. Revoke old token
 5. Document rotation
 
-> **Deprecation — Dynatrace API 1.348 (rollout start 10/12/2026, staged tenant rollout).** The [API 1.348 changelog (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-348) marks the whole `/apiTokens` endpoint family deprecated — *"The following endpoints are deprecated"*: `GET`/`POST /apiTokens`, `POST /apiTokens/lookup`, and `GET`/`PUT`/`DELETE /apiTokens/{id}`. That changelog names no successor. Deprecated endpoints keep working during the deprecation period, so the rotation steps above remain the working path; re-check the changelog for a successor before building new rotation automation on these endpoints.
+> **Deprecation — Dynatrace API 1.348 (rollout start 10/12/2026, staged tenant rollout).** The [API 1.348 changelog (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-348) marks the whole `/apiTokens` endpoint family deprecated — *"The following endpoints are deprecated"*: `GET`/`POST /apiTokens`, `POST /apiTokens/lookup`, and `GET`/`PUT`/`DELETE /apiTokens/{id}`. That changelog names no successor; the upgrade guide maps the operations to platform tokens — *"Each Classic `v2/apiTokens` operation maps to a platform token operation in the Account Management API"* — and in a latest environment the endpoints are gone: *"Platform tokens only. Classic access tokens don't exist, and `v2/apiTokens` isn't available."* ([Upgrade from Classic access tokens to platform tokens (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-from-access-tokens-classic)). On an environment not yet on Latest Dynatrace, deprecated endpoints keep working during the deprecation period, so the rotation steps above remain the working path; plan new rotation automation expecting to move off these endpoints.
 >
 > **Phase 3 environments cannot run step 1.** Once an environment opts into **Phase 3** of the upgrade to Latest Dynatrace, *"classic API token creation is disabled; all new integrations must use platform tokens"* ([Best practices for upgrading App Observability API endpoints (DT docs)](https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-11-api-tokens/upgrade-api-endpoints)). "Create new token with same scopes" then fails. Check your environment's upgrade phase before you rotate. In a Phase 3 environment, move the consumer onto a platform token or an OAuth client instead of minting a replacement classic token.
 

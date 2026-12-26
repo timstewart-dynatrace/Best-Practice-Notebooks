@@ -1,6 +1,6 @@
 # ONBRD-03: Deploying ActiveGate
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 3 of 10 | **Created:** December 2025 | **Last Updated:** 12/24/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 3 of 10 | **Created:** December 2025 | **Last Updated:** 12/26/2026
 
 ## Your Network Gateway to Dynatrace
 ActiveGate is a lightweight component that routes traffic between your infrastructure and Dynatrace. This notebook covers when you need ActiveGate, how many to deploy, where to place them, and installation steps - including comprehensive Kubernetes deployment options.
@@ -261,7 +261,7 @@ Currently listed for routing/monitoring ActiveGates (verified 12/09/2026 against
 | **SUSE Linux Enterprise Server** | 15.7 (16.0 listed as "Pending (1.351+)") |
 | **Windows Server** | 2016, 2019, 2022, 2025 (x86-64 only) |
 
-**Added in ActiveGate 1.343:** Oracle Linux 9.8 and 10.2, Rocky Linux 9.8 and 10.2. ActiveGate 1.343 was published 07/15/2026 with a staged fleet rollout from 07/28/2026 — the ActiveGates already running in your environment carry whatever version they last updated to, so check the version of the specific ActiveGate before assuming a newly added OS is installable on it.
+**Added in ActiveGate 1.343:** Oracle Linux 9.8 and 10.2, Rocky Linux 9.8 and 10.2. ActiveGate 1.343 has a staged fleet rollout from 07/28/2026 — the ActiveGates already running in your environment carry whatever version they last updated to, so check the version of the specific ActiveGate before assuming a newly added OS is installable on it.
 
 **SUSE Linux Enterprise Server 16.0 is pending.** The Linux requirements page lists it with the ActiveGate version "Pending (1.351+)" (table updated 12/02/2026), and the [ActiveGate 1.351 release notes (DT docs)](https://docs.dynatrace.com/latest/news/activegate/sprint-351) no longer list it. Until the requirements page gives it a released version, SUSE 15.7 remains the working choice.
 
@@ -766,7 +766,7 @@ spec:
 ## 8. Verifying Deployment
 After installation, verify ActiveGate is connected and healthy. ActiveGates surface in Grail as the **`ACTIVEGATE` Smartscape node**, so the queries below work directly in a notebook — no REST call needed.
 
-> **A note on the classic path (ActiveGate 1.343, July 2026):** ActiveGate 1.343 deprecates the classic `GET /api/v2/activeGates` endpoints in favor of this Smartscape node. Separately, ActiveGates have **never** been reachable through DQL `fetch` — there is no `dt.entity.active_gate` entity type in any spelling. Worth knowing precisely how that fails: `fetch dt.entity.active_gate` does not error — it returns **zero rows** with only an `ENTITY_DATA_OBJECT_UNDEFINED` WARNING (*The entity type dt.entity.active_gate wasn't found.*), easy to miss if you read only the row count. Treat an empty result from a classic entity fetch as a signal to check the entity type exists at all. `smartscapeNodes "ACTIVEGATE"` is the DQL path. The classic **Entities API v2** selector (`GET /api/v2/entities?entitySelector=type("ENVIRONMENT_ACTIVE_GATE")`) is a different surface from DQL and may still respond during the deprecation period — use it if you need a REST fallback for a tenant that has not yet received 1.343, and migrate the automation on your next maintenance touch.
+> **A note on the classic path (ActiveGate 1.343, July 2026):** ActiveGate 1.343 deprecates the classic `GET /api/v2/activeGates` endpoints in favor of this Smartscape node ([ActiveGate 1.343 (DT docs)](https://docs.dynatrace.com/latest/news/activegate/sprint-343): *"The following endpoints are now deprecated on SaaS:"*). Separately, ActiveGates have **never** been reachable through DQL `fetch` — there is no `dt.entity.active_gate` entity type in any spelling. Worth knowing precisely how that fails: `fetch dt.entity.active_gate` does not error — it returns **zero rows** with only an `ENTITY_DATA_OBJECT_UNDEFINED` WARNING (*The entity type dt.entity.active_gate wasn't found.*), easy to miss if you read only the row count. Treat an empty result from a classic entity fetch as a signal to check the entity type exists at all. `smartscapeNodes "ACTIVEGATE"` is the DQL path. The classic **Entities API v2** selector (`GET /api/v2/entities?entitySelector=type("ENVIRONMENT_ACTIVE_GATE")`) is a different surface from DQL and may still respond during the deprecation period — use it if you need a REST fallback for a tenant that has not yet received 1.343, and migrate the automation on your next maintenance touch.
 
 ```dql
 // ActiveGate inventory - every ActiveGate reporting to this environment,

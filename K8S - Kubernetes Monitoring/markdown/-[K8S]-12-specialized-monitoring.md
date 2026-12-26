@@ -1,6 +1,6 @@
 # K8S-12: Specialized Monitoring Scenarios
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 12 of 14 | **Created:** January 2026 | **Last Updated:** 12/22/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 12 of 14 | **Created:** January 2026 | **Last Updated:** 12/26/2026
 
 ## NGINX Ingress, Code-Module Delivery, Resource Tuning, and StatsD Ingestion
 This notebook covers specialized monitoring scenarios including NGINX Ingress Controller instrumentation, how code modules reach pods (image volumes, CSI driver, ephemeral volumes), resource sizing, and StatsD metric ingestion on Kubernetes.
@@ -50,6 +50,8 @@ The NGINX Ingress Controller is often the entry point for all external traffic. 
 | Pod naming | Pod or container name must contain `ingress-nginx-` or `nginx-ingress-` |
 | Architecture | *"ARM64 architecture is not supported."* |
 | Controller type | The official Kubernetes ingress-nginx controller. The F5 NGINX ingress controller is instrumented automatically; derivatives such as Bitnami's are not supported by these steps |
+
+> **Lifecycle note:** The Kubernetes project has retired ingress-nginx: *"Best-effort maintenance will continue until March 2026. Afterward, there will be no further releases, no bugfixes, and no updates to resolve any security vulnerabilities that may be discovered."* ([Ingress NGINX retirement (kubernetes.io)](https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/)). The Dynatrace Ingress-NGINX Controller extension was *"Tested with Ingress-NGINX 1.15.1, the final upstream release"* ([Ingress-NGINX Controller extension (DT docs)](https://docs.dynatrace.com/latest/observe/extensions/ingress-nginx-controller)).
 
 ### Configuration Steps
 

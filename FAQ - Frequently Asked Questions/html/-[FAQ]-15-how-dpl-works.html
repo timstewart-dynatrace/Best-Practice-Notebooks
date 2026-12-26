@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-15: How Does DPL Work?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 15 — How Does DPL Work? | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 15 — How Does DPL Work? | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/26/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS</strong> with Grail.</p>
@@ -1248,7 +1248,7 @@ parse content, &quot;IPADDR:ip ':' INT?:port&quot;
 <hr />
 <p><a id="common-gotchas"></a></p>
 <h2>13. Common Gotchas</h2>
-<p><strong>Inventing a matcher that doesn't exist.</strong> <code>EMAIL</code>, <code>URI</code>, <code>URL</code>, <code>HTTPMETHOD</code>, <code>HEXNUM</code>, <code>IPPREFIX</code>, and <code>DATETIME</code> all sound like they should be matchers. None of them are. This fails loudly at query time — but in an OpenPipeline processor a rule built on a non-existent matcher can be saved and simply never do its job. <strong>If that rule was a masking rule, PII flows unredacted while the configuration says it's protected.</strong> Verify every matcher name against § 4.</p>
+<p><strong>Inventing a matcher that doesn't exist.</strong> <code>EMAIL</code>, <code>URI</code>, <code>URL</code>, <code>HTTPMETHOD</code>, <code>HEXNUM</code>, <code>IPPREFIX</code>, and <code>DATETIME</code> all sound like they should be matchers. None of them are. This fails loudly at query time (<code>ERROR_IN_PARSING_PATTERN … Named pattern element 'EMAIL' is not valid</code>). Before you save an OpenPipeline processor, check that the pipeline editor rejects an unknown matcher too. <strong>A masking rule that was saved with one would never redact, and PII would flow while the configuration says it's protected.</strong> Verify every matcher name against § 4.</p>
 <p><strong>Two <code>LD</code>s with nothing between them.</strong> Covered in § 5 and repeated here because it produces plausible-looking wrong data rather than an error. <code>parse(t, &quot;LD:x LD:y&quot;)</code> on <code>&quot;alpha beta gamma&quot;</code> returns <code>x = &quot;a&quot;</code>. <em>(live-verified)</em></p>
 <p><strong>Assuming <code>+</code> is unbounded.</strong> It is capped — 4,096 per the docs, 8,192 observed (§ 6). Long records silently exceed it; set an explicit maximum.</p>
 <p><strong>Hand-rolling quoted strings as <code>'&quot;' LD:x '&quot;'</code>.</strong> Breaks on any escaped quote inside the value. Use <code>DQS</code>.</p>

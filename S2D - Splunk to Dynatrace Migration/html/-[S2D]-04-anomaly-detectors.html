@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2D-04: Alert Migration - Anomaly Detectors</h1>
 <blockquote>
-<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 4 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/24/2026</p>
+<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 4 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/26/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook explains how to translate Splunk alert conditions into Dynatrace Anomaly Detectors. Understanding the fundamental differences between scheduled queries and continuous monitoring is essential for successful alert migration.</p>
@@ -628,6 +628,10 @@ fetch logs, from:-24h
 </ul>
 </li>
 </ol>
+<blockquote>
+<p><strong>Alerts with no threshold.</strong> When the Splunk alert fires on any match of a log pattern, with no count or rate to tune, consider a Davis event extracted from logs before you build a custom alert. Dynatrace's log-alerting guidance says: <em>&quot;For simple alerting scenarios where setting thresholds is not necessary, use Davis events extracted from logs.&quot;</em> It describes this method as <em>&quot;ideal in cases of very sparse occurrences of log pattern (once a week, once per month) when metrics wouldn’t be useful&quot;</em>, and says it <em>&quot;provides near real-time alerting and instant notifications&quot;</em>.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/logs/alerting-on-logs">Log alerts (DT docs)</a>. <strong>Derived:</strong> mapping a Splunk alert that fires on any match to the page's &quot;thresholds not necessary&quot; case.</sub></p>
+</blockquote>
 <p><a id="validation-query"></a></p>
 <h2>Validation Query</h2>
 <p>Before creating an Anomaly Detector, validate your query returns expected results:</p>

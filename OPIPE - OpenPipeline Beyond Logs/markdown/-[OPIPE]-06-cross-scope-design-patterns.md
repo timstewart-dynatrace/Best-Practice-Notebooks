@@ -1,6 +1,6 @@
 # OPIPE-06: Cross-Scope Design Patterns
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/26/2026
 
 ## Correlating Logs, Spans, Metrics, and Events Across Scopes
 
@@ -66,7 +66,7 @@ If a critical dimension is missing from one scope, add it **at the source** or *
 
 The **Inline lookup** processor (SaaS 1.345+, staged rollout from 08/11/2026) maps *"an existing attribute on a record to a new or updated value using a lookup table you define directly in the pipeline"*. Processing *"is based on available records and doesn't take into account record enrichment from external services"*, so the mapping has to come from the record itself or from a table you maintain.
 
-> <sub>**Sources:** [SaaS 1.345 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-345), [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors), [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines).</sub>
+> <sub>**Sources:** [SaaS 1.345 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-345), [Stages and processors (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors), [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines).</sub>
 
 ```dql
 // Cross-scope: Correlate error logs with error spans by service entity
@@ -136,7 +136,7 @@ Cascade processing creates a chain of derived data across scopes: a span yields 
 
 Use a **business event** for step 2, not a Davis event: the Metric extraction stage supports the business-events scope, but not the Davis-events scope, so a Davis event cannot feed step 3.
 
-> <sub>**Sources:** [Data extraction stage (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/data-extraction), [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — stage table, supported data types per stage.</sub>
+> <sub>**Sources:** [Data extraction stage (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/data-extraction), [Stages and processors (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — stage table, supported data types per stage.</sub>
 
 ### Design Considerations
 
@@ -277,7 +277,7 @@ Continue to **OPIPE-07: Pipeline Group Governance Patterns** to run central stag
 ## References
 
 - [OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow)
-- [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors)
+- [Stages and processors (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors)
 - [Data extraction stage (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/data-extraction)
 - [Grail data lakehouse (DT docs)](https://docs.dynatrace.com/latest/operate/dynatrace-grail)
 - [DQL cross-data queries (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language)

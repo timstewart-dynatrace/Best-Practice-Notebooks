@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-03: OpenPipeline Processing</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 3 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 3 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/26/2026</p>
 </blockquote>
 <h2>Configuring Pipeline Stages for Log Transformation</h2>
 <p>This notebook covers OpenPipeline processing stages: parsing, enrichment, metric extraction, event generation, bucket routing, and filtering.</p>
@@ -801,7 +801,7 @@ fetch logs, from: now() - 24h
 </table>
 <blockquote>
 <p><strong>There is no log-sampling processor.</strong> None appears in the complete processor list in <em>Processing in OpenPipeline</em>, and a matcher cannot sample — <code>random()</code> is rejected in OpenPipeline matchers. To drop DEBUG records outright, use a <strong>Drop record</strong> processor (<code>loglevel == &quot;DEBUG&quot;</code>) in the Processing stage. To keep metric extraction from DEBUG records while not storing them, use a <strong>No storage assignment</strong> processor in the Bucket assignment stage instead: <em>&quot;The record continues through all pipeline stages, including metric extraction, and is not stored only at the end.&quot;</em></p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Processing in OpenPipeline (DT docs)</a> — <em>&quot;The following table lists alphabetically all available processors in a pipeline.&quot;</em>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/use-cases/processing-examples">OpenPipeline processing examples (DT docs)</a></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Stages and processors (DT docs)</a> — <em>&quot;The following table lists alphabetically all available processors in a pipeline.&quot;</em>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/use-cases/processing-examples">OpenPipeline processing examples (DT docs)</a></sub></p>
 </blockquote>
 <pre><code class="language-dql">// Identify candidates for filtering (high volume, low value)
 fetch logs, from: now() - 1h
@@ -901,7 +901,7 @@ fetch logs, from: now() - 24h
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
 <li><sub><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines">Pipelines in OpenPipeline (DT docs)</a> — <em>&quot;The sequence of stages is fixed for all pipelines and cannot be modified.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Processing in OpenPipeline (DT docs)</a> — <em>&quot;Drops a record. The record isn't processed further and isn't stored.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Stages and processors (DT docs)</a> — <em>&quot;Drops a record. The record isn't processed further and isn't stored.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/metric-extraction">Metric extraction stage (DT docs)</a> — <em>&quot;The Counter metric processor increments a counter by 1 for each matching record.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/data-extraction">Data extraction stage (DT docs)</a></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/reference/dql-matcher-in-openpipeline">DQL matcher in OpenPipeline (DT docs)</a></sub></li>
@@ -949,7 +949,7 @@ fetch logs, from: now() - 1h
 <h2>📚 References</h2>
 <ul>
 <li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow">OpenPipeline (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Processing in OpenPipeline (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Stages and processors (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/use-cases/tutorial-log-processing-pipeline">Parse log lines and extract a metric (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/latest/observe/business-events/bo-events-capturing/bo-events-capturing-logs-and-spans">Get business events from logs and spans (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language">Dynatrace Pattern Language (DT docs)</a></li>

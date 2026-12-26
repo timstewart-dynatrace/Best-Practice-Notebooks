@@ -1,6 +1,6 @@
 # OPMIG-07: Metric & Event Extraction
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 7 of 10 | **Created:** December 2025 | **Last Updated:** 12/23/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 7 of 10 | **Created:** December 2025 | **Last Updated:** 12/26/2026
 
 ---
 
@@ -43,7 +43,7 @@ By completing this notebook, you will:
 | **API Access** | `storage:logs:read`, `storage:events:read`, `storage:bizevents:read` and `storage:metrics:read`, with `storage:buckets:read`, for the verification queries; `logs.ingest` for the log shipper. Extraction itself needs no `metrics.ingest` or `events.ingest` scope — it runs inside the pipeline on records already ingested |
 | **Knowledge** | OPMIG-01 through OPMIG-06; understanding of processing/parsing concepts |
 
-> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"Besides granting access to buckets, you also need to configure table permissions."*; table rows *"logs storage:logs:read fetch"*, *"events storage:events:read fetch"*, *"bizevents storage:bizevents:read fetch"*, *"metrics storage:metrics:read timeseries"*; [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — Metric extraction: *"Extract metrics from the records that match the query."*; [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines) — custom pipelines: *"Permissions settings:read, settings:write"*; [Migrate from the classic pipeline (DT docs)](https://docs.dynatrace.com/latest/best-practices/upgrade-your-data-pipeline/migration-classic-pipeline) — *"ALLOW settings:objects:write WHERE settings:schemaId IN"*; [IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `settings:objects:write`: *"Enables writing of settings objects belonging to the"* schema. **Derived:** extraction acts on records already ingested, so it adds no client-side ingest scope; the Pipelines page's `settings:read` / `settings:write` are written in policies as `settings:objects:read` / `settings:objects:write`.</sub>
+> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"Besides granting access to buckets, you also need to configure table permissions."*; table rows *"logs storage:logs:read fetch"*, *"events storage:events:read fetch"*, *"bizevents storage:bizevents:read fetch"*, *"metrics storage:metrics:read timeseries"*; [Stages and processors (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — Metric extraction: *"Extract metrics from the records that match the query."*; [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines) — custom pipelines: *"Permissions settings:read, settings:write"*; [Upgrade from classic pipeline to OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/best-practices/upgrade-your-data-pipeline/migration-classic-pipeline) — *"ALLOW settings:objects:write WHERE settings:schemaId IN"*; [IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `settings:objects:write`: *"Enables writing of settings objects belonging to the"* schema. **Derived:** extraction acts on records already ingested, so it adds no client-side ingest scope; the Pipelines page's `settings:read` / `settings:write` are written in policies as `settings:objects:read` / `settings:objects:write`.</sub>
 
 ---
 
@@ -167,7 +167,7 @@ fieldsAdd status_category = if(http.response.status_code >= 500, "5xx",
 
 A record without a status code gets no `status_category`.
 
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — Processing stage: *"Prepare data for analysis and storage by parsing values into fields, transforming the schema, and filtering the data records."*; processors listed include DQL and Add fields.</sub>
+> <sub>**Sources:** [Stages and processors (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — Processing stage: *"Prepare data for analysis and storage by parsing values into fields, transforming the schema, and filtering the data records."*; processors listed include DQL and Add fields.</sub>
 
 ```text
 Type: Counter
@@ -255,7 +255,7 @@ Davis events are extracted in the **Alerts** stage with the **Alerts** processor
 
 On the validation tenant over 7 days (10/02/2026), `dt.davis.events` held `WARNING`, `CUSTOM_INFO`, `AVAILABILITY_EVENT`, `ERROR_EVENT`, `RESOURCE_CONTENTION_EVENT` and `CUSTOM_ALERT` among others.
 
-> <sub>**Sources:** [Davis stage in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/davis-stage) — *"Add further properties to provide more context for problem correlation. Include the following properties:"* `event.name` Required; `event.type` Recommended; `dt.smartscape_source.id` Recommended; `dt.alert_group` and `event.severity` Recommended (page updated 11/06/2026); [Events API v2 - POST an event (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/events/events-ingest-post) — `eventType` enumeration; [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-351) — *"The Davis stage is now called Alerts stage"*; *"The Davis events processor is now called Alerts processor"*.</sub>
+> <sub>**Sources:** [Davis stage in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/davis-stage) — *"Add further properties to provide more context for problem correlation. Include the following properties:"* `event.name` Required; `event.type` Recommended; `dt.smartscape_source.id` Recommended; `dt.alert_group` and `event.severity` Recommended (page updated 11/06/2026); [Create Event (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/events/events-ingest-post) — `eventType` enumeration; [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-351) — *"The Davis stage is now called Alerts stage"*; *"The Davis events processor is now called Alerts processor"*.</sub>
 
 ### Event Description Templates
 
@@ -311,7 +311,7 @@ Once extraction is live, confirm the events actually carry a key: AIOPS-02 §8 r
 
 **Business events are a different case entirely** — the next section. They never open problems, so none of this applies to them.
 
-> <sub>**Sources:** [Avoid overalerting (DT docs)](https://docs.dynatrace.com/latest/best-practices/intelligence/avoid-overalerting) — "make sure to set the `dt.smartscape_source.id` field to an existing Smartscape entity ID"; [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — *"Extracts fields into a new record and sends it to an event table."*; [Events API v2 - POST an event (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/events/events-ingest-post) — *"If not set, the event is associated with the environment"* (scoped to `entitySelector` on that API). **Derived:** enriching source records before extracting events follows from the correlation requirement plus the fact that an extraction rule can only read fields present on the record.</sub>
+> <sub>**Sources:** [Avoid overalerting (DT docs)](https://docs.dynatrace.com/latest/best-practices/intelligence/avoid-overalerting) — "make sure to set the `dt.smartscape_source.id` field to an existing Smartscape entity ID"; [Stages and processors (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — *"Extracts fields into a new record and sends it to an event table."*; [Create Event (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/events/events-ingest-post) — *"If not set, the event is associated with the environment"* (scoped to `entitySelector` on that API). **Derived:** enriching source records before extracting events follows from the correlation requirement plus the fact that an extraction rule can only read fields present on the record.</sub>
 
 ---
 
@@ -691,7 +691,7 @@ The dollar figures are illustrative placeholders, not Dynatrace prices; the rati
 
 Do not use a **Drop record** processor for step 2: it runs in the Processing stage, before any extraction stage, so nothing would be extracted.
 
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — Drop record: *"Drops a record. The record isn't processed further and isn't stored."*; No storage assignment: *"The record continues through all configured pipeline stages and isn't stored only at the end of the pipeline."*</sub>
+> <sub>**Sources:** [Stages and processors (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — Drop record: *"Drops a record. The record isn't processed further and isn't stored."*; No storage assignment: *"The record continues through all configured pipeline stages and isn't stored only at the end of the pipeline."*</sub>
 
 This pattern reduces storage while preserving observability.
 

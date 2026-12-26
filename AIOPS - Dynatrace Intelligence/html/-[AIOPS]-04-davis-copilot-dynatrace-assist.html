@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AIOPS-04: Davis CoPilot — Dynatrace Assist for Investigation</h1>
 <blockquote>
-<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/26/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Davis CoPilot</strong> (the older brand) and <strong>Dynatrace Assist</strong> (the current UI surface) are the same Generative AI capability — the chat interface that translates natural language to DQL, explains existing queries, summarizes problems, and suggests next steps. Once the agentic AI prerequisites are met, <em>&quot;both Dynatrace Assist and embedded conversation starters run in agentic AI mode&quot;</em> by default, working over tools and your live environment data; <em>&quot;Otherwise, generative AI mode is used.&quot;</em> Generative AI mode is narrower: <em>&quot;generative AI mode is limited to help and support questions only and doesn't include tool access or data insights.&quot;</em> SaaS 1.351 (staged rollout from 11/11/2026) turns agentic AI on by default for new environments; existing environments are unchanged. Verify the release has reached your tenant (§1).</p>
@@ -229,8 +229,8 @@ For environments where SVG doesn't render
 <li><strong>Discover troubleshooting guides</strong> — vector-grounded retrieval over remediation content</li>
 </ol>
 <p>The first two are the daily-driver uses. Problem summarization is high-value during incidents. Documentation and troubleshooting retrieval are most useful via MCP from your IDE (covered in AIOPS-06).</p>
-<h3>Agentic Mode, Personalization, Context and Discovery (SaaS 1.344–1.352)</h3>
-<p>Seven releases since this notebook was first written change what Assist does:</p>
+<h3>Agentic Mode, Personalization, Context and Discovery (SaaS 1.344–1.353)</h3>
+<p>Eight releases since this notebook was first written change what Assist does:</p>
 <table>
 <thead>
 <tr>
@@ -275,11 +275,16 @@ For environments where SVG doesn't render
 <td><strong>Environment Discovery Agent.</strong> <em>&quot;With the new Environment Discovery Agent, Dynatrace Assist can now build a foundational understanding of your Dynatrace environment&quot;</em> and <em>&quot;keeps a summary of your environment up to date on a schedule you choose.&quot;</em></td>
 <td>Fewer setup questions in a new chat. Verify the release has reached your tenant</td>
 </tr>
+<tr>
+<td><strong>SaaS 1.353</strong> (rollout from 12/14/2026)</td>
+<td><strong>Charts in the conversation, a new default model, and Explain error.</strong> <em>&quot;Dynatrace Assist can now show charts directly in the conversation.&quot;</em> <em>&quot;Dynatrace Assist now uses Claude Sonnet 5.5 as its default model.&quot;</em> <em>&quot;Error Inspector now includes an Explain error button in the error details view.&quot;</em></td>
+<td>Assist <em>&quot;writes the DQL query, picks the chart type that fits the result, and adds the chart to its answer.&quot;</em> To check the query, open the chart in Notebooks or Dashboards. Explain error <em>&quot;starts a conversation with Dynatrace Assist that includes the context of the selected error group&quot;</em>. Verify the release has reached your tenant</td>
+</tr>
 </tbody>
 </table>
 <p>The capabilities above remain the baseline: on a tenant that has not reached a release, Assist behaves as described before this table.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-344">What's new in Dynatrace SaaS 1.344 (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/news/saas/sprint-346">What's new in Dynatrace SaaS 1.346 (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/news/saas/sprint-347">What's new in Dynatrace SaaS 1.347 (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/news/saas/sprint-348">What's new in Dynatrace SaaS 1.348 (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/news/saas/sprint-350">What's new in Dynatrace SaaS 1.350 (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/news/saas/sprint-351">What's new in Dynatrace SaaS 1.351 (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/news/saas/sprint-352">What's new in Dynatrace SaaS 1.352 (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-344">What's new in Dynatrace SaaS 1.344 (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/news/saas/sprint-346">What's new in Dynatrace SaaS 1.346 (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/news/saas/sprint-347">What's new in Dynatrace SaaS 1.347 (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/news/saas/sprint-348">What's new in Dynatrace SaaS 1.348 (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/news/saas/sprint-350">What's new in Dynatrace SaaS 1.350 (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/news/saas/sprint-351">What's new in Dynatrace SaaS 1.351 (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/news/saas/sprint-352">What's new in Dynatrace SaaS 1.352 (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/news/saas/sprint-353">What's new in Dynatrace SaaS 1.353 (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="surfaces"></a></p>
 <h2>2. Where It Surfaces in the Product</h2>
@@ -366,7 +371,7 @@ fetch logs, from:-1h
 // status == &quot;ERROR&quot; also counts SEVERE, CRITICAL and FATAL logs; loglevel == &quot;ERROR&quot; misses them
 | filter status == &quot;ERROR&quot;
 | parse content,
-    &quot;LD 'user_id=' DATA:user_id LD 'request_id=' DATA:request_id&quot;
+    &quot;LD? 'user_id=' [a-zA-Z0-9_-]+:user_id LD 'request_id=' [a-zA-Z0-9_-]+:request_id&quot;
 | filter isNotNull(user_id) and isNotNull(request_id)
 | summarize error_count = count(), by:{user_id, k8s.namespace.name}
 | sort error_count desc

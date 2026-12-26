@@ -1,6 +1,6 @@
 # FAQ-20: How Do I Monitor Zscaler With Dynatrace?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 20 — Monitoring Zscaler With Dynatrace | **Created:** July 2026 | **Last Updated:** 12/22/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 20 — Monitoring Zscaler With Dynatrace | **Created:** July 2026 | **Last Updated:** 12/26/2026
 
 > **Applies to: Dynatrace SaaS** with Grail and OpenPipeline.
 
@@ -352,7 +352,7 @@ Zscaler logs carry user identity, destination, device, policy, and application c
 
 If you run a **self-built** ZIA pipeline on a non-JSON NSS template instead, a parsing example is worth having in hand. This runs as-is and scans nothing:
 
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — stage order, and the `Drop record` versus `No storage assignment` behaviour this table depends on, [Configure data storage and retention for logs (DT docs)](https://docs.dynatrace.com/latest/ingest/logs/lma-bucket-assignment) — route-based storage assignment and per-bucket retention. [Zscaler Internet Access (ZIA) extension (DT docs)](https://docs.dynatrace.com/latest/observe/extensions/zscaler-zia) — *"an output type other than JSON, or renamed or missing fields mean the logs are still ingested but are not parsed."* [Zscaler Private Access (ZPA) extension (DT docs)](https://docs.dynatrace.com/latest/observe/extensions/zscaler-zpa) — *"a renamed field, or a missing one means the logs are still ingested but are not parsed"*. **Derived:** the retention-posture column applies FAQ-19 § 4's extract-then-discard rule to Zscaler's signal mix.</sub>
+> <sub>**Sources:** [Stages and processors (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — stage order, and the `Drop record` versus `No storage assignment` behaviour this table depends on, [Configure data storage and retention for logs (DT docs)](https://docs.dynatrace.com/latest/ingest/logs/lma-bucket-assignment) — route-based storage assignment and per-bucket retention. [Zscaler Internet Access (ZIA) extension (DT docs)](https://docs.dynatrace.com/latest/observe/extensions/zscaler-zia) — *"an output type other than JSON, or renamed or missing fields mean the logs are still ingested but are not parsed."* [Zscaler Private Access (ZPA) extension (DT docs)](https://docs.dynatrace.com/latest/observe/extensions/zscaler-zpa) — *"a renamed field, or a missing one means the logs are still ingested but are not parsed"*. **Derived:** the retention-posture column applies FAQ-19 § 4's extract-then-discard rule to Zscaler's signal mix.</sub>
 
 ```dql
 // DPL parse of a templated ZIA-style web log line — for a SELF-BUILT ZIA

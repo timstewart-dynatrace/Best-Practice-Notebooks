@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-12: Specialized Monitoring Scenarios</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 12 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 12 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/26/2026</p>
 </blockquote>
 <h2>NGINX Ingress, Code-Module Delivery, Resource Tuning, and StatsD Ingestion</h2>
 <p>This notebook covers specialized monitoring scenarios including NGINX Ingress Controller instrumentation, how code modules reach pods (image volumes, CSI driver, ephemeral volumes), resource sizing, and StatsD metric ingestion on Kubernetes.</p>
@@ -252,6 +252,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Lifecycle note:</strong> The Kubernetes project has retired ingress-nginx: <em>&quot;Best-effort maintenance will continue until March 2026. Afterward, there will be no further releases, no bugfixes, and no updates to resolve any security vulnerabilities that may be discovered.&quot;</em> (<a href="https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/">Ingress NGINX retirement (kubernetes.io)</a>). The Dynatrace Ingress-NGINX Controller extension was <em>&quot;Tested with Ingress-NGINX 1.15.1, the final upstream release&quot;</em> (<a href="https://docs.dynatrace.com/latest/observe/extensions/ingress-nginx-controller">Ingress-NGINX Controller extension (DT docs)</a>).</p>
+</blockquote>
 <h3>Configuration Steps</h3>
 <blockquote>
 <p><strong>Warning:</strong> <em>&quot;Ensure that OneAgent is running and capable of instrumenting the ingress-nginx containers when applying changes to the ingress-nginx ConfigMap. If these conditions are not met, NGINX will fail to start.&quot;</em> (<a href="https://docs.dynatrace.com/latest/ingest/k8s-guides/configure-monitoring/instrument-nginx">Instrument ingress-nginx (DT docs)</a>)</p>

@@ -1,6 +1,6 @@
 # NR2DT-00: Tenant Prerequisites — Minimum Setup Before Migration
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Reference:** 00 — Tenant Prerequisites | **Created:** May 2026 | **Last Updated:** 12/23/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Reference:** 00 — Tenant Prerequisites | **Created:** May 2026 | **Last Updated:** 12/26/2026
 
 ## Overview
 
@@ -115,7 +115,7 @@ Scopes per object type, as the Monaco documentation lists them:
 
 | You will create | Scopes |
 |-----------------|--------|
-| Dashboards and notebooks (documents) | `document:documents:read`, `document:documents:write`, `document:documents:delete` |
+| Dashboards and notebooks (documents) | `document:documents:read`, `document:documents:write`, `document:documents:delete`, `document:trash.documents:delete` |
 | Workflows | `automation:workflows:read`, `automation:workflows:write` |
 | SLOs | `slo:slos:read`, `slo:slos:write`, `slo:objective-templates:read` |
 | Settings objects (custom alerts, OpenPipeline) | `settings:objects:read`, `settings:objects:write`, `settings:schemas:read` |

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SYNTH-04: Private Synthetic Locations</h1>
 <blockquote>
-<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 4 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/24/2026</p>
+<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 4 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/26/2026</p>
 </blockquote>
 <h2>Monitoring Internal Applications from Your Infrastructure</h2>
 <p>This notebook covers deploying and managing private synthetic locations (ActiveGates) for monitoring internal applications, APIs, and services not accessible from the public internet.</p>
@@ -337,7 +337,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </table>
 <p>The 8 GB / 25 GB guidance is the requirements page's own: <em>&quot;we recommend having at least 8 GB of RAM and 25 GB of free disk space.&quot;</em> Size is also sticky — <em>&quot;To change the size of a Synthetic-enabled ActiveGate, for example, after upgrading from size S to meet size M requirements, you must uninstall and reinstall it.&quot;</em></p>
 <p><strong>Windows Server 2025</strong> is supported for private synthetic locations. The OS option first appeared for synthetic-capable ActiveGates with <strong>ActiveGate 1.341</strong>; <strong>SaaS 1.342</strong> (rollout start 06/30/2026) states it in the private-location context directly (<a href="https://docs.dynatrace.com/latest/news/saas/sprint-342">SaaS 1.342 (DT docs)</a>): <em>&quot;You can now install on Windows Server 2025 hosts for private synthetic locations.&quot;</em> The documentation statement is firm — published docs are live regardless of which sprint your tenant is on — but the capability ships in the <strong>ActiveGate installer</strong>, so confirm the ActiveGate build you are about to deploy carries it before committing a Windows Server 2025 rollout plan.</p>
-<p>ActiveGate <strong>1.343</strong> (published 07/15/2026, rollout from 07/28/2026) additionally adds OS support for <strong>Oracle Linux 9.8 and 10.2</strong> and <strong>Rocky Linux 9.8 and 10.2</strong>, and flags a support-discontinuation wave. The <a href="https://docs.dynatrace.com/latest/news/end-of-support-news/activegate">ActiveGate end-of-support announcements (DT docs)</a> give the dates. Red Hat Enterprise Linux 9.4 and Ubuntu 16.04 are <em>&quot;no longer supported since 01 November 2026&quot;</em>. Red Hat Enterprise Linux 9.7 / 10.1, Oracle Linux 9.7 / 10.1 and Rocky Linux 9.7 / 10.1 are <em>&quot;no longer supported since 01 December 2026&quot;</em>. Still ahead: Amazon Linux 2 from 01 January 2027; Oracle Linux 9.8 / 10.2 and Rocky Linux 9.8 / 10.2 — the releases 1.343 added — <em>&quot;The following operating systems will no longer be supported starting 01 June 2027&quot;</em>; Windows Server 2016 — <em>&quot;The following operating systems will no longer be supported starting 01 August 2027&quot;</em>; and Red Hat Enterprise Linux 9.6 / 10.0 — <em>&quot;The following operating systems will no longer be supported starting 01 December 2027&quot;</em>. Audit your private-location fleet against those notes now: a synthetic ActiveGate still on Red Hat Enterprise Linux 9.4, Ubuntu 16.04, or one of the 9.7 / 10.1 releases above is already on an unsupported OS, and the next date is 01 January 2027.</p>
+<p>ActiveGate <strong>1.343</strong> (rollout from 07/28/2026) additionally adds OS support for <strong>Oracle Linux 9.8 and 10.2</strong> and <strong>Rocky Linux 9.8 and 10.2</strong>, and flags a support-discontinuation wave. The <a href="https://docs.dynatrace.com/latest/news/end-of-support-news/activegate">ActiveGate end-of-support announcements (DT docs)</a> give the dates. Red Hat Enterprise Linux 9.4 and Ubuntu 16.04 are <em>&quot;no longer supported since 01 November 2026&quot;</em>. Red Hat Enterprise Linux 9.7 / 10.1, Oracle Linux 9.7 / 10.1 and Rocky Linux 9.7 / 10.1 are <em>&quot;no longer supported since 01 December 2026&quot;</em>. Still ahead: Amazon Linux 2 from 01 January 2027; Oracle Linux 9.8 / 10.2 and Rocky Linux 9.8 / 10.2 — the releases 1.343 added — <em>&quot;The following operating systems will no longer be supported starting 01 June 2027&quot;</em>; Windows Server 2016 — <em>&quot;The following operating systems will no longer be supported starting 01 August 2027&quot;</em>; and Red Hat Enterprise Linux 9.6 / 10.0 — <em>&quot;The following operating systems will no longer be supported starting 01 December 2027&quot;</em>. Audit your private-location fleet against those notes now: a synthetic ActiveGate still on Red Hat Enterprise Linux 9.4, Ubuntu 16.04, or one of the 9.7 / 10.1 releases above is already on an unsupported OS, and the next date is 01 January 2027.</p>
 <h3>Browser Monitor Requirements</h3>
 <p>For browser monitors, additional requirements:</p>
 <ul>
@@ -357,7 +357,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </thead>
 <tbody>
 <tr>
-<td><strong>1.343</strong> (published 07/15/2026, rollout from 07/28/2026)</td>
+<td><strong>1.343</strong> (rollout from 07/28/2026)</td>
 <td>Chromium 150</td>
 <td>Chrome for Testing 150</td>
 <td>Chrome for Testing 150</td>
@@ -369,13 +369,13 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>Chrome for Testing 151</td>
 </tr>
 <tr>
-<td><strong>1.347</strong> (published 10/01/2026, rollout from 09/30/2026)</td>
+<td><strong>1.347</strong> (rollout from 09/30/2026)</td>
 <td>Chromium 152</td>
 <td>Chrome for Testing 152</td>
 <td>Chrome for Testing 152</td>
 </tr>
 <tr>
-<td><strong>1.349</strong> (<a href="https://docs.dynatrace.com/latest/news/activegate/sprint-349">notes</a> published 11/05/2026, rollout from 11/09/2026)</td>
+<td><strong>1.349</strong> (<a href="https://docs.dynatrace.com/latest/news/activegate/sprint-349">notes</a>, rollout from 11/09/2026)</td>
 <td>Chromium 153 (RHEL 9.8, Rocky Linux 9.8)</td>
 <td>Chrome for Testing 153 (also RHEL 10.2, Rocky Linux 10.2)</td>
 <td>Chrome for Testing 153</td>

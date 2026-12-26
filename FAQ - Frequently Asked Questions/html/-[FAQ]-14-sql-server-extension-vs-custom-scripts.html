@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-14: Should I Replace My Custom SQL Server Monitoring Scripts with the Dynatrace Extension?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 14 — Custom SQL Server Scripts vs. the Dynatrace Extension | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 14 — Custom SQL Server Scripts vs. the Dynatrace Extension | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/26/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS</strong> with Grail.</p>
@@ -381,7 +381,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/databases/extensions/microsoft-sql-server-2">Microsoft SQL Server extension (DT docs)</a>.</sub></p>
+<p><strong>Database discovery (Dynatrace 1.351+, ActiveGate 1.351+, extension version 5+).</strong> The extension page now documents database discovery, which lets one endpoint <em>&quot;automatically monitor databases running on an instance without configuring a separate endpoint for each one&quot;</em>. You can give it a list of databases or let it discover all of them. It is <em>&quot;not supported for Azure SQL database&quot;</em>. Check that your tenant, ActiveGates and extension have reached these versions before you rely on it. The page does not say whether discovered databases also report used and empty space, so keep treating the Database file space row as a partial gap until your own data shows otherwise.</p>
+</blockquote>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/databases/extensions/microsoft-sql-server-2">Microsoft SQL Server extension (DT docs)</a> — <em>&quot;Database discovery requires Dynatrace version 1.351+, ActiveGate version 1.351+, and extension version <code>5</code> or later.&quot;</em>; <em>&quot;The extension discovers and monitors all databases running on the instance.&quot;</em></sub></p>
 </blockquote>
 <p><a id="beyond-the-numbers"></a></p>
 <h2>5. What You Gain Beyond the Numbers</h2>

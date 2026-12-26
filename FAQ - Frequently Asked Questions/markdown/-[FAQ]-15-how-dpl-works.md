@@ -1,6 +1,6 @@
 # FAQ-15: How Does DPL Work?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 15 — How Does DPL Work? | **Created:** July 2026 | **Last Updated:** 12/23/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 15 — How Does DPL Work? | **Created:** July 2026 | **Last Updated:** 12/26/2026
 
 > **Applies to: Dynatrace SaaS** with Grail.
 
@@ -881,7 +881,7 @@ Two features worth knowing: patterns can be developed across **multiple tabs** f
 <a id="common-gotchas"></a>
 ## 13. Common Gotchas
 
-**Inventing a matcher that doesn't exist.** `EMAIL`, `URI`, `URL`, `HTTPMETHOD`, `HEXNUM`, `IPPREFIX`, and `DATETIME` all sound like they should be matchers. None of them are. This fails loudly at query time — but in an OpenPipeline processor a rule built on a non-existent matcher can be saved and simply never do its job. **If that rule was a masking rule, PII flows unredacted while the configuration says it's protected.** Verify every matcher name against § 4.
+**Inventing a matcher that doesn't exist.** `EMAIL`, `URI`, `URL`, `HTTPMETHOD`, `HEXNUM`, `IPPREFIX`, and `DATETIME` all sound like they should be matchers. None of them are. This fails loudly at query time (`ERROR_IN_PARSING_PATTERN … Named pattern element 'EMAIL' is not valid`). Before you save an OpenPipeline processor, check that the pipeline editor rejects an unknown matcher too. **A masking rule that was saved with one would never redact, and PII would flow while the configuration says it's protected.** Verify every matcher name against § 4.
 
 **Two `LD`s with nothing between them.** Covered in § 5 and repeated here because it produces plausible-looking wrong data rather than an error. `parse(t, "LD:x LD:y")` on `"alpha beta gamma"` returns `x = "a"`. *(live-verified)*
 

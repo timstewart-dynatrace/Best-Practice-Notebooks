@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPIPE-02: Span Processing &amp; Enrichment</h1>
 <blockquote>
-<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/26/2026</p>
 </blockquote>
 <h2>Filtering, Enriching, and Routing Distributed Traces at Ingestion</h2>
 <p>Span data from distributed tracing can be high-volume and noisy. Health check probes, readiness endpoints, and internal synthetic calls generate spans that consume storage but rarely provide troubleshooting value. OpenPipeline's <strong>Spans scope</strong> lets you filter, enrich, and route trace data before it reaches Grail — reducing cost and improving signal-to-noise ratio.</p>
@@ -582,7 +582,7 @@ timeseries records = sum(dt.sfm.openpipeline.not_stored.records), from:-24h,
 <h2>References</h2>
 <ul>
 <li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/extraction">Extraction stages in OpenPipeline (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Processing in OpenPipeline (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Stages and processors (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/data-extraction">Data extraction stage (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/davis-stage">Davis stage (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/reference/self-monitoring-metrics">OpenPipeline self-monitoring metrics (DT docs)</a></li>
