@@ -1,6 +1,6 @@
 # BIZEV-99: Best Practice Summary
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/26/2026
 
 ## Overview
 
@@ -112,7 +112,7 @@ This notebook consolidates every actionable best practice from the BIZEV series 
 | 43 | Exclude duplicate problems from impact analysis | `filter dt.davis.is_duplicate == false`. Do not add `dt.davis.is_frequent_event` — frequent issue detection is being phased out and the flag no longer separates anything (ADOPT-03 §5) | Critical | Data Quality |
 | 44 | Exclude maintenance windows from SLA calculations | `filter maintenance.is_under_maintenance == false` | Recommended | Data Quality |
 | 45 | Use `sum(toDouble(amount))` for revenue calculations | Always cast `amount` to double before aggregation | Critical | DQL Pattern |
-| 46 | Track hourly revenue to detect incident-correlated dips | `makeTimeseries hourly_revenue = sum(toDouble(amount)), interval:1h` | Recommended | Monitoring |
+| 46 | Track hourly revenue to detect incident-correlated dips | `makeTimeseries hourly_revenue = sum(toDouble(amount), default: 0), interval:1h` | Recommended | Monitoring |
 
 <a id="kpis-and-metric-extraction"></a>
 

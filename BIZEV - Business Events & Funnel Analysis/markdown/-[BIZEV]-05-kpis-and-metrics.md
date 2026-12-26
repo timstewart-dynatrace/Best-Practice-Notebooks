@@ -1,6 +1,6 @@
 # BIZEV-05: KPIs and Metrics
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 12/26/2026
 
 ## Overview
 
@@ -107,7 +107,7 @@ fetch bizevents, from:-24h
 fetch bizevents, from:-24h
 | filter event.type == "com.myapp.order.completed"
 | filter isNotNull(amount)
-| makeTimeseries hourly_revenue = sum(toDouble(amount)), interval:1h
+| makeTimeseries hourly_revenue = sum(toDouble(amount), default: 0), interval:1h
 ```
 
 ```dql

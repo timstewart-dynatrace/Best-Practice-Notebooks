@@ -358,7 +358,7 @@ fetch bizevents, from: now() - 24h
 | filter event.type == "com.example.order.placed"
 | makeTimeseries {
     order_count = count(default: 0),
-    total_revenue = sum(total_amount)
+    total_revenue = sum(total_amount, default: 0)
   }, interval: 1h
 ```
 

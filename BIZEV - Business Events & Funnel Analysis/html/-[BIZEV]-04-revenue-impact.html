@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>BIZEV-04: Revenue Impact Analysis</h1>
 <blockquote>
-<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 4 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/25/2026</p>
+<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 4 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/26/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>When a Dynatrace detected problem fires, the immediate question from stakeholders is: &quot;What is the business impact?&quot; This notebook demonstrates how to correlate Dynatrace Intelligence problems with business event data to quantify revenue loss during incidents, measure SLA impact, compare incident periods against baselines, and filter analysis to business hours. The goal is to translate technical incidents into business language that executives and product owners understand.</p>
@@ -262,7 +262,7 @@ fetch bizevents, from:-24h
 fetch bizevents, from:-24h
 | filter event.type == &quot;com.myapp.order.completed&quot;
 | filter isNotNull(amount)
-| makeTimeseries hourly_revenue = sum(toDouble(amount)), interval:1h
+| makeTimeseries hourly_revenue = sum(toDouble(amount), default: 0), interval:1h
 </code></pre>
 <pre><code class="language-dql">// Hourly revenue — pick the incident hours and compare them with the surrounding hours
 // (or with the same hours from the day-over-day query in Section 5) to estimate the loss
