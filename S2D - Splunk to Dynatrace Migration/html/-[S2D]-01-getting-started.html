@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2D-01: Splunk to Dynatrace Migration - Getting Started</h1>
 <blockquote>
-<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 1 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 1 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/27/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook series provides comprehensive guidance for migrating monitoring capabilities from Splunk to Dynatrace. Whether you're moving dashboards, alerts, reports, or log queries, these notebooks will help you understand the key differences between platforms and make informed translation decisions.</p>
@@ -308,6 +308,12 @@ For environments where SVG doesn't render
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Alerts that fire on any match.</strong> For a Splunk alert that fires on any match of a log pattern, with no threshold to tune, Dynatrace's log-alerting guidance says: <em>&quot;For simple alerting scenarios where setting thresholds is not necessary, use Davis events extracted from logs.&quot;</em> <strong>S2D-04</strong> <em>Migration Decision Tree</em> covers when to choose it over a custom alert.</p>
+</blockquote>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/logs/alerting-on-logs">Log alerts (DT docs)</a>.</sub></p>
+</blockquote>
 <p><a id="migration-planning"></a></p>
 <h2>Migration Planning</h2>
 <p>A successful migration follows this general sequence:</p>

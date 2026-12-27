@@ -1,6 +1,6 @@
 # S2D-01: Splunk to Dynatrace Migration - Getting Started
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 1 of 9 | **Created:** January 2026 | **Last Updated:** 12/22/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 1 of 9 | **Created:** January 2026 | **Last Updated:** 12/27/2026
 
 ## Overview
 
@@ -96,6 +96,10 @@ Understanding the fundamental differences between Splunk and Dynatrace is critic
 | **Evaluation** | Single point-in-time | Sliding window |
 | **Threshold** | Total over period | Per-minute samples |
 | **Intelligence** | Rule-based | Dynatrace Intelligence powered |
+
+> **Alerts that fire on any match.** For a Splunk alert that fires on any match of a log pattern, with no threshold to tune, Dynatrace's log-alerting guidance says: *"For simple alerting scenarios where setting thresholds is not necessary, use Davis events extracted from logs."* **S2D-04** *Migration Decision Tree* covers when to choose it over a custom alert.
+
+> <sub>**Sources:** [Log alerts (DT docs)](https://docs.dynatrace.com/latest/observe/logs/alerting-on-logs).</sub>
 
 <a id="migration-planning"></a>
 ## Migration Planning
