@@ -1,6 +1,6 @@
 # SL2DT-08: Automation & GitOps
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 8 of 11 | **Created:** April 2026 | **Last Updated:** 12/23/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 8 of 11 | **Created:** April 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -531,7 +531,7 @@ Two limits to be explicit about:
 
 So keep the ladder: local preflight on every document → open a **sample** in the Dashboards app on a non-production tenant → then bulk-apply. The sample is what closes the gap, and on a bulk run it is the only thing that catches a systematic translator defect before it multiplies across the whole wave.
 
-> **SaaS 1.346: a dashboard that fails validation will no longer load.** Staged tenant rollout from 08/25/2026 ([What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-346)) — verify whether it has reached your tenant. Before 1.346 a failing dashboard still loaded and surfaced validation warnings; after, it does not load at all, and Dynatrace names **API- and AI-authored** dashboards as the most affected population — which is exactly what this pipeline emits. This raises the stakes on a bulk loop specifically: a translator defect that used to ship N dashboards with a warning banner now ships N dashboards that do not open. Treat the warning state as a grace period, not a supported state. Full gate: **DASH-07 §5**.
+> **SaaS 1.346: a dashboard that fails validation will no longer load.** Staged tenant rollout from 08/25/2026 ([What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-346)) — verify whether it has reached your tenant. Before 1.346 a failing dashboard still loaded and surfaced validation warnings; after, it does not load at all, and Dynatrace names **API- and AI-authored** dashboards as the most affected population — which is exactly what this pipeline emits. This raises the stakes on a bulk loop specifically: a translator defect that used to ship N dashboards with a warning banner now ships N dashboards that do not open. Treat the warning state as a grace period, not a supported state. Under SaaS 1.353 (staged tenant rollout from 12/14/2026; verify it has reached your tenant), *"Dynatrace applies stricter rules to dashboards and notebooks and will not open the dashboard if the visualization settings"* (`tiles.*.visualizationSettings` or `sections.*.visualizationSettings`) fail validation, and *"from Dynatrace version 1.354 these rules will even be stricter for tile"* color and threshold rules ([What's new in Dynatrace SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353)). Full gate: **DASH-07 §5**.
 
 Keep the dry-run default. `--apply` should be an explicit, deliberate act on a wave that has already passed preflight and had a sample opened.
 

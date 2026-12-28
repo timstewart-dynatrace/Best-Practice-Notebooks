@@ -1,6 +1,6 @@
 # SL2DT-05: Monitor & Alert Conversion
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 5 of 11 | **Created:** April 2026 | **Last Updated:** 12/25/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 5 of 11 | **Created:** April 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -34,7 +34,7 @@ The anti-pattern to avoid: 1:1 static-threshold lift-and-shift. It produces nois
 | **Dynatrace access** | Platform token or OAuth client with `settings:schemas:read`, `settings:objects:read` and `settings:objects:write` (custom alerts are Settings objects), `automation:workflows:write`, and `iam:service-users:use` (custom alerts that run as a service user) or `davis:analyzers:execute`; plus Grail read access to the data each alert queries (for example `storage:buckets:read`, `storage:metrics:read`, `storage:logs:read`, and `storage:events:read` for the § 8 `dt.davis.problems` query) |
 | **Prior reading** | SL2DT-04 for query translations; OPLOGS-99 § 8 (Monitoring & Alerting) for log-based alert patterns |
 
-> <sub>**Sources:** [Set up anomaly detectors via API (DT docs)](https://docs.dynatrace.com/latest/intelligence/set-up-anomaly-detectors-via-api) — *"You need the following permissions to be able to set up custom alerts using API: settings:schemas:read settings:objects:read"*</sub>
+> <sub>**Sources:** [Set up anomaly detectors via API (DT docs)](https://docs.dynatrace.com/latest/intelligence/set-up-anomaly-detectors-via-api) — *"You need the following permissions to be able to set up custom alerts using API"*</sub>
 
 <a id="outputs"></a>
 ## 1. What You'll Produce

@@ -1,6 +1,6 @@
 # SL2DT-10: Migrating Telegraf-Collected Metrics
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 10 of 11 | **Created:** July 2026 | **Last Updated:** 12/22/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 10 of 11 | **Created:** July 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -88,7 +88,7 @@ Four viable targets. They are ordered not by effort but by how much of the platf
 | **1. OneAgent native** | The signal is one OneAgent already instruments — hosts, processes, common runtimes, many databases | Entities and topology, and Davis baselining, without ingesting anything custom | Deploy OneAgent; accept its metric names rather than your own |
 | **2. Hub extension** | A pre-built Dynatrace extension exists for the technology | A curated metric set with a supported configuration surface | Extension setup; confirm its metric set covers what your dashboards actually read |
 | **3. Keep Telegraf → `outputs.dynatrace`** | You need the fastest cutover, or the source has no OneAgent or extension equivalent | Existing collection keeps working; ingest becomes a config change | Metric data points only — and the keys still change shape (§ 5) |
-| **4. OTel Collector → OTLP** | You are standardizing on OpenTelemetry across signals anyway | One collection tier for metrics, traces, and logs | Delta temporality is mandatory (§ 4); naming differs again (§ 5) |
+| **4. OTel Collector → OTLP** | You are standardizing on OpenTelemetry across signals anyway | One collection tier for metrics, traces, and logs | Delta temporality is mandatory (see *About OTLP metrics ingest*, § 8); naming differs again (§ 5) |
 
 ![Telegraf Target Path Decision](images/10-telegraf-target-paths_930x500.png)
 

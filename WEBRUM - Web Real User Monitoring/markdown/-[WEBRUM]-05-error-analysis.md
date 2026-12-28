@@ -1,6 +1,6 @@
 # WEBRUM-05: Error Analysis
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 5 of 10 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 5 of 10 | **Created:** March 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -53,7 +53,7 @@ Error events are `user.events` records with `characteristics.has_error == true`:
 | Field | Description |
 |-------|-------------|
 | `error.reason` | The error reason — RUM JavaScript reports a pre-defined set of values |
-| `error.type` | Error classification: `exception`, `request` (failed request), `csp`, `reported` (custom reported error) |
+| `error.type` | Error classification on web: `exception`, `request` (failed request), `csp`. Errors sent through the Dynatrace API are `exception` events with `characteristics.is_api_reported == true`; the `reported` type is supported only for OneAgent for Mobile |
 | `error.source` | The error source, e.g. `fetch`, `console` |
 | `page.detected_name` | Page on which the error occurred |
 | `dt.rum.session.id` | Session containing the error |
@@ -61,7 +61,7 @@ Error events are `user.events` records with `characteristics.has_error == true`:
 
 The classic names `error.message`, `action.name` and `sessionId` read null on New RUM data.
 
-> <sub>**Sources:** [Errors — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events-errors) — *"The error reason. RUM JavaScript reports a pre-defined set of values."*</sub>
+> <sub>**Sources:** [Errors — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events-errors) — *"The error reason. RUM JavaScript reports a pre-defined set of values."*, *"Semantic conventions to describe error events reported via the Dynatrace API. These conventions are supported only for OneAgent for Mobile."* and, for exceptions, `characteristics.is_api_reported`: *"If set to true, the user event was sent using the Dynatrace API."*</sub>
 
 > **Synthetic and bot traffic.** These queries count every user event, including synthetic monitors and bots (`dt.rum.user_type` = `synthetic` / `robot`). To limit them to real users, add `| filter dt.rum.user_type == "real_user"` after the `fetch`.
 >
@@ -82,7 +82,7 @@ The classic names `error.message`, `action.name` and `sessionId` read null on Ne
 // (characteristics.has_page_summary), so a page-summary filter silently empties them.
 // ttfb.* is the opposite — it lives on page summaries. Select with the stable has_* flags, not
 // characteristics.classifier (corrected 09/28/2026): the docs call classifier "not intended for
-// query usage" and lists it as experimental (User events page, Semantic Dictionary 1.353).
+// query usage" and lists it as experimental (User events page, Semantic Dictionary 1.354).
 // Session/performance field vocabulary corrected 08/12/2026 (New RUM). Classic camelCase RUM
 // names are null on New RUM data and fail silently. Verified against 3,261 user.sessions:
 //   userType -> dt.rum.user_type      userActionCount -> user_action_count

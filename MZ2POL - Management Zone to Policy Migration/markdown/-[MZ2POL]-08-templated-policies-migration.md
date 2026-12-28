@@ -1,6 +1,6 @@
 # MZ2POL-08: Templated Policies for MZ Migration
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 9 of 17 | **Created:** February 2026 | **Last Updated:** 12/22/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 9 of 17 | **Created:** February 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -428,6 +428,9 @@ fetch dt.system.events, from:-30d
 | filter contains(resource, "iam") and not startsWith(resource, "/lookups/")
 // SETTINGS audit events carry a base64 object ID in resource, which can contain "iam" by chance
 | filter event.provider != "SETTINGS"
+// App-state, settings-schema and metric paths can carry "iam" in an app or metric ID; they are not IAM calls
+| filter not startsWith(resource, "/platform/state/")
+| filter not startsWith(resource, "/platform/settings/") and not contains(resource, "/settings/schemas/") and not contains(resource, "/metrics/")
 | summarize {requests = count(), last_seen = takeMax(timestamp)}, by:{event.type, user.id}
 | sort requests desc
 | limit 100

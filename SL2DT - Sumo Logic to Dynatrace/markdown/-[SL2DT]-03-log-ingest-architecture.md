@@ -1,6 +1,6 @@
 # SL2DT-03: Log Ingest Architecture
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 3 of 11 | **Created:** April 2026 | **Last Updated:** 12/22/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 3 of 11 | **Created:** April 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -481,10 +481,12 @@ Every Sumo FER becomes one OpenPipeline parse processor. The logic is the same; 
 # FER name: api-parse-req
 # Scope: _sourceCategory=prod/api/*
 # Parse expression:
-"method=*" "path=*" "status=*"
+parse "method=* path=* status=*" as method, path, status
 ```
 
 Fields extracted: `method`, `path`, `status`.
+
+> <sub>**Sources:** [Create a Field Extraction Rule (Sumo Logic docs)](https://www.sumologic.com/help/docs/manage/field-extractions/create-field-extraction-rule/) — *"To parse multiple fields, you could use a definition similar to this"*, followed by a `parse "…" as …` expression.</sub>
 
 ### Dynatrace OpenPipeline Equivalent
 

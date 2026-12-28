@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-12: API Provisioning &amp; Validation Scripts</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 12 of 12 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 12 of 12 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/28/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook collects the shell scripts and DQL queries needed to <strong>provision</strong>, <strong>validate</strong>, and <strong>troubleshoot</strong> a persona-based IAM model via the Dynatrace Account Management API.</p>
@@ -1215,6 +1215,8 @@ fetch dt.system.events, from:-7d
 | filter not startsWith(resource, &quot;/lookups/&quot;)
 // SETTINGS audit events carry a base64 object ID in resource, which can contain &quot;iam&quot; by chance
 | filter event.provider != &quot;SETTINGS&quot;
+// App-state writes (/platform/state/…) can carry &quot;iam&quot; in an app ID; they are not IAM changes
+| filter not startsWith(resource, &quot;/platform/state/&quot;)
 // POSTs to /organizational-levels/ list users and groups (read-only, iam:users:read / iam:groups:read)
 | filter not(event.type == &quot;POST&quot; and contains(resource, &quot;/organizational-levels/&quot;))
 | fields timestamp, user.id, event.type, resource, event.outcome
@@ -1247,6 +1249,9 @@ fetch dt.system.events, from:-24h
 | filter not startsWith(resource, &quot;/lookups/&quot;)
 // SETTINGS audit events carry a base64 object ID in resource, which can contain &quot;iam&quot; by chance
 | filter event.provider != &quot;SETTINGS&quot;
+// App-state, settings-schema and metric paths can carry &quot;iam&quot; in an app or metric ID; they are not IAM calls
+| filter not startsWith(resource, &quot;/platform/state/&quot;)
+| filter not startsWith(resource, &quot;/platform/settings/&quot;) and not contains(resource, &quot;/settings/schemas/&quot;) and not contains(resource, &quot;/metrics/&quot;)
 | summarize calls = count(), by:{event.type, event.outcome}
 | sort calls desc
 </code></pre>
@@ -1491,7 +1496,7 @@ fetch dt.system.buckets
 <td>400</td>
 <td>&quot;Invalid permission name: roles:admin for service environment&quot;</td>
 <td>No such role permission</td>
-<td>Classic admin = <code>environment:roles:viewer</code> + <code>environment:roles:manage-settings</code></td>
+<td>No single classic admin permission exists. Grant each <code>environment:roles:*</code> permission the role needs, for example <code>viewer</code> (Access environment), <code>manage-settings</code> (Change monitoring settings) and <code>logviewer</code> (View logs); the IAM policy statements reference lists all 10</td>
 </tr>
 <tr>
 <td>400</td>
@@ -1501,7 +1506,7 @@ fetch dt.system.buckets
 </tr>
 <tr>
 <td>400</td>
-<td>&quot;Policy binding cannot be created, such binding already exists&quot; (also on the per-group update endpoint)</td>
+<td>&quot;Policy binding cannot be created, such binding already exists&quot; (also on the per-group append endpoint, <code>POST …/bindings/{policy}/{group}</code>)</td>
 <td>Binding already in desired state</td>
 <td>Treat as success — the binding is converged (idempotent re-run)</td>
 </tr>

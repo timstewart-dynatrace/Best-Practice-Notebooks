@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-04: Cross-Platform Frameworks</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 4 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 4 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/28/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Cross-platform frameworks like Flutter and React Native let teams ship to iOS and Android from a single codebase. Dynatrace provides dedicated plugins for these frameworks that bridge into the native mobile SDKs, giving you auto-instrumentation, crash reporting, and custom action tracking without writing platform-specific monitoring code. (Session Replay for Flutter and React Native is available as a preview on Latest Dynatrace with DPS licensing; it is not available for Cordova, Xamarin or .NET MAUI -- see MOBL-08.)</p>
@@ -505,7 +505,7 @@ smartscapeNodes &quot;FRONTEND&quot;
 <h3>Event Volume by Application</h3>
 <p>Check the volume of mobile events flowing into Dynatrace, grouped by application (<code>frontend.name</code>) in the Grail <code>user.events</code> store, with one count per event type taken from the <code>characteristics.has_*</code> flags. This helps confirm that your cross-platform instrumentation is actively reporting data. The flags can overlap (a failed request is both a request and an error), so the columns need not add up to the total.</p>
 <blockquote>
-<p><strong>Correction (11/11/2026).</strong> Earlier revisions grouped by <code>characteristics.classifier</code>, which the User events dictionary page describes as <em>&quot;Used for internal optimization when storing the data and not intended for query usage.&quot;</em> The same page lists it as <code>experimental</code> (Semantic Dictionary 1.353), so select with the stable <code>has_*</code> flags.</p>
+<p><strong>Correction (11/11/2026).</strong> Earlier revisions grouped by <code>characteristics.classifier</code>, which the User events dictionary page describes as <em>&quot;Used for internal optimization when storing the data and not intended for query usage.&quot;</em> The same page lists it as <code>experimental</code> (Semantic Dictionary 1.354), so select with the stable <code>has_*</code> flags.</p>
 </blockquote>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events">User events (DT docs)</a> — <em>&quot;Used for internal optimization when storing the data and not intended for query usage.&quot;</em>. <strong>Dictionary:</strong> <code>characteristics.classifier</code> (<code>experimental</code>), <code>characteristics.has_*</code> (<code>stable</code>), read 12/09/2026.</sub></p>

@@ -1,6 +1,6 @@
 # IAM-03: Group Architecture and Design
 
-> **Series:** IAM — IAM Administration | **Notebook:** 3 of 12 | **Created:** January 2026 | **Last Updated:** 12/22/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 3 of 12 | **Created:** January 2026 | **Last Updated:** 12/28/2026
 
 ## Designing Scalable Group Structures
 Groups are the foundation of access management. A well-designed group architecture simplifies administration, improves security, and scales with your organization.
@@ -413,6 +413,8 @@ fetch dt.system.events, from:-30d
 | filter not startsWith(resource, "/lookups/")
 // SETTINGS audit events carry a base64 object ID in resource, which can contain "iam" by chance
 | filter event.provider != "SETTINGS"
+// App-state writes (/platform/state/…) can carry "iam" in an app ID; they are not IAM changes
+| filter not startsWith(resource, "/platform/state/")
 // POSTs to /organizational-levels/ list users and groups (read-only, iam:users:read / iam:groups:read)
 | filter not(event.type == "POST" and contains(resource, "/organizational-levels/"))
 | fields timestamp, user.id, event.type, resource, event.outcome
@@ -439,6 +441,8 @@ fetch dt.system.events, from:-90d
 | filter not startsWith(resource, "/lookups/")
 // SETTINGS audit events carry a base64 object ID in resource, which can contain "iam" by chance
 | filter event.provider != "SETTINGS"
+// App-state writes (/platform/state/…) can carry "iam" in an app ID; they are not IAM changes
+| filter not startsWith(resource, "/platform/state/")
 // POSTs to /organizational-levels/ list users and groups (read-only, iam:users:read / iam:groups:read)
 | filter not(event.type == "POST" and contains(resource, "/organizational-levels/"))
 | fields timestamp, user.id, event.type, resource, event.outcome
@@ -465,6 +469,8 @@ fetch dt.system.events, from:-7d
 | filter not startsWith(resource, "/lookups/")
 // SETTINGS audit events carry a base64 object ID in resource, which can contain "iam" by chance
 | filter event.provider != "SETTINGS"
+// App-state writes (/platform/state/…) can carry "iam" in an app ID; they are not IAM changes
+| filter not startsWith(resource, "/platform/state/")
 // POSTs to /organizational-levels/ list users and groups (read-only, iam:users:read / iam:groups:read)
 | filter not(event.type == "POST" and contains(resource, "/organizational-levels/"))
 | summarize changes = count(), by:{user.id, event.type}

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-03: Log Ingest Architecture</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 3 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 3 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/28/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> stand up Dynatrace ingest that produces parity with (or improvement over) the Sumo collector footprint. Design Grail buckets, deploy OneAgent + OTel + OpenPipeline pipelines, convert every Field Extraction Rule into an OpenPipeline processor.</p>
@@ -573,9 +573,12 @@ fetch logs, from:-15m, bucket:{&quot;custom_logs_prod&quot;}
 <pre><code class="language-text"># FER name: api-parse-req
 # Scope: _sourceCategory=prod/api/*
 # Parse expression:
-&quot;method=*&quot; &quot;path=*&quot; &quot;status=*&quot;
+parse &quot;method=* path=* status=*&quot; as method, path, status
 </code></pre>
 <p>Fields extracted: <code>method</code>, <code>path</code>, <code>status</code>.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://www.sumologic.com/help/docs/manage/field-extractions/create-field-extraction-rule/">Create a Field Extraction Rule (Sumo Logic docs)</a> — <em>&quot;To parse multiple fields, you could use a definition similar to this&quot;</em>, followed by a <code>parse &quot;…&quot; as …</code> expression.</sub></p>
+</blockquote>
 <h3>Dynatrace OpenPipeline Equivalent</h3>
 <p>A DQL processor, in the same Settings shape as §7, on the pipeline whose route covers the FER's scope (<code>prod/api/*</code>) — the route does the scoping, so the processor matches everything that reaches it:</p>
 <pre><code class="language-json">{

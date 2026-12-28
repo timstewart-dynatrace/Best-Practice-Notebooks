@@ -1,6 +1,6 @@
 # IAM-12: API Provisioning & Validation Scripts
 
-> **Series:** IAM — IAM Administration | **Notebook:** 12 of 12 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 12 of 12 | **Created:** March 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -938,6 +938,8 @@ fetch dt.system.events, from:-7d
 | filter not startsWith(resource, "/lookups/")
 // SETTINGS audit events carry a base64 object ID in resource, which can contain "iam" by chance
 | filter event.provider != "SETTINGS"
+// App-state writes (/platform/state/…) can carry "iam" in an app ID; they are not IAM changes
+| filter not startsWith(resource, "/platform/state/")
 // POSTs to /organizational-levels/ list users and groups (read-only, iam:users:read / iam:groups:read)
 | filter not(event.type == "POST" and contains(resource, "/organizational-levels/"))
 | fields timestamp, user.id, event.type, resource, event.outcome
@@ -973,6 +975,9 @@ fetch dt.system.events, from:-24h
 | filter not startsWith(resource, "/lookups/")
 // SETTINGS audit events carry a base64 object ID in resource, which can contain "iam" by chance
 | filter event.provider != "SETTINGS"
+// App-state, settings-schema and metric paths can carry "iam" in an app or metric ID; they are not IAM calls
+| filter not startsWith(resource, "/platform/state/")
+| filter not startsWith(resource, "/platform/settings/") and not contains(resource, "/settings/schemas/") and not contains(resource, "/metrics/")
 | summarize calls = count(), by:{event.type, event.outcome}
 | sort calls desc
 ```
@@ -1064,9 +1069,9 @@ fetch dt.system.buckets
 | 400 | "ALLOW or DENY must be followed by a permission in the form service-name:resource:action" | Wildcard in permission (`storage:*:read`, `settings:objects:*`, ...) | Wildcards are not supported — enumerate permissions in a comma list |
 | 400 | "Invalid condition name for permission storage:logs:write : storage:bucket-name" | WHERE condition on a storage WRITE permission | `storage:logs:write`, `storage:metrics:write` and `storage:events:write` accept no conditions — grant unscoped or control via OpenPipeline (`storage:files:write` takes `storage:file-path`) |
 | 400 | "Invalid permission name: spans:write / bizevents:write / buckets:write for service storage" | Permission doesn't exist | Record writes exist only for `logs`, `metrics`, `events`; spans/bizevents are ingest-only |
-| 400 | "Invalid permission name: roles:admin for service environment" | No such role permission | Classic admin = `environment:roles:viewer` + `environment:roles:manage-settings` |
+| 400 | "Invalid permission name: roles:admin for service environment" | No such role permission | No single classic admin permission exists. Grant each `environment:roles:*` permission the role needs, for example `viewer` (Access environment), `manage-settings` (Change monitoring settings) and `logviewer` (View logs); the IAM policy statements reference lists all 10 |
 | 400 | "Invalid condition name ... storage:bucket.name" | Dotted condition field | The field is `storage:bucket-name` (hyphen) |
-| 400 | "Policy binding cannot be created, such binding already exists" (also on the per-group update endpoint) | Binding already in desired state | Treat as success — the binding is converged (idempotent re-run) |
+| 400 | "Policy binding cannot be created, such binding already exists" (also on the per-group append endpoint, `POST …/bindings/{policy}/{group}`) | Binding already in desired state | Treat as success — the binding is converged (idempotent re-run) |
 | 400 | "There is no policy binding to be deleted" | Deleting bindings from unbound policy | Safe to ignore during cleanup |
 | 400 | "Duplicate entry" | Group with same name already exists | Reuse the existing group — look it up by name in `GET .../groups` (`.items[]`), as Script 1 does — or choose a different name |
 | 401 | Unauthorized | Token is invalid or expired | Re-acquire OAuth token (they expire in ~5 min) |

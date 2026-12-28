@@ -1,6 +1,6 @@
 # ORGNZ-06: Security Context
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 6 of 10 | **Created:** January 2026 | **Last Updated:** 12/23/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 6 of 10 | **Created:** January 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -86,9 +86,9 @@ Records can have multiple security context values:
 dt.security_context: ["team-a", "project-x", "compliance"]
 ```
 
-From OneAgent 1.349 (rollout start 11/09/2026 — verify the version has reached your hosts) you can *"assign multiple dt.security_context values to a single host or process, set during installation or with oneagentctl for hosts, and with environment variables for processes."* A second value on a host turns the field on its records into an array, so policies on that data need `MATCH` — see *Array Field Access with MATCH* below — before the second value is rolled out.
+From OneAgent 1.349 (rollout start 11/09/2026 — verify the version has reached your hosts) you can *"assign multiple dt.security_context values to a single host or process, set during installation or with oneagentctl for hosts, and with environment variables for processes."* A second value on a host turns the field on its records into an array, so policies on that data need `MATCH` — see *Array Field Access with MATCH* below — before the second value is rolled out. SaaS 1.353 (staged rollout from 12/14/2026) extends this to OpenTelemetry traces: *"OpenTelemetry traces ingested through the OneAgent API support multi-value `dt.security_context` enrichment"*. Verify 1.353 has reached your tenant before you expect arrays on those spans.
 
-> <sub>**Sources:** [OneAgent 1.349 release notes (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-349) — *"You can now assign multiple dt.security_context values to a single host or process."*</sub>
+> <sub>**Sources:** [OneAgent 1.349 release notes (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-349) — *"You can now assign multiple dt.security_context values to a single host or process."*, [SaaS 1.353 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353) — *"OpenTelemetry traces ingested through the OneAgent API support multi-value `dt.security_context` enrichment"*</sub>
 
 <a id="setting-security-context"></a>
 ## Setting Security Context

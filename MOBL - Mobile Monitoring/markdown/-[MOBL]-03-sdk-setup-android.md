@@ -1,6 +1,6 @@
 # MOBL-03: Android SDK Setup (Kotlin & Jetpack Compose)
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 3 of 12 | **Created:** February 2026 | **Last Updated:** 12/23/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 3 of 12 | **Created:** February 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -444,7 +444,7 @@ Finally, verify the full range of event types being captured:
 // Android app event-type inventory -- one count per event characteristic.
 // Select event types with the stable characteristics.has_* flags, not characteristics.classifier
 // (corrected 11/11/2026): the dictionary calls classifier "not intended for query usage" and
-// lists it as experimental (User events page, Semantic Dictionary 1.353). The flags can overlap
+// lists it as experimental (User events page, Semantic Dictionary 1.354). The flags can overlap
 // (a failed request is both a request and an error), so the columns need not add up to total_events.
 fetch user.events, from:-1h
 | filter in(dt.rum.agent.type, {"android", "ios"}) and os.name == "Android"
@@ -461,7 +461,7 @@ fetch user.events, from:-1h
 
 Mobile RUM data is stored in the Grail `user.events` and `user.sessions` stores, not in `bizevents`. Each `user.events` record carries `characteristics.*` flags that name its event type -- for example `characteristics.has_user_action`, `has_request`, `has_crash`, `has_anr`, `has_app_start`, and `has_error` (with `characteristics.is_api_reported` for errors reported through the SDK). The inventory query above counts each flag. The flags can overlap -- a failed request carries both `has_request` and `has_error` -- so the counts need not add up to the total.
 
-> **Correction (11/11/2026).** Earlier revisions grouped by `characteristics.classifier`. The User events dictionary page describes it as *"Used for internal optimization when storing the data and not intended for query usage."*, and lists it as `experimental` (Semantic Dictionary 1.353). The field is populated (on the validation tenant on 11/11/2026 it was set on every user event), but the page does not intend it for queries, so select with the stable `has_*` flags.
+> **Correction (11/11/2026).** Earlier revisions grouped by `characteristics.classifier`. The User events dictionary page describes it as *"Used for internal optimization when storing the data and not intended for query usage."*, and lists it as `experimental` (Semantic Dictionary 1.354). The field is populated (on the validation tenant on 11/11/2026 it was set on every user event), but the page does not intend it for queries, so select with the stable `has_*` flags.
 
 > <sub>**Sources:** [User events (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events) — *"Used for internal optimization when storing the data and not intended for query usage."*. **Dictionary:** `characteristics.classifier` (`experimental`), `characteristics.has_user_action`, `has_request`, `has_error`, `has_crash`, `has_anr`, `has_app_start` (`stable`), read 12/09/2026.</sub>
 

@@ -1,6 +1,6 @@
 # SL2DT-02: Assessment & Inventory
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 2 of 11 | **Created:** April 2026 | **Last Updated:** 12/22/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 2 of 11 | **Created:** April 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -31,7 +31,7 @@ Everything downstream (SL2DT-03 ingest design, SL2DT-04 translation pass, SL2DT-
 | Requirement | Details |
 |-------------|---------|
 | **Audience** | Migration lead + Sumo admin |
-| **Format** | Procedural — produce ten artifacts checked into migration repo |
+| **Format** | Procedural — produce the eleven artifacts in § 1, checked into the migration repo |
 | **Sumo access** | Admin role, access key + access ID generated |
 | **Dynatrace access** | Not required yet — SL2DT-03 onward |
 | **Prior reading** | SL2DT-01 for strategy and cut-scope framework |

@@ -1,6 +1,6 @@
 # S2D-01: Splunk to Dynatrace Migration - Getting Started
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 1 of 9 | **Created:** January 2026 | **Last Updated:** 12/27/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 1 of 9 | **Created:** January 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -139,7 +139,7 @@ A successful migration follows this general sequence:
 
 Data already stored in Splunk indexes is **not migrated** into Dynatrace log storage. The migration moves configuration — queries, alerts, dashboards — and Dynatrace holds log data only from the point ingest starts. Replaying a bulk export of Splunk history through log ingest does not work either: *"The event is dropped if it contains a timestamp older than the configured log age limit."*
 
-That limit depends on when the environment was created: *"For environments created on or after the release of Dynatrace version 1.348, the default log age limit is 72 hours."* Older environments default to 24 hours, which Dynatrace Support can raise to 72 hours on request. Either way the window covers days, not the months or years a Splunk index holds. If you replay recent days to close a gap and cannot confirm your environment's limit, plan for 24 hours.
+That limit depends on when the environment was created: *"For environments created on or after the release of Dynatrace version 1.348, the default log age limit is 72 hours."* Older environments default to 24 hours, which Dynatrace Support can raise to 72 hours on request. Either way the window covers days, not the months or years a Splunk index holds. If you replay recent days to close a gap, check your environment's limit first (the *Log Management and Analytics default limits* page's *Check your environment's log age limit* section shows how); if you cannot, plan for 24 hours.
 
 Plan for history instead:
 

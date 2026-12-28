@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-23: How Do I Monitor Box With Dynatrace?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 23 — Monitoring Box With Dynatrace | <strong>Created:</strong> August 2026 | <strong>Last Updated:</strong> 12/26/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 23 — Monitoring Box With Dynatrace | <strong>Created:</strong> August 2026 | <strong>Last Updated:</strong> 12/28/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS</strong> with Grail and OpenPipeline.</p>
@@ -1294,7 +1294,7 @@ if __name__ == &quot;__main__&quot;:
 <tr>
 <td>Log age</td>
 <td><strong>72 h</strong> for environments created in SaaS 1.348 or later; <strong>24 h</strong> for older ones (raised to 72 h on request)</td>
-<td>A record timestamped earlier is <strong>dropped</strong>; a mixed batch returns <strong>200</strong> with a &quot;not ingested&quot; message, not an error. Backfill must not stamp old events with their event time (§ 7.3, § 8.2). If you cannot confirm your environment's limit, plan for 24 h</td>
+<td>A record timestamped earlier is <strong>dropped</strong>; a mixed batch returns <strong>200</strong> with a &quot;not ingested&quot; message, not an error. Backfill must not stamp old events with their event time (§ 7.3, § 8.2). Check your environment's limit first (the limits page's <em>Check your environment's log age limit</em> section shows how); if you cannot, plan for 24 h</td>
 </tr>
 </tbody>
 </table>

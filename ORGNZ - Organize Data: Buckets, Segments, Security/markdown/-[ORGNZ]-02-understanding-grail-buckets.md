@@ -1,6 +1,6 @@
 # ORGNZ-02: Understanding Grail Buckets
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 2 of 10 | **Created:** January 2026 | **Last Updated:** 12/22/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 2 of 10 | **Created:** January 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -104,7 +104,7 @@ The built-in set varies by tenant and grows as Dynatrace adds capabilities — t
 
 > <sub>**Sources:** [What's new in Dynatrace SaaS 1.350 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-350) — *"Rollout start: November 4, 2026"*, [What's new in Dynatrace SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353) — *"Rollout start: December 14, 2026"*.</sub>
 
-> **Extended retention:** You can extend bucket retention beyond the defaults by joining the Dynatrace preview program. See [Preview releases](https://docs.dynatrace.com/latest/news/preview-releases#extended-retention-for-rum-and-synthetic) for details.
+> **Extended retention (preview):** RUM and Synthetic data can be kept beyond the standard 35 days, for up to 13 months, through the [Extended retention for RUM and Synthetic preview (DT docs)](https://docs.dynatrace.com/latest/news/preview-releases/extended-retention-rum-synthetic) — *"Extended retention lets you keep RUM and Synthetic data beyond the standard 35 days, for up to 13 months."*
 
 
 ![Bucket Hierarchy — Logs, Events, and Spans](images/02-multi-signal-bucket-hierarchy.png)

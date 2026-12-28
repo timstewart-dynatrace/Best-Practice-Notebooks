@@ -1,6 +1,6 @@
 # WEBRUM-08: Dashboards and Alerting
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 8 of 10 | **Created:** March 2026 | **Last Updated:** 12/24/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 8 of 10 | **Created:** March 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -213,7 +213,7 @@ Operations teams need real-time visibility into errors, performance anomalies, a
 // (characteristics.has_page_summary), so a page-summary filter silently empties them.
 // ttfb.* is the opposite — it lives on page summaries. Select with the stable has_* flags, not
 // characteristics.classifier (corrected 09/28/2026): the docs call classifier "not intended for
-// query usage" and lists it as experimental (User events page, Semantic Dictionary 1.353).
+// query usage" and lists it as experimental (User events page, Semantic Dictionary 1.354).
 // Real-time error rate — errors per 15 minutes over the last 6 hours
 fetch user.events, from:-6h
 | filter characteristics.has_error == true
@@ -425,9 +425,9 @@ In this notebook, we covered:
 
 ### References
 
-- [Apdex Standard](https://www.apdex.org/)
-- [Dynatrace RUM Dashboards](https://docs.dynatrace.com/classic/observe/rum/analyze)
-- [Metric Events for Alerting](https://docs.dynatrace.com/classic/intelligence/metric-events)
+- [Apdex (Apdex Users Group)](https://www.apdex.org/)
+- [Analyze RUM data, RUM Classic (DT docs)](https://docs.dynatrace.com/classic/observe/rum/analyze)
+- [Metric events, Classic (DT docs)](https://docs.dynatrace.com/classic/intelligence/metric-events)
 - [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events) — *"Used for internal optimization when storing the data and not intended for query usage."*
 
 ---

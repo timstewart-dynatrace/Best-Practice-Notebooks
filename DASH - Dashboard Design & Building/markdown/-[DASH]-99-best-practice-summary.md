@@ -1,6 +1,6 @@
 # DASH-99: Best Practice Summary
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/25/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -216,7 +216,7 @@ This notebook consolidates every actionable best practice from the DASH series (
 |---|--------------|-----------------|----------|--------|
 | 97 | Follow the 6-step creation workflow | 1) Define audience/purpose, 2) Identify 5-10 key metrics, 3) Prototype in notebook, 4) Build dashboard, 5) Add variables, 6) Share and iterate | Critical | DASH-01 |
 | 98 | Manage dashboards as code | Use Monaco CLI or Terraform for multi-environment deployment, version control, and peer review | Recommended | DASH-07 |
-| 99 | Validate every dashboard payload before merging it | Deploy to a non-production tenant, open the dashboard in the Dashboards app, confirm **zero** validation warnings. API acceptance (`2xx`) is not render confirmation. Since SaaS 1.346 a dashboard that fails validation does not load at all — confirm which version your tenant runs — and API- or AI-authored dashboards are the named affected population | Critical | DASH-07 |
+| 99 | Validate every dashboard payload before merging it | Deploy to a non-production tenant, open the dashboard in the Dashboards app, confirm **zero** validation warnings. API acceptance (`2xx`) is not render confirmation. Since SaaS 1.346 a dashboard that fails validation does not load at all — confirm which version your tenant runs — and API- or AI-authored dashboards are the named affected population. From SaaS 1.353 (staged tenant rollout from 12/14/2026; verify it has reached your tenant) a dashboard whose `visualizationSettings` fail validation does not open either | Critical | DASH-07 |
 | 100 | Organize dashboard repo by tier | Structure: `dashboards/executive/`, `dashboards/operations/`, `dashboards/engineering/`, `dashboards/templates/` | Recommended | DASH-07 |
 | 101 | Deploy dashboard changes through PR review | Export > modify in feature branch > PR review > deploy to staging > validate schema/render > review data fidelity > deploy to production | Recommended | DASH-07 |
 | 102 | Maintain a query registry | Track which DQL queries power which dashboard tiles. Update when DQL syntax or data sources change | Optional | DASH-07 |

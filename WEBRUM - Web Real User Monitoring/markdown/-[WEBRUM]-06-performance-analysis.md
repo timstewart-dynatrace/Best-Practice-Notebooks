@@ -1,6 +1,6 @@
 # WEBRUM-06: Performance Analysis
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 6 of 10 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 6 of 10 | **Created:** March 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -349,9 +349,9 @@ In this notebook, we covered:
 
 ### References
 
-- [Dynatrace Performance Analysis](https://docs.dynatrace.com/classic/observe/rum/analyze/waterfall-analysis)
-- [Navigation Timing API](https://developer.mozilla.org/en-US/docs/Web/API/Performance_API/Navigation_timing)
-- [TTFB Best Practices](https://web.dev/articles/ttfb)
+- [Waterfall analysis, RUM Classic (DT docs)](https://docs.dynatrace.com/classic/observe/rum/analyze/waterfall-analysis)
+- [Navigation timing (MDN)](https://developer.mozilla.org/en-US/docs/Web/API/Performance_API/Navigation_timing)
+- [Time to First Byte (web.dev)](https://web.dev/articles/ttfb)
 - [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events) — *"Used for internal optimization when storing the data and not intended for query usage."*
 
 ---

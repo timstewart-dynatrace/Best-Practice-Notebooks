@@ -1,6 +1,6 @@
 # MOBL-04: Cross-Platform Frameworks
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 4 of 12 | **Created:** February 2026 | **Last Updated:** 12/23/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 4 of 12 | **Created:** February 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -285,7 +285,7 @@ Upload one source map per platform for every release you ship — a release with
 
 Check the volume of mobile events flowing into Dynatrace, grouped by application (`frontend.name`) in the Grail `user.events` store, with one count per event type taken from the `characteristics.has_*` flags. This helps confirm that your cross-platform instrumentation is actively reporting data. The flags can overlap (a failed request is both a request and an error), so the columns need not add up to the total.
 
-> **Correction (11/11/2026).** Earlier revisions grouped by `characteristics.classifier`, which the User events dictionary page describes as *"Used for internal optimization when storing the data and not intended for query usage."* The same page lists it as `experimental` (Semantic Dictionary 1.353), so select with the stable `has_*` flags.
+> **Correction (11/11/2026).** Earlier revisions grouped by `characteristics.classifier`, which the User events dictionary page describes as *"Used for internal optimization when storing the data and not intended for query usage."* The same page lists it as `experimental` (Semantic Dictionary 1.354), so select with the stable `has_*` flags.
 
 > <sub>**Sources:** [User events (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events) — *"Used for internal optimization when storing the data and not intended for query usage."*. **Dictionary:** `characteristics.classifier` (`experimental`), `characteristics.has_*` (`stable`), read 12/09/2026.</sub>
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-11: Policy Persona Workshop</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 11 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 11 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/28/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Every enterprise has distinct roles — application developers, SREs, platform engineers, security teams — each needing different levels of access to Dynatrace. A <strong>persona-based permissions model</strong> maps these roles to standardized policies across three domains: UI visibility, data access, and configuration control.</p>
@@ -232,7 +232,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p>Every company is different. The size of the user population and the division of responsibility can alter your approach. However, several rules are constant:</p>
 <ul>
 <li>
-<p><strong>DEFAULT USER permissions apply to everyone</strong> — Any permission granted to the default user group affects every user in your organization, including new hires provisioned via SCIM. Audit this group first. See <strong>IAM-04</strong> for policy evaluation order.</p>
+<p><strong>DEFAULT USER permissions apply to everyone</strong> — Any permission granted to the default user group affects every user in your organization, including new hires provisioned via SCIM. Audit this group first. See <strong>IAM-09</strong> § 3 for policy evaluation order.</p>
 </li>
 <li>
 <p><strong>DENY trumps any ALLOW — use it sparingly</strong> — A single DENY statement overrides all ALLOW statements for the same resource, regardless of which group it comes from. This means DENY in a broadly-scoped group (like Standard Users or Default Users) will <strong>break composability</strong> — a user who belongs to both Standard and Power User groups would be blocked by the Standard group's DENY, even though the Power User group grants ALLOW. <strong>Use implicit deny instead:</strong> simply omit the ALLOW for permissions you don't want to grant. Reserve explicit DENY only for narrowing a broad ALLOW within the <em>same</em> policy (e.g., &quot;ALLOW write on all schemas EXCEPT this sensitive one&quot;). This is covered in detail in <strong>IAM-04: Policy Authoring</strong>.</p>
@@ -334,7 +334,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h4>Deliverable</h4>
 <p>A finalized personas table with clear labels and one-line scope descriptions.</p>
 <h4>Finding Available Configuration Schemas</h4>
-<p>Before auditing permissions, you need to know which schemas exist. Every settings screen in the <strong>classic (Gen2) Dynatrace UI</strong> is backed by a schema (e.g., <code>builtin:anomaly-detection.metric-events</code>). These schemas are still in use today but will eventually be phased out as Gen3 <strong>apps</strong> fully replace them. Gen3 apps have their own independent access control via <code>app:</code> permissions (covered in Goal 4).</p>
+<p>Before auditing permissions, you need to know which schemas exist. Every settings screen in the <strong>classic (Gen2) Dynatrace UI</strong> is backed by a schema (e.g., <code>builtin:anomaly-detection.metric-events</code>). These schemas are still in use today but will eventually be phased out as Gen3 <strong>apps</strong> fully replace them. Gen3 apps have their own access control: <code>app-engine:apps:run</code> (scoped with <code>shared:app-id</code>) for opening an app, and <code>app-settings:objects:*</code> for app-defined settings (covered in Goal 4).</p>
 <p>Until that transition is complete, you still need to audit and manage classic schema-level permissions. You can discover schemas in three ways:</p>
 <ol>
 <li><strong>In the UI</strong> — Navigate to <strong>Settings</strong> and open any settings page. The <strong>Schema ID</strong> and <strong>Schema Group</strong> appear in the upper-right corner of the page.</li>
@@ -460,7 +460,7 @@ export default async function() {
 <p><strong>Tip:</strong> Start with the defaults: Standard Users get <strong>read</strong> on most schemas and <strong>none</strong> on sensitive ones. Admins get <strong>write</strong> on everything. Then adjust the middle tiers.</p>
 </blockquote>
 <h4>Reference: Schema Audit Table</h4>
-<p>Create your own table and update the personas for your organization. Values that begin <code>group:</code> are schema <strong>groups</strong> — scope them with <code>settings:schemaGroup = &quot;group:…&quot;</code>, not <code>settings:schemaId</code>. Below is a starter template with common <strong>classic (Gen2) schemas</strong>. As Gen3 apps replace these settings screens, update your policies to use <code>app:</code> permissions instead:</p>
+<p>Create your own table and update the personas for your organization. Values that begin <code>group:</code> are schema <strong>groups</strong> — scope them with <code>settings:schemaGroup = &quot;group:…&quot;</code>, not <code>settings:schemaId</code>. Below is a starter template with common <strong>classic (Gen2) schemas</strong>. As Gen3 apps replace these settings screens, update your policies to use <code>app-engine:apps:run</code> and <code>app-settings:objects:*</code> instead:</p>
 <table>
 <thead>
 <tr>
@@ -1259,7 +1259,7 @@ For environments where SVG doesn't render
 <tr>
 <td>No unintended DENY overrides</td>
 <td>Review effective permissions per group; test as each persona</td>
-<td><strong>IAM-04</strong> evaluation order</td>
+<td><strong>IAM-09</strong> § 3 (evaluation order)</td>
 </tr>
 <tr>
 <td>Users provisioned into correct groups</td>
@@ -1297,6 +1297,8 @@ fetch dt.system.events, from:-7d
 | filter not startsWith(resource, &quot;/lookups/&quot;)
 // SETTINGS audit events carry a base64 object ID in resource, which can contain &quot;iam&quot; by chance
 | filter event.provider != &quot;SETTINGS&quot;
+// App-state writes (/platform/state/…) can carry &quot;iam&quot; in an app ID; they are not IAM changes
+| filter not startsWith(resource, &quot;/platform/state/&quot;)
 // POSTs to /organizational-levels/ list users and groups (read-only, iam:users:read / iam:groups:read)
 | filter not(event.type == &quot;POST&quot; and contains(resource, &quot;/organizational-levels/&quot;))
 | fields timestamp, user.id, event.type, resource
@@ -1421,7 +1423,7 @@ ALLOW storage:fieldsets:read
 </tr>
 <tr>
 <td><strong>IAM-04</strong>: Policy Authoring</td>
-<td>Policy syntax, <code>app:</code> permissions, evaluation order</td>
+<td>Policy syntax, <code>app-engine:</code> and <code>app-settings:</code> permissions</td>
 </tr>
 <tr>
 <td><strong>IAM-05</strong>: Boundary Design Patterns</td>
@@ -1441,7 +1443,7 @@ ALLOW storage:fieldsets:read
 </tr>
 <tr>
 <td><strong>IAM-09</strong>: Troubleshooting</td>
-<td>Permission denied debugging</td>
+<td>Permission denied debugging, policy evaluation order</td>
 </tr>
 <tr>
 <td><strong>IAM-10</strong>: Templated Policy Assignments</td>
