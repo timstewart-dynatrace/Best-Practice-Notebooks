@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SLO-07: Upgrading Classic SLOs</h1>
 <blockquote>
-<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 7 of 7 | <strong>Created:</strong> November 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 7 of 7 | <strong>Created:</strong> November 2026 | <strong>Last Updated:</strong> 12/28/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>SLO-01 to SLO-06 build SLOs in the Service-Level Objectives app from scratch. This notebook is for the other starting point: a tenant that already has <strong>SLO Classic</strong> definitions, and the alerts, guardians, dashboards and Terraform that depend on them.</p>
@@ -557,13 +557,13 @@ timeseries total = sum(dt.service.request.count), by: { dt.entity.service, dt.se
 <tr>
 <td><code>dt.service.name</code></td>
 <td>Services by their Smartscape name — possibly more than before</td>
-<td>The cell above shows the same set as the classic name, or you mean to change the scope</td>
+<td>The cell above shows the same set as the classic name, or you mean to change the scope. Run it again whenever an OpenPipeline service-naming rule is added: from SaaS 1.351 (staged tenant rollout from 11/11/2026), names set through OpenPipeline are written to the stored data and appear in SLO configurations, so the SLO's scope follows the rule</td>
 </tr>
 </tbody>
 </table>
 <p>Run the cell for every SLO whose <code>filter</code> selects by name, with that SLO's names. Do the same for <code>tag(…)</code> conditions: compare the services the tag selects with the ones the new filter selects.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language/functions/general-functions">General functions (DT docs)</a> — <em>&quot;We recommend using new Smartscape-compatible functions, getNodeName, instead of entityName.&quot;</em>, read 12/04/2026. <strong>Dictionary:</strong> <code>dt.service.name</code> (<code>stable</code>), semantic dictionary definition — <em>&quot;The Dynatrace service name derived from service detection rules. It is equal to the Smartscape service node name.&quot;</em>; <code>dt.smartscape.service</code> (<code>stable</code>, type <code>smartscapeId</code>); <code>dt.entity.service</code> (<code>deprecated</code>), read 11/19/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language/functions/general-functions">General functions (DT docs)</a> — <em>&quot;We recommend using new Smartscape-compatible functions, getNodeName, instead of entityName.&quot;</em>, read 12/04/2026; <a href="https://docs.dynatrace.com/latest/news/saas/sprint-351">SaaS 1.351 (DT docs)</a> — <em>&quot;names set through OpenPipeline are written to the underlying data. They appear in your metric queries, dashboards, and SLO configurations without additional steps.&quot;</em>, read 12/28/2026. <strong>Dictionary:</strong> <code>dt.service.name</code> (<code>stable</code>), semantic dictionary definition — <em>&quot;The Dynatrace service name derived from service detection rules. It is equal to the Smartscape service node name.&quot;</em>; <code>dt.smartscape.service</code> (<code>stable</code>, type <code>smartscapeId</code>); <code>dt.entity.service</code> (<code>deprecated</code>), read 11/19/2026.</sub></p>
 </blockquote>
 <p><a id="scope-and-access"></a></p>
 <h2>5. Scope and Access</h2>

@@ -1,6 +1,6 @@
 # SLO-07: Upgrading Classic SLOs
 
-> **Series:** SLO — Service Level Objectives | **Notebook:** 7 of 7 | **Created:** November 2026 | **Last Updated:** 12/22/2026
+> **Series:** SLO — Service Level Objectives | **Notebook:** 7 of 7 | **Created:** November 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -263,11 +263,11 @@ Nothing errors in either case. An SLO rebuilt on `dt.service.name` would report 
 |---|---|---|
 | `entityName(dt.entity.service)` (the guide's form) | Exactly what the classic name selector selected | You need the same result as the Classic SLO. `dt.entity.service` is `deprecated` in the semantic dictionary, so plan to move off it. The DQL docs recommend `getNodeName()` in place of `entityName()`, but `getNodeName(dt.smartscape.service)` returns the Smartscape name, so it selects like `dt.service.name`, not like the classic name (validation tenant, 12/04/2026: `[cluster] - frontend` → `frontend`). Run the cell above again when you switch |
 | `dt.smartscape.service` IDs, with `toSmartscapeId("SERVICE-…")` | A fixed list of services | The set of services is fixed. Resolve the IDs with this cell, then pin them — SLO-02 §2 shows the filter |
-| `dt.service.name` | Services by their Smartscape name — possibly more than before | The cell above shows the same set as the classic name, or you mean to change the scope |
+| `dt.service.name` | Services by their Smartscape name — possibly more than before | The cell above shows the same set as the classic name, or you mean to change the scope. Run it again whenever an OpenPipeline service-naming rule is added: from SaaS 1.351 (staged tenant rollout from 11/11/2026), names set through OpenPipeline are written to the stored data and appear in SLO configurations, so the SLO's scope follows the rule |
 
 Run the cell for every SLO whose `filter` selects by name, with that SLO's names. Do the same for `tag(…)` conditions: compare the services the tag selects with the ones the new filter selects.
 
-> <sub>**Sources:** [General functions (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/functions/general-functions) — *"We recommend using new Smartscape-compatible functions, getNodeName, instead of entityName."*, read 12/04/2026. **Dictionary:** `dt.service.name` (`stable`), semantic dictionary definition — *"The Dynatrace service name derived from service detection rules. It is equal to the Smartscape service node name."*; `dt.smartscape.service` (`stable`, type `smartscapeId`); `dt.entity.service` (`deprecated`), read 11/19/2026.</sub>
+> <sub>**Sources:** [General functions (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/functions/general-functions) — *"We recommend using new Smartscape-compatible functions, getNodeName, instead of entityName."*, read 12/04/2026; [SaaS 1.351 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-351) — *"names set through OpenPipeline are written to the underlying data. They appear in your metric queries, dashboards, and SLO configurations without additional steps."*, read 12/28/2026. **Dictionary:** `dt.service.name` (`stable`), semantic dictionary definition — *"The Dynatrace service name derived from service detection rules. It is equal to the Smartscape service node name."*; `dt.smartscape.service` (`stable`, type `smartscapeId`); `dt.entity.service` (`deprecated`), read 11/19/2026.</sub>
 
 <a id="scope-and-access"></a>
 ## 5. Scope and Access
