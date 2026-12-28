@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-10: Migrating Telegraf-Collected Metrics</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 10 of 11 | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 10 of 11 | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/28/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> bring a Telegraf-collected metric estate across to Dynatrace — inventory it, choose a target ingest path per source, reshape the metric keys, and prove parity during the parallel run.</p>
@@ -323,7 +323,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td><strong>4. OTel Collector → OTLP</strong></td>
 <td>You are standardizing on OpenTelemetry across signals anyway</td>
 <td>One collection tier for metrics, traces, and logs</td>
-<td>Delta temporality is mandatory (§ 4); naming differs again (§ 5)</td>
+<td>Delta temporality is mandatory (see <em>About OTLP metrics ingest</em>, § 8); naming differs again (§ 5)</td>
 </tr>
 </tbody>
 </table>

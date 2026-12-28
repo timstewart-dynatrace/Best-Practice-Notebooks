@@ -1,6 +1,6 @@
 # IAM-06: User Lifecycle and Provisioning
 
-> **Series:** IAM — IAM Administration | **Notebook:** 6 of 12 | **Created:** January 2026 | **Last Updated:** 12/26/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 6 of 12 | **Created:** January 2026 | **Last Updated:** 12/28/2026
 
 ## Automating User Management at Scale
 Manual user management doesn't scale. This notebook covers user lifecycle automation including SCIM provisioning, JIT access, service accounts, token management, and inviting external users from other domains.
@@ -282,13 +282,13 @@ Tokens live in two places, so revoke in both:
    curl -s -H "Authorization: Api-Token $TOKEN" \
      "https://<env-id>.live.dynatrace.com/api/v2/apiTokens?apiTokenSelector=owner(%22<owner>%22)"
    ```
-   Then revoke each returned token on the Access Tokens page (or `DELETE /api/v2/apiTokens/{id}`). API 1.348 marks the `/apiTokens` endpoints deprecated; they keep working during the deprecation period (§ 7, *Token Rotation Process*).
+   Then revoke each returned token on the Access Tokens page (or `DELETE /api/v2/apiTokens/{id}`). API 1.348 marks the `/apiTokens` endpoints deprecated. On an environment not yet on Latest Dynatrace they keep working during the deprecation period (§ 7, *Token Rotation Process*). In a latest environment, classic access tokens and `v2/apiTokens` don't exist, so only step 2 (platform tokens) applies.
 2. **Platform tokens — in Account Management.** *"Account admins can disable or delete platform tokens created by all users under their account."*
 3. **OAuth clients** the user owns — deactivate them (checklist above).
 
 For evidence an auditor can keep, the token-lifecycle query in **IAM-07** (§ 4) lists every token creation and deletion in the environment, with who did it.
 
-> <sub>**Sources:** [Access tokens classic (DT docs)](https://docs.dynatrace.com/classic/administer/access-tokens), [List Api Tokens (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/access-tokens/api-tokens-get) — *"Lists all available API tokens"*; [Platform tokens (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens) — *"Account admins can disable or delete platform tokens created by all users under their account."*</sub>
+> <sub>**Sources:** [Access tokens classic (DT docs)](https://docs.dynatrace.com/classic/administer/access-tokens), [List Api Tokens (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/access-tokens/api-tokens-get) — *"Lists all available API tokens"*; [Platform tokens (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens) — *"Account admins can disable or delete platform tokens created by all users under their account."*; [Upgrade from Classic access tokens to platform tokens (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-from-access-tokens-classic) — *"Platform tokens only. Classic access tokens don't exist, and `v2/apiTokens` isn't available."*</sub>
 
 ### Verification
 

@@ -1,6 +1,6 @@
 # OPLOGS-08: Security & Data Protection
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 8 of 8 | **Created:** December 2025 | **Last Updated:** 12/23/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 8 of 8 | **Created:** December 2025 | **Last Updated:** 12/28/2026
 
 ## Sensitive Data Discovery, Masking, and Compliance
 This notebook covers sensitive data discovery, OpenPipeline masking configuration, security event monitoring, and compliance reporting.
@@ -139,9 +139,9 @@ fetch logs, from: now() - 1h
 ## 2. OpenPipeline Masking Configuration
 OpenPipeline masks sensitive data at ingestion time with a **DQL processor** in the **Processing** stage — there is no dedicated masking processor.
 
-**Masking before logs leave your environment.** The masking page describes *"two complementary ways to mask sensitive data in logs"*; masking at capture *"allows masking sensitive data in your environment, hosts, or processes before it's transferred to the Dynatrace SaaS environment."* SaaS 1.352 (staged rollout from 12/01/2026) adds Edge Processing: *"You can now process logs that Dynatrace collects from OneAgent, extensions, and the REST API before they leave your environment."* Edge Processing on host-based or Kubernetes ActiveGates *"sends logs through a Bindplane Gateway that you run"*, and one of its uses is to *"Mask sensitive attributes to support your compliance and data residency requirements."* Verify it has reached your tenant before relying on it. Until then, masking at capture, or OpenPipeline masking at ingest (below), remains the working path.
+**Masking before logs leave your environment.** The masking page describes *"two complementary ways to mask sensitive data in logs"*; masking at capture *"allows masking sensitive data in your environment, hosts, or processes before it's transferred to the Dynatrace SaaS environment."* SaaS 1.352 and ActiveGate 1.351 (staged rollouts from 12/01/2026) add Edge Processing: *"You can now process logs that Dynatrace collects from OneAgent, extensions, and the REST API before they leave your environment."* Edge Processing on host-based or Kubernetes ActiveGates *"sends logs through a Bindplane Gateway that you run"*, and one of its uses is to *"Mask sensitive attributes to support your compliance and data residency requirements."* Verify it has reached your tenant and your ActiveGates before relying on it. Until then, masking at capture, or OpenPipeline masking at ingest (below), remains the working path.
 
-> <sub>**Sources:** [Mask sensitive data in logs (DT docs)](https://docs.dynatrace.com/latest/ingest/logs/lma-use-cases/methods-of-masking-sensitive-data) — *"This approach allows masking sensitive data in your environment, hosts, or processes before it's transferred to the Dynatrace SaaS environment."*; [What's new in SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352) — *"You can now process logs that Dynatrace collects from OneAgent, extensions, and the REST API before they leave your environment."*</sub>
+> <sub>**Sources:** [Mask sensitive data in logs (DT docs)](https://docs.dynatrace.com/latest/ingest/logs/lma-use-cases/methods-of-masking-sensitive-data) — *"This approach allows masking sensitive data in your environment, hosts, or processes before it's transferred to the Dynatrace SaaS environment."*; [What's new in SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352) — *"You can now process logs that Dynatrace collects from OneAgent, extensions, and the REST API before they leave your environment."*; [What's new in ActiveGate 1.351 (DT docs)](https://docs.dynatrace.com/latest/news/activegate/sprint-351) — *"Edge Processing on host-based or Kubernetes ActiveGates sends logs through a Bindplane Gateway that you run"*</sub>
 
 ![Masking Pipeline Flow](images/08-masking-pipeline.png)
 

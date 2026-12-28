@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-05: Querying &amp; Parsing Logs</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 5 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 5 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/28/2026</p>
 </blockquote>
 <h2>DQL Fundamentals and DPL Pattern Matching</h2>
 <p>This notebook covers DQL query syntax, filtering, string matching, and DPL (Dynatrace Pattern Language) for extracting structured data from logs.</p>
@@ -575,7 +575,7 @@ fetch logs, from: now() - 1h
 </tr>
 </tbody>
 </table>
-<p>A <code>parse</code> pattern must match from the <strong>start</strong> of the string (trailing text is fine). To find a value anywhere, prefix <code>DATA?</code> before a literal, or use <code>parseAll()</code> for matcher-only patterns — see FAQ-15 §5.</p>
+<p>A <code>parse</code> pattern must match from the <strong>start</strong> of the string (trailing text is fine). To find a value anywhere, prefix <code>DATA?</code> before a literal, or use <code>parseAll()</code> for matcher-only patterns — see <strong>FAQ-15</strong> § 1 (rule 1) and § 7 (<code>parseAll</code>).</p>
 <pre><code class="language-dql">// Parse log level from content (e.g., &quot;[ERROR] message&quot;)
 fetch logs, from: now() - 1h
 | filter startsWith(content, &quot;[&quot;)

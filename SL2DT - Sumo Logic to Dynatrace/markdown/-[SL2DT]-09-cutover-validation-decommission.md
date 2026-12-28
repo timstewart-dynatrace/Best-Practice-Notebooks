@@ -1,6 +1,6 @@
 # SL2DT-09: Cutover, Validation & Decommission
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 9 of 11 | **Created:** April 2026 | **Last Updated:** 12/22/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 9 of 11 | **Created:** April 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -277,7 +277,7 @@ Only after T+30 days of stable DT operation.
 ### Decommission Sequence
 
 1. **Export inventory** (final backup) — dashboards with the archival script below; monitors, FERs and the other settings by re-running the SL2DT-02 §3 commands
-2. **Archive critical data** — if required: export to S3/GCS with compliance retention; verify the archive opens
+2. **Archive critical data** — if required: export to S3/GCS with compliance retention; verify the archive opens. SaaS 1.352 (staged tenant rollout from 12/01/2026) previews importing log archives into Grail: *"Import NDJSON archives from an external datastore into a dedicated bucket, preserving the original record timestamps."* *"Log archive import is available as a preview."* If you may want the archive in Grail later, check your export format against that before you choose it; the export above stays the working path ([What's new in Dynatrace SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352))
 3. **Cancel Sumo ingest sources** — disable Collectors; stop dual-writing
 4. **Disable SSO integration** — Sumo stops accepting new logins
 5. **Revoke Sumo API keys** — last, because steps 1–2 use them; confirm no downstream automation still reads Sumo

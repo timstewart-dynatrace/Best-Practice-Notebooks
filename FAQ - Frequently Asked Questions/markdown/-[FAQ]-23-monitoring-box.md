@@ -1,6 +1,6 @@
 # FAQ-23: How Do I Monitor Box With Dynatrace?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 23 — Monitoring Box With Dynatrace | **Created:** August 2026 | **Last Updated:** 12/26/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 23 — Monitoring Box With Dynatrace | **Created:** August 2026 | **Last Updated:** 12/28/2026
 
 > **Applies to: Dynatrace SaaS** with Grail and OpenPipeline.
 
@@ -820,7 +820,7 @@ Whatever runs it needs monitoring of its own — see § 13.
 | Post-processing expansion | Rejected above **16 MB** | A batch inside 10 MB can still fail after processing. Halve on 413 |
 | Attributes per record | 500 | Ample for Box events |
 | Attribute value length | 32 kB | A large `additional_details` can approach this |
-| Log age | **72 h** for environments created in SaaS 1.348 or later; **24 h** for older ones (raised to 72 h on request) | A record timestamped earlier is **dropped**; a mixed batch returns **200** with a "not ingested" message, not an error. Backfill must not stamp old events with their event time (§ 7.3, § 8.2). If you cannot confirm your environment's limit, plan for 24 h |
+| Log age | **72 h** for environments created in SaaS 1.348 or later; **24 h** for older ones (raised to 72 h on request) | A record timestamped earlier is **dropped**; a mixed batch returns **200** with a "not ingested" message, not an error. Backfill must not stamp old events with their event time (§ 7.3, § 8.2). Check your environment's limit first (the limits page's *Check your environment's log age limit* section shows how); if you cannot, plan for 24 h |
 
 ### 9.2 Extract, then discard — in that order
 

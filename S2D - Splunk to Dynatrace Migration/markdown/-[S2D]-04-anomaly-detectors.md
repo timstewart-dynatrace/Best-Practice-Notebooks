@@ -1,6 +1,6 @@
 # S2D-04: Alert Migration - Anomaly Detectors
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 4 of 9 | **Created:** January 2026 | **Last Updated:** 12/26/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 4 of 9 | **Created:** January 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -367,9 +367,9 @@ Use this decision tree to choose your migration approach:
    - Sudden bursts, as early as possible → Use Option 2 (Single-Minute Spike)
    - Otherwise → Use Option 1 (Alert Reimagined)
 
-> **Alerts with no threshold.** When the Splunk alert fires on any match of a log pattern, with no count or rate to tune, consider a Davis event extracted from logs before you build a custom alert. Dynatrace's log-alerting guidance says: *"For simple alerting scenarios where setting thresholds is not necessary, use Davis events extracted from logs."* It describes this method as *"ideal in cases of very sparse occurrences of log pattern (once a week, once per month) when metrics wouldn’t be useful"*, and says it *"provides near real-time alerting and instant notifications"*.
+> **Alerts with no threshold.** When the Splunk alert fires on any match of a log pattern, with no count or rate to tune, consider a Davis event extracted from logs before you build a custom alert. Dynatrace's log-alerting guidance says: *"For simple alerting scenarios where setting thresholds is not necessary, use Davis events extracted from logs."* It describes this method as *"ideal in cases of very sparse occurrences of log pattern (once a week, once per month) when metrics wouldn’t be useful"*, and says it *"provides near real-time alerting and instant notifications"*. In OpenPipeline this is a Davis event processor, shown as the **Alerts processor** in the **Alerts** stage from [SaaS 1.351 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-351) (staged rollout from 11/11/2026; earlier tenants show the *Davis* names); see [Set up alerts based on events extracted from logs (DT docs)](https://docs.dynatrace.com/latest/observe/logs/lma-use-cases/lma-alert-log-based-events).
 >
-> <sub>**Sources:** [Log alerts (DT docs)](https://docs.dynatrace.com/latest/observe/logs/alerting-on-logs). **Derived:** mapping a Splunk alert that fires on any match to the page's "thresholds not necessary" case.</sub>
+> <sub>**Sources:** [Log alerts (DT docs)](https://docs.dynatrace.com/latest/observe/logs/alerting-on-logs), [SaaS 1.351 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-351) — *"The Davis stage is now called Alerts stage."*, [Set up alerts based on events extracted from logs (DT docs)](https://docs.dynatrace.com/latest/observe/logs/lma-use-cases/lma-alert-log-based-events). **Derived:** mapping a Splunk alert that fires on any match to the page's "thresholds not necessary" case.</sub>
 
 <a id="validation-query"></a>
 ## Validation Query

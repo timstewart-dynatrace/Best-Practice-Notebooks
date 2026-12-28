@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-96 LAB: Python IAM Provisioning from Scratch — Raw Account Management API</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Reference:</strong> 96 — Python IAM Provisioning LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/22/2026 | <strong>Verified live:</strong> 07/16/2026 — sample responses below are real API responses, except where a ⚠️ note in Steps 3 and 4 says a line was changed after the live run</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Reference:</strong> 96 — Python IAM Provisioning LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/28/2026 | <strong>Verified live:</strong> 07/16/2026 — sample responses below are real API responses, except where a ⚠️ note in Steps 3 and 4 says a line was changed after the live run</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Hands-on lab: build the complete IAM chain — <strong>group → parameterized policy → boundary → binding</strong> — from scratch in Python, using nothing but <code>requests</code> and the Account Management REST API. No SDK, no pre-built tool: every call is shown raw, with the <strong>actual response</strong> the API returned, so you can validate your own results against each step.</p>
@@ -505,7 +505,7 @@ print(json.dumps(mine, indent=2))
 }
 </code></pre>
 <blockquote>
-<p><strong>This 400 is convergence, not failure.</strong> When the desired state is identical to the current state, both the create endpoint and the per-group update endpoint (<code>POST .../bindings/{policy}/{group}</code>) answer &quot;already exists.&quot; Any tooling you build on these calls should treat that message as success-unchanged — see IAM-12 §7.</p>
+<p><strong>This 400 is convergence, not failure.</strong> When the desired state is identical to the current state, both the create endpoint and the per-group append endpoint (<code>POST .../bindings/{policy}/{group}</code>) answer &quot;already exists.&quot; Any tooling you build on these calls should treat that message as success-unchanged — see IAM-12 §7.</p>
 </blockquote>
 <p><a id="step-8-clean-up"></a></p>
 <h2>Step 8 — Clean up</h2>

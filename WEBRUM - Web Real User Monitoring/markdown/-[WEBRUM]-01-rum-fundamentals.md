@@ -1,6 +1,6 @@
 # WEBRUM-01: Web RUM Fundamentals
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 1 of 10 | **Created:** March 2026 | **Last Updated:** 12/23/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 1 of 10 | **Created:** March 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -14,7 +14,7 @@ Practical impact for WEBRUM authors:
 
 - When you instrument a new application, choose `frontend.name` deliberately — it now drives **both observability** (queries, dashboards, segments) **and access control** (which teams can see the data).
 - Stable, hyphenated identifiers work best: `checkout-web`, `account-web`, `public-marketing`. Avoid spaces, version numbers in the name, or environment suffixes (those belong on `dt.security_context` or environment fields).
-- Existing tenants automatically gain the field — no re-instrumentation required. Update IAM policies (see **IAM-04 § Sprint 1.337**) to take advantage.
+- Existing tenants automatically gain the field — no re-instrumentation required. Update IAM policies (see **IAM-04 § SaaS 1.337**) to take advantage.
 
 > <sub>**Sources:** [SaaS 1.337 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-337) — *"You can now use the frontend.name field for metrics and Smartscape in your access control policies."*</sub>
 
@@ -124,7 +124,7 @@ smartscapeNodes "FRONTEND"
 | sort name asc
 ```
 
-SaaS 1.344 (**staged tenant rollout from 07/29/2026**) is what makes this the primary entity surface: the Digital Experience apps — Experience Vitals, Users & Sessions, Error Inspector, Synthetic — moved so that their queries and filters "primarily use `dt.smartscape.*` entities, instead of `dt.entity.*` and `dt.rum.application.*`". Verify 1.344 has reached your tenant before depending on the app-side change. The node type is queryable via DQL either way, and classic `fetch dt.entity.application` still works — keep it as a genuine fallback during the rollout.
+SaaS 1.344 (**staged tenant rollout from 07/29/2026**) is what makes this the primary entity surface: the Digital Experience apps — Experience Vitals, Users & Sessions, Error Inspector, Synthetic — moved so that their queries and filters "primarily use `dt.smartscape.*` entities, instead of `dt.entity.*` and `dt.rum.application.*`". Verify 1.344 has reached your tenant before depending on the app-side change. The node type is queryable via DQL either way. Classic `fetch dt.entity.application` can return 0 rows even where `FRONTEND` nodes exist (0 over 30 days on the validation tenant, 12/28/2026, against 31 web frontends), and the SaaS 1.344 notes recommend to stop using it in DQL queries and notebooks. Use `smartscapeNodes "FRONTEND"`, and reconcile older saved queries through `id_classic`.
 
 Three details worth knowing before you use the node:
 
@@ -147,7 +147,7 @@ The Semantic Dictionary exposes the linkage itself as **`frontend.link`** — *"
 
 > **The topology side belongs to the tracing series.** SPANS-04 is the better home for the service-dependency-graph and trace-exploration mechanics; this note exists so a reader arriving from RUM knows the linkage exists and what it is called.
 
-> <sub>**Sources:** [Dynatrace SaaS release notes 1.344 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-344), [Configure frontend-backend linking for web frontends (DT docs)](https://docs.dynatrace.com/latest/observe/digital-experience/web-frontends/configure-frontend-backend-linking-web) — *"By default, the W3C trace context is added to same-origin XHR and Fetch requests. Optionally, you can also configure its addition for cross-origin requests."* and *"If the endpoints aren't prepared to accept the traceparent and tracestate headers, the affected requests will fail with CORS errors"*, [Link cross-origin XHR user actions and their distributed traces (DT docs)](https://docs.dynatrace.com/classic/observe/rum/set-up/link-cross-origin-xhrs) — *"Its addition needs to be explicitly enabled because the endpoints that handle the cross-origin requests need to be configured to accept the header."* **Dictionary:** `frontend.link` (`experimental`, type `record`), read 09/28/2026.</sub>
+> <sub>**Sources:** [Dynatrace SaaS release notes 1.344 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-344) — *"We recommend to stop using legacy fields like `dt.entity.application`, `dt.rum.application.entity`, `dt.rum.application.entities`, and `dt.rum.application.type` in queries, dashboards, segments, and integrations, and start using Smartscape fields (`dt.smartscape.*`)"*, [Configure frontend-backend linking for web frontends (DT docs)](https://docs.dynatrace.com/latest/observe/digital-experience/web-frontends/configure-frontend-backend-linking-web) — *"By default, the W3C trace context is added to same-origin XHR and Fetch requests. Optionally, you can also configure its addition for cross-origin requests."* and *"If the endpoints aren't prepared to accept the traceparent and tracestate headers, the affected requests will fail with CORS errors"*, [Link cross-origin XHR user actions and their distributed traces (DT docs)](https://docs.dynatrace.com/classic/observe/rum/set-up/link-cross-origin-xhrs) — *"Its addition needs to be explicitly enabled because the endpoints that handle the cross-origin requests need to be configured to accept the header."* **Dictionary:** `frontend.link` (`experimental`, type `record`), read 09/28/2026.</sub>
 
 ### Session Types
 
@@ -161,7 +161,7 @@ Every session and user event carries `dt.rum.user_type`. Its documented values a
 
 > **Note:** Always filter for `dt.rum.user_type == "real_user"` when analyzing genuine user experience to exclude bots and synthetic executions. The classic `userType == "REAL_USER"` form reads null on New RUM data and filters out every session without an error.
 
-> <sub>**Sources:** [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events) — *"The user event was produced by a real user."* **Dictionary:** `dt.rum.user_type` (`experimental`, example `real_user`), read 10/05/2026.</sub>
+> <sub>**Sources:** [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events) — *"The user event was produced by a real user."* **Dictionary:** `dt.rum.user_type` (`experimental`, example `real_user`), read 10/05/2026; the public Semantic Dictionary 1.354 (12/14/2026) lists it as `stable`, read 12/28/2026.</sub>
 
 ### Tagging this producer — primary Grail tags on RUM data
 
@@ -180,6 +180,8 @@ The same path applies to mobile apps (OneAgent for Mobile). FAQ-26 § 5.7 has th
 ## 4. Exploring User Sessions
 
 Let's start by examining what a user session looks like in Grail. A session represents a single visit — from the first page load to when the user closes the tab or the session times out (30 minutes of inactivity by default).
+
+> <sub>**Sources:** [User sessions in web frontends (DT docs)](https://docs.dynatrace.com/latest/observe/digital-experience/web-frontends/user-sessions-web) — *"After 30 minutes of browser inactivity."*</sub>
 
 ```dql
 // Session/performance field vocabulary corrected 08/12/2026 (New RUM). Classic camelCase RUM
@@ -246,7 +248,7 @@ User actions represent individual interactions within a session. In New RUM each
 
 > **How user actions changed in OneAgent 1.347 and 1.349 (RUM JavaScript, updated 11/11/2026).** OneAgent 1.347 (rollout from 09/30/2026) lists *Improved user actions* as a **breaking change**: user actions now always start from an interaction, and any soft navigations that follow are folded into that same action. The same release adds triggers beyond clicks (drop, input change, Enter) and records on a `hard_navigation` action the interaction, element and view that caused it. The `user_action.type` values in the table above are unchanged. What shifts is how many actions a session produces and the mix between types, on pages whose RUM JavaScript has picked up 1.347. Compare a period before the update with one after it before you read a change in action counts as a regression.
 >
-> OneAgent 1.349 (published 11/05/2026, **staged rollout from 11/09/2026**) adds `interaction.is_user_action_trigger` to the interaction event that created the action. On the validation tenant the semantic dictionary has no row for that field yet (12/09/2026), so check your own tenant before you filter on it. The public Semantic Dictionary (1.353) lists the field on the User interactions model as `experimental`.
+> OneAgent 1.349 (published 11/05/2026, **staged rollout from 11/09/2026**) adds `interaction.is_user_action_trigger` to the interaction event that created the action. On the validation tenant the semantic dictionary has no row for that field yet (12/09/2026), so check your own tenant before you filter on it. The public Semantic Dictionary (1.354) lists the field on the User interactions model as `experimental`.
 
 > <sub>**Sources:** [What's new in OneAgent 1.347 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-347) — *"User actions are always triggered by a user via an interaction, and if (soft) navigations occur, they are now part of the same user action, even when multiple navigations happen in quick succession."*, *"RUM JavaScript now creates user actions for drop events, input changes, and Enter keypresses, expanding user action generation beyond click interactions."*; [What's new in OneAgent 1.349 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-349) — *"RUM JavaScript now sets a new field interaction.is_user_action_trigger on the interaction event that caused the user action to be created."*; re-read 11/11/2026; [User interactions: basic — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events-user-interactions/basic) — *"Set to true on the interaction that triggered the user action"*, listed as `experimental`. **Dictionary:** no row for `interaction.is_user_action_trigger`, read 12/09/2026 (control: `characteristics.has_user_action` returned `stable`). **Derived:** the shift in action counts and type mix follows from the 1.347 change to what one action contains.</sub>
 
@@ -254,12 +256,12 @@ Let's explore the most common user actions:
 
 > **`dt.rum.application.id` is deprecated.** The User events semantic-dictionary page marks it *"deprecated Replaced with dt.rum.instrumentation.id"*. This series used to group by it; the per-application queries now group and filter by `frontend.name`, the stable primary field *"present on every user event and user session"* (corrected 10/14/2026). The change is still worth knowing if your own queries use the ID.
 >
-> **Deprecated is not removed.** Every query in this series keeps working; a deprecated field is a signal about where to point *new* work, not a break. Read 11/22/2026 on the validation tenant: its dictionary now returns `deprecated` for this field and lists the successor `dt.rum.instrumentation.id` as `experimental`.
+> **Deprecated is not removed.** Every query in this series keeps working; a deprecated field is a signal about where to point *new* work, not a break. Read 11/22/2026 on the validation tenant: its dictionary now returns `deprecated` for this field and lists the successor `dt.rum.instrumentation.id` as `experimental`. The public Semantic Dictionary 1.354 (12/14/2026) lists `dt.rum.instrumentation.id` as `stable` (read 12/28/2026).
 >
 > The User events page names the successor, `dt.rum.instrumentation.id`. Check the dictionary on your own tenant:
 > `fetch dt.semantic_dictionary.fields | filter name == "dt.rum.application.id" | fields name, stability, description`
 
-> <sub>**Sources:** [Enrich RUM telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-rum) — *"This primary field is present on every user event and user session; its value comes from the frontend nodes defined in Dynatrace."* [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events) — `dt.rum.application.id` *"deprecated Replaced with dt.rum.instrumentation.id"*. **Dictionary:** `frontend.name` (`stable`), `dt.rum.application.id` (`deprecated`), `dt.rum.instrumentation.id` (`experimental`), read 11/22/2026.</sub>
+> <sub>**Sources:** [Enrich RUM telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-rum) — *"This primary field is present on every user event and user session; its value comes from the frontend nodes defined in Dynatrace."* [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events) — `dt.rum.application.id` *"deprecated Replaced with dt.rum.instrumentation.id"*. **Dictionary:** `frontend.name` (`stable`), `dt.rum.application.id` (`deprecated`), `dt.rum.instrumentation.id` (`experimental`), read 11/22/2026; the public Semantic Dictionary 1.354 (12/14/2026) lists it as `stable`, read 12/28/2026.</sub>
 
 > **Synthetic and bot traffic.** These queries count every user event, including synthetic monitors and bots (`dt.rum.user_type` = `synthetic` / `robot`). To limit them to real users, add `| filter dt.rum.user_type == "real_user"` after the `fetch`.
 >
@@ -299,7 +301,7 @@ fetch user.events, from:-1h
 
 For load-type actions, Dynatrace captures detailed timing milestones:
 
-> **Select `user.events` with the `characteristics.has_*` flags, not `characteristics.classifier`.** The User events semantic-dictionary page describes `characteristics.classifier` as the single characteristic picked by priority when an event has several, and says it is *"Used for internal optimization when storing the data and not intended for query usage."* The same page lists it as `experimental` (Semantic Dictionary 1.353), and the stable flags (`has_page_summary`, `has_navigation`, `has_error`, `has_request`, …) are the documented selectors.
+> **Select `user.events` with the `characteristics.has_*` flags, not `characteristics.classifier`.** The User events semantic-dictionary page describes `characteristics.classifier` as the single characteristic picked by priority when an event has several, and says it is *"Used for internal optimization when storing the data and not intended for query usage."* The same page lists it as `experimental` (Semantic Dictionary 1.354), and the stable flags (`has_page_summary`, `has_navigation`, `has_error`, `has_request`, …) are the documented selectors.
 >
 > The flags can **overlap** where the classifier picked one winner. A navigation that also carried an error was classified `error`, so `classifier == "navigation"` silently dropped it; `characteristics.has_navigation == true` keeps it. On the validation tenant (24 h, 09/28/2026) that is **7,387** navigations against **6,235** — the 1,152 recovered page loads have full navigation timing. For page summaries the two filters select the same 7,268 events.
 
@@ -318,7 +320,7 @@ For load-type actions, Dynatrace captures detailed timing milestones:
 // (characteristics.has_page_summary), so a page-summary filter silently empties them.
 // ttfb.* is the opposite — it lives on page summaries. Select with the stable has_* flags, not
 // characteristics.classifier (corrected 09/28/2026): the docs call classifier "not intended for
-// query usage" and lists it as experimental (User events page, Semantic Dictionary 1.353).
+// query usage" and lists it as experimental (User events page, Semantic Dictionary 1.354).
 // Page load timing breakdown — average timings for the top 10 pages
 fetch user.events, from:-1h
 // Real users only: this is a user-experience figure, and monitors and bots would skew it
@@ -385,7 +387,7 @@ In this notebook, we covered:
 
 ### References
 
-- [Dynatrace RUM Overview](https://docs.dynatrace.com/classic/observe/rum)
+- [Real User Monitoring Classic (DT docs)](https://docs.dynatrace.com/classic/observe/rum)
 - [RUM JavaScript version (DT docs)](https://docs.dynatrace.com/latest/observe/digital-experience/web-frontends/rum-javascript-version)
 - [Monitor web performance with DQL (DT docs)](https://docs.dynatrace.com/latest/observe/digital-experience/analyze-and-alert/rum-dql-web-performance)
 - [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events) — *"Used for internal optimization when storing the data and not intended for query usage."*

@@ -1,6 +1,6 @@
 # WEBRUM-07: Session Replay
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 7 of 10 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 7 of 10 | **Created:** March 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -28,7 +28,7 @@ Session Replay allows you to visually replay a user's interaction with your web 
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Session Replay license |
 | **Session Replay Enabled** | Configured for at least one web application |
-| **Permissions** | `storage:user.events:read`, `storage:user.sessions:read`, `storage:buckets:read`, Session Replay viewer permission |
+| **Permissions** | `storage:user.events:read`, `storage:user.sessions:read`, `storage:buckets:read`, `storage:user.replays:read` (*"Grants permission to access replay data in Grail."*) and `session-replay:resources:read` (*"Grants permission to access CSS resources."*), per [Digital Experience permissions (DT docs)](https://docs.dynatrace.com/latest/observe/digital-experience/permissions) |
 | **Previous Notebooks** | WEBRUM-01: RUM Fundamentals, WEBRUM-04: Session Analysis |
 
 <a id="how-it-works"></a>
@@ -49,11 +49,11 @@ Dynatrace Session Replay captures the visual state of the web page as the user i
 
 Resource capture stores stylesheets with the recording (images and fonts aren't captured), and it is on by default. Dynatrace captures resources for up to 0.1% of user sessions recorded with Session Replay, and a resource captured for one session is reused for all other sessions.
 
-> **Important:** Session Replay data is stored separately from RUM metrics. In the classic model, the default retention for captured resources is 35 days. Replay storage counts against your session replay quota.
+> **Important:** Session Replay data is stored separately from RUM metrics. In the classic model, the default retention for captured resources is 35 days. Replay storage grows with recording time: *"Around 100 kB of data is generated for every minute of a session"* (Session Replay Classic).
 
 > **SaaS 1.343 (rollout from 07/14/2026) — Session Replay reaches general availability on Grail.** Replay data is stored natively in the Grail data lakehouse (`fetch user.replays`), with the video player, timeline, and multi-platform support built on that storage. On Grail-based tenants, the default retention time for a user replay recording is 35 days. The classic model remains current for tenants that have not yet received 1.343 or still store replay in the classic surface — verify which model your tenant uses before planning retention.
 
-> <sub>**Sources:** [Configure Session Replay Classic for web applications (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay/configure-session-replay-web) — *"Resource capture for Session Replay is enabled by default."*; *"Images and fonts aren't captured."*; *"Dynatrace captures resources for up to 0.1% of user sessions recorded with Session Replay."*; *"a resource captured for one session is reused for all other sessions."*; [Configure resource capture (DT docs)](https://docs.dynatrace.com/latest/observe/session-replay/resource-capture) — *"Resource capture for Session Replay is activated by default."*; *"The default retention time for captured resources is 35 days."*; [SaaS 1.343 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-343) — *"Session Replay is now generally available for all Dynatrace SaaS customers using Digital Experience Monitoring (DEM) on Grail. Session recordings are natively stored in the Grail data lakehouse"*; [Data retention periods (DT docs)](https://docs.dynatrace.com/latest/administer/data-privacy/data-retention-periods) — *"The default retention time for a user replay recording is 35 days."*</sub>
+> <sub>**Sources:** [Configure Session Replay Classic for web applications (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay/configure-session-replay-web) — *"Resource capture for Session Replay is enabled by default."*; *"Images and fonts aren't captured."*; *"Dynatrace captures resources for up to 0.1% of user sessions recorded with Session Replay."*; *"a resource captured for one session is reused for all other sessions."*; *"Around 100 kB of data is generated for every minute of a session"*; [Configure resource capture (DT docs)](https://docs.dynatrace.com/latest/observe/session-replay/resource-capture) — *"Resource capture for Session Replay is activated by default."*; *"The default retention time for captured resources is 35 days."*; [SaaS 1.343 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-343) — *"Session Replay is now generally available for all Dynatrace SaaS customers using Digital Experience Monitoring (DEM) on Grail. Session recordings are natively stored in the Grail data lakehouse"*; [Data retention periods (DT docs)](https://docs.dynatrace.com/latest/administer/data-privacy/data-retention-periods) — *"The default retention time for a user replay recording is 35 days."*</sub>
 
 <a id="data-privacy"></a>
 
@@ -209,7 +209,7 @@ The queries above filter for `characteristics.has_replay == true`. A `false` —
 
 **SaaS 1.344 (rollout from 07/29/2026): Session Replay reports the reason itself.** Users & Sessions gains specific information about why session recordings become unavailable, which collapses the elimination exercise below into a single read in the UI. Check that your tenant is on 1.344 or later before relying on it; on a tenant still on an earlier sprint, the manual order below is the working path.
 
-**The public Semantic Dictionary (1.353) lists `replay.status` (`experimental`) on user sessions.** It is *"an array with one entry per frontend, each holding the frontend.name and the Session Replay status with the highest severity received for that frontend."* The statuses include `cost_control`, `view_excluded`, `unsupported_browser`, `disabled` and `no_license`, *"and the list can grow"*; the field is *"Omitted when no replay status was received."* Check that it is populated on your tenant before relying on it; until it is, the manual order below is the working path.
+**The public Semantic Dictionary (1.354) lists `replay.status` (`experimental`) on user sessions.** It is *"an array with one entry per frontend, each holding the frontend.name and the Session Replay status with the highest severity received for that frontend."* The statuses include `cost_control`, `view_excluded`, `unsupported_browser`, `disabled` and `no_license`, *"and the list can grow"*; the field is *"Omitted when no replay status was received."* Check that it is populated on your tenant before relying on it; until it is, the manual order below is the working path.
 
 **Eliminate in this order.** In community practice the sequence that pays off is cheapest and most likely first, so you rarely reach the bottom.
 
@@ -341,7 +341,7 @@ In this notebook, we covered:
 
 ### References
 
-- [Session Replay (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay)
+- [Session Replay Classic (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay)
 - [Session Replay with strong privacy requirements (DT docs)](https://docs.dynatrace.com/latest/observe/session-replay/session-replay-strong-privacy-req-web)
 - [Configure Session Replay for web applications (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay/configure-session-replay-web)
 - [Technical restrictions for Session Replay Classic for web applications (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay/session-replay-restrictions-web)

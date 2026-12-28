@@ -1,6 +1,6 @@
 # FAQ-24: Can We Trust Dynatrace With Our Data?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 24 — Trusting the Platform With Your Data | **Created:** September 2026 | **Last Updated:** 12/26/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 24 — Trusting the Platform With Your Data | **Created:** September 2026 | **Last Updated:** 12/28/2026
 
 > **Applies to: Dynatrace SaaS** with Grail.
 
@@ -132,7 +132,7 @@ The trade-off is stated plainly on the OneAgent masking page: *"if you choose to
 
 That second point is the one that catches teams out. A OneAgent rule applies only to what OneAgent captures: *"If you import your data to Dynatrace via generic ingest, you need to mask the sensitive data on the source level, before ingestion."* Logs arriving over the API, from an OpenTelemetry Collector, or through a log shipper never meet the OneAgent rule. For those, the choice is between masking at the source and masking in OpenPipeline.
 
-**For logs sent over the REST API, a third masking point is rolling out.** SaaS 1.352 (staged rollout from 12/01/2026) adds Edge Processing: *"You can now process logs that Dynatrace collects from OneAgent, extensions, and the REST API before they leave your environment."* Edge Processing on host-based or Kubernetes ActiveGates *"sends logs through a Bindplane Gateway that you run"*, and one of its uses is to *"mask sensitive attributes to support your compliance and data residency requirements."* Verify it has reached your tenant before relying on it. Until then, masking at the source or in OpenPipeline remains the working path.
+**For logs sent over the REST API, a third masking point is rolling out.** SaaS 1.352 and ActiveGate 1.351 (staged rollouts from 12/01/2026) add Edge Processing: *"You can now process logs that Dynatrace collects from OneAgent, extensions, and the REST API before they leave your environment."* Edge Processing on host-based or Kubernetes ActiveGates *"sends logs through a Bindplane Gateway that you run"*, and one of its uses is to *"mask sensitive attributes to support your compliance and data residency requirements."* Verify it has reached your tenant and your ActiveGates before relying on it. Until then, masking at the source or in OpenPipeline remains the working path.
 
 **For data that passes through an OpenTelemetry Collector, "the source" has a concrete form.** The Collector's `redaction` and `transform` processors mask values before they leave your network. Dynatrace documents both with sample configurations for card numbers and email addresses, and both are included in the Dynatrace OTel Collector. **OTEL-02 § 4 (Masking Sensitive Data)** has the configuration. Their patterns are regular expressions, like OneAgent's, but they are a separate rule set: a pattern added to the OneAgent rule is not added to the Collector.
 
@@ -149,6 +149,7 @@ That second point is the one that catches teams out. A OneAgent rule applies onl
 > - <sub>[Sensitive data masking in OneAgent (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/lma-log-ingestion-via-oa/lma-sensitive-data-masking)</sub>
 > - <sub>[Stages and processors (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors)</sub>
 > - <sub>[What's new in SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352) — *"You can now process logs that Dynatrace collects from OneAgent, extensions, and the REST API before they leave your environment."*</sub>
+> - <sub>[What's new in ActiveGate 1.351 (DT docs)](https://docs.dynatrace.com/latest/news/activegate/sprint-351) — *"Edge Processing on host-based or Kubernetes ActiveGates sends logs through a Bindplane Gateway that you run"*</sub>
 > - <sub>[Mask sensitive data with the OTel Collector (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/collector-use-cases/redact) — *"One of the following Collector distributions with the transform and/or redaction processors:"*, with the Dynatrace OTel Collector listed</sub>
 > - <sub>[Dynatrace OTel Collector manifest (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-otel-collector/blob/v0.59.0/manifest.yaml) — `redactionprocessor` and `transformprocessor` both listed in v0.59.0</sub>
 > - <sub>**Derived:** that OpenPipeline's pattern functions take DPL rather than regular expressions rests on FAQ-15's reading of those functions; that the Collector processors take regular expressions rests on the sources in FAQ-15 § 3.5.</sub>

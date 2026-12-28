@@ -1,6 +1,6 @@
 # IAM-96 LAB: Python IAM Provisioning from Scratch — Raw Account Management API
 
-> **Series:** IAM — IAM Administration | **Reference:** 96 — Python IAM Provisioning LAB | **Created:** July 2026 | **Last Updated:** 12/22/2026 | **Verified live:** 07/16/2026 — sample responses below are real API responses, except where a ⚠️ note in Steps 3 and 4 says a line was changed after the live run
+> **Series:** IAM — IAM Administration | **Reference:** 96 — Python IAM Provisioning LAB | **Created:** July 2026 | **Last Updated:** 12/28/2026 | **Verified live:** 07/16/2026 — sample responses below are real API responses, except where a ⚠️ note in Steps 3 and 4 says a line was changed after the live run
 
 ## Overview
 
@@ -381,7 +381,7 @@ POST the exact same binding from Step 5 again:
 }
 ```
 
-> **This 400 is convergence, not failure.** When the desired state is identical to the current state, both the create endpoint and the per-group update endpoint (`POST .../bindings/{policy}/{group}`) answer "already exists." Any tooling you build on these calls should treat that message as success-unchanged — see IAM-12 §7.
+> **This 400 is convergence, not failure.** When the desired state is identical to the current state, both the create endpoint and the per-group append endpoint (`POST .../bindings/{policy}/{group}`) answer "already exists." Any tooling you build on these calls should treat that message as success-unchanged — see IAM-12 §7.
 
 <a id="step-8-clean-up"></a>
 ## Step 8 — Clean up

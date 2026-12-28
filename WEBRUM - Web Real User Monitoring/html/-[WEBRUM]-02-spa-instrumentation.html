@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WEBRUM-02: SPA Instrumentation</h1>
 <blockquote>
-<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 2 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 2 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/28/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Single-Page Applications (SPAs) present unique challenges for Real User Monitoring. Unlike traditional multi-page apps where each navigation triggers a full page load, SPAs dynamically update content via JavaScript — meaning route changes, data fetches, and user interactions happen without the browser firing standard navigation events. Dynatrace addresses this with automatic SPA detection, XHR/fetch monitoring, route change tracking, and custom action naming.</p>
@@ -257,9 +257,13 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h3>Manual Injection</h3>
 <p>For pages of an application OneAgent already monitors, when you place the tag yourself:</p>
 <pre><code class="language-html">&lt;!-- Add to &lt;head&gt; before other scripts --&gt;
-&lt;script type=&quot;text/javascript&quot; src=&quot;https://your-activegate/jstag/managed/.../ruxitagentjs_...&quot; 
+&lt;script type=&quot;text/javascript&quot; src=&quot;/ruxitagentjs_...&quot; 
         data-dtconfig=&quot;...&quot;&gt;&lt;/script&gt;
 </code></pre>
+<p>The code is requested root-relative from your own web or application server, as with automatic injection. Copy the exact tag from the frontend's setup page.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/digital-experience/web-frontends/configure-monitoring-code-source">Configure the RUM code source (DT docs)</a> — <em>&quot;If the RUM JavaScript is inserted manually even though your process groups are instrumented with OneAgent, the monitoring code, like with automatic injection, is requested from your web or application server using a root-relative URL where the filename starts with <code>ruxitagentjs_</code>.&quot;</em></sub></p>
+</blockquote>
 <h3>Agentless RUM (JavaScript Tag)</h3>
 <p>For SPAs served from CDNs or static hosting (S3, Netlify, Vercel), or other environments where you cannot install OneAgent:</p>
 <ol>
@@ -335,7 +339,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 // (characteristics.has_page_summary), so a page-summary filter silently empties them.
 // ttfb.* is the opposite — it lives on page summaries. Select with the stable has_* flags, not
 // characteristics.classifier (corrected 09/28/2026): the docs call classifier &quot;not intended for
-// query usage&quot; and lists it as experimental (User events page, Semantic Dictionary 1.353).
+// query usage&quot; and lists it as experimental (User events page, Semantic Dictionary 1.354).
 // Field vocabulary corrected 08/12/2026 — this series targets **New RUM**, but was written
 // against names that are null on New RUM data, so these cells returned nothing while erroring
 // nowhere. Verified against 5,556,127 user.events records (schema 0.24.0, javascript agent):

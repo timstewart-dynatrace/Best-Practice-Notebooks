@@ -1,6 +1,6 @@
 # WEBRUM-03: Core Web Vitals
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 3 of 10 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 3 of 10 | **Created:** March 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -158,9 +158,9 @@ INP measures the time from when a user interacts (click, tap, keypress) to when 
 | Expensive event handlers | High processing time | Debounce, use web workers |
 | Forced layout/reflow | High presentation delay | Batch DOM reads/writes |
 
-> **Long Animation Frames (OneAgent 1.349, published 11/05/2026, staged rollout from 11/09/2026).** RUM JavaScript 1.349 captures Long Animation Frames (LoAF). Each one becomes its own event, flagged `characteristics.has_long_animation_frame`, and the frames are also aggregated on summaries. A long animation frame shows main-thread work that delays rendering, so it is the natural next step when INP is high but the slow handler is not obvious. The validation tenant's semantic dictionary lists the flag as `experimental` (read 11/22/2026). Check that your RUM JavaScript is on 1.349 and reports it before relying on it; until then, the bottleneck table above is the working path.
+> **Long Animation Frames (OneAgent 1.349, published 11/05/2026, staged rollout from 11/09/2026).** RUM JavaScript 1.349 captures Long Animation Frames (LoAF). Each one becomes its own event, flagged `characteristics.has_long_animation_frame`, and the frames are also aggregated on summaries. A long animation frame shows main-thread work that delays rendering, so it is the natural next step when INP is high but the slow handler is not obvious. The validation tenant's semantic dictionary lists the flag as `experimental` (read 11/22/2026); the public Semantic Dictionary 1.354 (12/14/2026) lists it as `stable` (read 12/28/2026). Check that your RUM JavaScript is on 1.349 and reports it before relying on it; until then, the bottleneck table above is the working path.
 >
-> <sub>**Sources:** [What's new in OneAgent 1.349 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-349) — *"LoAFs are now sent as standalone events (characteristics.has_long_animation_frame) and aggregated on summaries."*; re-read 11/11/2026. **Dictionary:** `characteristics.has_long_animation_frame` (`experimental`), read 11/22/2026.</sub>
+> <sub>**Sources:** [What's new in OneAgent 1.349 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-349) — *"LoAFs are now sent as standalone events (characteristics.has_long_animation_frame) and aggregated on summaries."*; re-read 11/11/2026. **Dictionary:** `characteristics.has_long_animation_frame` (`experimental`), read 11/22/2026; the public Semantic Dictionary 1.354 (12/14/2026) lists it as `stable`, read 12/28/2026.</sub>
 
 ### How INP Appears in New RUM
 
@@ -382,9 +382,9 @@ In this notebook, we covered:
 
 ### References
 
-- [Google Core Web Vitals](https://web.dev/articles/vitals)
+- [Web Vitals (web.dev)](https://web.dev/articles/vitals)
 - [Experience Vitals (DT docs)](https://docs.dynatrace.com/latest/observe/digital-experience/experience-vitals)
-- [INP Documentation](https://web.dev/articles/inp)
+- [Interaction to Next Paint (web.dev)](https://web.dev/articles/inp)
 - [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events) — *"Used for internal optimization when storing the data and not intended for query usage."*
 
 ---

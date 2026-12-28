@@ -1,6 +1,6 @@
 # ORGNZ-04: Permissions in Grail Overview
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 4 of 10 | **Created:** January 2026 | **Last Updated:** 12/22/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 4 of 10 | **Created:** January 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -79,7 +79,7 @@ ALLOW <service>:<resource>:<action> WHERE <conditions>
 | **Service** | The Dynatrace service | `storage` |
 | **Resource** | What is being accessed | `buckets`, `logs`, `metrics`, `spans` |
 | **Action** | What operation is allowed | `read`, `write`, `delete` |
-| **Conditions** | Contextual requirements | `bucket-name`, `security-context` |
+| **Conditions** | Contextual requirements | `storage:bucket-name`, `storage:dt.security_context` |
 
 <a id="supported-conditions-for-storage-policies"></a>
 ## Supported Conditions for Storage Policies

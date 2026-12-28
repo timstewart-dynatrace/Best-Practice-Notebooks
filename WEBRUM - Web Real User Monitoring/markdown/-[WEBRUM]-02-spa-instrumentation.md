@@ -1,6 +1,6 @@
 # WEBRUM-02: SPA Instrumentation
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 2 of 10 | **Created:** March 2026 | **Last Updated:** 12/23/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 2 of 10 | **Created:** March 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -76,9 +76,13 @@ For pages of an application OneAgent already monitors, when you place the tag yo
 
 ```html
 <!-- Add to <head> before other scripts -->
-<script type="text/javascript" src="https://your-activegate/jstag/managed/.../ruxitagentjs_..." 
+<script type="text/javascript" src="/ruxitagentjs_..." 
         data-dtconfig="..."></script>
 ```
+
+The code is requested root-relative from your own web or application server, as with automatic injection. Copy the exact tag from the frontend's setup page.
+
+> <sub>**Sources:** [Configure the RUM code source (DT docs)](https://docs.dynatrace.com/latest/observe/digital-experience/web-frontends/configure-monitoring-code-source) — *"If the RUM JavaScript is inserted manually even though your process groups are instrumented with OneAgent, the monitoring code, like with automatic injection, is requested from your web or application server using a root-relative URL where the filename starts with `ruxitagentjs_`."*</sub>
 
 ### Agentless RUM (JavaScript Tag)
 
@@ -139,7 +143,7 @@ Let's query route change actions to validate detection:
 // (characteristics.has_page_summary), so a page-summary filter silently empties them.
 // ttfb.* is the opposite — it lives on page summaries. Select with the stable has_* flags, not
 // characteristics.classifier (corrected 09/28/2026): the docs call classifier "not intended for
-// query usage" and lists it as experimental (User events page, Semantic Dictionary 1.353).
+// query usage" and lists it as experimental (User events page, Semantic Dictionary 1.354).
 // Field vocabulary corrected 08/12/2026 — this series targets **New RUM**, but was written
 // against names that are null on New RUM data, so these cells returned nothing while erroring
 // nowhere. Verified against 5,556,127 user.events records (schema 0.24.0, javascript agent):

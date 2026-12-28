@@ -1,6 +1,6 @@
 # IAM-04: Policy Authoring and Management
 
-> **Series:** IAM — IAM Administration | **Notebook:** 4 of 12 | **Created:** January 2026 | **Last Updated:** 12/22/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 4 of 12 | **Created:** January 2026 | **Last Updated:** 12/28/2026
 
 ## Mastering Dynatrace Policy Syntax
 Policies are the heart of Dynatrace Gen3 IAM. They define what actions users can perform. This notebook provides a comprehensive guide to policy authoring, from basic syntax to advanced patterns.
@@ -888,6 +888,8 @@ fetch dt.system.events, from:-30d
 | filter not startsWith(resource, "/lookups/")
 // SETTINGS audit events carry a base64 object ID in resource, which can contain "iam" by chance
 | filter event.provider != "SETTINGS"
+// App-state writes (/platform/state/…) can carry "iam" in an app ID; they are not IAM changes
+| filter not startsWith(resource, "/platform/state/")
 // POSTs to /organizational-levels/ list users and groups (read-only, iam:users:read / iam:groups:read)
 | filter not(event.type == "POST" and contains(resource, "/organizational-levels/"))
 | fields timestamp, user.id, event.type, resource, event.outcome

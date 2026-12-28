@@ -1,6 +1,6 @@
 # IAM-11: Policy Persona Workshop
 
-> **Series:** IAM — IAM Administration | **Notebook:** 11 of 12 | **Created:** February 2026 | **Last Updated:** 12/22/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 11 of 12 | **Created:** February 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -62,7 +62,7 @@ By the end of this workshop, you will:
 
 Every company is different. The size of the user population and the division of responsibility can alter your approach. However, several rules are constant:
 
-* **DEFAULT USER permissions apply to everyone** — Any permission granted to the default user group affects every user in your organization, including new hires provisioned via SCIM. Audit this group first. See **IAM-04** for policy evaluation order.
+* **DEFAULT USER permissions apply to everyone** — Any permission granted to the default user group affects every user in your organization, including new hires provisioned via SCIM. Audit this group first. See **IAM-09** § 3 for policy evaluation order.
 
 * **DENY trumps any ALLOW — use it sparingly** — A single DENY statement overrides all ALLOW statements for the same resource, regardless of which group it comes from. This means DENY in a broadly-scoped group (like Standard Users or Default Users) will **break composability** — a user who belongs to both Standard and Power User groups would be blocked by the Standard group's DENY, even though the Power User group grants ALLOW. **Use implicit deny instead:** simply omit the ALLOW for permissions you don't want to grant. Reserve explicit DENY only for narrowing a broad ALLOW within the *same* policy (e.g., "ALLOW write on all schemas EXCEPT this sensitive one"). This is covered in detail in **IAM-04: Policy Authoring**.
 
@@ -128,7 +128,7 @@ A finalized personas table with clear labels and one-line scope descriptions.
 
 #### Finding Available Configuration Schemas
 
-Before auditing permissions, you need to know which schemas exist. Every settings screen in the **classic (Gen2) Dynatrace UI** is backed by a schema (e.g., `builtin:anomaly-detection.metric-events`). These schemas are still in use today but will eventually be phased out as Gen3 **apps** fully replace them. Gen3 apps have their own independent access control via `app:` permissions (covered in Goal 4).
+Before auditing permissions, you need to know which schemas exist. Every settings screen in the **classic (Gen2) Dynatrace UI** is backed by a schema (e.g., `builtin:anomaly-detection.metric-events`). These schemas are still in use today but will eventually be phased out as Gen3 **apps** fully replace them. Gen3 apps have their own access control: `app-engine:apps:run` (scoped with `shared:app-id`) for opening an app, and `app-settings:objects:*` for app-defined settings (covered in Goal 4).
 
 Until that transition is complete, you still need to audit and manage classic schema-level permissions. You can discover schemas in three ways:
 
@@ -214,7 +214,7 @@ Walk through the Dynatrace settings UI and catalog which configuration schemas e
 
 #### Reference: Schema Audit Table
 
-Create your own table and update the personas for your organization. Values that begin `group:` are schema **groups** — scope them with `settings:schemaGroup = "group:…"`, not `settings:schemaId`. Below is a starter template with common **classic (Gen2) schemas**. As Gen3 apps replace these settings screens, update your policies to use `app:` permissions instead:
+Create your own table and update the personas for your organization. Values that begin `group:` are schema **groups** — scope them with `settings:schemaGroup = "group:…"`, not `settings:schemaId`. Below is a starter template with common **classic (Gen2) schemas**. As Gen3 apps replace these settings screens, update your policies to use `app-engine:apps:run` and `app-settings:objects:*` instead:
 
 | Functionality | Schema ID / Group | Schema Group | Standard User | Power User | SRE - Scoped | SRE - Platform | Admin |
 |---|---|---|:---:|:---:|:---:|:---:|:---:|
@@ -624,7 +624,7 @@ After binding your policies to groups, validate that the implementation matches 
 | Check | How | Reference |
 |-------|-----|-----------|
 | Policies bound to correct groups | Review the account audit log (Account Management > Settings > Audit log) for binding changes | **IAM-07** Section 1 |
-| No unintended DENY overrides | Review effective permissions per group; test as each persona | **IAM-04** evaluation order |
+| No unintended DENY overrides | Review effective permissions per group; test as each persona | **IAM-09** § 3 (evaluation order) |
 | Users provisioned into correct groups | Review group membership changes in the account audit log | **IAM-07** Section 1 |
 | Data boundaries working | Run the same DQL query as different personas and compare results | **IAM-05** boundary testing |
 | SCIM sync functioning | Monitor SCIM provisioning events for errors | **IAM-06** lifecycle events |
@@ -650,6 +650,8 @@ fetch dt.system.events, from:-7d
 | filter not startsWith(resource, "/lookups/")
 // SETTINGS audit events carry a base64 object ID in resource, which can contain "iam" by chance
 | filter event.provider != "SETTINGS"
+// App-state writes (/platform/state/…) can carry "iam" in an app ID; they are not IAM changes
+| filter not startsWith(resource, "/platform/state/")
 // POSTs to /organizational-levels/ list users and groups (read-only, iam:users:read / iam:groups:read)
 | filter not(event.type == "POST" and contains(resource, "/organizational-levels/"))
 | fields timestamp, user.id, event.type, resource
@@ -733,12 +735,12 @@ ALLOW storage:fieldsets:read
 | **IAM-01**: IAM Governance Foundations | Governance models and organizational patterns |
 | **IAM-02**: SSO Authentication | SAML/OIDC setup for AD integration (Goal 2) |
 | **IAM-03**: Group Architecture | Group hierarchy patterns for persona mapping |
-| **IAM-04**: Policy Authoring | Policy syntax, `app:` permissions, evaluation order |
+| **IAM-04**: Policy Authoring | Policy syntax, `app-engine:` and `app-settings:` permissions |
 | **IAM-05**: Boundary Design Patterns | Data segmentation for per-persona scoping |
 | **IAM-06**: User Lifecycle | SCIM provisioning, JIT, offboarding |
 | **IAM-07**: Audit Logging and Compliance | DQL audit queries for validation |
 | **IAM-08**: Multi-Environment IAM | Break-glass accounts, cross-env patterns |
-| **IAM-09**: Troubleshooting | Permission denied debugging |
+| **IAM-09**: Troubleshooting | Permission denied debugging, policy evaluation order |
 | **IAM-10**: Templated Policy Assignments | Parameterized policies for scaling |
 
 **Dynatrace Documentation:**

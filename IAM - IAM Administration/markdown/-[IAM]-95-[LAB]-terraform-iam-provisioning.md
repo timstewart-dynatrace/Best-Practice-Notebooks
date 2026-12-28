@@ -1,6 +1,6 @@
 # IAM-95 LAB: Terraform IAM Provisioning — Groups, Policies, Boundaries, Bindings
 
-> **Series:** IAM — IAM Administration | **Reference:** 95 — Terraform IAM Provisioning LAB | **Created:** July 2026 | **Last Updated:** 12/24/2026
+> **Series:** IAM — IAM Administration | **Reference:** 95 — Terraform IAM Provisioning LAB | **Created:** July 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -175,8 +175,10 @@ locals {
   EOT
 
   # Admin — all data + settings (Gen3) plus Classic roles (Gen2 transitional).
-  # NOTE: there is no environment:roles:admin permission — Classic admin means
-  # viewer + manage-settings (BPN IAM-05). Verified against the live Account
+  # NOTE: there is no environment:roles:admin permission. This statement grants
+  # only viewer + manage-settings; the policy reference lists further
+  # environment:roles:* permissions (for example logviewer) to add if your admins
+  # need them (BPN IAM-05 lists the classic roles). Verified against the live Account
   # Management API (invalid names are rejected server-side with HTTP 400).
   admin_statement = <<-EOT
     ALLOW environment:roles:viewer, environment:roles:manage-settings;

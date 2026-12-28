@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-03: Android SDK Setup (Kotlin &amp; Jetpack Compose)</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 3 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 3 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/28/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook walks through setting up Dynatrace Mobile RUM (Real User Monitoring) for Android applications using the Gradle plugin. It covers both traditional View-based architectures and modern Jetpack Compose UIs, including auto-instrumentation, manual action tracking, and data verification via DQL.</p>
@@ -711,7 +711,7 @@ fetch user.events, from:-1h
 <pre><code class="language-dql">// Android app event-type inventory -- one count per event characteristic.
 // Select event types with the stable characteristics.has_* flags, not characteristics.classifier
 // (corrected 11/11/2026): the dictionary calls classifier &quot;not intended for query usage&quot; and
-// lists it as experimental (User events page, Semantic Dictionary 1.353). The flags can overlap
+// lists it as experimental (User events page, Semantic Dictionary 1.354). The flags can overlap
 // (a failed request is both a request and an error), so the columns need not add up to total_events.
 fetch user.events, from:-1h
 | filter in(dt.rum.agent.type, {&quot;android&quot;, &quot;ios&quot;}) and os.name == &quot;Android&quot;
@@ -726,7 +726,7 @@ fetch user.events, from:-1h
 <h3>What the Data Looks Like</h3>
 <p>Mobile RUM data is stored in the Grail <code>user.events</code> and <code>user.sessions</code> stores, not in <code>bizevents</code>. Each <code>user.events</code> record carries <code>characteristics.*</code> flags that name its event type -- for example <code>characteristics.has_user_action</code>, <code>has_request</code>, <code>has_crash</code>, <code>has_anr</code>, <code>has_app_start</code>, and <code>has_error</code> (with <code>characteristics.is_api_reported</code> for errors reported through the SDK). The inventory query above counts each flag. The flags can overlap -- a failed request carries both <code>has_request</code> and <code>has_error</code> -- so the counts need not add up to the total.</p>
 <blockquote>
-<p><strong>Correction (11/11/2026).</strong> Earlier revisions grouped by <code>characteristics.classifier</code>. The User events dictionary page describes it as <em>&quot;Used for internal optimization when storing the data and not intended for query usage.&quot;</em>, and lists it as <code>experimental</code> (Semantic Dictionary 1.353). The field is populated (on the validation tenant on 11/11/2026 it was set on every user event), but the page does not intend it for queries, so select with the stable <code>has_*</code> flags.</p>
+<p><strong>Correction (11/11/2026).</strong> Earlier revisions grouped by <code>characteristics.classifier</code>. The User events dictionary page describes it as <em>&quot;Used for internal optimization when storing the data and not intended for query usage.&quot;</em>, and lists it as <code>experimental</code> (Semantic Dictionary 1.354). The field is populated (on the validation tenant on 11/11/2026 it was set on every user event), but the page does not intend it for queries, so select with the stable <code>has_*</code> flags.</p>
 </blockquote>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events">User events (DT docs)</a> — <em>&quot;Used for internal optimization when storing the data and not intended for query usage.&quot;</em>. <strong>Dictionary:</strong> <code>characteristics.classifier</code> (<code>experimental</code>), <code>characteristics.has_user_action</code>, <code>has_request</code>, <code>has_error</code>, <code>has_crash</code>, <code>has_anr</code>, <code>has_app_start</code> (<code>stable</code>), read 12/09/2026.</sub></p>

@@ -1,6 +1,6 @@
 # SL2DT-07: User Governance & Access
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 7 of 11 | **Created:** April 2026 | **Last Updated:** 12/22/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 7 of 11 | **Created:** April 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -213,6 +213,8 @@ groups = "g_prod_readers,g_payments_team"     # example: whatever attribute your
 
 On a federated user's sign-in, Dynatrace matches the incoming group claims against the SAML Group Attribute Values and adds the user to each matching group. A comma-separated value is split into separate groups, so send group names or IDs, not a full LDAP DN.
 
+> **Adding SAML Group Attribute Values to an existing local group empties it.** The SAML page: *"Note that when adding SAML Group Attribute Values to a local group: All existing users from that group are removed"*, and *"Switching a LOCAL group to SAML removes all user assignments to that group."* The page advises: *"We strongly recommend that you first create a new group (select Create group) to test whether SAML authorization works for that group."* Expect any group that already has members, whether added by hand or by Terraform, to lose them when you map it.
+
 **SCIM push (preferred for lifecycle management):**
 - The IdP's SCIM application provisions users and groups into Dynatrace (one-way, IdP → Dynatrace)
 - Membership changes propagate with the IdP's SCIM synchronization
@@ -220,7 +222,7 @@ On a federated user's sign-in, Dynatrace matches the incoming group claims again
 - SCIM creates its own groups: *"All groups created by SCIM will be of type `SCIM` in Account Management"*, *"Groups of type `SCIM` are managed by SCIM only and cannot be removed or modified through Account Management"*, and *"Permissions to SCIM groups still have to be assigned manually in Dynatrace"*. If § 2 creates the groups in Terraform, a SCIM push does not fill those groups: bind the § 2 policies to the SCIM-created groups, or keep SAML group mapping for those groups, and check at the first pilot login that SCIM users have the access you expect.
 - *"Users in SCIM groups are not listed in the web UI for sharing a document (dashboard or notebook) to specific users or groups unless you add those users to local Dynatrace groups."* Plan the § 5 shares with that in mind.
 
-> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/latest/administer/saml) — *"you need to specify the SAML Group Attribute Value in the attribute mapping configuration that contains the groups/roles of a user from your IdP"*; [SCIM (DT docs)](https://docs.dynatrace.com/latest/administer/identity-management/scim) — *"if a user is disabled or removed from the IdP, it will also disable the user in Dynatrace"*, *"SCIM synchronization is one-way from the IdP to Dynatrace."*, and the SCIM-group quotes above. **Derived:** the binding advice follows from SCIM groups being separate, SCIM-managed groups whose permissions are assigned in Dynatrace.</sub>
+> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/latest/administer/saml) — *"you need to specify the SAML Group Attribute Value in the attribute mapping configuration that contains the groups/roles of a user from your IdP"*; [SCIM (DT docs)](https://docs.dynatrace.com/latest/administer/identity-management/scim) — *"if a user is disabled or removed from the IdP, it will also disable the user in Dynatrace"*, *"SCIM synchronization is one-way from the IdP to Dynatrace."*, and the SCIM-group quotes above; the SAML group-mapping quotes are from the same SAML page. **Derived:** the binding advice follows from SCIM groups being separate, SCIM-managed groups whose permissions are assigned in Dynatrace.</sub>
 
 ### User Lifecycle
 

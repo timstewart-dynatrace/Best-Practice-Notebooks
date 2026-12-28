@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-08: Templated Policies for MZ Migration</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 9 of 17 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 9 of 17 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/28/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>When migrating from Management Zones at scale, organizations with dozens of MZ-based teams face the challenge of creating and maintaining an equivalent number of IAM policies. Policy templating with <code>${bindParam:...}</code> parameters eliminates this duplication.</p>
@@ -660,6 +660,9 @@ fetch dt.system.events, from:-30d
 | filter contains(resource, &quot;iam&quot;) and not startsWith(resource, &quot;/lookups/&quot;)
 // SETTINGS audit events carry a base64 object ID in resource, which can contain &quot;iam&quot; by chance
 | filter event.provider != &quot;SETTINGS&quot;
+// App-state, settings-schema and metric paths can carry &quot;iam&quot; in an app or metric ID; they are not IAM calls
+| filter not startsWith(resource, &quot;/platform/state/&quot;)
+| filter not startsWith(resource, &quot;/platform/settings/&quot;) and not contains(resource, &quot;/settings/schemas/&quot;) and not contains(resource, &quot;/metrics/&quot;)
 | summarize {requests = count(), last_seen = takeMax(timestamp)}, by:{event.type, user.id}
 | sort requests desc
 | limit 100

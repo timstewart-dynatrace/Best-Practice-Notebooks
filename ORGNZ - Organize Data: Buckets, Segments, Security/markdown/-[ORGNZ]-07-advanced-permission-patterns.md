@@ -1,6 +1,6 @@
 # ORGNZ-07: Advanced Permission Patterns
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 7 of 10 | **Created:** January 2026 | **Last Updated:** 12/22/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 7 of 10 | **Created:** January 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -265,8 +265,8 @@ When assigned together, the boundary's conditions are added to the permissions t
 
 1. Go to **Account Management** > **Identity & access management** > **Policy management**
 2. Select the **Boundaries** tab
-3. Select **Create boundary**
-4. Enter boundary name and conditions (one per line)
+3. Select **+ Boundary**
+4. Enter the **Boundary Name** and the **Boundary query** (one condition per line)
 5. Save and assign to group policies
 
 ### Example: Regional Boundary

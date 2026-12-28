@@ -1,6 +1,6 @@
 # OPLOGS-03: OpenPipeline Processing
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 3 of 8 | **Created:** December 2025 | **Last Updated:** 12/26/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 3 of 8 | **Created:** December 2025 | **Last Updated:** 12/28/2026
 
 ## Configuring Pipeline Stages for Log Transformation
 This notebook covers OpenPipeline processing stages: parsing, enrichment, metric extraction, event generation, bucket routing, and filtering.
@@ -234,7 +234,9 @@ Enrichment that previously needed a DQL `if()` ladder — or an external system 
 | Identifier → ownership | App ID to business unit or cost centre |
 | Attribute → security context | Existing attribute to a `dt.security_context` value |
 
-It is available in the **Processing** stage of the logs, generic events, SDLC events, security events, business events, spans, metrics, user events and user sessions scopes — not Davis events or system events (Processing in OpenPipeline, processor table). SaaS 1.345 released 08/11/2026 with a **staged tenant rollout**; verify the processor is present in your pipeline editor before designing against it. The `if()`-ladder pattern shown below remains correct and keeps working, and is still the better fit when the mapping is computed rather than enumerated.
+It is available in the **Processing** stage of the logs, generic events, SDLC events, security events, business events, spans, metrics, user events and user sessions scopes — not Davis events or system events (Stages and processors in OpenPipeline, processor table). SaaS 1.345 released 08/11/2026 with a **staged tenant rollout**; verify the processor is present in your pipeline editor before designing against it. The `if()`-ladder pattern shown below remains correct and keeps working, and is still the better fit when the mapping is computed rather than enumerated.
+
+> <sub>**Sources:** [Stages and processors (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors), [What's new in SaaS 1.345 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-345)</sub>
 
 Add **computed attributes** to logs for enhanced analysis and filtering.
 
@@ -450,7 +452,7 @@ Two **Drop record** processors in the Processing stage (the processor has a name
 | `drop-health-checks` | `matchesValue(content, "*health*") AND loglevel == "INFO"` |
 | `drop-heartbeats` | `matchesValue(content, "*heartbeat*") OR matchesValue(content, "*keepalive*")` |
 
-> **There is no log-sampling processor.** None appears in the complete processor list in *Processing in OpenPipeline*, and a matcher cannot sample — `random()` is rejected in OpenPipeline matchers. To drop DEBUG records outright, use a **Drop record** processor (`loglevel == "DEBUG"`) in the Processing stage. To keep metric extraction from DEBUG records while not storing them, use a **No storage assignment** processor in the Bucket assignment stage instead: *"The record continues through all pipeline stages, including metric extraction, and is not stored only at the end."*
+> **There is no log-sampling processor.** None appears in the complete processor list in *Stages and processors in OpenPipeline*, and a matcher cannot sample — `random()` is rejected in OpenPipeline matchers. To drop DEBUG records outright, use a **Drop record** processor (`loglevel == "DEBUG"`) in the Processing stage. To keep metric extraction from DEBUG records while not storing them, use a **No storage assignment** processor in the Bucket assignment stage instead: *"The record continues through all pipeline stages, including metric extraction, and is not stored only at the end."*
 >
 > <sub>**Sources:** [Stages and processors (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — *"The following table lists alphabetically all available processors in a pipeline."*, [OpenPipeline processing examples (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/use-cases/processing-examples)</sub>
 
