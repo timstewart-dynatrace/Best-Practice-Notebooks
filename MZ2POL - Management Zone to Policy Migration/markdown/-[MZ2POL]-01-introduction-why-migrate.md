@@ -1,6 +1,6 @@
 # MZ2POL-01: Introduction - Why Migrate from Management Zones
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 2 of 17 | **Created:** December 2025 | **Last Updated:** 12/26/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 2 of 17 | **Created:** December 2025 | **Last Updated:** 12/29/2026
 
 ## Overview
 
@@ -77,7 +77,7 @@ Management Zones were designed for **classic Dynatrace** and have fundamental li
 
 | Limitation | Impact |
 |------------|--------|
-| Rule-based assignment to entities | Rules referencing other zones *"can greatly delay management-zone assignment"*; rules share a limit of *"100,000 conditions"* per environment (the page's limits list excludes entity-selector rules from it) |
+| Rule-based assignment to entities | Rules can't reference other zones in entity selectors (*"Management zone predicates such as `mzID` or `mzName` are not allowed in entity selector strings"*), and zone-on-zone rules *"can greatly delay management-zone assignment"*; rules share a limit of *"100,000 conditions"* per environment (the page's limits list excludes entity-selector rules from it) |
 | Not compatible with Grail | Cannot filter Grail-stored data |
 | Tight coupling | Access, filtering and alerting scope in a single construct |
 

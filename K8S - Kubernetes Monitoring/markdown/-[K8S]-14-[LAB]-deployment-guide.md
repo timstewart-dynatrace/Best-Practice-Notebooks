@@ -1,6 +1,6 @@
 # K8S-14: Kubernetes Deployment Guide
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 14 of 14 | **Type:** LAB | **Created:** April 2026 | **Last Updated:** 12/28/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 14 of 14 | **Type:** LAB | **Created:** April 2026 | **Last Updated:** 12/29/2026
 
 ## Overview
 
@@ -111,7 +111,7 @@ helm install dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operato
 
 The `--atomic` flag ensures the installation is rolled back automatically if any component fails to start.
 
-> **Pin `--version` so this lab is reproducible.** Without it Helm takes whatever is newest at run time, so two people running this lab a month apart get different operators. **1.10.4** (released October 22, 2026) is the recommended pin. **1.10.3** (October 15, 2026) fixed the CSI driver cleanup that could delete OneAgent code modules still in use by running pods (K8S-09 §2; the Helm chart enables the CSI driver by default), and **1.10.4** fixes CVE-2026-111943 — its release notes say *"We recommend that you upgrade to this version."* [1.10.4 (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-10-4) is *"released only on GitHub (Helm and manifests)"*; OperatorHub and cloud-marketplace installs get the same fix in 1.11.1. It also carries the 1.10.2 fixes for a workload/namespace **tagging-precedence regression**, a `dynatrace-webhook` `CrashLoopBackOff` under the gVisor runtime class, and injected pods hanging on the OneAgent-binary download, and it starts logging metadata-enrichment rules it cannot apply. The tagging fix is a **behaviour change** if you have several rules for one key — see K8S-10 before upgrading a cluster that relies on the old ordering. **Skip 1.10.0** (auto-update defect; flagged `prerelease: true` on the [releases page](https://github.com/Dynatrace/dynatrace-operator/releases)). Estates adopt operator releases on their own schedule — earlier 1.10.x pins keep running until you upgrade but lack the CSI cleanup and CVE fixes, and 1.10.1 carries the OpenShift-manifest caveat in K8S-09 §2. Never pin below 1.4.1 (CSI liveness-probe crash-loop window — K8S-09 §2); 1.4.x itself reached end of support on December 1, 2026 ([Dynatrace Operator end of support (DT docs)](https://docs.dynatrace.com/latest/news/end-of-support-news/dynatrace-operator): *"Each Dynatrace Operator version is supported for 1 year after its release."*). **Operator 1.11.1** ([released 10/22/2026](https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-11-1)) is the newest release; **1.11.0** (released 10/01/2026) removes the `v1beta4` DynaKube API (this lab already uses `v1beta6`) and adds image-volume code-module injection (K8S-12 § 2). **Starting a new install?** 1.10.x support ends July 1, 2027, four months before 1.11.x (November 1, 2027), per [Dynatrace Operator end of support (DT docs)](https://docs.dynatrace.com/latest/news/end-of-support-news/dynatrace-operator). The [Dynatrace Operator support page (DT docs)](https://docs.dynatrace.com/latest/reference/technology-support/support-model-and-issues) recommends 1.11.x (its changelog, 11/02/2026). Validate 1.11.1 on a non-production cluster first; 1.10.4 stays the version validated in this series.
+> **Pin `--version` so this lab is reproducible.** Without it Helm takes whatever is newest at run time, so two people running this lab a month apart get different operators. **1.10.4** (released October 22, 2026) is the recommended pin. **1.10.3** (October 15, 2026) fixed the CSI driver cleanup that could delete OneAgent code modules still in use by running pods (K8S-09 §2; the Helm chart enables the CSI driver by default), and **1.10.4** fixes CVE-2026-111943 — its release notes say *"We recommend that you upgrade to this version."* [1.10.4 (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-10-4) is *"released only on GitHub (Helm and manifests)"*; OperatorHub and cloud-marketplace installs get the same fix in 1.11.1. It also carries the 1.10.2 fixes for a workload/namespace **tagging-precedence regression**, a `dynatrace-webhook` `CrashLoopBackOff` under the gVisor runtime class, and injected pods hanging on the OneAgent-binary download, and it starts logging metadata-enrichment rules it cannot apply. The tagging fix is a **behaviour change** if you have several rules for one key — see K8S-10 before upgrading a cluster that relies on the old ordering. **Skip 1.10.0** (auto-update defect; flagged `prerelease: true` on the [releases page](https://github.com/Dynatrace/dynatrace-operator/releases)). Estates adopt operator releases on their own schedule — earlier 1.10.x pins keep running until you upgrade but lack the CSI cleanup and CVE fixes, and 1.10.1 carries the OpenShift-manifest caveat in K8S-09 §2. Never pin below 1.4.1 (CSI liveness-probe crash-loop window — K8S-09 §2); 1.4.x itself reached end of support on December 1, 2026 ([Dynatrace Operator end of support (DT docs)](https://docs.dynatrace.com/latest/news/end-of-support-news/dynatrace-operator): *"Each Dynatrace Operator version is supported for 1 year after its release."*). **Operator 1.11.1** ([released 10/22/2026](https://docs.dynatrace.com/latest/news/dynatrace-operator/version-1-11-1)) is the newest release with docs release notes (a 1.11.2 chart was published to the Dynatrace Helm repository on 12/22/2026 ([Operator Helm index (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/blob/main/config/helm/repos/stable/index.yaml)), without docs release notes yet); **1.11.0** (released 10/01/2026) removes the `v1beta4` DynaKube API (this lab already uses `v1beta6`) and adds image-volume code-module injection (K8S-12 § 2). **Starting a new install?** 1.10.x support ends July 1, 2027, four months before 1.11.x (November 1, 2027), per [Dynatrace Operator end of support (DT docs)](https://docs.dynatrace.com/latest/news/end-of-support-news/dynatrace-operator). The [Dynatrace Operator support page (DT docs)](https://docs.dynatrace.com/latest/reference/technology-support/support-model-and-issues) recommends 1.11.x (its changelog, 11/02/2026). Validate 1.11.1 on a non-production cluster first; 1.10.4 stays the version validated in this series.
 
 ### Step 2: Create the Token Secret
 
@@ -216,7 +216,15 @@ spec:
         whenUnsatisfiable: ScheduleAnyway
         labelSelector:
           matchLabels:
-            app.kubernetes.io/component: activegate
+            app.kubernetes.io/name: activegate
+            app.kubernetes.io/created-by: dynakube
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: activegate
+            app.kubernetes.io/created-by: dynakube
 
   # Log monitoring
   logMonitoring: {}
@@ -244,7 +252,7 @@ kubectl apply -f dynakube.yaml
 | `args: --set-host-property` | Custom properties | Adds environment, team, cost-center to every host entity |
 | `tolerations` | Control plane toleration | Ensures DaemonSet runs on all nodes including control plane |
 | `activeGate.replicas: 2` | High availability | Survives single-pod failure |
-| `topologySpreadConstraints` | Zone-aware scheduling | Distributes ActiveGate pods across availability zones |
+| `topologySpreadConstraints` | Zone- and node-aware scheduling | A custom list replaces the Operator's default zone and hostname constraints, so both are restated; spreads ActiveGate pods across zones and nodes ([ActiveGate StatefulSet builder v1.10.4 (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/blob/v1.10.4/pkg/controllers/dynakube/activegate/internal/statefulset/statefulset.go)) |
 | `capabilities: routing` | ActiveGate routing | Routes OneAgent traffic through ActiveGate |
 | `capabilities: kubernetes-monitoring` | K8s API integration | Enables cluster-level monitoring, events, and workload data |
 | `capabilities: metrics-ingest` | Metrics ingest endpoint | Opens the metrics ingest endpoint on the ActiveGate and redirects all pods to it. The DynaKube parameters reference footnotes it: *"A custom certificate is required for this capability."* Set `tlsSecretName`, or leave the capability out. Annotation-based Prometheus scraping comes from `kubernetes-monitoring` plus the *Monitor annotated Prometheus exporters* setting (K8S-13 § 3) |

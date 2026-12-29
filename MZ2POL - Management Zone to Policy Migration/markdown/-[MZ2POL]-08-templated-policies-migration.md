@@ -334,7 +334,7 @@ curl -s -X GET \
 
 | HTTP Code | Meaning | Action |
 |-----------|---------|--------|
-| 2xx | Binding created | Success (the exact code is not stated on the templating page; treat any 2xx as success) |
+| 204 | Binding created | Success ([POST a group binding (DT docs)](https://docs.dynatrace.com/latest/reference/account-management-api/policy-management/iam-v1-repo-level-type-level-id-bindings-policy-uuid-group-uuid-post)) |
 | 400 | Bad request | The policy templating page documents a 400 when the supplied parameters do not match the template, listing the expected and supplied sets. Check the names, then check whether the binding already exists |
 | 401 | Unauthorized | Refresh token |
 | 404 | Policy/group not found | Verify UUIDs |

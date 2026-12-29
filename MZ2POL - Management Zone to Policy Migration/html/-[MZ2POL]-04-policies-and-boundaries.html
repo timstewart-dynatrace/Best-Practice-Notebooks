@@ -1025,7 +1025,8 @@ ALLOW environment:roles:viewer;
 environment:management-zone IN (&quot;Frontend-Team&quot;);
 </code></pre>
 <blockquote>
-<p><strong><code>MATCH</code> is not Gen3-only.</strong> The IAM policy reference lists it for <code>environment:management-zone</code> on the classic <code>environment:roles:*</code> permissions as well as for the Grail record fields. What matters is the pattern: <code>MATCH(&quot;*&quot;)</code> matches everything on any attribute. Note too that <code>storage:entities:read</code> is a Grail permission — it accepts only <code>storage:dt.security_context</code> and <code>storage:entity.type</code>.</p>
+<p><strong><code>MATCH</code> is not Gen3-only.</strong> The IAM policy reference lists it for <code>environment:management-zone</code> on the classic <code>environment:roles:*</code> permissions as well as for the Grail record fields. A <code>MATCH</code> pattern <em>&quot;can't consist only of a wildcard (<code>*</code>)&quot;</em>, so leave a line out rather than write <code>MATCH(&quot;*&quot;)</code> to mean everything. Note too that <code>storage:entities:read</code> is a Grail permission — it accepts only <code>storage:dt.security_context</code> and <code>storage:entity.type</code>.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policystatement-syntax">IAM policy statement syntax (DT docs)</a> — <em>&quot;A pattern can't consist only of a wildcard (<code>*</code>).&quot;</em></sub></p>
 </blockquote>
 <h3>Migration Mapping: MZ to Access and Buckets</h3>
 <table>
@@ -1199,7 +1200,7 @@ ALLOW settings:schemas:read;
 ALLOW settings:objects:read, settings:objects:write
   WHERE settings:schemaId IN (&quot;&lt;schema-id&gt;&quot;, &quot;&lt;schema-id&gt;&quot;);
 </code></pre>
-<p><code>settings:objects:write</code> accepts <code>settings:schemaId</code> and <code>settings:schemaGroup</code> (a group of schemas), <code>settings:scope</code>, <code>settings:entity.hostGroup</code> and <code>settings:dt.security_context</code>. Drop the <code>WHERE</code> to let the team edit every schema inside its boundary.</p>
+<p><code>settings:objects:write</code> accepts <code>settings:schemaId</code> and <code>settings:schemaGroup</code> (a group of schemas), <code>settings:scope</code>, <code>settings:entity.hostGroup</code>, <code>settings:dt.security_context</code>, <code>shared:app-id</code> (schemas added by apps) and, while zones exist, <code>environment:management-zone</code> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy reference (DT docs)</a>). Drop the <code>WHERE</code> to let the team edit every schema inside its boundary.</p>
 <p><strong>Environment-Restricted Admin:</strong></p>
 <pre><code>// Policy Name: Development Admin
 // Description: Full data and settings access. Bind it at the ENVIRONMENT level of
