@@ -606,7 +606,9 @@ ALLOW environment:roles:viewer;
 environment:management-zone IN ("Frontend-Team");
 ```
 
-> **`MATCH` is not Gen3-only.** The IAM policy reference lists it for `environment:management-zone` on the classic `environment:roles:*` permissions as well as for the Grail record fields. What matters is the pattern: `MATCH("*")` matches everything on any attribute. Note too that `storage:entities:read` is a Grail permission — it accepts only `storage:dt.security_context` and `storage:entity.type`.
+> **`MATCH` is not Gen3-only.** The IAM policy reference lists it for `environment:management-zone` on the classic `environment:roles:*` permissions as well as for the Grail record fields. A `MATCH` pattern *"can't consist only of a wildcard (`*`)"*, so leave a line out rather than write `MATCH("*")` to mean everything. Note too that `storage:entities:read` is a Grail permission — it accepts only `storage:dt.security_context` and `storage:entity.type`.
+>
+> <sub>**Sources:** [IAM policy statement syntax (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policystatement-syntax) — *"A pattern can't consist only of a wildcard (`*`)."*</sub>
 
 ### Migration Mapping: MZ to Access and Buckets
 
@@ -751,7 +753,7 @@ ALLOW settings:objects:read, settings:objects:write
   WHERE settings:schemaId IN ("<schema-id>", "<schema-id>");
 ```
 
-`settings:objects:write` accepts `settings:schemaId` and `settings:schemaGroup` (a group of schemas), `settings:scope`, `settings:entity.hostGroup` and `settings:dt.security_context`. Drop the `WHERE` to let the team edit every schema inside its boundary.
+`settings:objects:write` accepts `settings:schemaId` and `settings:schemaGroup` (a group of schemas), `settings:scope`, `settings:entity.hostGroup`, `settings:dt.security_context`, `shared:app-id` (schemas added by apps) and, while zones exist, `environment:management-zone` ([IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)). Drop the `WHERE` to let the team edit every schema inside its boundary.
 
 **Environment-Restricted Admin:**
 ```

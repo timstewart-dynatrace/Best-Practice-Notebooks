@@ -1,6 +1,6 @@
 # MZ2POL-03: Assessment and Migration Planning
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 4 of 17 | **Created:** December 2025 | **Last Updated:** 12/24/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 4 of 17 | **Created:** December 2025 | **Last Updated:** 12/29/2026
 
 ## Overview
 
@@ -217,6 +217,7 @@ For environments where SVG doesn't render
 |----------|----------|----------|
 | **P1 - Critical** | Security/compliance requirements | Production access control |
 | **P2 - High** | Actively used for access control | Team-based MZs |
+| **P2 - High** | Scopes who gets paged | Zones on alerting profiles |
 | **P3 - Medium** | Used for filtering only | Region/app MZs |
 | **P4 - Low** | Informational/rarely used | Legacy MZs |
 
