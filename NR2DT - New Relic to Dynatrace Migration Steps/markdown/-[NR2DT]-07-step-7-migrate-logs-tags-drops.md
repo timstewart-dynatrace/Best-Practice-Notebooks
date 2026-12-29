@@ -1,6 +1,6 @@
 # NR2DT-07: Step 7 — Migrate Logs, Tags & Drop Rules
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 7 of 10 | **Created:** April 2026 | **Last Updated:** 12/23/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 7 of 10 | **Created:** April 2026 | **Last Updated:** 12/29/2026
 
 ## Overview
 
@@ -42,7 +42,7 @@ This step applies:
 - Parsing rules (Grok → DPL parsers)
 - Tag rules (NR entity tags → OpenPipeline enrichment rules emitting attributes on ingested data)
 
-> <sub>**Sources:** [Processing (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — *"Drops a record. The record isn't processed further and isn't stored."*, read 11/03/2026; [Monaco API support and access permission handling (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/monaco-api-support-and-access-handling), read 12/23/2026.</sub>
+> <sub>**Sources:** [Stages and processors (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — *"Drops a record. The record isn't processed further and isn't stored."*, read 11/03/2026; [Monaco API support and access permission handling (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/monaco-api-support-and-access-handling), read 12/23/2026.</sub>
 
 <a id="forwarders"></a>
 ## 2. Reconfigure Log Forwarders

@@ -1,6 +1,6 @@
 # MZ2POL-04: Policies and Boundaries
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 5 of 17 | **Created:** December 2025 | **Last Updated:** 12/23/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 5 of 17 | **Created:** December 2025 | **Last Updated:** 12/29/2026
 
 ## Overview
 
@@ -690,7 +690,8 @@ fetch dt.entity.service, from:-7d
 //   - dt.security_context is an ARRAY on Smartscape nodes (empty [] when unset, not null),
 //     so isNull / isNotNull(dt.security_context) does not carry over — a Smartscape rewrite
 //     would miscount coverage.
-//   - entity tags are not a flat "tags" field on Smartscape (resolve via getNodeField).
+//   - tags is a key-value record on Smartscape nodes (tags[`key`]), not the classic array of
+//     "key:value" strings.
 ```
 
 ```dql

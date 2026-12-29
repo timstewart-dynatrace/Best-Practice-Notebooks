@@ -1,6 +1,6 @@
 # DTM-14: Cluster ActiveGates and Mission Control Connectivity
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 14 — Cluster ActiveGates and Mission Control Connectivity | **Created:** September 2026 | **Last Updated:** 12/23/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 14 — Cluster ActiveGates and Mission Control Connectivity | **Created:** September 2026 | **Last Updated:** 12/29/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -172,7 +172,7 @@ The health check includes Cluster ActiveGates: *"Per Cluster ActiveGate: ActiveG
 
 **Ciphers (Managed 1.318+).** From 1.318, *"The Mission Control ciphers have been reduced"*. *"Ensure that all connections you establish to Mission Control support these ciphers. If they don't support the listed ciphers, no connection to Mission Control can be established."* In community practice, a TLS-inspecting proxy or firewall in the path is the first thing to check when the link fails after an upgrade — verify its cipher list against the release note.
 
-**Checking it.** *"To verify your connection to Mission Control , select > Check Mission Control connection ."* The link is also watched for you: *"There is lack of connection to Dynatrace Mission Control."* is a WARNING that **is emailed**, and *"Connection to Dynatrace Mission Control is back again."* follows when it recovers.
+**Checking it.** *"To verify your connection to Mission Control, select More > Check Mission Control connection."* The link is also watched for you: *"There is lack of connection to Dynatrace Mission Control."* is a WARNING that **is emailed**, and *"Connection to Dynatrace Mission Control is back again."* follows when it recovers.
 
 > <sub>**Sources:**</sub>
 > - <sub>[Mission Control data exchange (DT docs)](https://docs.dynatrace.com/managed/cluster/data-privacy/mission-control-data-exchange), [Cluster node ports (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/cluster-node-ports)</sub>
@@ -210,7 +210,7 @@ An offline cluster makes the outage permanent by design. It uses an offline lice
 /bin/sh /opt/dynatrace-managed/installer/convert-to-online.sh --api-token <api-token-value> --online-license <online-license-key>
 ```
 
-> <sub>**Sources:** [Mission Control proactive support (DT docs)](https://docs.dynatrace.com/managed/cluster/data-privacy/mission-control-proactive-support), [Update a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/updates/update-cluster), [Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/multi-data-centers), [Dynatrace Managed offline (DT docs)](https://docs.dynatrace.com/managed/cluster/offline-mode/dynatrace-managed-offline), [Convert an offline cluster to online (DT docs)](https://docs.dynatrace.com/managed/cluster/offline-mode/cluster-offline-to-online).</sub>
+> <sub>**Sources:** [Mission Control proactive support (DT docs)](https://docs.dynatrace.com/managed/cluster/data-privacy/mission-control-proactive-support), [Update a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/updates/update-cluster), [Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/multi-data-centers), [Dynatrace Managed offline (DT docs)](https://docs.dynatrace.com/managed/cluster/offline-mode/dynatrace-managed-offline), [Convert an offline cluster to online (DT docs)](https://docs.dynatrace.com/managed/cluster/offline-mode/cluster-offline-to-online), [Offline and online mode differences (DT docs)](https://docs.dynatrace.com/managed/cluster/offline-mode/offline-and-online-mode-differences).</sub>
 
 <a id="remote-access"></a>
 ## 8. Remote Access for Dynatrace Support

@@ -1,6 +1,6 @@
 # CLOUD-02: AWS Integration
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 2 of 8 | **Created:** March 2026 | **Last Updated:** 12/28/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 2 of 8 | **Created:** March 2026 | **Last Updated:** 12/29/2026
 
 ## Overview
 
@@ -82,12 +82,12 @@ Dynatrace monitors 80+ AWS services. Key services include:
 
 | Category | Services |
 |---|---|
-| **Compute** | EC2, Lambda, ECS, EKS, Fargate, Elastic Beanstalk |
+| **Compute** | EC2, Lambda, ECS, EKS, Elastic Beanstalk |
 | **Storage** | S3, EBS, EFS |
 | **Database** | RDS, DynamoDB, ElastiCache, Redshift, Aurora |
 | **Networking** | ELB/ALB/NLB, CloudFront, Route 53, API Gateway, VPC |
 | **Application** | SQS, SNS, Step Functions, Kinesis, EventBridge |
-| **Container** | ECS, EKS, Fargate |
+| **Container** | ECS, EKS |
 | **AI/ML** | SageMaker, Bedrock |
 
 ### Service Monitoring Granularity
@@ -109,7 +109,7 @@ Two notation systems for AWS entities coexist in Dynatrace today:
 | **Classic entities API** (`fetch dt.entity.*`) | Lowercase, underscored | `dt.entity.ec2_instance`, `dt.entity.aws_lambda_function` |
 | **Smartscape 2.0 / Grail** (`smartscapeNodes`) | Uppercase, from CloudFormation resource types with `::` → `_` | `AWS_EC2_INSTANCE`, `AWS_LAMBDA_FUNCTION` |
 
-Both work today. The DQL examples in §4 and §5 show the classic form with the Smartscape 2.0 alternative commented out — pick the one that matches your tenant's preferred query style.
+Both work today. The §4 queries use the classic form, except the RDS query, which is Smartscape-first because the classic type can return nothing on Clouds-app connections. Each classic cell names its Smartscape node type.
 
 > <sub>**Sources:** [All AWS cloud services (DT docs)](https://docs.dynatrace.com/classic/ingest/amazon-web-services-classic/aws-all-services), [AWS topology (DT docs)](https://docs.dynatrace.com/latest/ingest/amazon-web-services/ingest-telemetry/aws-topology) — verbatim: *"Smartscape node types for AWS follow the CloudFormation resource type notation, making all letters uppercase and substituting :: with _"*, [AWS supported services API (DT docs)](https://docs.dynatrace.com/latest/reference/api-config-v1/aws-credentials-configuration/aws-supported-services-get).</sub>
 
@@ -223,7 +223,7 @@ The connection already writes `aws.account.id` and `aws.region` on everything it
 | The same data, as `primary_tags.<key>` | OpenPipeline **primary Grail tag** rule with two source fields, `aws.tags.<key>` (telemetry) and `` `tags:aws`[<key>] `` (Smartscape nodes), and the matching condition `isNull(primary_tags.<key>)` | OpenPipeline > Primary Grail tags |
 | OneAgent data from an EC2 instance | **Host/Process property** rule with the AWS tag as source (OneAgent 1.343+ for host data, 1.353+ for injected processes). Turn on instance tags in instance metadata first | Host group |
 
-> **OneAgent 1.349 (rollout from 11/09/2026) — breaking change for the Host/Process property route.** The [OneAgent 1.349 release notes (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-349) say: *"In the Host/process property rules dropdown, the aws.tags and azure.tags based rules will temporarily no longer work as sources or in conditions for injected processes. Full cloud tags support, which brings that functionality back, is planned for a future release."* OneAgent updates roll out over weeks, so check the version your hosts run before relying on this route for data from injected processes; on OneAgent versions before 1.349 the route described above remains the working path for data from the host itself. For injected processes, plan on OneAgent 1.353 or later: the [OneAgent enrichment page (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent), updated 12/16/2026, lists `aws.tags.<key>` and `azure.tags.<key>` from OneAgent 1.343 for the OS agent, but from 1.353 for code modules. The [OneAgent 1.353 release notes (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-353) plan its rollout from January 12, 2027. On OneAgent 1.349 and later, the [OneAgent 1.351 release notes (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-351) give the action plan: *"Use a custom value or a different supported source in Host/process property rules."*
+> **OneAgent 1.349 (rollout from 11/09/2026) — breaking change for the Host/Process property route.** The [OneAgent 1.349 release notes (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-349) say: *"In the Host/process property rules dropdown, the aws.tags and azure.tags based rules will temporarily no longer work as sources or in conditions for injected processes. Full cloud tags support, which brings that functionality back, is planned for a future release."* OneAgent updates roll out over weeks, so check the version your hosts run before relying on this route for data from injected processes; for data from the host itself (OS agent), the route works from OneAgent 1.343, and the 1.349 change does not apply to it. For injected processes, plan on OneAgent 1.353 or later: the [OneAgent enrichment page (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent), updated 12/16/2026, lists `aws.tags.<key>` and `azure.tags.<key>` from OneAgent 1.343 for the OS agent, but from 1.353 for code modules. The [OneAgent 1.353 release notes (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-353) plan its rollout from January 12, 2027. For injected processes on OneAgent 1.349 and later, until your hosts run 1.353, the [OneAgent 1.351 release notes (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-351) give the action plan: *"Use a custom value or a different supported source in Host/process property rules."*
 
 Three details decide whether it works:
 
@@ -373,7 +373,7 @@ fetch dt.entity.ec2_instance, from:-7d
 
 The first query reads OneAgent host CPU: every host that runs OneAgent, on EC2 or not, and no EC2 instance without OneAgent. The second reads the CloudWatch `CPUUtilization` metric that the AWS connection polls, per EC2 instance (`cloud.aws.ec2.CPUUtilization.By.InstanceId`).
 
-> <sub>**Sources:** [timeseries command (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/metric-commands#timeseries), [Semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary) — `dt.host.cpu.usage`, `cloud.aws.lambda.*` metric definitions, [Amazon EC2 metrics (DT docs)](https://docs.dynatrace.com/latest/ingest/amazon-web-services/references/aws-services/ec2) — *"cloud.aws.ec2.CPUUtilization.By.InstanceId"*, [AWS topology (DT docs)](https://docs.dynatrace.com/latest/ingest/amazon-web-services/ingest-telemetry/aws-topology). **Derived:** the `arrayAvg` / `arraySum` post-aggregation step follows from `timeseries` returning each series as an array, which cannot be sorted on directly.</sub>
+> <sub>**Sources:** [timeseries command (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/metric-commands#timeseries), [Built-in metrics on Grail (DT docs)](https://docs.dynatrace.com/latest/observe/metrics/built-in-metrics-on-grail) — `dt.host.cpu.usage`, [AWS Lambda (DT docs)](https://docs.dynatrace.com/latest/ingest/amazon-web-services/references/aws-services/lambda) — *"cloud.aws.lambda.Invocations.By.FunctionName"*, [Amazon EC2 metrics (DT docs)](https://docs.dynatrace.com/latest/ingest/amazon-web-services/references/aws-services/ec2) — *"cloud.aws.ec2.CPUUtilization.By.InstanceId"*, [AWS topology (DT docs)](https://docs.dynatrace.com/latest/ingest/amazon-web-services/ingest-telemetry/aws-topology). **Derived:** the `arrayAvg` / `arraySum` post-aggregation step follows from `timeseries` returning each series as an array, which cannot be sorted on directly.</sub>
 
 ```dql
 // OneAgent host CPU over the last 6 hours, top 10 busiest hosts (every OneAgent host, EC2 or not)
@@ -590,7 +590,7 @@ If policy forbids vendor templates outright, or you already have a mature Terraf
 
 | Resource | Purpose |
 |---|---|
-| **IAM Role (Firehose)** | Allows Firehose to assume into AWS, write to the S3 backup bucket, and emit CloudWatch logs |
+| **IAM Role (Firehose)** | Allows Firehose to write failed deliveries to the S3 backup bucket |
 | **IAM Role (Metric Stream)** | Allows CloudWatch Metric Streams to write to the Firehose delivery stream |
 | **S3 Bucket** | Backup destination for failed deliveries (`FailedDataOnly` mode) |
 | **Firehose Delivery Stream** | Direct PUT source, HTTP endpoint destination (Dynatrace), GZIP encoding, 3 MiB / 60 s buffer, 900 s retry |
@@ -767,7 +767,7 @@ Maintained by Dynatrace on GitHub. Pin to a release before deploying to producti
 - [Dynatrace Operator (dynatrace-operator)](https://github.com/Dynatrace/dynatrace-operator) — DynaKube CRD + Kubernetes Operator (DT-published, last verified 06/05/2026). The route for EKS / AWS-hosted Kubernetes — see CLOUD-03.
 - [S3 Log Forwarder (dynatrace-aws-s3-log-forwarder)](https://github.com/dynatrace-oss/dynatrace-aws-s3-log-forwarder) — Serverless application pushing logs from Amazon S3 to Dynatrace (DT-published, last verified 06/05/2026). Its README: *"This project is intended for environments using Dynatrace Classic for cloud monitoring. For environments using the new Dynatrace AWS Cloud Platform Monitoring, please use dynatrace-aws-platform-monitoring-s3-log-forwarder"*. With a Clouds-app AWS connection, use [dynatrace-aws-platform-monitoring-s3-log-forwarder](https://github.com/Dynatrace/dynatrace-aws-platform-monitoring-s3-log-forwarder) — the project the [Amazon S3 log forwarder (DT docs)](https://docs.dynatrace.com/latest/ingest/amazon-web-services/ingest-telemetry/amazon-s3-log-forwarder) feature is based on — for log sources written to S3 by AWS services that don't write to CloudWatch Logs directly.
 
-> **Disclaimer — Lambda extension distribution:** Dynatrace's AWS Lambda monitoring is distributed via [AWS Lambda Layers and the AWS Serverless Application Repository (SAR)](https://docs.dynatrace.com/latest/ingest/amazon-web-services/aws-lambda-integration/introduction-aws-lambda), not as a single open-source repo. The previously-archived `dt-awslayertool` (2021) is not a current artifact. Follow the canonical Lambda docs in CLOUD-04 rather than searching GitHub.
+> **Disclaimer — Lambda extension distribution:** Dynatrace's AWS Lambda monitoring is distributed as [Dynatrace Lambda layers](https://docs.dynatrace.com/latest/ingest/amazon-web-services/aws-lambda-integration/introduction-aws-lambda), not as a single open-source repo. Follow the canonical Lambda docs in CLOUD-04 rather than searching GitHub.
 
 ### Community Examples (Tertiary — Adapt, Don't Adopt)
 
@@ -780,7 +780,7 @@ Maintained by Dynatrace on GitHub. Pin to a release before deploying to producti
 ### AWS-Side References (Primary, External)
 
 - [Amazon CloudWatch concepts (AWS docs)](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_concepts.html) — standard vs detailed monitoring, metric resolution
-- [AWS Well-Architected Framework — Operational Excellence Pillar](https://docs.aws.amazon.com/wellarchitected/latest/operational-excellence-pillar/welcome.html) — observability and telemetry guidance; pair with this notebook for governance reviews
+- [Operational excellence (AWS docs)](https://docs.aws.amazon.com/wellarchitected/latest/framework/operational-excellence.html) — observability and telemetry guidance; pair with this notebook for governance reviews
 - [AWS Cost Categories (AWS docs)](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-cost-categories.html) — the AWS-side primitive for the `dt.cost.product` mapping pattern in §3
 
 > <sub>**Sources:** all links above are primary or Dynatrace-published. Recency verified 06/05/2026 against each repo's last-pushed date and each docs page's last-published indicator. **Derived:** the three-tier framing (DT docs / DT GitHub / community) is this notebook's editorial convention, not a Dynatrace-published tiering.</sub>

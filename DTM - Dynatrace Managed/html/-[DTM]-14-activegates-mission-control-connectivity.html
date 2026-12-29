@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DTM-14: Cluster ActiveGates and Mission Control Connectivity</h1>
 <blockquote>
-<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 14 — Cluster ActiveGates and Mission Control Connectivity | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 14 — Cluster ActiveGates and Mission Control Connectivity | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/29/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Dynatrace Classic only.</strong> This series applies to <strong>Dynatrace Managed</strong>, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.</p>
@@ -398,7 +398,7 @@ For environments where SVG doesn't render
 <p>The health check includes Cluster ActiveGates: <em>&quot;Per Cluster ActiveGate: ActiveGate ID, ActiveGate IP address, ActiveGate type, ActiveGate state&quot;</em>, among other fields.</p>
 <p><strong>Through a proxy.</strong> <em>&quot;The proxy must support WebSockets and the SNI TLS extension.&quot;</em> Set the proxy at install time with <code>--network-proxy protocol://[user:password@]server-address:port</code>, or later in the CMC: <em>&quot;Go to Settings &gt; Internet proxy and edit Proxy configuration for a particular data center.&quot;</em></p>
 <p><strong>Ciphers (Managed 1.318+).</strong> From 1.318, <em>&quot;The Mission Control ciphers have been reduced&quot;</em>. <em>&quot;Ensure that all connections you establish to Mission Control support these ciphers. If they don't support the listed ciphers, no connection to Mission Control can be established.&quot;</em> In community practice, a TLS-inspecting proxy or firewall in the path is the first thing to check when the link fails after an upgrade — verify its cipher list against the release note.</p>
-<p><strong>Checking it.</strong> <em>&quot;To verify your connection to Mission Control , select &gt; Check Mission Control connection .&quot;</em> The link is also watched for you: <em>&quot;There is lack of connection to Dynatrace Mission Control.&quot;</em> is a WARNING that <strong>is emailed</strong>, and <em>&quot;Connection to Dynatrace Mission Control is back again.&quot;</em> follows when it recovers.</p>
+<p><strong>Checking it.</strong> <em>&quot;To verify your connection to Mission Control, select More &gt; Check Mission Control connection.&quot;</em> The link is also watched for you: <em>&quot;There is lack of connection to Dynatrace Mission Control.&quot;</em> is a WARNING that <strong>is emailed</strong>, and <em>&quot;Connection to Dynatrace Mission Control is back again.&quot;</em> follows when it recovers.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
@@ -456,7 +456,7 @@ For environments where SVG doesn't render
 <pre><code class="language-bash">/bin/sh /opt/dynatrace-managed/installer/convert-to-online.sh --api-token &lt;api-token-value&gt; --online-license &lt;online-license-key&gt;
 </code></pre>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/cluster/data-privacy/mission-control-proactive-support">Mission Control proactive support (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/updates/update-cluster">Update a cluster (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/premium-high-availability/multi-data-centers">Multi-data center high availability (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/offline-mode/dynatrace-managed-offline">Dynatrace Managed offline (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/offline-mode/cluster-offline-to-online">Convert an offline cluster to online (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/cluster/data-privacy/mission-control-proactive-support">Mission Control proactive support (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/updates/update-cluster">Update a cluster (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/premium-high-availability/multi-data-centers">Multi-data center high availability (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/offline-mode/dynatrace-managed-offline">Dynatrace Managed offline (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/offline-mode/cluster-offline-to-online">Convert an offline cluster to online (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/offline-mode/offline-and-online-mode-differences">Offline and online mode differences (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="remote-access"></a></p>
 <h2>8. Remote Access for Dynatrace Support</h2>

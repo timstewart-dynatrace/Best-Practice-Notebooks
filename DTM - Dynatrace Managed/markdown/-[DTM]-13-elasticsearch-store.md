@@ -1,6 +1,6 @@
 # DTM-13: Elasticsearch Store Health
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 13 — Elasticsearch Store Health | **Created:** September 2026 | **Last Updated:** 12/22/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 13 — Elasticsearch Store Health | **Created:** September 2026 | **Last Updated:** 12/29/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -113,9 +113,11 @@ The table assumes that 35-day default. If you raise retention, size from your ow
 - *"Distribute additional Elasticsearch storage equally across all Cluster nodes."*
 - *"Plan custom log retention for environments according to the available hardware."*
 
+**Managed 1.352 (rollout started 12/07/2026; verify your cluster's version)** moves log data to an optimized format: *"Load tests show a disk space reduction of up to 35 percent. CPU consumption of the Elasticsearch process might increase slightly."* *"The change applies only to data ingested after the upgrade, so savings build up gradually over the retention period."* "Up to" is a load-test ceiling, not a planning figure: keep sizing from measured usage (§5.2).
+
 **Two storage types are ruled out.** *"High-latency remote volumes such as NFS or CIFS are not supported for primary storage"*, and specifically for this store, *"Amazon Elastic File System (EFS) is not supported as primary storage for Elasticsearch, because it might lead to index corruption."*
 
-> <sub>**Sources:** [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements), [Estimating cluster backup size (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/estimating-cluster-backup-size).</sub>
+> <sub>**Sources:** [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements), [Estimating cluster backup size (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/estimating-cluster-backup-size), [Managed 1.352 release notes (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-352).</sub>
 
 <a id="retention"></a>
 ## 4. Retention Is the Size Lever

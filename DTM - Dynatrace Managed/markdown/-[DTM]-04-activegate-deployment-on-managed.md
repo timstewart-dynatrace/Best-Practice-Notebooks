@@ -1,6 +1,6 @@
 # DTM-04: ActiveGate Deployment on Managed
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 04 — ActiveGate Deployment on Managed | **Created:** October 2026 | **Last Updated:** 12/22/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 04 — ActiveGate Deployment on Managed | **Created:** October 2026 | **Last Updated:** 12/29/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -148,7 +148,7 @@ The two installable types are updated in different places.
 
 Update windows are shared with OneAgent: *"The same update windows govern both OneAgent and ActiveGate"*. Pinning is coarse: *"Unlike OneAgent, ActiveGate does not expose a sub-version selector; the latest sub-version of the chosen main version is always applied."*
 
-**Cluster ActiveGates** — in the CMC under **Deployment Status > ActiveGates**, with an *Automatic updates* toggle per ActiveGate; turned off, *Update* applies a new version immediately. Keep them current: the yellow icon means *"your ActiveGate is behind by more than five versions. You should update these ActiveGates as soon as possible."* Back up the configuration first: settings are kept in `custom.properties` and `launcheruserconfig.conf`, *"but it's good practice to back them up before updating the ActiveGate."* The update modes, target versions and windows above don't apply to them: *"Cluster ActiveGates are updated alongside Dynatrace Managed and don't use these settings."*
+**Cluster ActiveGates** — in the CMC under **Deployment Status > ActiveGates**, with an *Automatic updates* toggle per ActiveGate; turned off, *Update* applies a new version immediately. Keep them current: the yellow icon means *"your ActiveGate is behind by more than five versions. Update these ActiveGates as soon as possible."* Back up the configuration first: settings are kept in `custom.properties` and `launcheruserconfig.conf`, *"Back up these two files before updating the ActiveGate as a good practice."* The update modes, target versions and windows above don't apply to them: *"Cluster ActiveGates are updated alongside Dynatrace Managed and don't use these settings."*
 
 **Containerized ActiveGates don't auto-update.** *"Auto-update and the manual Update now action only support host-based deployments installed via the installer."* Their versions come from the deployment tooling.
 

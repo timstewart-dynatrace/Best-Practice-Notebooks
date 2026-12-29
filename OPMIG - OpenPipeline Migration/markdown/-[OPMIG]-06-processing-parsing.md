@@ -1,6 +1,6 @@
 # OPMIG-06: Processing, Parsing & Transformation
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 6 of 10 | **Created:** December 2025 | **Last Updated:** 12/23/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 6 of 10 | **Created:** December 2025 | **Last Updated:** 12/29/2026
 
 ---
 
@@ -911,7 +911,7 @@ Now that you can transform data, continue with:
 
 ## References
 
-- [OpenPipeline Processing](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors)
+- [Stages and processors (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors)
 - [Processing Examples](https://docs.dynatrace.com/latest/ingest/openpipeline/use-cases/processing-examples)
 - [Dynatrace Pattern Language](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language)
 - [DPL Architect Tool](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/dpl-architect)

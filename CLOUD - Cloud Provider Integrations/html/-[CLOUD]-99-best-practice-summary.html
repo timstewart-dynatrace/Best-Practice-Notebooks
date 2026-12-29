@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>CLOUD-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/28/2026</p>
+<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/29/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook distills every actionable best practice from the CLOUD series (CLOUD-01 through CLOUD-08) into priority-ranked tables of recommended starting configurations. Each entry gives a concrete setting, value, or action to start from; adjust it to your environment.</p>
@@ -356,7 +356,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>20</td>
 <td>Propagate Azure tags to Dynatrace</td>
-<td>Tags must flow through automatically; verify <code>environment</code>, <code>team</code>, <code>cost-center</code> appear in Dynatrace</td>
+<td>Smartscape nodes carry Azure tags as <code>`tags:azure`[&lt;key&gt;]</code>; telemetry gets <code>azure.tags.&lt;key&gt;</code> through an Azure tag rule with target <strong>Cloud tag</strong> (row 22a); verify <code>environment</code>, <code>team</code>, <code>cost-center</code> appear in Dynatrace</td>
 <td>Recommended</td>
 <td>CLOUD-05</td>
 </tr>
@@ -409,7 +409,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>24</td>
 <td>Tag all GCP resources with standard labels</td>
-<td>Required labels: <code>env</code>, <code>team</code>, <code>service</code>, <code>cost-center</code>; propagate as Dynatrace tags</td>
+<td>Required labels: <code>env</code>, <code>team</code>, <code>service</code>, <code>cost-center</code>; forward them to telemetry with GCP label rules (row 28a)</td>
 <td>Recommended</td>
 <td>CLOUD-06</td>
 </tr>
@@ -437,7 +437,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>28</td>
 <td>Scale one GCP integration across projects</td>
-<td>Clouds-app connection: grant the service account viewer roles at folder or organization level, so one connection covers every project beneath. <code>dynatrace-gcp-monitor</code>: aggregate the projects into one Cloud Monitoring metrics scope and set <code>scopingProjectSupportEnabled: true</code></td>
+<td>Clouds-app connection: grant the service account viewer roles at folder or organization level, so one connection covers every project beneath that its folder and project filters select; where possible, grant access at the level the filters target, and keep connections non-overlapping (an overlapping project is ingested more than once). <code>dynatrace-gcp-monitor</code>: aggregate the projects into one Cloud Monitoring metrics scope and set <code>scopingProjectSupportEnabled: true</code></td>
 <td>Optional</td>
 <td>CLOUD-06</td>
 </tr>
@@ -802,7 +802,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>66</td>
 <td>Apply consistent tag schema across all providers</td>
-<td>Required tags: <code>cloud-provider</code>, <code>environment</code>, <code>team</code>, <code>application</code>, <code>cost-center</code>, <code>region</code></td>
+<td>Recommended schema (a convention; see CLOUD-08 §4): <code>cloud-provider</code>, <code>environment</code>, <code>team</code>, <code>application</code>, <code>cost-center</code>, <code>region</code></td>
 <td>Critical</td>
 <td>CLOUD-08</td>
 </tr>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>CLOUD-06: GCP Integration</h1>
 <blockquote>
-<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 6 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 6 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/29/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers Dynatrace's integration with Google Cloud (GCP): the two connection models and where each is in its lifecycle, how each authenticates without long-lived keys, which services are covered, how to query GCP resources and Cloud Monitoring metrics with DQL, how to forward Cloud Logging into Grail, and how to monitor GKE and Cloud Run workloads.</p>
@@ -288,7 +288,7 @@ For environments where SVG doesn't render
 <tbody>
 <tr>
 <td><strong>Clouds-app connection</strong></td>
-<td>Grant the impersonated service account viewer roles at folder or organization level; one connection covers everything beneath</td>
+<td>Grant the impersonated service account viewer roles at folder or organization level; one connection covers the projects beneath that its folder and project filters select. Where possible, grant access at the same folder or project level the filters target (in large environments, not at organization level just so discovery finds the projects), and keep connections non-overlapping: a project visible to more than one connection is ingested more than once</td>
 </tr>
 <tr>
 <td><strong><code>dynatrace-gcp-monitor</code></strong></td>
@@ -305,6 +305,7 @@ For environments where SVG doesn't render
 <li><sub><a href="https://docs.dynatrace.com/latest/ingest/google-cloud-platform/create-your-first-connection/via-cli">Create GCP connection via gcloud CLI and dtctl (DT docs)</a> — <em>&quot;<code>roles/browser</code> at folder scope lets the service account list all folders and projects within that folder.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/ingest/google-cloud-platform/create-your-first-connection/via-settings-app">Create a GCP connection via Settings app (DT docs)</a> — <em>&quot;Grant the Dynatrace principal <code>roles/iam.serviceAccountTokenCreator</code> on the new service account (impersonation trust).&quot;</em></sub></li>
 <li><sub><a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/gcp_connection.md">dynatrace_gcp_connection (Dynatrace GitHub)</a> — <em>&quot;This resource uses service account impersonation, which requires the Dynatrace GCP Principal to be granted the <code>roles/iam.serviceAccountTokenCreator</code> role on the impersonated service account.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/google-cloud-platform/manage-connections/gcp-connection-scope-considerations">Considerations for aligning Google Cloud connection scope (DT docs)</a> — <em>&quot;Where possible, grant the service account access at the same folder or project level that the connection's filters target.&quot;</em> <em>&quot;If the same project is visible to more than one connection, its data is ingested more than once&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/classic/ingest/google-cloud-platform-classic/deploy-k8">dynatrace-gcp-monitor on GKE (DT docs)</a></sub></li>
 <li><sub><a href="https://github.com/dynatrace-oss/dynatrace-gcp-monitor/blob/master/k8s/helm-chart/dynatrace-gcp-monitor/values.yaml">dynatrace-gcp-monitor Helm values (Dynatrace GitHub)</a></sub></li>
 </ul>
@@ -426,7 +427,7 @@ fetch dt.entity.kubernetes_cluster, from:-7d
 // Caveat: like dt.entity.*, Smartscape returns only entities seen in the query timeframe (use
 // the same from: on both) and can report fewer entities than
 // the classic entity store; for a pre-migration inventory keep the classic query above.
-// Note: entity tags are not a flat &quot;tags&quot; field on Smartscape (resolve via getNodeField).
+// Note: on Smartscape nodes, tags is a key-value record (tags[`key`]), not the classic array of &quot;key:value&quot; strings.
 </code></pre>
 <h3>Kubernetes Workload Count</h3>
 <p><code>dt.entity.cloud_application</code> is the classic Kubernetes <strong>workload</strong> entity — it counts GKE workloads alongside workloads on any other monitored cluster. Cloud Run is <strong>not</strong> in it: Cloud Run instances monitored by OneAgent appear as hosts (§8).</p>

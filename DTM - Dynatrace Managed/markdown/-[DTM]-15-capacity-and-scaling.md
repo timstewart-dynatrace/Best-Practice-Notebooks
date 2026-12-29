@@ -1,6 +1,6 @@
 # DTM-15: Capacity and Scaling
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 15 — Capacity and Scaling | **Created:** September 2026 | **Last Updated:** 12/22/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 15 — Capacity and Scaling | **Created:** September 2026 | **Last Updated:** 12/29/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -71,7 +71,7 @@ A Managed cluster can have every node up, every store healthy and every link ope
 
 Storage per node size is in DTM-12 §3 (metrics) and DTM-13 §3 (Elasticsearch). The docs give three worked examples: *"To monitor up to 7,500 host units and up to 2,400 Full-Stack OneAgents with a peak load of 300,000 user actions per minute, you need three XLarge nodes"*; *"To monitor 500 host units and up to 300 Full-Stack OneAgents with a peak load of 25,000 user actions per minute, you need three Small nodes"*; and, for many small hosts, 900 hosts of 8 GiB need 4 Medium nodes, because *"Based on host units alone, three Small nodes would be enough, but they serve only 300 Full-Stack OneAgents."*
 
-**What a host unit is.** Host units are sized by memory, not by what runs on the host: *"We use the amount of RAM on a monitored server as a measuring stick to determine the size of a host"* For full-stack monitoring, *"a host with 16 GB of RAM (or any portion thereof) equates to one host unit."*
+**What a host unit is.** Host units are sized by memory, not by what runs on the host: *"We use the amount of RAM on a monitored server as a measuring stick to determine the size of a host"* For full-stack monitoring, the licensing table counts a 16 GiB host as one host unit and smaller hosts fractionally (8 GiB is 0.50, 4 GiB is 0.25). Between the table's steps, *"the number is rounded up. For example, a host with 12 GiB RAM consumes 1 host unit because 12 GiB falls between 8 GiB and 16 GiB."* The environments page words it more coarsely (*"a host with 16 GB of RAM (or any portion thereof) equates to one host unit"*); the hardware guide's worked example uses the table: *"900 hosts with 8 GiB RAM each (450 host units"*.
 
 **Premium HA sizes differently.** The Premium High Availability table gives a Large node 600 host units, 350 Full-Stack OneAgents and 25,000 user actions per minute (standard: 1,250, 500 and 50,000), and an XLarge node 1,250, 700 and 50,000 (standard: 2,500, 800 and 100,000), so roughly half for host units and user actions. Its worked example needs twice the nodes for the same load: *"you need six XLarge nodes. Place three nodes in one data center and three nodes in a second data center"*. DTM-06 §4 sizes both data centers end to end.
 

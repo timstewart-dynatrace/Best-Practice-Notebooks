@@ -1,6 +1,6 @@
 # DTM-16: Backup, Upgrade, and Disaster Recovery
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 16 — Backup, Upgrade, and Disaster Recovery | **Created:** September 2026 | **Last Updated:** 12/25/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 16 — Backup, Upgrade, and Disaster Recovery | **Created:** September 2026 | **Last Updated:** 12/29/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -45,7 +45,7 @@ This notebook covers what a backup protects and what it doesn't, how to set back
 | **Shared storage** | A shared file system (for example NFS) mounted at the same path on every node, for backups |
 | **Query language** | None. Managed has no Grail, so this series has **no DQL cells** |
 | **Read first** | DTM-10 (health model), DTM-12 §9 and DTM-13 §8 (what each store's backup contains) |
-| **Version basis** | Written against the Managed documentation read 10/01/2026. Support dates come from the Managed release-notes page as read 11/10/2026 (§6) |
+| **Version basis** | Written against the Managed documentation read 10/01/2026. Support status and dates come from the Managed release-notes page as read 12/29/2026 (§6) |
 
 <a id="short-answer"></a>
 ## 1. Short Answer
@@ -171,16 +171,16 @@ The docs don't prescribe a restore test. In community practice, a restore that h
 <a id="version-support"></a>
 ## 6. Version Support
 
-Updates run in a maintenance window you set: *"Define a suitable maintenance window in which the automatic update should run."* The docs no longer say which Managed versions are supported. The release-notes page (read 12/23/2026) lists each version with its rollout start only, and *How Dynatrace releases work* gives support periods for OneAgent and ActiveGate, not for Managed. The latest versions:
+Updates run in a maintenance window you set: *"Define a suitable maintenance window in which the automatic update should run."* The release-notes page (read 12/29/2026) lists each recent version with its rollout start and whether it is currently supported, and its *Previous versions* table gives the dates standard support and Enterprise Success and Support ended for older ones. The page added the table on 12/15/2026: *"Added the Managed version support table."* *How Dynatrace releases work* gives support periods for OneAgent and ActiveGate, not for Managed. The latest versions:
 
-| Version | Rollout start |
-|---------|---------------|
-| 1.352 | Dec 07, 2026 |
-| 1.350 | Nov 05, 2026 |
-| 1.348 | Oct 27, 2026 |
-| 1.346 | Aug 31, 2026 |
+| Version | Rollout start | Currently supported |
+|---------|---------------|---------------------|
+| 1.352 | Dec 07, 2026 | Yes |
+| 1.350 | Nov 05, 2026 | Yes |
+| 1.348 | Sep 28, 2026 | Yes |
+| 1.346 | Aug 31, 2026 | Only with Enterprise Success and Support |
 
-Until 11/10/2026 the page also carried support-end dates, and they followed a pattern: standard support for a version ended when the release three versions later rolled out, and Enterprise Success and Support covered it for one more release. If that pattern still holds, 1.346 left standard support when 1.352 rolled out. Confirm the status of your version with your Dynatrace account team before you plan around it.
+The support-end dates follow a pattern: standard support for a version ends when the release three versions later rolls out, and Enterprise Success and Support covers it for one more release. For example, 1.344 left standard support when 1.350 rolled out (Nov 5, 2026), and left Enterprise Success and Support when 1.352 rolled out (Dec 7, 2026). Check your version's row on the release-notes page before you plan around it.
 
 **The cluster flags it too (Managed 1.346+).** *"When you're using an unsupported version of Dynatrace Managed, you will be informed with a notification and a special tag on the Licensing page."* A cluster older than 1.346 shows neither, and the note doesn't say whether the tag distinguishes Enterprise Success and Support coverage, so confirm the exact status with Dynatrace.
 
@@ -188,7 +188,7 @@ Until 11/10/2026 the page also carried support-end dates, and they followed a pa
 
 **What falling behind costs** goes beyond support. Several changes in this series only reach you through updates: Cassandra and Elasticsearch fixes (DTM-12 §10, DTM-13 §9), and changes to ActiveGate compatibility and Mission Control ciphers (DTM-14).
 
-> <sub>**Sources:** [Update a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/updates/update-cluster), [Dynatrace Managed release notes (DT docs)](https://docs.dynatrace.com/managed/news/managed), [How Dynatrace releases work (DT docs)](https://docs.dynatrace.com/managed/news/how-releases-work), [Managed 1.346 release notes (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-346). [Dynatrace FY2026 Form 10-K (Dynatrace IR)](https://ir.dynatrace.com/sec-filings/all-sec-filings/content/0001773383-26-000019/dt-20260331.htm). **Derived:** the "three versions later" pattern comes from the support-end dates the release-notes page showed on 11/10/2026; the page no longer shows them.</sub>
+> <sub>**Sources:** [Update a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/updates/update-cluster), [Dynatrace Managed release notes (DT docs)](https://docs.dynatrace.com/managed/news/managed), [How Dynatrace releases work (DT docs)](https://docs.dynatrace.com/managed/news/how-releases-work), [Managed 1.346 release notes (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-346). [Dynatrace FY2026 Form 10-K (Dynatrace IR)](https://ir.dynatrace.com/sec-filings/all-sec-filings/content/0001773383-26-000019/dt-20260331.htm). **Derived:** the "three versions later" pattern comes from the support-end dates in the release-notes page's *Previous versions* table, read 12/29/2026.</sub>
 
 <a id="pha"></a>
 ## 7. Premium High Availability and Data-Center Failover
@@ -334,7 +334,7 @@ The OneAgent and user-action columns stay well below their limits at five and si
 3. **Check CMC Home's *Last backup* weekly.** Backup *problems* are never emailed; only a backup disabled for an unsupported configuration is.
 4. **Keep the restore kit ready:** node inventory, seed choice, matching UID:GID, and the installer version taken from the latest backup. After any restore, re-enable backups.
 5. **Let automatic updates run** in a weekly maintenance window, and plan around the two 24-hour waits.
-6. **Stay inside the supported releases.** The documented support policy is *"3 months + 1 month with Enterprise Success and Support"*. The release notes no longer list support dates per version, so confirm your version's status with your Dynatrace account team (§6).
+6. **Stay inside the supported releases.** The documented support policy is *"3 months + 1 month with Enterprise Success and Support"*. The release-notes page shows whether each recent version is currently supported; check yours there (§6).
 7. **Size a second cluster for production plus its own load,** per dimension, with one-third headroom and one node lost (§8.2).
 8. **On Premium HA, know your 72 hours.** Stop the Server service in a failed data center, bring it back while it's still inside 72 hours, and treat anything longer as a rebuild.
 

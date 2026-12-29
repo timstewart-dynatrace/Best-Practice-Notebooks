@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>CLOUD-03: AWS EKS Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 3 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 3 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/29/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook provides a deep dive into monitoring Amazon Elastic Kubernetes Service (EKS) with Dynatrace. You will learn about EKS-specific monitoring considerations including node groups, Fargate profiles, CloudWatch Container Insights vs Dynatrace, DynaKube operator deployment on EKS, and namespace-level cost allocation patterns.</p>
@@ -354,7 +354,7 @@ fetch dt.entity.kubernetes_cluster, from:-7d
 // Caveat: like dt.entity.*, Smartscape returns only entities seen in the query timeframe (use
 // the same from: on both) and can report fewer entities than
 // the classic entity store; for a pre-migration inventory keep the classic query above.
-// Note: entity tags are not a flat &quot;tags&quot; field on Smartscape (resolve via getNodeField).
+// Note: on Smartscape nodes, tags is a key-value record (tags[`key`]), not the classic array of &quot;key:value&quot; strings.
 </code></pre>
 <h3>Node CPU and Memory Usage</h3>
 <p>Replace <code>&lt;your-eks-cluster&gt;</code> with your cluster's name to scope these queries to one EKS cluster — without the filter they span every monitored cluster, on any cloud.</p>

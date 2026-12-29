@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-01: IAM Governance Foundations</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 1 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 1 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/29/2026</p>
 </blockquote>
 <h2>Building a Strong Foundation for Identity Management</h2>
 <p>Effective IAM governance is the cornerstone of enterprise security. This notebook establishes the framework for managing identities, groups, policies, and access controls in Dynatrace's Gen3 IAM system.</p>
@@ -855,7 +855,8 @@ fetch dt.entity.service, from:-7d
 // 58 of 58 services, Smartscape on 7 of 58 (re-run 11/30/2026 with from:-7d: both 53 of 53). A Smartscape service takes its value from its deployed
 // instances (&quot;from the resource level&quot;), so they measure different things — explain the gap before
 // trusting either number.
-// (entity tags are also not a flat &quot;tags&quot; field on Smartscape — resolve via getNodeField.)
+// (tags also differ: on Smartscape nodes, tags is a key-value record (tags[`key`]), not the classic
+// array of &quot;key:value&quot; strings.)
 </code></pre>
 <pre><code class="language-dql">// Review security context distribution
 fetch dt.entity.service, from:-7d

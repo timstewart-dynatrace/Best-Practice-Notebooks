@@ -1,6 +1,6 @@
 # CLOUD-99: Best Practice Summary
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/28/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/29/2026
 
 ## Overview
 
@@ -65,7 +65,7 @@ This notebook distills every actionable best practice from the CLOUD series (CLO
 | # | Best Practice | Recommended Setting/Value | Priority | Source |
 |---|---|---|---|---|
 | 19 | Map Azure resource groups to Segments (views) and IAM policies (access) | Segments filter by `azure.resource.group` / `azure.subscription` but grant no access — restrict access with IAM policies or bucket permissions | Critical | CLOUD-05 |
-| 20 | Propagate Azure tags to Dynatrace | Tags must flow through automatically; verify `environment`, `team`, `cost-center` appear in Dynatrace | Recommended | CLOUD-05 |
+| 20 | Propagate Azure tags to Dynatrace | Smartscape nodes carry Azure tags as `` `tags:azure`[<key>] ``; telemetry gets `azure.tags.<key>` through an Azure tag rule with target **Cloud tag** (row 22a); verify `environment`, `team`, `cost-center` appear in Dynatrace | Recommended | CLOUD-05 |
 | 21 | Use naming convention for resource groups | Pattern: `rg-<application>-<environment>-<region>` (e.g., `rg-myapp-prod-eastus`) | Recommended | CLOUD-05 |
 | 22 | Forward Azure logs through Diagnostic Settings → Event Hubs | Diagnostic settings stream activity, Entra ID and resource logs to regional Event Hubs that Dynatrace pulls from (no function code to host); the Azure Native service can create the resource settings for you (Entra ID logs: add the setting in Entra and send it to the Native resource). Microsoft 365 workload audit comes from the Office 365 Management Activity API instead (FAQ-27) | Recommended | CLOUD-05 |
 | 22a | Promote Azure tags the same way | Azure tag rule → primary Grail tag rule with `azure.tags.<key>` and `` `tags:azure`[<key>] ``; confirm the Azure tag rule type exists in your tenant first | Recommended | CLOUD-05 |
@@ -79,11 +79,11 @@ This notebook distills every actionable best practice from the CLOUD series (CLO
 | # | Best Practice | Recommended Setting/Value | Priority | Source |
 |---|---|---|---|---|
 | 23 | Use Workload Identity for GKE pods | Replace service account JSON keys with Workload Identity for DynaKube and integration pods | Critical | CLOUD-06 |
-| 24 | Tag all GCP resources with standard labels | Required labels: `env`, `team`, `service`, `cost-center`; propagate as Dynatrace tags | Recommended | CLOUD-06 |
+| 24 | Tag all GCP resources with standard labels | Required labels: `env`, `team`, `service`, `cost-center`; forward them to telemetry with GCP label rules (row 28a) | Recommended | CLOUD-06 |
 | 25 | Scope by the `gcp.project.id` field | The project arrives as a field on nodes, logs and metrics — build segments and filters on it instead of a hand-propagated tag | Recommended | CLOUD-06 |
 | 26 | Create Dynatrace Segments per GCP project | One Segment per project for cost attribution and scoped dashboards (segments filter; access is an IAM-policy job) | Recommended | CLOUD-06 |
 | 27 | Monitor Pub/Sub message volume for cost control | Filter logs at Cloud Logging export to reduce Pub/Sub throughput and costs | Recommended | CLOUD-06 |
-| 28 | Scale one GCP integration across projects | Clouds-app connection: grant the service account viewer roles at folder or organization level, so one connection covers every project beneath. `dynatrace-gcp-monitor`: aggregate the projects into one Cloud Monitoring metrics scope and set `scopingProjectSupportEnabled: true` | Optional | CLOUD-06 |
+| 28 | Scale one GCP integration across projects | Clouds-app connection: grant the service account viewer roles at folder or organization level, so one connection covers every project beneath that its folder and project filters select; where possible, grant access at the level the filters target, and keep connections non-overlapping (an overlapping project is ingested more than once). `dynatrace-gcp-monitor`: aggregate the projects into one Cloud Monitoring metrics scope and set `scopingProjectSupportEnabled: true` | Optional | CLOUD-06 |
 | 28a | Promote GCP labels and tags the same way | GCP label / GCP tag rule → primary Grail tag rule with `gcp.labels.<key>` and `` `tags:gcp_labels`[<key>] `` | Recommended | CLOUD-06 |
 
 > <sub>**Sources:** [Google Cloud integration (DT docs)](https://docs.dynatrace.com/latest/ingest/google-cloud-platform). **Derived:** the recommended settings in this table are this series' positions, distilled from CLOUD-01 through CLOUD-08 — each notebook carries the per-claim sources.</sub>
@@ -161,7 +161,7 @@ This notebook distills every actionable best practice from the CLOUD series (CLO
 
 | # | Best Practice | Recommended Setting/Value | Priority | Source |
 |---|---|---|---|---|
-| 66 | Apply consistent tag schema across all providers | Required tags: `cloud-provider`, `environment`, `team`, `application`, `cost-center`, `region` | Critical | CLOUD-08 |
+| 66 | Apply consistent tag schema across all providers | Recommended schema (a convention; see CLOUD-08 §4): `cloud-provider`, `environment`, `team`, `application`, `cost-center`, `region` | Critical | CLOUD-08 |
 | 67 | Normalize region names across providers | Use normalized values: `us-east`, `eu-west`, `ap-south` — not provider-specific names | Recommended | CLOUD-08 |
 | 68 | Create Dynatrace Segments per cloud provider + environment | One Segment per combination (e.g., `AWS-Production`, `Azure-Staging`) for scoped views; pair with IAM policies for access control, which segments do not provide | Critical | CLOUD-08 |
 | 69 | Enforce tagging compliance with automation | Reject or alert on untagged cloud resources; query: `fetch dt.entity.host, from:-7d \| filter isNull(tags) or arraySize(tags) == 0` | Critical | CLOUD-08 |

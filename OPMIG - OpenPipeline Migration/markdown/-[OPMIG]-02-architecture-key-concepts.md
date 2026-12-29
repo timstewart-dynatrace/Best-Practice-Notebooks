@@ -1,6 +1,6 @@
 # OPMIG-02: OpenPipeline Migration Guide: Part 2
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 2 of 10 | **Created:** December 2025 | **Last Updated:** 12/28/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 2 of 10 | **Created:** December 2025 | **Last Updated:** 12/29/2026
 
 ## Architecture & Key Concepts
 ---
@@ -725,7 +725,7 @@ Now that you understand OpenPipeline architecture, continue with:
 ## References
 
 - [OpenPipeline Data Flow](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow)
-- [OpenPipeline Processing](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors)
+- [Stages and processors (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors)
 - [Dynatrace Pattern Language](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language)
 - [OpenPipeline Limits](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/limits)
 - [DPL Architect Tool](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/dpl-architect)

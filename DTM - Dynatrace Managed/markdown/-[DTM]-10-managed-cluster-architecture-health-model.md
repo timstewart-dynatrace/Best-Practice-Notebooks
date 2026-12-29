@@ -1,6 +1,6 @@
 # DTM-10: Managed Cluster Architecture and Health Model
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 10 — Managed Cluster Architecture and Health Model | **Created:** September 2026 | **Last Updated:** 12/25/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 10 — Managed Cluster Architecture and Health Model | **Created:** September 2026 | **Last Updated:** 12/29/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -42,7 +42,7 @@ This notebook is the map for the cluster-health notebooks, DTM-11 to DTM-16. It 
 | **Dynatrace deployment** | A self-hosted **Dynatrace Managed** cluster. Nothing in this series applies to Dynatrace SaaS. |
 | **Access** | Cluster Management Console (CMC) administrator access; for the Cluster API, a cluster API token with the scopes each request's page names (the v1 cluster pages name `ServiceProviderAPI`, `ControlManagement` and `Nodekeeper`) |
 | **Query language** | None. Managed has no Grail, so this series has **no DQL cells** — every check is a CMC view, a cluster event, or a Cluster API call |
-| **Version basis** | Written against the Managed documentation read 09/25/2026 and re-checked 12/23/2026, when 1.352 was the latest version. The docs no longer show which Managed versions are supported (DTM-16) |
+| **Version basis** | Written against the Managed documentation read 09/25/2026 and re-checked 12/23/2026, when 1.352 was the latest version. The release-notes page shows which recent Managed versions are currently supported (DTM-16 §6) |
 
 <a id="short-answer"></a>
 ## 1. Short Answer
@@ -71,8 +71,9 @@ The Managed Installer deploys the same component set on every node — *"All lis
 | Elasticsearch | Elasticsearch store |
 | Embedded ActiveGate | Built-in ActiveGate on each node |
 | Self-monitoring OneAgent | Full-Stack OneAgent on each node |
-| Mission Control | Dynatrace-run; health checks every 2 min, licensing, updates; cluster-initiated over 443 |
+| Mission Control | Dynatrace-run; health checks every 2 min, licensing, updates; cluster-initiated over 443; classic licensing: over 14 days offline disallows overages |
 | Redundancy | Metrics/events/sessions 3 copies; log events 2 copies; transaction storage not replicated or backed up |
+| Processing capacity | Plan one-third above typical so the survivors absorb the load |
 For environments where SVG doesn't render
 -->
 
@@ -235,7 +236,7 @@ In community practice, the external check is a poll of the first call that alert
 > - <sub>[Configure Cluster event notifications (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/configure-cluster-event-notifications)</sub>
 > - <sub>[Event notification reference (DT docs)](https://docs.dynatrace.com/managed/cluster/cluster-settings/cluster-event-notifications-reference)</sub>
 > - <sub>[Proactive self-monitoring for Dynatrace Managed (Dynatrace blog)](https://www.dynatrace.com/news/blog/proactive-self-monitoring-ensures-seamless-operations-for-dynatrace-managed-at-scale/)</sub>
-> - <sub>[Self-monitoring (DT docs)](https://docs.dynatrace.com/managed/cluster/local-self-monitoring), [Local](https://docs.dynatrace.com/managed/cluster/local-self-monitoring), [Hosted](https://docs.dynatrace.com/managed/cluster/hosted-self-monitoring), [Private](https://docs.dynatrace.com/managed/cluster/private-self-monitoring) (DT docs)</sub>
+> - <sub>[Local](https://docs.dynatrace.com/managed/cluster/local-self-monitoring), [Hosted](https://docs.dynatrace.com/managed/cluster/hosted-self-monitoring), [Private](https://docs.dynatrace.com/managed/cluster/private-self-monitoring) (DT docs)</sub>
 > - <sub>[Get cluster information about known cluster nodes (DT docs)](https://docs.dynatrace.com/managed/reference/api-cluster-v1/cluster-get), [Get cluster nodes configuration (DT docs)](https://docs.dynatrace.com/managed/reference/api-cluster-v1/cluster-configuration-get), [Cluster API authentication (DT docs)](https://docs.dynatrace.com/managed/reference/api-cluster-v1/cluster-api-authentication)</sub>
 > - <sub>[Mission Control data exchange (DT docs)](https://docs.dynatrace.com/managed/cluster/data-privacy/mission-control-data-exchange)</sub>
 
@@ -279,7 +280,7 @@ A health model is only as good as its thresholds. These were searched for in the
 | Gap | What the docs *do* give you |
 |-----|-----------------------------|
 | **A defined list of CMC node states** | Passing mentions only — nodes *"marked as Offline in the Cluster Management Console"* (backup and restore) and a Deployment status page listing *"all nodes healthy"* (recover from a backup) — plus the Cluster API's `operationState` field, which the reference types only as a string, with no values listed. A Dynatrace product manager posted the full list of 12 values in 2020 ([state of nodes (Dynatrace community)](https://community.dynatrace.com/t/state-of-nodes/19542); DTM-11 §2) |
-| **A Cluster API v2 endpoint for node health** | Nothing — v2 covers environments, tokens, users, remote access, license, Log Monitoring and Synthetic nodes. Node status is v1 only |
+| **A Cluster API v2 endpoint for node health** | Nothing — v2 covers environments, ActiveGates, tokens, users, remote access, license, Log Monitoring and Synthetic locations and nodes. Node status is v1 only |
 | **Disk-usage percentage thresholds** for Cassandra or Elasticsearch | The *Insufficient disk space* event and the 2 TB / 4 TB metrics-store ceilings. Community KB articles add Elasticsearch's upstream watermarks and Cassandra's compaction headroom (DTM-12 §6, DTM-13 §5) |
 | **Which store holds Davis problems and events** | Nothing in the docs. A Dynatrace product manager's 2019 forum answer puts them in Elasticsearch ([what are the different type of data (Dynatrace community)](https://community.dynatrace.com/t/what-are-the-different-type-of-data/21768)). By contrast, RUM Classic user sessions and Log Monitoring data are documented: *"Data is stored in Elasticsearch store at DATASTORE_PATH/elasticsearch."* The backup-sizing page agrees: *"user sessions might take up to 99 percent of total Elasticsearch storage"* (DTM-13) |
 

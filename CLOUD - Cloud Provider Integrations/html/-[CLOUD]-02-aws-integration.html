@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>CLOUD-02: AWS Integration</h1>
 <blockquote>
-<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/28/2026</p>
+<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/29/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers how to set up and optimize Dynatrace's AWS integration. You will learn about IAM role-based and key-based authentication, which AWS services are supported, how to query AWS entities and metrics, and strategies for managing API costs.</p>
@@ -248,7 +248,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tbody>
 <tr>
 <td><strong>Compute</strong></td>
-<td>EC2, Lambda, ECS, EKS, Fargate, Elastic Beanstalk</td>
+<td>EC2, Lambda, ECS, EKS, Elastic Beanstalk</td>
 </tr>
 <tr>
 <td><strong>Storage</strong></td>
@@ -268,7 +268,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Container</strong></td>
-<td>ECS, EKS, Fargate</td>
+<td>ECS, EKS</td>
 </tr>
 <tr>
 <td><strong>AI/ML</strong></td>
@@ -342,7 +342,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
-<p>Both work today. The DQL examples in §4 and §5 show the classic form with the Smartscape 2.0 alternative commented out — pick the one that matches your tenant's preferred query style.</p>
+<p>Both work today. The §4 queries use the classic form, except the RDS query, which is Smartscape-first because the classic type can return nothing on Clouds-app connections. Each classic cell names its Smartscape node type.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/ingest/amazon-web-services-classic/aws-all-services">All AWS cloud services (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/amazon-web-services/ingest-telemetry/aws-topology">AWS topology (DT docs)</a> — verbatim: <em>&quot;Smartscape node types for AWS follow the CloudFormation resource type notation, making all letters uppercase and substituting :: with _&quot;</em>, <a href="https://docs.dynatrace.com/latest/reference/api-config-v1/aws-credentials-configuration/aws-supported-services-get">AWS supported services API (DT docs)</a>.</sub></p>
 </blockquote>
@@ -558,7 +558,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><strong>OneAgent 1.349 (rollout from 11/09/2026) — breaking change for the Host/Process property route.</strong> The <a href="https://docs.dynatrace.com/latest/news/oneagent/sprint-349">OneAgent 1.349 release notes (DT docs)</a> say: <em>&quot;In the Host/process property rules dropdown, the aws.tags and azure.tags based rules will temporarily no longer work as sources or in conditions for injected processes. Full cloud tags support, which brings that functionality back, is planned for a future release.&quot;</em> OneAgent updates roll out over weeks, so check the version your hosts run before relying on this route for data from injected processes; on OneAgent versions before 1.349 the route described above remains the working path for data from the host itself. For injected processes, plan on OneAgent 1.353 or later: the <a href="https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent">OneAgent enrichment page (DT docs)</a>, updated 12/16/2026, lists <code>aws.tags.&lt;key&gt;</code> and <code>azure.tags.&lt;key&gt;</code> from OneAgent 1.343 for the OS agent, but from 1.353 for code modules. The <a href="https://docs.dynatrace.com/latest/news/oneagent/sprint-353">OneAgent 1.353 release notes (DT docs)</a> plan its rollout from January 12, 2027. On OneAgent 1.349 and later, the <a href="https://docs.dynatrace.com/latest/news/oneagent/sprint-351">OneAgent 1.351 release notes (DT docs)</a> give the action plan: <em>&quot;Use a custom value or a different supported source in Host/process property rules.&quot;</em></p>
+<p><strong>OneAgent 1.349 (rollout from 11/09/2026) — breaking change for the Host/Process property route.</strong> The <a href="https://docs.dynatrace.com/latest/news/oneagent/sprint-349">OneAgent 1.349 release notes (DT docs)</a> say: <em>&quot;In the Host/process property rules dropdown, the aws.tags and azure.tags based rules will temporarily no longer work as sources or in conditions for injected processes. Full cloud tags support, which brings that functionality back, is planned for a future release.&quot;</em> OneAgent updates roll out over weeks, so check the version your hosts run before relying on this route for data from injected processes; for data from the host itself (OS agent), the route works from OneAgent 1.343, and the 1.349 change does not apply to it. For injected processes, plan on OneAgent 1.353 or later: the <a href="https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent">OneAgent enrichment page (DT docs)</a>, updated 12/16/2026, lists <code>aws.tags.&lt;key&gt;</code> and <code>azure.tags.&lt;key&gt;</code> from OneAgent 1.343 for the OS agent, but from 1.353 for code modules. The <a href="https://docs.dynatrace.com/latest/news/oneagent/sprint-353">OneAgent 1.353 release notes (DT docs)</a> plan its rollout from January 12, 2027. For injected processes on OneAgent 1.349 and later, until your hosts run 1.353, the <a href="https://docs.dynatrace.com/latest/news/oneagent/sprint-351">OneAgent 1.351 release notes (DT docs)</a> give the action plan: <em>&quot;Use a custom value or a different supported source in Host/process property rules.&quot;</em></p>
 </blockquote>
 <p>Three details decide whether it works:</p>
 <ul>
@@ -688,7 +688,7 @@ fetch dt.entity.ec2_instance, from:-7d
 <h3>EC2 CPU Usage</h3>
 <p>The first query reads OneAgent host CPU: every host that runs OneAgent, on EC2 or not, and no EC2 instance without OneAgent. The second reads the CloudWatch <code>CPUUtilization</code> metric that the AWS connection polls, per EC2 instance (<code>cloud.aws.ec2.CPUUtilization.By.InstanceId</code>).</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/metric-commands#timeseries">timeseries command (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary">Semantic dictionary (DT docs)</a> — <code>dt.host.cpu.usage</code>, <code>cloud.aws.lambda.*</code> metric definitions, <a href="https://docs.dynatrace.com/latest/ingest/amazon-web-services/references/aws-services/ec2">Amazon EC2 metrics (DT docs)</a> — <em>&quot;cloud.aws.ec2.CPUUtilization.By.InstanceId&quot;</em>, <a href="https://docs.dynatrace.com/latest/ingest/amazon-web-services/ingest-telemetry/aws-topology">AWS topology (DT docs)</a>. <strong>Derived:</strong> the <code>arrayAvg</code> / <code>arraySum</code> post-aggregation step follows from <code>timeseries</code> returning each series as an array, which cannot be sorted on directly.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/metric-commands#timeseries">timeseries command (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/observe/metrics/built-in-metrics-on-grail">Built-in metrics on Grail (DT docs)</a> — <code>dt.host.cpu.usage</code>, <a href="https://docs.dynatrace.com/latest/ingest/amazon-web-services/references/aws-services/lambda">AWS Lambda (DT docs)</a> — <em>&quot;cloud.aws.lambda.Invocations.By.FunctionName&quot;</em>, <a href="https://docs.dynatrace.com/latest/ingest/amazon-web-services/references/aws-services/ec2">Amazon EC2 metrics (DT docs)</a> — <em>&quot;cloud.aws.ec2.CPUUtilization.By.InstanceId&quot;</em>, <a href="https://docs.dynatrace.com/latest/ingest/amazon-web-services/ingest-telemetry/aws-topology">AWS topology (DT docs)</a>. <strong>Derived:</strong> the <code>arrayAvg</code> / <code>arraySum</code> post-aggregation step follows from <code>timeseries</code> returning each series as an array, which cannot be sorted on directly.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// OneAgent host CPU over the last 6 hours, top 10 busiest hosts (every OneAgent host, EC2 or not)
 timeseries avgCpu = avg(dt.host.cpu.usage), from:-6h, by:{dt.entity.host}
@@ -974,7 +974,7 @@ aws cloudformation deploy \
 <tbody>
 <tr>
 <td><strong>IAM Role (Firehose)</strong></td>
-<td>Allows Firehose to assume into AWS, write to the S3 backup bucket, and emit CloudWatch logs</td>
+<td>Allows Firehose to write failed deliveries to the S3 backup bucket</td>
 </tr>
 <tr>
 <td><strong>IAM Role (Metric Stream)</strong></td>
@@ -1230,7 +1230,7 @@ Monthly cost = API calls / 1000 x $0.01
 <li><a href="https://github.com/dynatrace-oss/dynatrace-aws-s3-log-forwarder">S3 Log Forwarder (dynatrace-aws-s3-log-forwarder)</a> — Serverless application pushing logs from Amazon S3 to Dynatrace (DT-published, last verified 06/05/2026). Its README: <em>&quot;This project is intended for environments using Dynatrace Classic for cloud monitoring. For environments using the new Dynatrace AWS Cloud Platform Monitoring, please use dynatrace-aws-platform-monitoring-s3-log-forwarder&quot;</em>. With a Clouds-app AWS connection, use <a href="https://github.com/Dynatrace/dynatrace-aws-platform-monitoring-s3-log-forwarder">dynatrace-aws-platform-monitoring-s3-log-forwarder</a> — the project the <a href="https://docs.dynatrace.com/latest/ingest/amazon-web-services/ingest-telemetry/amazon-s3-log-forwarder">Amazon S3 log forwarder (DT docs)</a> feature is based on — for log sources written to S3 by AWS services that don't write to CloudWatch Logs directly.</li>
 </ul>
 <blockquote>
-<p><strong>Disclaimer — Lambda extension distribution:</strong> Dynatrace's AWS Lambda monitoring is distributed via <a href="https://docs.dynatrace.com/latest/ingest/amazon-web-services/aws-lambda-integration/introduction-aws-lambda">AWS Lambda Layers and the AWS Serverless Application Repository (SAR)</a>, not as a single open-source repo. The previously-archived <code>dt-awslayertool</code> (2021) is not a current artifact. Follow the canonical Lambda docs in CLOUD-04 rather than searching GitHub.</p>
+<p><strong>Disclaimer — Lambda extension distribution:</strong> Dynatrace's AWS Lambda monitoring is distributed as <a href="https://docs.dynatrace.com/latest/ingest/amazon-web-services/aws-lambda-integration/introduction-aws-lambda">Dynatrace Lambda layers</a>, not as a single open-source repo. Follow the canonical Lambda docs in CLOUD-04 rather than searching GitHub.</p>
 </blockquote>
 <h3>Community Examples (Tertiary — Adapt, Don't Adopt)</h3>
 <p>⚠️ <strong>Disclaimer:</strong> These are community-curated examples in the <a href="https://github.com/Dynatrace/community-examples">Dynatrace/community-examples</a> repository. They are Dynatrace-published but explicitly marked as community contributions — not officially supported, not part of the product, and may lag behind current Dynatrace features. Verify against the latest DQL syntax and your tenant's schema before adopting. The repo is actively maintained (last verified 06/05/2026).</p>
@@ -1242,7 +1242,7 @@ Monthly cost = API calls / 1000 x $0.01
 <h3>AWS-Side References (Primary, External)</h3>
 <ul>
 <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_concepts.html">Amazon CloudWatch concepts (AWS docs)</a> — standard vs detailed monitoring, metric resolution</li>
-<li><a href="https://docs.aws.amazon.com/wellarchitected/latest/operational-excellence-pillar/welcome.html">AWS Well-Architected Framework — Operational Excellence Pillar</a> — observability and telemetry guidance; pair with this notebook for governance reviews</li>
+<li><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/operational-excellence.html">Operational excellence (AWS docs)</a> — observability and telemetry guidance; pair with this notebook for governance reviews</li>
 <li><a href="https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-cost-categories.html">AWS Cost Categories (AWS docs)</a> — the AWS-side primitive for the <code>dt.cost.product</code> mapping pattern in §3</li>
 </ul>
 <blockquote>

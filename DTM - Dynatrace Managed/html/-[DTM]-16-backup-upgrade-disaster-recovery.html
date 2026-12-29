@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DTM-16: Backup, Upgrade, and Disaster Recovery</h1>
 <blockquote>
-<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 16 — Backup, Upgrade, and Disaster Recovery | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/25/2026</p>
+<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 16 — Backup, Upgrade, and Disaster Recovery | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/29/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Dynatrace Classic only.</strong> This series applies to <strong>Dynatrace Managed</strong>, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.</p>
@@ -211,7 +211,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Version basis</strong></td>
-<td>Written against the Managed documentation read 10/01/2026. Support dates come from the Managed release-notes page as read 11/10/2026 (§6)</td>
+<td>Written against the Managed documentation read 10/01/2026. Support status and dates come from the Managed release-notes page as read 12/29/2026 (§6)</td>
 </tr>
 </tbody>
 </table>
@@ -386,39 +386,44 @@ sub { font-size: .8em; vertical-align: baseline; }
 </blockquote>
 <p><a id="version-support"></a></p>
 <h2>6. Version Support</h2>
-<p>Updates run in a maintenance window you set: <em>&quot;Define a suitable maintenance window in which the automatic update should run.&quot;</em> The docs no longer say which Managed versions are supported. The release-notes page (read 12/23/2026) lists each version with its rollout start only, and <em>How Dynatrace releases work</em> gives support periods for OneAgent and ActiveGate, not for Managed. The latest versions:</p>
+<p>Updates run in a maintenance window you set: <em>&quot;Define a suitable maintenance window in which the automatic update should run.&quot;</em> The release-notes page (read 12/29/2026) lists each recent version with its rollout start and whether it is currently supported, and its <em>Previous versions</em> table gives the dates standard support and Enterprise Success and Support ended for older ones. The page added the table on 12/15/2026: <em>&quot;Added the Managed version support table.&quot;</em> <em>How Dynatrace releases work</em> gives support periods for OneAgent and ActiveGate, not for Managed. The latest versions:</p>
 <table>
 <thead>
 <tr>
 <th>Version</th>
 <th>Rollout start</th>
+<th>Currently supported</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>1.352</td>
 <td>Dec 07, 2026</td>
+<td>Yes</td>
 </tr>
 <tr>
 <td>1.350</td>
 <td>Nov 05, 2026</td>
+<td>Yes</td>
 </tr>
 <tr>
 <td>1.348</td>
-<td>Oct 27, 2026</td>
+<td>Sep 28, 2026</td>
+<td>Yes</td>
 </tr>
 <tr>
 <td>1.346</td>
 <td>Aug 31, 2026</td>
+<td>Only with Enterprise Success and Support</td>
 </tr>
 </tbody>
 </table>
-<p>Until 11/10/2026 the page also carried support-end dates, and they followed a pattern: standard support for a version ended when the release three versions later rolled out, and Enterprise Success and Support covered it for one more release. If that pattern still holds, 1.346 left standard support when 1.352 rolled out. Confirm the status of your version with your Dynatrace account team before you plan around it.</p>
+<p>The support-end dates follow a pattern: standard support for a version ends when the release three versions later rolls out, and Enterprise Success and Support covers it for one more release. For example, 1.344 left standard support when 1.350 rolled out (Nov 5, 2026), and left Enterprise Success and Support when 1.352 rolled out (Dec 7, 2026). Check your version's row on the release-notes page before you plan around it.</p>
 <p><strong>The cluster flags it too (Managed 1.346+).</strong> <em>&quot;When you're using an unsupported version of Dynatrace Managed, you will be informed with a notification and a special tag on the Licensing page.&quot;</em> A cluster older than 1.346 shows neither, and the note doesn't say whether the tag distinguishes Enterprise Success and Support coverage, so confirm the exact status with Dynatrace.</p>
 <p><strong>Managed's future.</strong> No end-of-life has been announced. Dynatrace's annual report for fiscal 2026 still describes the offering: <em>&quot;We also provide options to deploy our platform in customer-provisioned infrastructure, which we call Dynatrace Managed.&quot;</em> It also notes that <em>&quot;The majority of our customers deploy Dynatrace as a Software-as-a-Service&quot;</em>. For clusters planning that move, M2S is the series.</p>
 <p><strong>What falling behind costs</strong> goes beyond support. Several changes in this series only reach you through updates: Cassandra and Elasticsearch fixes (DTM-12 §10, DTM-13 §9), and changes to ActiveGate compatibility and Mission Control ciphers (DTM-14).</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/cluster/updates/update-cluster">Update a cluster (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/news/managed">Dynatrace Managed release notes (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/news/how-releases-work">How Dynatrace releases work (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/news/managed/sprint-346">Managed 1.346 release notes (DT docs)</a>. <a href="https://ir.dynatrace.com/sec-filings/all-sec-filings/content/0001773383-26-000019/dt-20260331.htm">Dynatrace FY2026 Form 10-K (Dynatrace IR)</a>. <strong>Derived:</strong> the &quot;three versions later&quot; pattern comes from the support-end dates the release-notes page showed on 11/10/2026; the page no longer shows them.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/cluster/updates/update-cluster">Update a cluster (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/news/managed">Dynatrace Managed release notes (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/news/how-releases-work">How Dynatrace releases work (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/news/managed/sprint-346">Managed 1.346 release notes (DT docs)</a>. <a href="https://ir.dynatrace.com/sec-filings/all-sec-filings/content/0001773383-26-000019/dt-20260331.htm">Dynatrace FY2026 Form 10-K (Dynatrace IR)</a>. <strong>Derived:</strong> the &quot;three versions later&quot; pattern comes from the support-end dates in the release-notes page's <em>Previous versions</em> table, read 12/29/2026.</sub></p>
 </blockquote>
 <p><a id="pha"></a></p>
 <h2>7. Premium High Availability and Data-Center Failover</h2>
@@ -675,7 +680,7 @@ For environments where SVG doesn't render
 <li><strong>Check CMC Home's <em>Last backup</em> weekly.</strong> Backup <em>problems</em> are never emailed; only a backup disabled for an unsupported configuration is.</li>
 <li><strong>Keep the restore kit ready:</strong> node inventory, seed choice, matching UID:GID, and the installer version taken from the latest backup. After any restore, re-enable backups.</li>
 <li><strong>Let automatic updates run</strong> in a weekly maintenance window, and plan around the two 24-hour waits.</li>
-<li><strong>Stay inside the supported releases.</strong> The documented support policy is <em>&quot;3 months + 1 month with Enterprise Success and Support&quot;</em>. The release notes no longer list support dates per version, so confirm your version's status with your Dynatrace account team (§6).</li>
+<li><strong>Stay inside the supported releases.</strong> The documented support policy is <em>&quot;3 months + 1 month with Enterprise Success and Support&quot;</em>. The release-notes page shows whether each recent version is currently supported; check yours there (§6).</li>
 <li><strong>Size a second cluster for production plus its own load,</strong> per dimension, with one-third headroom and one node lost (§8.2).</li>
 <li><strong>On Premium HA, know your 72 hours.</strong> Stop the Server service in a failed data center, bring it back while it's still inside 72 hours, and treat anything longer as a rebuild.</li>
 </ol>

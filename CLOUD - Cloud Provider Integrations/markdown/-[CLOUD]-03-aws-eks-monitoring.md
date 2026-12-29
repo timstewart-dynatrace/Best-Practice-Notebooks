@@ -1,6 +1,6 @@
 # CLOUD-03: AWS EKS Monitoring
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 3 of 8 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 3 of 8 | **Created:** March 2026 | **Last Updated:** 12/29/2026
 
 ## Overview
 
@@ -140,7 +140,7 @@ fetch dt.entity.kubernetes_cluster, from:-7d
 // Caveat: like dt.entity.*, Smartscape returns only entities seen in the query timeframe (use
 // the same from: on both) and can report fewer entities than
 // the classic entity store; for a pre-migration inventory keep the classic query above.
-// Note: entity tags are not a flat "tags" field on Smartscape (resolve via getNodeField).
+// Note: on Smartscape nodes, tags is a key-value record (tags[`key`]), not the classic array of "key:value" strings.
 ```
 
 ### Node CPU and Memory Usage

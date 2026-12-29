@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DBMON-04: Cache and Messaging Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 4 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 4 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/29/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers monitoring caches and message brokers with Dynatrace. Caches (Redis, Memcached) and message brokers (Kafka, RabbitMQ) are critical infrastructure components that behave differently from traditional databases. You will learn how to analyze Redis operation performance, Kafka consumer throughput, message broker queue health, and Elasticsearch query patterns using span data.</p>
@@ -255,7 +255,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 |-------|---------------|--------|---------------|
 | Messaging (Kafka/RabbitMQ) | messaging.operation.type = publish | No span on broker; trace context flows via headers | messaging.operation.type = process; messaging.consumer.group.name (older OTel instrumentations: messaging.kafka.consumer.group) |
 | Cache (Redis/Memcached) | db.system = redis; span.kind = client; db.operation.name or span.name = GET/SET | Sub-millisecond responses; compare in microseconds; slow > 5ms | (request-response, no separate consumer) |
-Note: brokers are identified by messaging.system; the cells also accept db.system for instrumentations that set it
+Note: brokers are identified by messaging.system; the discovery, unified-summary, Kafka throughput-by-topic and RabbitMQ flow-by-queue cells also accept db.system for instrumentations that set it
 For environments where SVG doesn't render
 -->
 <p><em>In community practice the thresholds in this notebook are the values teams converge on as starting points — Dynatrace publishes none of them. Treat each as a first guess to tune against your own baseline, not a recommended setting.</em></p>
@@ -342,7 +342,7 @@ fetch spans, from:-1h
 <h2>3. Kafka Consumer and Producer Monitoring</h2>
 <p>Apache Kafka monitoring through spans captures both producer (publish) and consumer (process) operations. Dynatrace instruments Kafka client libraries to provide visibility into message throughput, processing latency, and consumer group health.</p>
 <h3>Kafka Span Attributes</h3>
-<p><strong><code>messaging.system</code></strong> (<code>stable</code> in the semantic dictionary) is the field for Kafka and other message brokers — not <code>db.system</code>. The queries below also accept <code>db.system == &quot;kafka&quot;</code> defensively, for instrumentations that set it; no source documents which ones do.</p>
+<p><strong><code>messaging.system</code></strong> (<code>stable</code> in the semantic dictionary) is the field for Kafka and other message brokers — not <code>db.system</code>. The throughput query below also accepts <code>db.system == &quot;kafka&quot;</code> defensively, for instrumentations that set it; no source documents which ones do.</p>
 <table>
 <thead>
 <tr>

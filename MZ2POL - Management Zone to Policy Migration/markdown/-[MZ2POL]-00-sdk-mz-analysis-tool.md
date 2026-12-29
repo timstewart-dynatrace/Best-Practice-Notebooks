@@ -1,6 +1,6 @@
 # MZ2POL-00: SDK Management Zone Analysis Tool
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 1 of 17 | **Created:** December 2025 | **Last Updated:** 12/23/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 1 of 17 | **Created:** December 2025 | **Last Updated:** 12/29/2026
 
 > **Purpose:** Export every management-zone rule, measure how each zone is used, and check whether the **data** — not just the entities — carries the context the replacements need. The output feeds MZ2POL-03 (classification), MZ2POL-11 (rule translation) and the MZ2POL-14 workshop.
 
@@ -387,7 +387,8 @@ fetch dt.entity.host, from:-7d
 
 // Note: dt.entity.* is deprecated, but this is a migration-ASSESSMENT query — it inspects
 // the classic constructs this migration replaces, so keep the classic query above:
-//   - entity tags are not a flat "tags" field on Smartscape (resolve via getNodeField).
+//   - tags is a key-value record on Smartscape nodes (tags[`key`]), not the classic array of
+//     "key:value" strings.
 ```
 
 ### Tag Key Frequency
@@ -409,7 +410,8 @@ fetch dt.entity.host, from:-7d
 
 // Note: dt.entity.* is deprecated, but this is a migration-ASSESSMENT query — it inspects
 // the classic constructs this migration replaces, so keep the classic query above:
-//   - entity tags are not a flat "tags" field on Smartscape (resolve via getNodeField).
+//   - tags is a key-value record on Smartscape nodes (tags[`key`]), not the classic array of
+//     "key:value" strings.
 ```
 
 ---

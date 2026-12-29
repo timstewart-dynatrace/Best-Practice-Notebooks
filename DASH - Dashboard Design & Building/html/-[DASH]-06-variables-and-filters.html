@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DASH-06: Variables and Filters</h1>
 <blockquote>
-<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/25/2026</p>
+<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/29/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Variables transform a static dashboard into a dynamic, reusable tool. Instead of building separate dashboards for each service, environment, or team, a single template dashboard with variables can serve everyone. This notebook covers variable types in Dynatrace dashboards, filter propagation across tiles, variable-driven DQL queries, DQL-populated dropdowns for services and hosts, and strategies for building template dashboards that work across environments.</p>
@@ -554,8 +554,9 @@ fetch dt.entity.service
 | limit 20
 
 // Smartscape note (dt.entity.* is deprecated but still functional): this query analyzes entity
-// tags, which are not a flat &quot;tags&quot; field on Smartscape nodes (resolve via getNodeField). Keep
-// the classic query above for tag analysis.
+// tags. On Smartscape nodes, tags is a key-value record (tags[`key`]), not the classic array of
+// &quot;key:value&quot; strings, so `expand tags` does not split it into one row per tag. Keep the classic
+// query above for tag analysis.
 </code></pre>
 <h3>Pattern 3: Golden Signals Template</h3>
 <p>A template dashboard that displays the four golden signals (latency, traffic, errors, saturation) for any selected service.</p>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-04: Policies and Boundaries</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 5 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 5 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/29/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook provides a comprehensive guide to <strong>IAM Policies</strong> and <strong>Policy Boundaries</strong> - the two components that together replace Management Zone access control. Policies define <strong>WHAT</strong> users can do, while boundaries define <strong>WHERE</strong> those permissions apply.</p>
@@ -1147,7 +1147,8 @@ fetch dt.entity.service, from:-7d
 //   - dt.security_context is an ARRAY on Smartscape nodes (empty [] when unset, not null),
 //     so isNull / isNotNull(dt.security_context) does not carry over — a Smartscape rewrite
 //     would miscount coverage.
-//   - entity tags are not a flat &quot;tags&quot; field on Smartscape (resolve via getNodeField).
+//   - tags is a key-value record on Smartscape nodes (tags[`key`]), not the classic array of
+//     &quot;key:value&quot; strings.
 </code></pre>
 <pre><code class="language-dql">// Count entities by security context
 // Helps verify security context distribution

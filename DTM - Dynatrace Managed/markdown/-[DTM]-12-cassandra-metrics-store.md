@@ -1,6 +1,6 @@
 # DTM-12: Cassandra Metrics Store Health
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 12 — Cassandra Metrics Store Health | **Created:** September 2026 | **Last Updated:** 12/23/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 12 — Cassandra Metrics Store Health | **Created:** September 2026 | **Last Updated:** 12/29/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -260,13 +260,13 @@ A repair makes the replicas consistent with each other again, for example after 
 sudo /opt/dynatrace-managed/utils/repair-cassandra-data.sh
 ```
 
-*"The repair ensures data consistency between the nodes. This step might take several hours to complete."* Since Managed 1.318, a manual repair is gentler on the cluster: *"When a Cassandra repair operation is executed manually for some reason, we now run it table by table in order to avoid causing too much overhead on the overall cluster."*
+*"The repair ensures data consistency between the nodes. This step might take several hours to complete."* Since Managed 1.318, a manual repair is gentler on the cluster: *"When a Cassandra repair operation is executed manually for some reason, we now run it table by table in order to avoid causing too much overhead on the overall cluster."* **Managed 1.352 (rollout started 12/07/2026; verify your cluster's version)** speeds repairs up: *"Cassandra repair operations now run with more parallelism, which speeds them up in many cases."* *"The rolling update applies the change. You don't need to take any manual steps."* The note gives no new duration, so until you have measured repairs on 1.352, plan for the "several hours" above.
 
 **Automatic repair — multi-data-center clusters only.** On Premium High Availability clusters, *"If Cassandra was down for three hours or more, Nodekeepers also run Cassandra repairs, one by one, on all nodes in the unhealthy DC."* The same page's FAQ narrows that: *"Dynatrace repairs only the nodes that were down."* (a conflict, recorded in §11). It gets one attempt: *"The repair process runs only once, even if it fails. You should manually run the repair process on nodes where it automatically triggered repair failure."* The logs to check are `nodekeeper.0.0.log`, `nodekeeper-healthcheck.0.log` and `repair-cassandra-data.log`. Automatic recovery covers *"outages longer than 15 minutes and shorter than 72 hours"*; after that, the cluster *"will be marked in Mission Control as not repaired in 72 hours from the failover"* and has to be replicated from a healthy data center (DTM-16 §7.3).
 
 **Single data center.** No automatic repair is documented for a single data center (observed 09/28/2026). In community practice, a manual repair is planned once a node that has been down for an extended period is back and `UN` — confirm with Dynatrace support first.
 
-> <sub>**Sources:** [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster), [Multi-data center failover (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/failover), [Managed 1.318 release notes (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-318).</sub>
+> <sub>**Sources:** [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/cluster/backup-and-restore/back-up-and-restore-a-cluster), [Multi-data center failover (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/failover), [Managed 1.318 release notes (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-318), [Managed 1.352 release notes (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-352).</sub>
 
 <a id="backup"></a>
 ## 9. Backup — the Cassandra Part

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-11: How Do Metrics Work in Dynatrace?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 11 — How Metrics Work in Dynatrace | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/25/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 11 — How Metrics Work in Dynatrace | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/29/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS.</strong> The Grail sections need Grail; the Metrics Classic sections cover the classic surfaces.</p>
@@ -474,7 +474,7 @@ For environments where SVG doesn't render
 <h3>4.1 OneAgent built-in metrics</h3>
 <p>The workhorse. Per the docs: <em>&quot;infrastructure metrics and other periodic metrics are captured every 10 seconds and stored as 1-minute aggregates&quot;</em> — the aggregate typically carrying min/max/count/sum/average. Service and web-request metrics are different in kind: <em>&quot;service and web request metrics do not have a frequency&quot;</em> — they are derived from the observed transactions themselves (medians and 90th percentiles). Not everything is 10-second: some built-ins report at 1-minute intervals, and a few trail by up to 15 minutes. OneAgent also attaches the topology context (host, process group, entity IDs) as dimensions automatically — which is what makes <code>by:{dt.smartscape.host}</code> splits work with zero configuration.</p>
 <h3>4.2 Metrics API v2 ingest — the line protocol</h3>
-<p><code>POST /api/v2/metrics/ingest</code> accepts a plain-text body of protocol lines, one data point each. Authenticate with a platform token or OAuth client (<code>Authorization: Bearer …</code>, scope <code>openpipeline:metrics:ingest</code>) or, where classic access tokens are still available, an <code>Api-Token</code> with the <code>metrics.ingest</code> scope. <em>&quot;The payload is limited to 1 MB&quot;</em> and <em>&quot;there's no limit on the number of metrics&quot;</em> within it. A <code>202</code> means accepted for background processing; a <code>400</code> can be a <em>partial</em> failure — valid lines are still ingested.</p>
+<p><code>POST /api/v2/metrics/ingest</code> accepts a plain-text body of protocol lines, one data point each. Authenticate with a platform token or OAuth client (<code>Authorization: Bearer …</code>, scope <code>openpipeline:metrics:ingest</code>) or, where classic access tokens are still available, an <code>Api-Token</code> with the <code>metrics.ingest</code> scope. <em>&quot;The payload size is limited to 1 MB&quot;</em> and <em>&quot;There's no limit to the metric number, but API throttling applies.&quot;</em> A <code>202</code> means accepted for background processing; a <code>400</code> can be a <em>partial</em> failure — valid lines are still ingested.</p>
 <pre><code class="language-text"># metadata line (optional, once per key)
 #myapp.orders.processed count dt.meta.displayName=&quot;Orders processed&quot;, dt.meta.unit=&quot;Count&quot;
 
@@ -507,6 +507,7 @@ myapp.request.duration,region=&quot;us-east-1&quot; gauge,min=12.1,max=340.7,sum
 <li><sub><a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/metrics/metrics-ingest-post">POST ingest data points (DT docs)</a> — endpoint, partial-failure semantics; auth: <em>&quot;you need an access token with metrics.ingest scope&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/reference/api-basics/api-authentication">API authentication (DT docs)</a> — <em>&quot;Platform tokens work across ingest endpoints and require a scope that matches the signal type&quot;</em>, listing <code>openpipeline:metrics:ingest</code> for metrics</sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/reference/api-basics/access-limit">Access limit (DT docs)</a> — <em>&quot;The payload size is limited to 1 MB.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-metrics">Extend metrics (DT docs)</a> — <em>&quot;There's no limit to the metric number, but API throttling applies.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-metrics/metric-ingestion-protocol">Metric ingestion protocol (DT docs)</a></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-metrics/oneagent-metric-api">OneAgent metric API (DT docs)</a> — port 14499, local-only, 1,000 lines, host enrichment; <em>&quot;You only need to enable the OneAgent metric API at the environment or host level.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-metrics/oneagent-pipe">Scripting integration <code>dynatrace_ingest</code> (DT docs)</a></sub></li>
@@ -540,7 +541,7 @@ myapp.request.duration,region=&quot;us-east-1&quot; gauge,min=12.1,max=340.7,sum
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">OpenPipeline processing (DT docs)</a> — counter/value/histogram processors, supported scopes</sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Stages and processors (DT docs)</a> — counter/value/histogram processors, supported scopes</sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/use-cases/tutorial-extract-metrics-from-spans">Extract metrics from spans (DT docs)</a></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/observe/logs/lma-log-processing/lma-log-metrics">Log metrics (DT docs)</a> — counter/value/histogram log metrics, the <code>log.</code> prefix, and Grail storage (page updated 08/20/2026, read 10/02/2026; Grail-storage quote re-read 12/03/2026)</sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/news/saas/sprint-343">SaaS 1.343 release notes (DT docs)</a> — histogram metric extraction; <em>&quot;Rollout start: July 14, 2026&quot;</em></sub></li>

@@ -1,6 +1,6 @@
 # FAQ-11: How Do Metrics Work in Dynatrace?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 11 — How Metrics Work in Dynatrace | **Created:** July 2026 | **Last Updated:** 12/25/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 11 — How Metrics Work in Dynatrace | **Created:** July 2026 | **Last Updated:** 12/29/2026
 
 > **Applies to: Dynatrace SaaS.** The Grail sections need Grail; the Metrics Classic sections cover the classic surfaces.
 
@@ -213,7 +213,7 @@ The workhorse. Per the docs: *"infrastructure metrics and other periodic metrics
 
 ### 4.2 Metrics API v2 ingest — the line protocol
 
-`POST /api/v2/metrics/ingest` accepts a plain-text body of protocol lines, one data point each. Authenticate with a platform token or OAuth client (`Authorization: Bearer …`, scope `openpipeline:metrics:ingest`) or, where classic access tokens are still available, an `Api-Token` with the `metrics.ingest` scope. *"The payload is limited to 1 MB"* and *"there's no limit on the number of metrics"* within it. A `202` means accepted for background processing; a `400` can be a *partial* failure — valid lines are still ingested.
+`POST /api/v2/metrics/ingest` accepts a plain-text body of protocol lines, one data point each. Authenticate with a platform token or OAuth client (`Authorization: Bearer …`, scope `openpipeline:metrics:ingest`) or, where classic access tokens are still available, an `Api-Token` with the `metrics.ingest` scope. *"The payload size is limited to 1 MB"* and *"There's no limit to the metric number, but API throttling applies."* A `202` means accepted for background processing; a `400` can be a *partial* failure — valid lines are still ingested.
 
 ```text
 # metadata line (optional, once per key)
@@ -253,6 +253,7 @@ For technology you cannot instrument directly, an extension is a **declarative Y
 > - <sub>[POST ingest data points (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/metrics/metrics-ingest-post) — endpoint, partial-failure semantics; auth: *"you need an access token with metrics.ingest scope"*</sub>
 > - <sub>[API authentication (DT docs)](https://docs.dynatrace.com/latest/reference/api-basics/api-authentication) — *"Platform tokens work across ingest endpoints and require a scope that matches the signal type"*, listing `openpipeline:metrics:ingest` for metrics</sub>
 > - <sub>[Access limit (DT docs)](https://docs.dynatrace.com/latest/reference/api-basics/access-limit) — *"The payload size is limited to 1 MB."*</sub>
+> - <sub>[Extend metrics (DT docs)](https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-metrics) — *"There's no limit to the metric number, but API throttling applies."*</sub>
 > - <sub>[Metric ingestion protocol (DT docs)](https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-metrics/metric-ingestion-protocol)</sub>
 > - <sub>[OneAgent metric API (DT docs)](https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-metrics/oneagent-metric-api) — port 14499, local-only, 1,000 lines, host enrichment; *"You only need to enable the OneAgent metric API at the environment or host level."*</sub>
 > - <sub>[Scripting integration `dynatrace_ingest` (DT docs)](https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-metrics/oneagent-pipe)</sub>
@@ -294,7 +295,7 @@ Calculated service metrics are the classic way to derive request-scoped metrics 
 > **Histogram extraction (SaaS 1.343, rollout from 07/14/2026):** *"You can now extract histogram metrics from logs or spans using OpenPipeline."* That gives percentile-capable series from record data without shipping raw histograms through OTLP. A tenant still on an earlier version has the counter and value processors only.
 
 > <sub>**Sources:**</sub>
-> - <sub>[OpenPipeline processing (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — counter/value/histogram processors, supported scopes</sub>
+> - <sub>[Stages and processors (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — counter/value/histogram processors, supported scopes</sub>
 > - <sub>[Extract metrics from spans (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/use-cases/tutorial-extract-metrics-from-spans)</sub>
 > - <sub>[Log metrics (DT docs)](https://docs.dynatrace.com/latest/observe/logs/lma-log-processing/lma-log-metrics) — counter/value/histogram log metrics, the `log.` prefix, and Grail storage (page updated 08/20/2026, read 10/02/2026; Grail-storage quote re-read 12/03/2026)</sub>
 > - <sub>[SaaS 1.343 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-343) — histogram metric extraction; *"Rollout start: July 14, 2026"*</sub>

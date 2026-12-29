@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DTM-13: Elasticsearch Store Health</h1>
 <blockquote>
-<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 13 — Elasticsearch Store Health | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 13 — Elasticsearch Store Health | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/29/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Dynatrace Classic only.</strong> This series applies to <strong>Dynatrace Managed</strong>, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.</p>
@@ -312,9 +312,10 @@ For environments where SVG doesn't render
 <li><em>&quot;Distribute additional Elasticsearch storage equally across all Cluster nodes.&quot;</em></li>
 <li><em>&quot;Plan custom log retention for environments according to the available hardware.&quot;</em></li>
 </ul>
+<p><strong>Managed 1.352 (rollout started 12/07/2026; verify your cluster's version)</strong> moves log data to an optimized format: <em>&quot;Load tests show a disk space reduction of up to 35 percent. CPU consumption of the Elasticsearch process might increase slightly.&quot;</em> <em>&quot;The change applies only to data ingested after the upgrade, so savings build up gradually over the retention period.&quot;</em> &quot;Up to&quot; is a load-test ceiling, not a planning figure: keep sizing from measured usage (§5.2).</p>
 <p><strong>Two storage types are ruled out.</strong> <em>&quot;High-latency remote volumes such as NFS or CIFS are not supported for primary storage&quot;</em>, and specifically for this store, <em>&quot;Amazon Elastic File System (EFS) is not supported as primary storage for Elasticsearch, because it might lead to index corruption.&quot;</em></p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements">Hardware requirements (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/backup-and-restore/estimating-cluster-backup-size">Estimating cluster backup size (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements">Hardware requirements (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/backup-and-restore/estimating-cluster-backup-size">Estimating cluster backup size (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/news/managed/sprint-352">Managed 1.352 release notes (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="retention"></a></p>
 <h2>4. Retention Is the Size Lever</h2>

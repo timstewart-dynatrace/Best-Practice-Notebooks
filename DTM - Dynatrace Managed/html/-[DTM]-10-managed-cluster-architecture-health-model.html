@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DTM-10: Managed Cluster Architecture and Health Model</h1>
 <blockquote>
-<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 10 — Managed Cluster Architecture and Health Model | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/25/2026</p>
+<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 10 — Managed Cluster Architecture and Health Model | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/29/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Dynatrace Classic only.</strong> This series applies to <strong>Dynatrace Managed</strong>, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.</p>
@@ -202,7 +202,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Version basis</strong></td>
-<td>Written against the Managed documentation read 09/25/2026 and re-checked 12/23/2026, when 1.352 was the latest version. The docs no longer show which Managed versions are supported (DTM-16)</td>
+<td>Written against the Managed documentation read 09/25/2026 and re-checked 12/23/2026, when 1.352 was the latest version. The release-notes page shows which recent Managed versions are currently supported (DTM-16 §6)</td>
 </tr>
 </tbody>
 </table>
@@ -231,8 +231,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 | Elasticsearch | Elasticsearch store |
 | Embedded ActiveGate | Built-in ActiveGate on each node |
 | Self-monitoring OneAgent | Full-Stack OneAgent on each node |
-| Mission Control | Dynatrace-run; health checks every 2 min, licensing, updates; cluster-initiated over 443 |
+| Mission Control | Dynatrace-run; health checks every 2 min, licensing, updates; cluster-initiated over 443; classic licensing: over 14 days offline disallows overages |
 | Redundancy | Metrics/events/sessions 3 copies; log events 2 copies; transaction storage not replicated or backed up |
+| Processing capacity | Plan one-third above typical so the survivors absorb the load |
 For environments where SVG doesn't render
 -->
 <table>
@@ -507,7 +508,7 @@ For environments where SVG doesn't render
 <li><sub><a href="https://docs.dynatrace.com/managed/cluster/cluster-settings/configure-cluster-event-notifications">Configure Cluster event notifications (DT docs)</a></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/managed/cluster/cluster-settings/cluster-event-notifications-reference">Event notification reference (DT docs)</a></sub></li>
 <li><sub><a href="https://www.dynatrace.com/news/blog/proactive-self-monitoring-ensures-seamless-operations-for-dynatrace-managed-at-scale/">Proactive self-monitoring for Dynatrace Managed (Dynatrace blog)</a></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/managed/cluster/local-self-monitoring">Self-monitoring (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/local-self-monitoring">Local</a>, <a href="https://docs.dynatrace.com/managed/cluster/hosted-self-monitoring">Hosted</a>, <a href="https://docs.dynatrace.com/managed/cluster/private-self-monitoring">Private</a> (DT docs)</sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/cluster/local-self-monitoring">Local</a>, <a href="https://docs.dynatrace.com/managed/cluster/hosted-self-monitoring">Hosted</a>, <a href="https://docs.dynatrace.com/managed/cluster/private-self-monitoring">Private</a> (DT docs)</sub></li>
 <li><sub><a href="https://docs.dynatrace.com/managed/reference/api-cluster-v1/cluster-get">Get cluster information about known cluster nodes (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/reference/api-cluster-v1/cluster-configuration-get">Get cluster nodes configuration (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/reference/api-cluster-v1/cluster-api-authentication">Cluster API authentication (DT docs)</a></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/managed/cluster/data-privacy/mission-control-data-exchange">Mission Control data exchange (DT docs)</a></sub></li>
 </ul>
@@ -615,7 +616,7 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td><strong>A Cluster API v2 endpoint for node health</strong></td>
-<td>Nothing — v2 covers environments, tokens, users, remote access, license, Log Monitoring and Synthetic nodes. Node status is v1 only</td>
+<td>Nothing — v2 covers environments, ActiveGates, tokens, users, remote access, license, Log Monitoring and Synthetic locations and nodes. Node status is v1 only</td>
 </tr>
 <tr>
 <td><strong>Disk-usage percentage thresholds</strong> for Cassandra or Elasticsearch</td>
