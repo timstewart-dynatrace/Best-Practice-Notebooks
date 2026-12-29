@@ -13,8 +13,8 @@ Configuration migration — the migration moves configuration: queries, alerts, 
 | Splunk | Dynatrace | Coverage |
 |--------|-----------|----------|
 | SPL queries | DQL queries | S2D-03 |
-| Scheduled alerts (timeframe ≤ 60 min) | Anomaly detectors — continuous, every minute | S2D-04 |
-| Scheduled alerts (timeframe > 60 min, or few runs a day) | Workflows — scheduled trigger | S2D-05 |
+| Scheduled alerts (most) | Anomaly detectors (custom alerts) — a timeseries query up to 60 min, a records query beyond | S2D-04 |
+| Scheduled alerts (report-style, few runs a day, or extra actions) | Workflows — scheduled trigger | S2D-05 |
 | Dashboards | Dashboards | S2D-08 |
 | Reports | Workflows, notebooks or dashboards | S2D-05, S2D-09 |
 Data — not migrated:
@@ -66,7 +66,7 @@ By the end of this series, you will be able to:
 
 1. Validate that required log data is available in Dynatrace
 2. Translate SPL queries to DQL
-3. Migrate Splunk alerts to Anomaly Detectors or Workflows
+3. Migrate Splunk alerts to custom alerts (Anomaly Detectors), and report-style alerts to Workflows
 4. Convert Splunk dashboards to Dynatrace format
 5. Apply consistent naming standards to migrated assets
 6. Request metric extraction for performance-critical queries
@@ -125,7 +125,7 @@ A successful migration follows this general sequence:
 
 ### Phase 4: Alert Migration
 
-1. **Choose alert type** - Anomaly Detector or Workflow
+1. **Choose alert type** - A custom alert (Anomaly Detector) for most alerts, with a records query when the timeframe is over 60 minutes (S2D-04); a Workflow for report-style alerts, a few runs a day, or actions beyond raising an event (S2D-05)
 2. **Translate thresholds** - Apply conversion formula
 3. **Configure notifications** - Route problems through problem-triggered workflows
 

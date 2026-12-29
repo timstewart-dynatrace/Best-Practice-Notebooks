@@ -151,7 +151,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/28/2026</p>
 </blockquote>
 <h2>Overview</h2>
-<p>User session analysis is the foundation of understanding how real users interact with your web applications. A session represents a complete visit — from the first page load to the last interaction before timeout. By analyzing sessions, you can identify user journey patterns, measure engagement, track conversions, calculate bounce rates, and understand how geographic location and device type impact the user experience.</p>
+<p>User session analysis is the foundation of understanding how real users interact with your web applications. A session represents a complete visit — from the first page load to the last interaction before timeout. By analyzing sessions, you can identify user journey patterns, measure engagement, track conversions, calculate bounce rates, and understand how geographic location, browser and operating system affect the user experience.</p>
 <hr />
 <h2>Table of Contents</h2>
 <ol>
@@ -286,25 +286,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-sessions">User sessions — semantic dictionary (DT docs)</a> — <em>&quot;Contains the value for the session property named&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/digital-experience/web-frontends/event-and-session-properties">Event and session properties for web frontends (DT docs)</a> — <em>&quot;To prevent unconfigured properties from being dropped during ingest, you must add each property to the allow list.&quot;</em>, <em>&quot;Config-less properties let you send any event or session property directly from your code, with no Dynatrace configuration required.&quot;</em>, <em>&quot;In the Settings tab, select Capture properties.&quot;</em>, <em>&quot;When sending or adding a session property, always include the session_properties. prefix.&quot;</em>; <a href="https://docs.dynatrace.com/classic/observe/rum/configure/define-user-action-and-session-properties">Define user action and session properties, RUM Classic (DT docs)</a> — <em>&quot;From the application settings, select Capturing &gt; Session and action properties.&quot;</em></sub></p>
 </blockquote>
-<pre><code class="language-dql">// Session/performance field vocabulary corrected 08/12/2026 (New RUM). Classic camelCase RUM
-// names are null on New RUM data and fail silently. Verified against 3,261 user.sessions:
-//   userType -&gt; dt.rum.user_type      userActionCount -&gt; user_action_count
-//   totalErrorCount -&gt; error.count    sessionId -&gt; dt.rum.session.id
-//   hasSessionReplay -&gt; characteristics.has_replay
-//   browserFamily -&gt; browser.name     osFamily -&gt; os.name
-//   application -&gt; frontend.name (stable; an array on user.sessions, so expand it before grouping)
-//                  primary_tags.application exists only if your OpenPipeline adds it (corrected 10/14/2026)
-//   country/city/continent -&gt; geo.country.name / geo.city.name / geo.continent.name (SaaS 1.348, staged
-//                             rollout; until it reaches your tenant, group by geo.country.iso_code)
-//   screen.width|height -&gt; browser.window.width|height
-//   dom.interactive.time -&gt; performance.dom_interactive
-//   load.event.time -&gt; performance.load_event_end
-//   server.time -&gt; ttfb.value (page summaries; web_vitals.time_to_first_byte where populated) —
-//                  NOT ttfb.waiting_duration, which is the pre-request wait/redirect phase
-// TWO TENANT CAVEATS on the validation tenant, both of which leave a CORRECT query empty:
-//   * every session is dt.rum.user_type == &quot;synthetic&quot;, so a real-user filter matches nothing —
-//     the documented values are &quot;real_user&quot; / &quot;robot&quot; / &quot;synthetic&quot; (lowercase);
-//   * geo.* is 0-populated, because synthetic traffic carries no geolocation.
+<pre><code class="language-dql">// New RUM field names; the Classic camelCase names are null on New RUM data and fail silently:
+//   userType -&gt; dt.rum.user_type
+// The validation tenant holds only synthetic sessions (dt.rum.user_type == &quot;synthetic&quot;), so this
+// real-user filter returns nothing there. Documented values: &quot;real_user&quot; / &quot;robot&quot; / &quot;synthetic&quot;.
 // Explore session data — view available fields
 fetch user.sessions, from:-1h
 | filter dt.rum.user_type == &quot;real_user&quot;
@@ -345,26 +330,9 @@ fetch user.sessions, from:-24h
 <p><a id="user-journey-mapping"></a></p>
 <h2>3. User Journey Mapping</h2>
 <p>Understanding the sequence of actions within sessions reveals common navigation paths, dead ends, and drop-off points.</p>
-<pre><code class="language-dql">// Field vocabulary corrected 08/12/2026 — this series targets **New RUM**, but was written
-// against names that are null on New RUM data, so these cells returned nothing while erroring
-// nowhere. Verified against 5,556,127 user.events records (schema 0.24.0, javascript agent):
-//   action.type == &quot;Load&quot;              -&gt; characteristics.has_page_summary == true
-//                                        (was characteristics.classifier — &quot;not intended for query usage&quot;, SD 1.349)
-//   action.type                        -&gt; user_action.type      (hard_navigation | soft_navigation | same_view | api)
-//   action.name                        -&gt; page.detected_name
-//   LCP / CLS                          -&gt; web_vitals.largest_contentful_paint / web_vitals.cumulative_layout_shift
-//                                        (stable — the fields Dynatrace's own DQL examples use), falling back to
-//                                        lcp.start_time / cls.value (corrected 10/14/2026)
-//   app.name                           -&gt; frontend.name (stable; an array on user.sessions)
-// UNITS DIFFER BETWEEN THE TWO FAMILIES. web_vitals.largest_contentful_paint is a DURATION, so
-// `/ 1ms` turns it into milliseconds; lcp.start_time is a PLAIN NUMBER already in milliseconds,
-// and dividing it by 1ms yields null. The CWV cells therefore read
-// coalesce(web_vitals.largest_contentful_paint / 1ms, lcp.start_time) and
-// coalesce(web_vitals.cumulative_layout_shift, cls.value), against the 2500/4000 ms and 0.1/0.25 thresholds.
-// Why both: on the validation tenant every user event comes from the synthetic engine, which filled
-// lcp.* / cls.* but not web_vitals.* until early 12/2026 (0 of 243,494 page summaries in 30 days,
-// 10/14/2026). Since SaaS 1.352, browser monitors that use the new JS agent write Core Web Vitals to
-// Grail: web_vitals.* is populated there from 12/03/2026, and the fallback covers the older records.
+<pre><code class="language-dql">// New RUM field names; the Classic names are null on New RUM data and fail silently:
+//   action.type == &quot;Load&quot; -&gt; characteristics.has_page_summary == true
+//   action.name           -&gt; page.detected_name
 // Top entry pages — where do users start their journey?
 fetch user.events, from:-24h
 | filter dt.rum.user_type == &quot;real_user&quot;

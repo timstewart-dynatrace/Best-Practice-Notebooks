@@ -151,7 +151,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 6 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/28/2026</p>
 </blockquote>
 <h2>Overview</h2>
-<p>Web performance directly impacts user experience, conversion rates, and SEO rankings. While Core Web Vitals (covered in WEBRUM-03) provide high-level scoring, a deeper performance analysis requires understanding the full page load waterfall — from DNS lookup to load complete — and how performance varies across geographies, network conditions, and device types.</p>
+<p>Web performance directly impacts user experience, conversion rates, and SEO rankings. While Core Web Vitals (covered in WEBRUM-03) provide high-level scoring, a deeper performance analysis requires understanding the full page load waterfall — from DNS lookup to load complete — and how performance varies across geographies, browsers, and operating systems.</p>
 <hr />
 <h2>Table of Contents</h2>
 <ol>
@@ -159,7 +159,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><a href="#ttfb">Time to First Byte (TTFB)</a></li>
 <li><a href="#dom-timing">DOM Interactive and Load Event</a></li>
 <li><a href="#perf-by-geo">Performance by Geography</a></li>
-<li><a href="#perf-by-device">Performance by Network and Device</a></li>
+<li><a href="#perf-by-device">Performance by Browser and Operating System</a></li>
 <li><a href="#slow-pages">Identifying Slow Pages</a></li>
 <li><a href="#performance-trends">Performance Trends</a></li>
 <li><a href="#summary">Summary and Next Steps</a></li>
@@ -388,9 +388,9 @@ fetch user.events, from:-24h
 <p><strong>Tip:</strong> If TTFB is consistently high for specific regions, consider deploying CDN edge servers or regional server instances closer to those users.</p>
 </blockquote>
 <p><a id="perf-by-device"></a></p>
-<h2>5. Performance by Network and Device</h2>
-<p>Network connection type and device capability significantly impact perceived performance.</p>
-<p>Web RUM has no connection-type field to split by: <code>network.connection.type</code> is documented as <em>&quot;Only supported by OneAgent for Mobile&quot;</em>, and <code>network.protocol.name</code> is the OSI application protocol (<code>http</code>), not wifi versus cellular. The queries below break page-load time down by browser and operating system instead.</p>
+<h2>5. Performance by Browser and Operating System</h2>
+<p>Page-load time varies by browser and operating system, so check whether a slow page is slow for everyone or only for one group.</p>
+<p>Web RUM has no connection-type field to split by: <code>network.connection.type</code> is documented as <em>&quot;Only supported by OneAgent for Mobile&quot;</em>, and <code>network.protocol.name</code> is the OSI application protocol (<code>http</code>), not wifi versus cellular. The queries below split page-load time by browser and operating system.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events">User events — semantic dictionary (DT docs)</a> — <em>&quot;The internet connection type. Only supported by OneAgent for Mobile.&quot;</em> <strong>Dictionary:</strong> <code>network.protocol.name</code> (<code>stable</code>) — <em>&quot;OSI Application Layer or non-OSI equivalent.&quot;</em>, read 10/05/2026.</sub></p>
 </blockquote>
@@ -488,7 +488,7 @@ fetch user.events, from:-24h
 <li><strong>TTFB analysis</strong> — Server response time measurement and classification</li>
 <li><strong>DOM timing</strong> — Interactive vs complete timing for resource load gap analysis</li>
 <li><strong>Geographic performance</strong> — Regional and continental performance differences</li>
-<li><strong>Device performance</strong> — Impact of browser and OS (web RUM has no connection-type field)</li>
+<li><strong>Browser and OS performance</strong> — Page-load time by browser and operating system (web RUM has no connection-type field)</li>
 <li><strong>Slow page identification</strong> — Ranking pages by p95 load time and impact score</li>
 <li><strong>Performance trends</strong> — Time-series tracking for regression detection</li>
 </ul>
@@ -499,7 +499,7 @@ fetch user.events, from:-24h
 </ul>
 <h3>References</h3>
 <ul>
-<li><a href="https://docs.dynatrace.com/classic/observe/rum/analyze/waterfall-analysis">Waterfall analysis, RUM Classic (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/observe/digital-experience/analyze-and-alert/rum-dql-web-performance">Monitor web performance with DQL (DT docs)</a></li>
 <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Performance_API/Navigation_timing">Navigation timing (MDN)</a></li>
 <li><a href="https://web.dev/articles/ttfb">Time to First Byte (web.dev)</a></li>
 <li><a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events">User events — semantic dictionary (DT docs)</a> — <em>&quot;Used for internal optimization when storing the data and not intended for query usage.&quot;</em></li>

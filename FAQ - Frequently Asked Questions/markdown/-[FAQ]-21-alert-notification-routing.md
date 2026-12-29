@@ -1,6 +1,6 @@
 # FAQ-21: How Do I Get the Right Alerts to the Right People?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 21 — Alert Notification Routing | **Created:** August 2026 | **Last Updated:** 12/22/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 21 — Alert Notification Routing | **Created:** August 2026 | **Last Updated:** 12/28/2026
 
 > **Applies to: Dynatrace SaaS** with Grail.
 
@@ -61,7 +61,7 @@ Everything below is written for a Gen3 / Grail tenant on its own terms. If you a
 
 **Use Ownership. It is the built-in answer to "who are the right people."**
 
-- **Ownership is tag-based**, with `owner` and `dt.owner` as **default keys available in every monitoring environment** — plus up to three custom keys, and every key is matched as a prefix (`owner-1` counts under `owner`). Assign them via Kubernetes labels, `oneagentctl --set-host-property`, or process-group environment variables.
+- **Ownership is tag-based**, with `owner` and `dt.owner` as **default keys available in every monitoring environment** — plus up to three custom keys, and every key is matched as a prefix (`owner-1` counts under `owner`). Assign them via Kubernetes labels, `oneagentctl --set-host-tag`, or process-group environment variables.
 - **Route on those tags.** Affected-entity tags are a first-class problem-trigger option, so a team's workflow filters on the ownership tag directly.
 - **Or carry `dt.owner` on the event and propagate it to the problem** via *Settings → Dynatrace Intelligence → Root cause analysis → **Problem fields***, then match it in the trigger.
 - **Look up contact details at run time** with the Ownership app's `get_owners` workflow action — it returns *"ownership team info with contact details for Slack/Teams/Email/JIRA."* One workflow can then route dynamically instead of one workflow per team.
@@ -194,7 +194,7 @@ You set ownership where the entity is described:
 | Where | How |
 |---|---|
 | Kubernetes | Labels |
-| Hosts | `./oneagentctl --set-host-property owner-1=team-automation` |
+| Hosts | `./oneagentctl --set-host-tag=owner-1=team-automation` |
 | Process groups | Environment variables |
 
 Because ownership *is* tags on Smartscape nodes, the trigger's **affected-entity tag filter** routes on it with no DQL at all. That is the shortest path from "who owns this" to "who gets paged."

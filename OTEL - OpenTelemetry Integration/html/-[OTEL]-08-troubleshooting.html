@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OTEL-08: Troubleshooting OTel Pipelines</h1>
 <blockquote>
-<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/28/2026</p>
 </blockquote>
 <h2>Debugging OpenTelemetry Data Flows</h2>
 <p>When telemetry data doesn't arrive as expected, systematic troubleshooting is essential. This notebook covers common issues, diagnostic techniques, and resolution steps for OpenTelemetry pipelines.</p>
@@ -456,15 +456,30 @@ service:
       exporters: [debug, otlphttp]
 </code></pre>
 <h3>service.name Missing</h3>
-<p>Without <code>service.name</code>, OpenTelemetry SDKs report the service as <code>unknown_service</code> (plus the process name, in some SDKs), so its spans land under a meaningless service. Set it in the SDK or, as a fallback, in the Collector:</p>
-<pre><code class="language-yaml"># Add default service.name in collector
-processors:
+<p>When no <code>service.name</code> is configured, OpenTelemetry SDKs send <code>unknown_service:&lt;executable&gt;</code> (for example <code>unknown_service:java</code>), or plain <code>unknown_service</code> if the executable name is not available. Its spans land under a meaningless service. Set the name in the SDK (<code>OTEL_SERVICE_NAME</code>).</p>
+<p>A Collector fallback needs two processors. <code>insert</code> adds the attribute only when it is absent, so it covers sources that send no <code>service.name</code> at all; it never fires for SDK data, because the placeholder is already there. A <code>transform</code> rewrites the placeholder:</p>
+<pre><code class="language-yaml">processors:
+  # Only for sources that send no service.name
   resource:
     attributes:
       - key: service.name
         value: &quot;unknown-service&quot;
-        action: insert  # Only adds if missing
+        action: insert
+
+  # Replace the placeholder SDKs send when no name is set
+  transform/service_name:
+    error_mode: ignore
+    trace_statements: &amp;service_name
+      - context: resource
+        statements:
+          - set(attributes[&quot;service.name&quot;], &quot;unknown-service&quot;) where IsMatch(attributes[&quot;service.name&quot;], &quot;^unknown_service&quot;)
+    metric_statements: *service_name
+    log_statements: *service_name
 </code></pre>
+<p>List both in every pipeline, <code>resource</code> first. The rewrite drops the executable name, so leave the <code>transform</code> out if that name helps you find the unconfigured service.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://raw.githubusercontent.com/open-telemetry/semantic-conventions/main/model/service/registry.yaml">service attribute registry (OpenTelemetry semantic-conventions GitHub)</a> — <em>&quot;SDKs MUST fallback to <code>unknown_service:</code> concatenated with the process executable name, e.g. <code>unknown_service:bash</code>.&quot;</em>; <a href="https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector-contrib/main/processor/attributesprocessor/README.md">attributes processor README (OpenTelemetry Collector Contrib GitHub)</a> — <em>&quot;Inserts a new attribute in input data where the key does not already exist.&quot;</em></sub></p>
+</blockquote>
 <h3>Wrong Timestamps in File Logs</h3>
 <p>OTLP timestamps are Unix-epoch nanoseconds and carry no time zone, so the Collector's own <code>TZ</code> does not affect OTLP data. Time-zone errors appear when a receiver <strong>parses</strong> a timestamp written without a zone, for example a <code>file_log</code> time parser reading local times. Set the parser's location there, rather than changing the container's <code>TZ</code>.</p>
 <h3>Data Being Filtered</h3>
@@ -588,6 +603,7 @@ fetch spans, from:-1h
 fetch spans, from:-1h
 | filter dt.openpipeline.source == &quot;/api/v2/otlp/v1/traces&quot;
 | filter isNull(service.name) or service.name == &quot;&quot; or startsWith(service.name, &quot;unknown_service&quot;)
+    or service.name == &quot;unknown-service&quot; // the Collector fallback value from section 5
 | summarize count = count(), by:{otel.scope.name}
 | sort count desc
 </code></pre>
@@ -607,8 +623,8 @@ fetch spans, from:-1h
 <td>Check endpoint, auth token, network</td>
 </tr>
 <tr>
-<td>No service entity</td>
-<td>Add service.name resource attribute</td>
+<td>No service entity, or <code>unknown_service:&lt;executable&gt;</code></td>
+<td>Set <code>service.name</code> in the SDK; Collector fallback in § 5</td>
 </tr>
 <tr>
 <td>Collector OOM</td>
@@ -653,8 +669,17 @@ processors:
   resource:
     attributes:
       - key: service.name
-        value: unknown
-        action: insert
+        value: &quot;unknown-service&quot;
+        action: insert   # sources that send no service.name
+  # Replace the placeholder SDKs send when no name is set
+  transform/service_name:
+    error_mode: ignore
+    trace_statements: &amp;service_name
+      - context: resource
+        statements:
+          - set(attributes[&quot;service.name&quot;], &quot;unknown-service&quot;) where IsMatch(attributes[&quot;service.name&quot;], &quot;^unknown_service&quot;)
+    metric_statements: *service_name
+    log_statements: *service_name
 
 exporters:
   otlphttp:
@@ -680,15 +705,15 @@ service:
   pipelines:
     traces:
       receivers: [otlp]
-      processors: [memory_limiter, resource, batch]
+      processors: [memory_limiter, resource, transform/service_name, batch]
       exporters: [otlphttp]
     metrics:
       receivers: [otlp]
-      processors: [memory_limiter, resource, batch]
+      processors: [memory_limiter, resource, transform/service_name, batch]
       exporters: [otlphttp]
     logs:
       receivers: [otlp]
-      processors: [memory_limiter, resource, batch]
+      processors: [memory_limiter, resource, transform/service_name, batch]
       exporters: [otlphttp]
 </code></pre>
 <hr />

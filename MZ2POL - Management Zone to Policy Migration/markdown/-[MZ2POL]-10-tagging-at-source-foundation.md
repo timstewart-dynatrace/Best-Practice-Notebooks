@@ -1,6 +1,6 @@
 # MZ2POL-10: Tagging at Source — The Foundation Under Every MZ Replacement
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 11 of 17 | **Created:** October 2026 | **Last Updated:** 12/23/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 11 of 17 | **Created:** October 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -368,7 +368,7 @@ For environments where SVG doesn't render
 
 **Rule and key limits (SaaS 1.352, staged rollout from 12/01/2026).** These limit the central rules themselves, not the data. [SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352): *"Cloud type rules (AWS tag, Azure tag, GCP label/tag) are limited to 20 rules in total. Kubernetes, Host/Process property, and custom rules are limited to 50 rules each. The number of unique primary_tags.\* target keys per scope is limited to 20."* In `primary_tags.*` keys, *"underscores ( _ ) are now the only allowed special character."* *"The new restrictions apply only when you create or edit rules."* Size a one-for-one auto-tag conversion against these limits, and verify that 1.352 has reached your tenant before you rely on them.
 
-[SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353), rollout planned from 12/14/2026, changes the cloud-rule limit: *"up to 30 cloud rules may be created per scope and cloud type (previous limit: 20 rules across all cloud types)"*, and *"up to 20 rules per scope and cloud type may have a Cloud Tag target"*. *"The Ingest Enrichment Configuration now allows up to 100 rules to be created per scope. Per-category limits remain unchanged."* Until 1.353 reaches your tenant, the 1.352 limits above apply. Verify which version your tenant runs before you size against either set.
+[SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353), rolling out from 12/14/2026, changes the cloud-rule limit: *"up to 30 cloud rules may be created per scope and cloud type (previous limit: 20 rules across all cloud types)"*, and *"up to 20 rules per scope and cloud type may have a Cloud Tag target"*. *"The Ingest Enrichment Configuration now allows up to 100 rules to be created per scope. Per-category limits remain unchanged."* Until 1.353 reaches your tenant, the 1.352 limits above apply. Verify which version your tenant runs before you size against either set.
 
 > <sub>**Sources:**</sub>
 > - <sub>[Best practices for metadata enrichment (DT docs)](https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-02-post-ingest-enrichment/metadata-enrichment) — *"Enrichment applies only to signals ingested after the configuration is active."*, *"Plan your Primary Grail Tag schema before installing OneAgent or Dynatrace Operator."* and *"OneAgent version 1.337 or later is required for primary_tags.\* and dt.security_context enrichment."*</sub>

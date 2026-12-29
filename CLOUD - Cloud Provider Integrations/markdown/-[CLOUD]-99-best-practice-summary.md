@@ -1,6 +1,6 @@
 # CLOUD-99: Best Practice Summary
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/23/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -54,7 +54,7 @@ This notebook distills every actionable best practice from the CLOUD series (CLO
 | 16 | Enable CloudWatch detailed monitoring for critical EC2 | Detailed monitoring: 1-min granularity (additional cost); standard: 5-min | Recommended | CLOUD-02 |
 | 17 | Combine cloud integration with OneAgent on compute | Cloud integration = cloud context (tags, AZ, instance type); OneAgent = deep observability (traces, code-level). Use both | Critical | CLOUD-01 |
 | 18 | Review CloudWatch billing dashboard monthly | Correlate API cost spikes with Dynatrace service additions | Recommended | CLOUD-02 |
-| 18a | Promote AWS tags to primary tags in two steps, plus OneAgent | AWS tag rule (target Cloud tag) at account scope → OpenPipeline primary Grail tag rule with sources `aws.tags.<key>` and `` `tags:aws`[<key>] ``, condition `isNull(primary_tags.<key>)`; Host/Process property rule at host-group scope for OneAgent on EC2 (SaaS 1.348+, new cloud connections; the rule type needs OneAgent 1.343+ and is rolling out, so verify it is available and until then set the value with `--set-host-tag="primary_tags.<key>=<value>"`); on OneAgent 1.349+ `aws.tags` sources and conditions no longer work for injected processes, so use a custom value or another supported source until full cloud-tag support returns | Critical | CLOUD-02 |
+| 18a | Promote AWS tags to primary tags in two steps, plus OneAgent | AWS tag rule (target Cloud tag) at account scope → OpenPipeline primary Grail tag rule with sources `aws.tags.<key>` and `` `tags:aws`[<key>] ``, condition `isNull(primary_tags.<key>)`; Host/Process property rule at host-group scope for OneAgent on EC2 (SaaS 1.348+, new cloud connections; the rule type needs OneAgent 1.343+ and is rolling out, so verify it is available and until then set the value with `--set-host-tag="primary_tags.<key>=<value>"`); for injected processes plan on OneAgent 1.353+ (rollout planned from 01/12/2027): on 1.349+ `aws.tags` sources and conditions don't work there, so use a custom value or another supported source until then | Critical | CLOUD-02 |
 
 > <sub>**Sources:** [AWS integration (DT docs)](https://docs.dynatrace.com/latest/ingest/amazon-web-services), [tags-central-enrichment (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-central-enrichment) — *"Host/process property rules require OneAgent version 1.343+ and are rolling out."*, [OneAgent 1.349 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-349) — *"In the Host/process property rules dropdown, the aws.tags and azure.tags based rules will temporarily no longer work as sources or in conditions for injected processes."*, [OneAgent 1.351 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-351) — *"Use a custom value or a different supported source in Host/process property rules."* **Derived:** the recommended settings in this table are this series' positions, distilled from CLOUD-01 through CLOUD-08 — each notebook carries the per-claim sources.</sub>
 

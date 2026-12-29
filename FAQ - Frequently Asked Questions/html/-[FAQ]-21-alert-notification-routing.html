@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-21: How Do I Get the Right Alerts to the Right People?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 21 — Alert Notification Routing | <strong>Created:</strong> August 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 21 — Alert Notification Routing | <strong>Created:</strong> August 2026 | <strong>Last Updated:</strong> 12/28/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS</strong> with Grail.</p>
@@ -252,7 +252,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h2>1. Short Answer</h2>
 <p><strong>Use Ownership. It is the built-in answer to &quot;who are the right people.&quot;</strong></p>
 <ul>
-<li><strong>Ownership is tag-based</strong>, with <code>owner</code> and <code>dt.owner</code> as <strong>default keys available in every monitoring environment</strong> — plus up to three custom keys, and every key is matched as a prefix (<code>owner-1</code> counts under <code>owner</code>). Assign them via Kubernetes labels, <code>oneagentctl --set-host-property</code>, or process-group environment variables.</li>
+<li><strong>Ownership is tag-based</strong>, with <code>owner</code> and <code>dt.owner</code> as <strong>default keys available in every monitoring environment</strong> — plus up to three custom keys, and every key is matched as a prefix (<code>owner-1</code> counts under <code>owner</code>). Assign them via Kubernetes labels, <code>oneagentctl --set-host-tag</code>, or process-group environment variables.</li>
 <li><strong>Route on those tags.</strong> Affected-entity tags are a first-class problem-trigger option, so a team's workflow filters on the ownership tag directly.</li>
 <li><strong>Or carry <code>dt.owner</code> on the event and propagate it to the problem</strong> via <em>Settings → Dynatrace Intelligence → Root cause analysis → <strong>Problem fields</strong></em>, then match it in the trigger.</li>
 <li><strong>Look up contact details at run time</strong> with the Ownership app's <code>get_owners</code> workflow action — it returns <em>&quot;ownership team info with contact details for Slack/Teams/Email/JIRA.&quot;</em> One workflow can then route dynamically instead of one workflow per team.</li>
@@ -478,7 +478,7 @@ fetch dt.davis.events, from: -7d
 </tr>
 <tr>
 <td>Hosts</td>
-<td><code>./oneagentctl --set-host-property owner-1=team-automation</code></td>
+<td><code>./oneagentctl --set-host-tag=owner-1=team-automation</code></td>
 </tr>
 <tr>
 <td>Process groups</td>

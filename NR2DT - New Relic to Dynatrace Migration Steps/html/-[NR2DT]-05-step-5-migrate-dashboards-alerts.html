@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NR2DT-05: Step 5 — Migrate Dashboards &amp; Alerts</h1>
 <blockquote>
-<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/28/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> rebuild dashboards (Wave 1, low risk) and alerts (Wave 3, HIGH risk). Dashboards land first as read-only signal; alerts go through a 1–2 week dual-alert window before NR alerts are silenced.</p>
@@ -239,6 +239,7 @@ terraform apply wave1.tfplan
 <h3>Step 1: Deploy to silent test channels</h3>
 <p>Create the service user first (NR2DT-00 §2.3) and use it as the actor of every custom alert.</p>
 <p>For each NR alert condition, create a custom alert from its Step 4 DQL, and carry over the threshold, the window and the direction (above or below) from the inventory. Work in the app, or create settings objects of schema <code>builtin:davis.anomaly-detectors</code> through the Settings API, Monaco or Terraform. Then create one Workflow per NR notification route. Add each object to <code>created-objects.csv</code>.</p>
+<p>A log condition that fires on any match, with no threshold to carry over, can instead become a Davis event extracted from logs. The docs say <em>&quot;For simple alerting scenarios where setting thresholds is not necessary, use Davis events extracted from logs.&quot;</em>, but also <em>&quot;This method is not typically recommended as the primary alerting strategy.&quot;</em> (<a href="https://docs.dynatrace.com/latest/observe/logs/alerting-on-logs">Log alerts (DT docs)</a>). Keep it for sparse, specific patterns.</p>
 <p>APM conditions have no query to translate: decide per condition whether Dynatrace Intelligence baselining already covers it (NR2DT-02 §3).</p>
 <p>Routing in this step goes to a <strong>silent test Slack channel</strong> (or equivalent). Point the Workflow tasks at the test channel before enabling them.</p>
 <h3>Step 2: Run dual-alert for 1–2 weeks</h3>

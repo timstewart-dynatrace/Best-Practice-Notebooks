@@ -1,6 +1,6 @@
 # IAM-99: Best Practice Summary
 
-> **Series:** IAM — IAM Administration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/23/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -69,9 +69,9 @@ This notebook distills every actionable best practice from the IAM series (IAM-0
 | 10 | Use the Matrix group pattern for enterprises (>50 users) | Groups = `<scope>-<team>-<role>` (e.g., `dt-checkout-admins`, `dt-checkout-viewers`) | **Recommended** | Groups |
 | 11 | Prefix all Dynatrace groups with `dt-` | Naming: `dt-<team>-<role>`, lowercase, hyphens only, under 50 characters | **Critical** | Groups |
 | 12 | Map IdP groups explicitly to Dynatrace groups you created | Create the group in Account Management first, then add the IdP group names as its SAML group attribute values. Adding SAML values to an existing LOCAL group removes its current members — plan the switch | **Critical** | Groups |
-| 13 | Assign all access via groups, never directly to users | Direct user assignment only for break-glass, time-limited scenarios | **Critical** | Groups |
+| 13 | Assign all access via groups, never directly to users | Permissions reach users only through groups. For an emergency, add the user to the empty break-glass group (#16) for a limited time, then remove them | **Critical** | Groups |
 | 14 | Designate an owner for every group | Group description must include owner name/team and purpose | **Recommended** | Groups |
-| 15 | Create a default viewer group for all authenticated users | Group `dt-all-viewers` with the Standard User default policy, mapped to IdP all-employees group | **Recommended** | Groups |
+| 15 | Create a default viewer group for all authenticated users | Group `dt-all-viewers` with the Standard User default policy **and** a data-access policy (e.g. Read Logs, with a boundary where needed), mapped to IdP all-employees group. Standard User alone opens the environment and its apps, but reads no logs, spans or metrics; it also grants document write and delete | **Recommended** | Groups |
 | 16 | Create a break-glass admin group, empty by default | Group `dt-breakglass-admins` with `account-user-management` + the Admin User default policy. Membership = 0 at rest. Temporary membership < 24h only | **Critical** | Groups |
 | 17 | Enforce separation of duties via incompatible group pairs | Users must NOT be in both: Production Admins + Development Editors, Security Auditors + Platform Admins, Token Managers + Application Users | **Recommended** | Groups |
 | 18 | Review admin group membership quarterly | Admin groups: quarterly. Account admins: monthly. Editor groups: semi-annually. Viewer groups: annually (same cadence as #56 and IAM-07) | **Critical** | Groups |

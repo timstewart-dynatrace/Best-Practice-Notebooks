@@ -297,13 +297,19 @@ ALLOW storage:logs:read WHERE storage:dt.security_context startsWith "comp:db"
 ## Entity Security Context
 Security context can also be set on entities (not just records):
 
-1. Go to **Settings** > **Topology model** > **Grail Security Context**
-2. Define rules to assign security context to entities
-3. This scopes access to the **entities** only. Records sent from those entities are not scoped by it: *"Unlike management zones, an IAM policy that is set up to filter entities (`allow storage:entities:read`) will not filter related metrics, logs, or traces."* To scope a host's records, set `dt.security_context` as a host tag (see §3) — *"After you set the security context on a host, it will be used to automatically determine the security context for all logs, spans, metrics, and events that are sent from this host."*
+**Start with an ingest enrichment rule**, the first option in the docs. It writes an attribute your data already has (a hostname, a tag, a Kubernetes namespace label) to `dt.security_context`:
+
+1. Go to **Settings** > **Collect and capture** > **Ingest enrichment configuration**
+2. Add a rule, choose the rule type (for example **Host/process property**) and the source attribute
+3. In **Target**, select **Security context**, add a condition if you need one, and save
+
+It needs OneAgent 1.343 or later. Kubernetes rules have no effect until the new enrichment schema is turned on.
+
+**Until your agents are on 1.343**, set the `dt.security_context` host tag (see §3). The older **Settings** > **Topology model** > **Grail Security Context** setting is still in the settings schema, but the guide no longer describes it.
 
 This enables entity-level access control for services, hosts, and other monitored entities.
 
-**The docs now start with ingest enrichment.** The guide's first option is a rule under **Settings** > **Collect and capture** > **Ingest enrichment configuration** that writes an existing attribute (a hostname, a tag, a Kubernetes namespace label) to `dt.security_context`. It needs OneAgent 1.343 or later, and Kubernetes rules have no effect until the new enrichment schema is turned on. The *Grail Security Context* setting above is still in the settings schema, but the guide no longer describes it.
+**An entity's security context does not scope its records.** A policy that filters entities covers the entities only: *"Unlike management zones, an IAM policy that is set up to filter entities (`allow storage:entities:read`) will not filter related metrics, logs, or traces."* To scope a host's records, set `dt.security_context` as a host tag (see §3) — *"After you set the security context on a host, it will be used to automatically determine the security context for all logs, spans, metrics, and events that are sent from this host."*
 
 > <sub>**Sources:** [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/latest/administer/iam-use-cases/access-security-context), [Configure ingest enrichment rules (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-central-enrichment), [Grail security context schema (DT docs)](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-monitoredentities-grail-security-context).</sub>
 

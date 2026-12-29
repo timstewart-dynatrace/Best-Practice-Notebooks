@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2D-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/24/2026</p>
+<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/28/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the S2D (Splunk to Dynatrace) migration series into a single reference. Each practice gives a concrete setting, value, or action to start from; adjust it to your environment.</p>
@@ -541,6 +541,13 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>Run the query in a notebook first: a Timeseries alert needs <code>makeTimeseries</code> output; a Records alert must return no rows when nothing breaches (threshold as a final <code>filter</code>, <strong>S2D-04</strong> Step 1)</td>
 <td>Critical</td>
 <td>Validation</td>
+</tr>
+<tr>
+<td>92</td>
+<td>For a Splunk alert that fires on any match, with no threshold to tune, consider a Davis event extracted from logs</td>
+<td>Suits sparse, specific log patterns; not a primary alerting strategy. <strong>S2D-04</strong> <em>Migration Decision Tree</em> covers when to choose it</td>
+<td>Recommended</td>
+<td>Alerting</td>
 </tr>
 </tbody>
 </table>
@@ -985,7 +992,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <h2>Summary</h2>
-<p>This notebook contains <strong>91 best practices</strong> across 10 categories for Splunk to Dynatrace migration:</p>
+<p>This notebook contains <strong>92 best practices</strong> across 10 categories for Splunk to Dynatrace migration:</p>
 <table>
 <thead>
 <tr>
@@ -1012,8 +1019,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Alert Migration - Anomaly Detectors</td>
-<td>10</td>
-<td>6 Critical, 4 Recommended</td>
+<td>11</td>
+<td>6 Critical, 5 Recommended</td>
 </tr>
 <tr>
 <td>Alert Migration - Workflows</td>
@@ -1047,8 +1054,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Total</strong></td>
-<td><strong>91</strong></td>
-<td><strong>43 Critical, 46 Recommended, 2 Optional</strong></td>
+<td><strong>92</strong></td>
+<td><strong>43 Critical, 47 Recommended, 2 Optional</strong></td>
 </tr>
 </tbody>
 </table>

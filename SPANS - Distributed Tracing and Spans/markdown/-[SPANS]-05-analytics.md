@@ -1,6 +1,6 @@
 # SPANS-05: Advanced Span Analytics
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 5 of 8 | **Created:** December 2025 | **Last Updated:** 12/22/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 5 of 8 | **Created:** December 2025 | **Last Updated:** 12/25/2026
 
 ## Time-Series Analysis and Complex Aggregations
 This notebook covers advanced analytical techniques for span data, including time-series analysis, trend detection, and complex aggregations for building dashboards and reports.
@@ -42,8 +42,8 @@ Use `makeTimeseries` to create time-series data for visualization and trend anal
 | sum() | Total sum | ✅ Yes |
 | min()/max() | Extremes | ✅ Yes |
 | percentile() | Distribution | ✅ Yes |
-| Chart (diagram) | Requests per minute over time, with a detected peak (450/min) | — |
-| Query (diagram) | `fetch spans, from:-1h \| filter span.kind == "server" \| makeTimeseries requests = count(), interval: 5m` | — |
+| Chart (diagram) | Requests per 5-minute bin over the last hour, with a detected peak (450 per 5 min) | — |
+| Query (diagram) | `fetch spans, from:-1h \| filter span.kind == "server" \| makeTimeseries requests = count(default: 0), interval: 5m` | — |
 -->
 
 > ⚠️ **Important:** in `makeTimeseries`, each entry must **be** an aggregation — arithmetic on its result is rejected with the error `The parameter has to be an expression-based timeseries aggregation.` Put the conversion **inside** the aggregation instead:

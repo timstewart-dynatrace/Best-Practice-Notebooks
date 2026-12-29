@@ -1,6 +1,6 @@
 # S2D-99: Best Practice Summary
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/24/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -98,6 +98,7 @@ This notebook consolidates every actionable best practice from the S2D (Splunk t
 | 38 | If alert timeframe exceeds 60 minutes, use a records-based custom alert (lookback in `from:`, threshold as a final `filter`; **S2D-04**, Step 1) or Workflows | Anomaly Detectors max sliding window = 60 minutes; `arrayMovingSum` only sums within it | Critical | Alerting |
 | 39 | Use the data-driven strategy when historical data is available | Analyze per-minute samples (24 h or less per query at 1-minute resolution; repeat for several days) | Recommended | Alerting |
 | 40 | Validate the alert query before configuring | Run the query in a notebook first: a Timeseries alert needs `makeTimeseries` output; a Records alert must return no rows when nothing breaches (threshold as a final `filter`, **S2D-04** Step 1) | Critical | Validation |
+| 92 | For a Splunk alert that fires on any match, with no threshold to tune, consider a Davis event extracted from logs | Suits sparse, specific log patterns; not a primary alerting strategy. **S2D-04** *Migration Decision Tree* covers when to choose it | Recommended | Alerting |
 
 <a id="alert-migration-workflows"></a>
 ## 5. Alert Migration - Workflows
@@ -187,21 +188,21 @@ This notebook consolidates every actionable best practice from the S2D (Splunk t
 
 ## Summary
 
-This notebook contains **91 best practices** across 10 categories for Splunk to Dynatrace migration:
+This notebook contains **92 best practices** across 10 categories for Splunk to Dynatrace migration:
 
 | Category | Count | Priority Breakdown |
 |----------|-------|--------------------|
 | Migration Planning | 7 | 5 Critical, 2 Recommended |
 | Log Discovery and Validation | 7 | 2 Critical, 5 Recommended |
 | Query Translation (SPL to DQL) | 17 | 11 Critical, 6 Recommended |
-| Alert Migration - Anomaly Detectors | 10 | 6 Critical, 4 Recommended |
+| Alert Migration - Anomaly Detectors | 11 | 6 Critical, 5 Recommended |
 | Alert Migration - Workflows | 8 | 3 Critical, 5 Recommended |
 | Extended Timeframes (ArrayMovingSum) | 7 | 3 Critical, 4 Recommended |
 | Metric Creation from Logs | 7 | 4 Critical, 3 Recommended |
 | Dashboard Migration | 7 | 1 Critical, 6 Recommended |
 | Naming Standards | 11 | 4 Critical, 6 Recommended, 1 Optional |
 | DQL Performance and Syntax | 10 | 4 Critical, 5 Recommended, 1 Optional |
-| **Total** | **91** | **43 Critical, 46 Recommended, 2 Optional** |
+| **Total** | **92** | **43 Critical, 47 Recommended, 2 Optional** |
 
 ## References
 

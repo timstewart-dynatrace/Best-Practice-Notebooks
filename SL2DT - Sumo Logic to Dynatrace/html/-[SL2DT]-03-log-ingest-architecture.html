@@ -460,7 +460,7 @@ service:
       processors: [resourcedetection, batch]
       exporters: [otlphttp]
 </code></pre>
-<p><strong>Note on auth:</strong> the exporter above uses a Classic API token (<code>dt0c01.</code>, <code>Api-Token</code> scheme) with the <code>logs.ingest</code> scope, which covers the OpenTelemetry log ingest API. From <strong>SaaS 1.343</strong> (staged tenant rollout from 07/14/2026) platform tokens also authenticate against classic and ingest endpoints: send <code>Authorization: Bearer dt0s16.…</code> with the scope that matches the signal — <code>openpipeline:logs:ingest</code> for logs, <code>openpipeline:traces:ingest</code> for OTLP traces. Confirm 1.343 has reached your tenant before switching; until it has, the <code>dt0c01</code> token remains the working path, and it stays supported afterwards.</p>
+<p><strong>Note on auth:</strong> the exporter above uses a Classic API token (<code>dt0c01.</code>, <code>Api-Token</code> scheme) with the <code>logs.ingest</code> scope, which covers the OpenTelemetry log ingest API. From <strong>SaaS 1.343</strong> platform tokens also authenticate against classic and ingest endpoints: send <code>Authorization: Bearer dt0s16.…</code> with the scope that matches the signal — <code>openpipeline:logs:ingest</code> for logs, <code>openpipeline:traces:ingest</code> for OTLP traces. The <code>dt0c01</code> token shown above stays supported.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>

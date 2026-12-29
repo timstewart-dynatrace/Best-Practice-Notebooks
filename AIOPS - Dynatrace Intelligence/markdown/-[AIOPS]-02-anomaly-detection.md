@@ -1,6 +1,6 @@
 # AIOPS-02: Anomaly Detection
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 2 of 8 | **Created:** May 2026 | **Last Updated:** 12/26/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 2 of 8 | **Created:** May 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -46,7 +46,7 @@ For environments where SVG doesn't render
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | SaaS Gen3 with Anomaly Detection app installed (custom alerts are created in **Settings** from SaaS 1.344 — § 3) |
-| **Permissions** | `davis:analyzers:execute`, `davis:analyzers:read` (§7 MCP analyzer tools), `settings:objects:read/write`, `storage:events:read`, `storage:buckets:read`, `storage:metrics:read` (§4, §5), `storage:logs:read` (§4 Step 1a) |
+| **Permissions** | `davis:analyzers:execute`, `davis:analyzers:read` (§7 MCP analyzer tools), `settings:objects:read/write`, `settings:schemas:read` and `iam:service-users:use` (custom alerts, [Anomaly Detection (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app)), `storage:events:read`, `storage:buckets:read`, `storage:metrics:read` (§4, §5), `storage:logs:read` (§4 Step 1a) |
 | **MCP** | Dynatrace MCP server (for AIOPS-04 / AIOPS-06 integration); four of the five analyzers also run from the Davis AI panel in Notebooks and Dashboards (§7) |
 | **Optional** | Monaco / Terraform for config-as-code (see AUTOM-03 / AUTOM-04) |
 

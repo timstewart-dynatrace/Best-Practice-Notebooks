@@ -1,6 +1,6 @@
 # OTEL-08: Troubleshooting OTel Pipelines
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 8 of 8 | **Created:** January 2026 | **Last Updated:** 12/23/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 8 of 8 | **Created:** January 2026 | **Last Updated:** 12/28/2026
 
 ## Debugging OpenTelemetry Data Flows
 When telemetry data doesn't arrive as expected, systematic troubleshooting is essential. This notebook covers common issues, diagnostic techniques, and resolution steps for OpenTelemetry pipelines.
@@ -210,17 +210,33 @@ service:
 
 ### service.name Missing
 
-Without `service.name`, OpenTelemetry SDKs report the service as `unknown_service` (plus the process name, in some SDKs), so its spans land under a meaningless service. Set it in the SDK or, as a fallback, in the Collector:
+When no `service.name` is configured, OpenTelemetry SDKs send `unknown_service:<executable>` (for example `unknown_service:java`), or plain `unknown_service` if the executable name is not available. Its spans land under a meaningless service. Set the name in the SDK (`OTEL_SERVICE_NAME`).
+
+A Collector fallback needs two processors. `insert` adds the attribute only when it is absent, so it covers sources that send no `service.name` at all; it never fires for SDK data, because the placeholder is already there. A `transform` rewrites the placeholder:
 
 ```yaml
-# Add default service.name in collector
 processors:
+  # Only for sources that send no service.name
   resource:
     attributes:
       - key: service.name
         value: "unknown-service"
-        action: insert  # Only adds if missing
+        action: insert
+
+  # Replace the placeholder SDKs send when no name is set
+  transform/service_name:
+    error_mode: ignore
+    trace_statements: &service_name
+      - context: resource
+        statements:
+          - set(attributes["service.name"], "unknown-service") where IsMatch(attributes["service.name"], "^unknown_service")
+    metric_statements: *service_name
+    log_statements: *service_name
 ```
+
+List both in every pipeline, `resource` first. The rewrite drops the executable name, so leave the `transform` out if that name helps you find the unconfigured service.
+
+> <sub>**Sources:** [service attribute registry (OpenTelemetry semantic-conventions GitHub)](https://raw.githubusercontent.com/open-telemetry/semantic-conventions/main/model/service/registry.yaml) — *"SDKs MUST fallback to `unknown_service:` concatenated with the process executable name, e.g. `unknown_service:bash`."*; [attributes processor README (OpenTelemetry Collector Contrib GitHub)](https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector-contrib/main/processor/attributesprocessor/README.md) — *"Inserts a new attribute in input data where the key does not already exist."*</sub>
 
 ### Wrong Timestamps in File Logs
 
@@ -353,6 +369,7 @@ fetch spans, from:-1h
 fetch spans, from:-1h
 | filter dt.openpipeline.source == "/api/v2/otlp/v1/traces"
 | filter isNull(service.name) or service.name == "" or startsWith(service.name, "unknown_service")
+    or service.name == "unknown-service" // the Collector fallback value from section 5
 | summarize count = count(), by:{otel.scope.name}
 | sort count desc
 ```
@@ -364,7 +381,7 @@ fetch spans, from:-1h
 | Problem | Fix |
 |---------|-----|
 | No data at all | Check endpoint, auth token, network |
-| No service entity | Add service.name resource attribute |
+| No service entity, or `unknown_service:<executable>` | Set `service.name` in the SDK; Collector fallback in § 5 |
 | Collector OOM | Raise the container memory limit, keep memory_limiter below it, reduce batch size |
 | High cardinality | Remove dynamic attributes |
 | Context lost | Use context propagation in async |
@@ -395,8 +412,17 @@ processors:
   resource:
     attributes:
       - key: service.name
-        value: unknown
-        action: insert
+        value: "unknown-service"
+        action: insert   # sources that send no service.name
+  # Replace the placeholder SDKs send when no name is set
+  transform/service_name:
+    error_mode: ignore
+    trace_statements: &service_name
+      - context: resource
+        statements:
+          - set(attributes["service.name"], "unknown-service") where IsMatch(attributes["service.name"], "^unknown_service")
+    metric_statements: *service_name
+    log_statements: *service_name
 
 exporters:
   otlphttp:
@@ -422,15 +448,15 @@ service:
   pipelines:
     traces:
       receivers: [otlp]
-      processors: [memory_limiter, resource, batch]
+      processors: [memory_limiter, resource, transform/service_name, batch]
       exporters: [otlphttp]
     metrics:
       receivers: [otlp]
-      processors: [memory_limiter, resource, batch]
+      processors: [memory_limiter, resource, transform/service_name, batch]
       exporters: [otlphttp]
     logs:
       receivers: [otlp]
-      processors: [memory_limiter, resource, batch]
+      processors: [memory_limiter, resource, transform/service_name, batch]
       exporters: [otlphttp]
 ```
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/28/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook distills every actionable best practice from the IAM series (IAM-01 through IAM-12) into a single reference. Each practice gives a concrete configuration to start from, with its priority and category; adjust it to your environment. Use this as a pre-deployment checklist and ongoing governance audit sheet.</p>
@@ -332,7 +332,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>13</td>
 <td>Assign all access via groups, never directly to users</td>
-<td>Direct user assignment only for break-glass, time-limited scenarios</td>
+<td>Permissions reach users only through groups. For an emergency, add the user to the empty break-glass group (#16) for a limited time, then remove them</td>
 <td><strong>Critical</strong></td>
 <td>Groups</td>
 </tr>
@@ -346,7 +346,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>15</td>
 <td>Create a default viewer group for all authenticated users</td>
-<td>Group <code>dt-all-viewers</code> with the Standard User default policy, mapped to IdP all-employees group</td>
+<td>Group <code>dt-all-viewers</code> with the Standard User default policy <strong>and</strong> a data-access policy (e.g. Read Logs, with a boundary where needed), mapped to IdP all-employees group. Standard User alone opens the environment and its apps, but reads no logs, spans or metrics; it also grants document write and delete</td>
 <td><strong>Recommended</strong></td>
 <td>Groups</td>
 </tr>

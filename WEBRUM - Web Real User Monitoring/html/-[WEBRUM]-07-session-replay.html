@@ -266,7 +266,26 @@ sub { font-size: .8em; vertical-align: baseline; }
 </code></pre>
 <p><code>data-dtrum-allow</code> takes effect through the <em>Allow list</em> option: add one recording allow-list entry whose target element is the CSS selector <code>[data-dtrum-allow]</code>.</p>
 <h3>CSS Selector Masking Rules</h3>
-<p>From the application settings, go to <strong>General settings &gt; Data privacy &gt; Session Replay &gt; Content masking preferences</strong>, select <em>Allow list</em> or <em>Block list</em>, and add the rules. Elements are defined by CSS selector. With <em>Block list</em>, selectors like these name what gets masked:</p>
+<p>Set the rules under <strong>Content masking preferences</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Where you configure RUM</th>
+<th>Path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Latest Dynatrace</strong></td>
+<td><strong>Experience Vitals &gt; Overview &gt; Web</strong> &gt; your frontend &gt; <strong>Settings</strong> tab &gt; <strong>Data privacy &gt; Session Replay &gt; Content masking preferences</strong></td>
+</tr>
+<tr>
+<td><strong>RUM Classic</strong></td>
+<td>Application settings &gt; <strong>General settings &gt; Data privacy &gt; Session Replay &gt; Content masking preferences</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Select <em>Allow list</em> or <em>Block list</em>, and add the rules. Elements are defined by CSS selector. With <em>Block list</em>, selectors like these name what gets masked:</p>
 <table>
 <thead>
 <tr>
@@ -295,6 +314,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
+<li><sub><a href="https://docs.dynatrace.com/latest/observe/session-replay/web/masking">Configure masking (DT docs)</a> — <em>&quot;select a predefined masking option for recording and playback.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/classic/observe/session-replay/configure-session-replay-web">Configure Session Replay Classic for web applications (DT docs)</a> — <em>&quot;Mask user input is the default masking option.&quot;</em>; <em>&quot;you can use data-dt-mask instead of data-dtrum-mask&quot;</em>; <em>&quot;General settings &gt; Data privacy &gt; Session Replay&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/observe/session-replay/session-replay-strong-privacy-req-web">Session Replay for strong privacy requirements (DT docs)</a> — <em>&quot;Each HTML element that contains only allowed content can be marked with the attribute data-dtrum-allow&quot;</em></sub></li>
 </ul>
@@ -605,10 +625,10 @@ LogRocket.getSessionURL(function(sessionURL) {
 </ul>
 <h3>References</h3>
 <ul>
-<li><a href="https://docs.dynatrace.com/classic/observe/session-replay">Session Replay Classic (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/observe/session-replay">Session Replay (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/latest/observe/session-replay/session-replay-strong-privacy-req-web">Session Replay with strong privacy requirements (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/classic/observe/session-replay/configure-session-replay-web">Configure Session Replay for web applications (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/classic/observe/session-replay/session-replay-restrictions-web">Technical restrictions for Session Replay Classic for web applications (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/observe/session-replay/web/masking">Configure masking (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/observe/session-replay/web/technical-restrictions">Technical restrictions for Session Replay for web frontends (DT docs)</a></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

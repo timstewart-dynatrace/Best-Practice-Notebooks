@@ -1,6 +1,6 @@
 # SLO-04: SLO Alerting
 
-> **Series:** SLO — Service Level Objectives | **Notebook:** 4 of 7 | **Created:** June 2026 | **Last Updated:** 12/22/2026
+> **Series:** SLO — Service Level Objectives | **Notebook:** 4 of 7 | **Created:** June 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -23,7 +23,7 @@ The highest-value alert a platform can send is "you are about to breach an SLO."
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | SaaS Gen3 with the SLO app and AutomationEngine (Workflows) |
-| **Permissions** | `settings:objects:read/write`, workflow authoring permissions; to run the DQL cell, `storage:metrics:read` and `storage:buckets:read` |
+| **Permissions** | `settings:objects:read/write`, workflow authoring permissions; for custom alerts also `settings:schemas:read`, `iam:service-users:use`, `davis:analyzers:read` and `davis:analyzers:execute` ([Anomaly Detection (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app)); to run the DQL cell, `storage:metrics:read` and `storage:buckets:read` |
 | **Prior reading** | SLO-03 (error budgets and burn rate) |
 
 <a id="why"></a>

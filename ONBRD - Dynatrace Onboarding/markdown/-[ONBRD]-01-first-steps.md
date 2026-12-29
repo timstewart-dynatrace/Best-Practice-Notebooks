@@ -1,6 +1,6 @@
 # ONBRD-01: Getting Started: Your First Steps in Dynatrace
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 1 of 10 | **Created:** December 2025 | **Last Updated:** 12/25/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 1 of 10 | **Created:** December 2025 | **Last Updated:** 12/28/2026
 
 ## Finding Your Way Around
 Welcome to Dynatrace. This notebook helps you get oriented in your new environment—where to find things, how to navigate, and what to do first.
@@ -28,7 +28,7 @@ Welcome to Dynatrace. This notebook helps you get oriented in your new environme
 
 Three platform changes establish what "new customer onboarding" should default to in 2026:
 
-1. **Platform tokens (`dt0s16`) with `Authorization: Bearer …`** — recommended default for all new automation. Dynatrace's upgrade guide states that a latest environment has *"Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available."* Classic `dt0c01` (`Authorization: Api-Token …`) still works on classic and hybrid environments for legacy paths but should not be the default for new pipelines. Wrong scheme returns `401 Unsupported authorization scheme` even when scopes are correct (covered in ONBRD-02 IAM and Authentication).
+1. **Platform tokens (`dt0s16`) with `Authorization: Bearer …`** — recommended default for all new automation. Dynatrace's upgrade guide states that a latest environment has *"Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available."* Classic `dt0c01` (`Authorization: Api-Token …`) still works on classic and hybrid environments for legacy paths but should not be the default for new pipelines. The wrong scheme may be rejected with `401 Unsupported authorization scheme`, even when scopes are correct (covered in ONBRD-02 IAM and Authentication).
 2. **Settings v2 (Environment API v2)** — new automation should target Settings v2 paths. SaaS 1.337 (April 2026) put deprecation notices on many Configuration API endpoints that Settings now covers. Plan onboarding tooling around Settings v2 (Terraform's per-schema `dynatrace_*` settings resources, Monaco v2 `settings` configs). See ONBRD-06 (Organizing Your Environment) and ONBRD-09 (Setting Up Alerts) for the schema-id patterns to use.
 3. **Extensions 2.0** (managed in the **Extensions** app) — **the current framework for customers adopting custom Extensions.** Extensions Framework 1.0 reached end of support on 2025-03-31 (Python EF1.0: 2024-10-31); JMX and PMI EF1.0 are supported past March 2025 but deprecated (to keep using them, contact Dynatrace), and reach end of support on **July 1, 2027** (SaaS 1.347, staged rollout from 09/16/2026, adds an in-product deprecation banner in Settings) — advocate migrating any remaining EF1.0 extensions in onboarding conversations.
 

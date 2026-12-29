@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-01: Kubernetes Monitoring Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 1 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 1 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/28/2026</p>
 </blockquote>
 <h2>Introduction to Kubernetes Observability with Dynatrace</h2>
 <p>Kubernetes introduces unique observability challenges: ephemeral workloads, dynamic scaling, complex networking, and multi-layer abstractions. Dynatrace provides comprehensive Kubernetes monitoring through the DynaKube operator, which deploys and manages monitoring components automatically.</p>
@@ -532,7 +532,7 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td><strong>OpenTelemetry</strong></td>
-<td>Custom instrumentation</td>
+<td>Zero-code (agent-based) or manual instrumentation, received over OTLP</td>
 </tr>
 <tr>
 <td><strong>Service mesh</strong></td>
@@ -540,6 +540,9 @@ For environments where SVG doesn't render
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://opentelemetry.io/docs/concepts/instrumentation/zero-code/">Zero-code instrumentation (opentelemetry.io)</a>, <a href="https://docs.dynatrace.com/latest/ingest/opentelemetry">Telemetry ingest with OpenTelemetry (DT docs)</a>.</sub></p>
+</blockquote>
 <p><a id="key-metrics-and-dimensions"></a></p>
 <h2>5. Key Metrics and Dimensions</h2>
 <h3>Grail Metric Keys (what DQL queries)</h3>

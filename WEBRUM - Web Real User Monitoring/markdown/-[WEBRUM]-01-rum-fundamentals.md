@@ -184,25 +184,16 @@ Let's start by examining what a user session looks like in Grail. A session repr
 > <sub>**Sources:** [User sessions in web frontends (DT docs)](https://docs.dynatrace.com/latest/observe/digital-experience/web-frontends/user-sessions-web) — *"After 30 minutes of browser inactivity."*</sub>
 
 ```dql
-// Session/performance field vocabulary corrected 08/12/2026 (New RUM). Classic camelCase RUM
-// names are null on New RUM data and fail silently. Verified against 3,261 user.sessions:
-//   userType -> dt.rum.user_type      userActionCount -> user_action_count
-//   totalErrorCount -> error.count    sessionId -> dt.rum.session.id
-//   hasSessionReplay -> characteristics.has_replay
-//   browserFamily -> browser.name     osFamily -> os.name
-//   application -> frontend.name (stable; an array on user.sessions, so expand it before grouping)
-//                  primary_tags.application exists only if your OpenPipeline adds it (corrected 10/14/2026)
-//   country/city/continent -> geo.country.name / geo.city.name / geo.continent.name (SaaS 1.348, staged
-//                             rollout; until it reaches your tenant, group by geo.country.iso_code)
-//   screen.width|height -> browser.window.width|height
-//   dom.interactive.time -> performance.dom_interactive
-//   load.event.time -> performance.load_event_end
-//   server.time -> ttfb.value (page summaries; web_vitals.time_to_first_byte where populated) —
-//                  NOT ttfb.waiting_duration, which is the pre-request wait/redirect phase
-// TWO TENANT CAVEATS on the validation tenant, both of which leave a CORRECT query empty:
-//   * every session is dt.rum.user_type == "synthetic", so a real-user filter matches nothing —
-//     the documented values are "real_user" / "robot" / "synthetic" (lowercase);
-//   * geo.* is 0-populated, because synthetic traffic carries no geolocation.
+// New RUM field names; the Classic camelCase names are null on New RUM data and fail silently:
+//   sessionId -> dt.rum.session.id          userType -> dt.rum.user_type
+//   userActionCount -> user_action_count    totalErrorCount -> error.count
+//   osFamily -> os.name                     browserFamily -> browser.name
+//   application -> frontend.name (an array on user.sessions, so expand it before grouping)
+//   country/city -> geo.country.name / geo.city.name (SaaS 1.348, staged rollout; until it
+//                   reaches your tenant, use geo.country.iso_code)
+// The validation tenant holds only synthetic sessions (dt.rum.user_type == "synthetic"), so this
+// real-user filter returns nothing there. Documented values: "real_user" / "robot" / "synthetic".
+// geo.* is empty on synthetic traffic, which carries no geolocation.
 // Explore recent user sessions — sample 10 sessions to see available fields
 fetch user.sessions, from:-1h
 | filter dt.rum.user_type == "real_user"
@@ -268,26 +259,9 @@ Let's explore the most common user actions:
 > <sub>**Sources:** [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events) — *"The user event was produced by a bot user."*, *"The user event was produced by a synthetic test."*</sub>
 
 ```dql
-// Field vocabulary corrected 08/12/2026 — this series targets **New RUM**, but was written
-// against names that are null on New RUM data, so these cells returned nothing while erroring
-// nowhere. Verified against 5,556,127 user.events records (schema 0.24.0, javascript agent):
-//   action.type == "Load"              -> characteristics.has_page_summary == true
-//                                        (was characteristics.classifier — "not intended for query usage", SD 1.349)
-//   action.type                        -> user_action.type      (hard_navigation | soft_navigation | same_view | api)
-//   action.name                        -> page.detected_name
-//   LCP / CLS                          -> web_vitals.largest_contentful_paint / web_vitals.cumulative_layout_shift
-//                                        (stable — the fields Dynatrace's own DQL examples use), falling back to
-//                                        lcp.start_time / cls.value (corrected 10/14/2026)
-//   app.name                           -> frontend.name (stable; an array on user.sessions)
-// UNITS DIFFER BETWEEN THE TWO FAMILIES. web_vitals.largest_contentful_paint is a DURATION, so
-// `/ 1ms` turns it into milliseconds; lcp.start_time is a PLAIN NUMBER already in milliseconds,
-// and dividing it by 1ms yields null. The CWV cells therefore read
-// coalesce(web_vitals.largest_contentful_paint / 1ms, lcp.start_time) and
-// coalesce(web_vitals.cumulative_layout_shift, cls.value), against the 2500/4000 ms and 0.1/0.25 thresholds.
-// Why both: on the validation tenant every user event comes from the synthetic engine, which filled
-// lcp.* / cls.* but not web_vitals.* until early 12/2026 (0 of 243,494 page summaries in 30 days,
-// 10/14/2026). Since SaaS 1.352, browser monitors that use the new JS agent write Core Web Vitals to
-// Grail: web_vitals.* is populated there from 12/03/2026, and the fallback covers the older records.
+// New RUM field names; the Classic names are null on New RUM data and fail silently:
+//   action.type -> user_action.type (hard_navigation | soft_navigation | same_view | api)
+//   action.name -> page.detected_name
 // Top 20 user actions by count in the last hour (user-action events only — most user.events
 // records are requests, which carry no user_action.type)
 fetch user.events, from:-1h
@@ -306,21 +280,11 @@ For load-type actions, Dynatrace captures detailed timing milestones:
 > The flags can **overlap** where the classifier picked one winner. A navigation that also carried an error was classified `error`, so `classifier == "navigation"` silently dropped it; `characteristics.has_navigation == true` keeps it. On the validation tenant (24 h, 09/28/2026) that is **7,387** navigations against **6,235** — the 1,152 recovered page loads have full navigation timing. For page summaries the two filters select the same 7,268 events.
 
 ```dql
-// Error / navigation vocabulary corrected 08/12/2026 (New RUM):
-//   filter type == "Error"  -> filter characteristics.has_error == true  (11,909 events; identical
-//                              population to isNotNull(error.type), whose values are request/csp/exception)
-//   error.message           -> exception.message (exceptions); error.reason is a reason code (request/csp)
-//   user_action.type: "Load" -> "hard_navigation", "RouteChange" -> "soft_navigation",
-//                     "Xhr" -> "same_view", "Custom" -> "api" (documented values, corrected 10/05/2026)
-//   connection.type         -> no web RUM equivalent (network.connection.type is OneAgent for Mobile
-//                              only; network.protocol.name is the OSI protocol, e.g. "http")
-// THE EVENT CHARACTERISTIC MATTERS AS MUCH AS THE FIELD: navigation-timing fields
-// (performance.dom_interactive, performance.load_event_end) live on navigation events
-// (characteristics.has_navigation) and are unpopulated on page summaries
+// Navigation timings (performance.dom_interactive, performance.load_event_end) live on navigation
+// events (characteristics.has_navigation). They are unpopulated on page summaries
 // (characteristics.has_page_summary), so a page-summary filter silently empties them.
-// ttfb.* is the opposite — it lives on page summaries. Select with the stable has_* flags, not
-// characteristics.classifier (corrected 09/28/2026): the docs call classifier "not intended for
-// query usage" and lists it as experimental (User events page, Semantic Dictionary 1.354).
+// Select with the stable has_* flags, not characteristics.classifier: the docs call it
+// "not intended for query usage".
 // Page load timing breakdown — average timings for the top 10 pages
 fetch user.events, from:-1h
 // Real users only: this is a user-experience figure, and monitors and bots would skew it
@@ -387,7 +351,7 @@ In this notebook, we covered:
 
 ### References
 
-- [Real User Monitoring Classic (DT docs)](https://docs.dynatrace.com/classic/observe/rum)
+- [Real User Monitoring (DT docs)](https://docs.dynatrace.com/latest/observe/digital-experience)
 - [RUM JavaScript version (DT docs)](https://docs.dynatrace.com/latest/observe/digital-experience/web-frontends/rum-javascript-version)
 - [Monitor web performance with DQL (DT docs)](https://docs.dynatrace.com/latest/observe/digital-experience/analyze-and-alert/rum-dql-web-performance)
 - [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events) — *"Used for internal optimization when storing the data and not intended for query usage."*

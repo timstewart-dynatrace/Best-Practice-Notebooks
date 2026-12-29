@@ -1,6 +1,6 @@
 # K8S-01: Kubernetes Monitoring Fundamentals
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 1 of 14 | **Created:** January 2026 | **Last Updated:** 12/23/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 1 of 14 | **Created:** January 2026 | **Last Updated:** 12/28/2026
 
 ## Introduction to Kubernetes Observability with Dynatrace
 Kubernetes introduces unique observability challenges: ephemeral workloads, dynamic scaling, complex networking, and multi-layer abstractions. Dynatrace provides comprehensive Kubernetes monitoring through the DynaKube operator, which deploys and manages monitoring components automatically.
@@ -169,8 +169,10 @@ Dynatrace collects multiple signal types from Kubernetes:
 | Trace Source | Coverage |
 |--------------|----------|
 | **OneAgent auto-instrumentation** | Supported languages/frameworks |
-| **OpenTelemetry** | Custom instrumentation |
+| **OpenTelemetry** | Zero-code (agent-based) or manual instrumentation, received over OTLP |
 | **Service mesh** | Istio, Linkerd sidecars |
+
+> <sub>**Sources:** [Zero-code instrumentation (opentelemetry.io)](https://opentelemetry.io/docs/concepts/instrumentation/zero-code/), [Telemetry ingest with OpenTelemetry (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry).</sub>
 
 <a id="key-metrics-and-dimensions"></a>
 ## 5. Key Metrics and Dimensions

@@ -426,8 +426,8 @@ In this notebook, we covered:
 ### References
 
 - [Apdex (Apdex Users Group)](https://www.apdex.org/)
-- [Analyze RUM data, RUM Classic (DT docs)](https://docs.dynatrace.com/classic/observe/rum/analyze)
-- [Metric events, Classic (DT docs)](https://docs.dynatrace.com/classic/intelligence/metric-events)
+- [Experience Vitals (DT docs)](https://docs.dynatrace.com/latest/observe/digital-experience/experience-vitals)
+- [Anomaly Detection (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app)
 - [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events) — *"Used for internal optimization when storing the data and not intended for query usage."*
 
 ---

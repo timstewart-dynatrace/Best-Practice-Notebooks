@@ -515,7 +515,7 @@ For a complete deep-dive on security context patterns, values, and IAM policy sy
 | **Events** | OpenPipeline **Permission** stage | Set based on `event.type` or other event fields |
 | **Business Events** | OpenPipeline **Permission** stage | Set based on `event.provider` or business unit |
 | **All signals from a host** | `dt.security_context` host tag (`oneagentctl --set-host-tag`) | *"used to automatically determine the security context for all logs, spans, metrics, and events that are sent from this host"* |
-| **Entities** | **Settings > Topology model > Grail Security Context**, host tag, or an extraction rule for generic types | Controls access to **entities only** — an entity filter does not filter the entity's logs, metrics or traces |
+| **Entities** | **Settings > Collect and capture > Ingest enrichment configuration** with target *Security context* (OneAgent 1.343+; Kubernetes rules need the new enrichment schema), a host tag, or an extraction rule for generic types. The older **Topology model > Grail Security Context** setting is still in the settings schema, but the guide no longer describes it | Controls access to **entities only** — an entity filter does not filter the entity's logs, metrics or traces |
 
 ### Extension Metrics and Security Context
 

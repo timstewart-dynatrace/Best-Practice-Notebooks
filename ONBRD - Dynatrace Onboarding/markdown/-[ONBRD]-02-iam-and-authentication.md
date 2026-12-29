@@ -1,6 +1,6 @@
 # ONBRD-02: IAM and Authentication
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 2 of 10 | **Created:** December 2025 | **Last Updated:** 12/23/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 2 of 10 | **Created:** December 2025 | **Last Updated:** 12/28/2026
 
 ## Setting Up Secure Access
 Before inviting your team, configure authentication and permissions properly. This notebook covers SAML/SSO setup, API tokens, and the modern permission model.
@@ -242,8 +242,10 @@ Platform Tokens are the standard for new automation — in Latest Dynatrace they
 # Authorization scheme by token prefix:
 #   dt0s16           →  Authorization: Bearer <token>  (dt0s01 is a separate SCIM account token, not a Platform Token)
 #   dt0c01           →  Authorization: Api-Token <token>
-# Wrong scheme returns 401 even with correct scopes/policies.
+# The wrong scheme may be rejected with 401, even with correct scopes/policies.
 ```
+
+Keep to this rule by default. Log ingestion is a documented exception: the Fluentd guide sends both token types with `Api-Token`, *"which Dynatrace accepts for both"* ([Stream logs with Fluentd (DT docs)](https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-logs/lma-stream-logs-with-fluentd)), and the Fastly guide says *"Use the `Api-Token` prefix for both platform tokens and Classic access tokens."* ([Push logs with Fastly (DT docs)](https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-logs/lma-push-logs-with-fastly)).
 
 ### OAuth 2.0 Clients
 

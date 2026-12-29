@@ -346,7 +346,7 @@ service:
       exporters: [otlphttp]
 ```
 
-**Note on auth:** the exporter above uses a Classic API token (`dt0c01.`, `Api-Token` scheme) with the `logs.ingest` scope, which covers the OpenTelemetry log ingest API. From **SaaS 1.343** (staged tenant rollout from 07/14/2026) platform tokens also authenticate against classic and ingest endpoints: send `Authorization: Bearer dt0s16.…` with the scope that matches the signal — `openpipeline:logs:ingest` for logs, `openpipeline:traces:ingest` for OTLP traces. Confirm 1.343 has reached your tenant before switching; until it has, the `dt0c01` token remains the working path, and it stays supported afterwards.
+**Note on auth:** the exporter above uses a Classic API token (`dt0c01.`, `Api-Token` scheme) with the `logs.ingest` scope, which covers the OpenTelemetry log ingest API. From **SaaS 1.343** platform tokens also authenticate against classic and ingest endpoints: send `Authorization: Bearer dt0s16.…` with the scope that matches the signal — `openpipeline:logs:ingest` for logs, `openpipeline:traces:ingest` for OTLP traces. The `dt0c01` token shown above stays supported.
 
 > <sub>**Sources:**</sub>
 > - <sub>[What's new in Dynatrace SaaS 1.343 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-343) — *"You can now use platform tokens to authenticate against all classic and ingest API endpoints, including logs, metrics, and business events."*, *"Existing API token authentication remains fully supported, so no changes are required for current integrations."*</sub>

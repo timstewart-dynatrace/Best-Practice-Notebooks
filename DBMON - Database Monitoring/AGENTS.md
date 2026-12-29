@@ -29,7 +29,7 @@ and follow its pointers.
 ## Related series
 
 - Span/trace mechanics underneath every database query here: `../SPANS - Distributed Tracing and Spans/`
-- The OTel `db.*` semantic conventions these spans follow: `../OTEL - OpenTelemetry Integration/`
+- OpenTelemetry instrumentation of databases (DBMON-01 § 5 notes where `db.system` differs from current OTel conventions): `../OTEL - OpenTelemetry Integration/`
 - Managed cloud databases (RDS, Cosmos DB, Cloud SQL) via provider integrations: `../CLOUD - Cloud Provider Integrations/`
 - Turning the alert-ready queries into detectors and notifications: `../ALERT - Alerting Strategy and Design/`
 
