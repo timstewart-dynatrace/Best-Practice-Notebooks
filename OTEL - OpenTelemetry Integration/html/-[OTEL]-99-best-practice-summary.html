@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OTEL-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/26/2026</p>
+<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/28/2026</p>
 </blockquote>
 <h2>Introduction</h2>
 <p>This notebook consolidates every actionable best practice from the OTEL series (notebooks 01-08) into reference-ready tables. Each practice gives a concrete setting or value to start from, with a priority level and its category; adjust it to your environment. Use this as a checklist when planning, deploying, or auditing OpenTelemetry integration with Dynatrace.</p>
@@ -191,7 +191,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>2</td>
 <td>Always use the <code>memory_limiter</code> processor</td>
-<td><code>processors.memory_limiter.check_interval: 1s</code>, <code>limit_mib:</code> 80% of container memory, <code>spike_limit_mib:</code> 25% of limit</td>
+<td><code>processors.memory_limiter.check_interval: 1s</code>, in containers <code>limit_percentage: 80</code> and <code>spike_limit_percentage: 15</code> (both are percentages of total memory); on hosts of known size <code>limit_mib</code>, with <code>spike_limit_mib</code> starting at 20% of it</td>
 <td>Critical</td>
 <td>OTEL-02</td>
 </tr>
@@ -239,8 +239,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>9</td>
-<td>Add a default <code>service.name</code> via resource processor</td>
-<td><code>processors.resource.attributes: [{key: service.name, value: &quot;unknown-service&quot;, action: insert}]</code></td>
+<td>Set <code>service.name</code> in every SDK; add a Collector fallback</td>
+<td>SDK: <code>OTEL_SERVICE_NAME</code>. Fallback for sources that send no name: <code>processors.resource.attributes: [{key: service.name, value: &quot;unknown-service&quot;, action: insert}]</code>. SDKs always send one (<code>unknown_service:&lt;executable&gt;</code> when unset), so <code>insert</code> skips them; add a <code>transform</code> that rewrites <code>^unknown_service</code></td>
 <td>Recommended</td>
 <td>OTEL-07, OTEL-08</td>
 </tr>
@@ -289,8 +289,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>14</td>
-<td>Set <code>memory_limiter.limit_mib</code> to 80% of container memory limit</td>
-<td>Container limit 1Gi -&gt; <code>limit_mib: 800</code></td>
+<td>Keep the <code>memory_limiter</code> hard limit at about 80% of the container memory limit</td>
+<td><code>limit_percentage: 80</code>, <code>spike_limit_percentage: 15</code>: the limit then follows the container size. For a 1Gi container, <code>limit_mib: 800</code> is about the same</td>
 <td>Critical</td>
 <td>OTEL-03</td>
 </tr>
@@ -680,7 +680,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>59</td>
 <td>Use hierarchical metric naming</td>
-<td><code>&lt;domain&gt;.&lt;component&gt;.&lt;metric&gt;</code> e.g. <code>http.server.request.duration</code></td>
+<td><code>&lt;domain&gt;.&lt;component&gt;.&lt;metric&gt;</code> e.g. <code>myapp.orders.processed</code>; reuse a semantic-convention name only with its defined instrument and unit</td>
 <td>Recommended</td>
 <td>OTEL-05</td>
 </tr>

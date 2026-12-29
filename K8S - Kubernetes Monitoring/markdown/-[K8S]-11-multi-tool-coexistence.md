@@ -1,6 +1,6 @@
 # K8S-11: Multi-Tool Coexistence & Advanced Configuration
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 11 of 14 | **Created:** January 2026 | **Last Updated:** 12/23/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 11 of 14 | **Created:** January 2026 | **Last Updated:** 12/28/2026
 
 ## Running Dynatrace Alongside Other Monitoring Tools
 Many organizations run multiple monitoring tools during migrations or for specialized use cases. This notebook covers patterns for running Dynatrace alongside tools like New Relic, Datadog, or Prometheus without conflicts.
@@ -340,9 +340,9 @@ kubectl describe pod <pod-name> -n <namespace>
 
 > **Important:** Log monitoring has a split configuration:
 > - `spec.logMonitoring` — enables the feature; its only field is the optional `ingestRuleMatchers`
-> - `spec.templates.logMonitoring` — configures the Log module pods: image, resources, tolerations
+> - `spec.templates.logMonitoring` — configures the pods of the standalone Kubernetes Log module: image, resources, tolerations. Use it with platform monitoring or application observability. With `cloudNativeFullStack`, the OneAgent on each node already includes the Log module, and *"you only need to add the `spec.logMonitoring: {}` section to your DynaKube custom resource"* ([Kubernetes log monitoring (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s/deployment/k8s-log-monitoring))
 
-### Correct Configuration
+### Correct Configuration (Kubernetes Log Module)
 
 ```yaml
 spec:
@@ -499,25 +499,9 @@ spec:
         limits:
           cpu: 500m
           memory: 512Mi
-    logMonitoring:
-      # Required by the DynaKube reference. The Operator resolves the Log Module image
-      # itself only from SaaS 1.350 with Operator 1.11; until then, set it here.
-      imageRef:
-        repository: public.ecr.aws/dynatrace/dynatrace-logmodule
-        tag: <tag>
-      resources:
-        requests:
-          cpu: 100m
-          memory: 256Mi
-        limits:
-          cpu: 500m
-          memory: 512Mi
-      tolerations:
-        - effect: NoSchedule
-          key: node-role.kubernetes.io/control-plane
-          operator: Exists
 
-  # Enable log monitoring (resources configured above)
+  # Enable log monitoring. The OneAgent on each node includes the Log module,
+  # so full-stack needs no templates.logMonitoring block (§ 6)
   logMonitoring: {}
 
   telemetryIngest:

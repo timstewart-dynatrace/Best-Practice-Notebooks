@@ -1,6 +1,6 @@
 # FAQ-06: Can We Trust Davis AI? A Risk and Controls Walkthrough
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 06 — Can We Trust Davis AI? A Risk and Controls Walkthrough | **Created:** May 2026 | **Last Updated:** 12/25/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 06 — Can We Trust Davis AI? A Risk and Controls Walkthrough | **Created:** May 2026 | **Last Updated:** 12/28/2026
 
 > **Applies to: Dynatrace SaaS** on the latest Dynatrace. The generative and agentic AI it covers isn't available on Managed.
 
@@ -339,7 +339,7 @@ This surface is on the *other side of the question*. It is not Dynatrace using A
 | **Model and data drift** | Changes in model accuracy due to shifting input data, and input-data stationarity monitored to anticipate them. |
 | **Vector DB and semantic-cache performance** | Vector databases and semantic caches (for example Milvus, Weaviate, Qdrant) are monitored to identify performance bottlenecks and usage anomalies in the retrieval step. |
 
-> **`dt-evals` and the Evaluations tab are being retired. Start sending traces to Arize AX before January 1, 2027, and finish the move before January 31, 2027.** *"dt-evals receives security fixes only from January 1, 2027, and the Evaluations tab reaches end of life on January 31, 2027."* Evaluation results already written to Dynatrace remain available as business events (`event.type == "gen_ai.evaluation.result"`) for as long as your bucket retention keeps them. To move your evaluations, follow [Evaluate AI applications with Arize AX (DT docs)](https://docs.dynatrace.com/latest/observe/get-started/evaluate-with-arize-ax).
+> **`dt-evals` and the Evaluations tab are being retired. Start sending traces to Arize AX before January 1, 2027, and finish the move before January 31, 2027.** *"dt-evals receives security fixes only from January 1, 2027, and the Evaluations tab reaches end of life on January 31, 2027."* Evaluation results already written to Dynatrace remain available as business events (`event.type == "gen_ai.evaluation.result"`) for as long as your bucket retention keeps them. To move your evaluations, follow [Evaluate AI applications with Arize AX (DT docs)](https://docs.dynatrace.com/latest/observe/get-started/evaluate-with-arize-ax). If OneAgent instruments the app, that page says of sending OneAgent traces to Arize AX: *"Not available yet. To evaluate these requests now, also instrument them with OpenInference or OpenTelemetry and add an Arize AX exporter in your code or in the Collector."*
 
 ### OpenTelemetry GenAI semantic conventions
 

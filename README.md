@@ -455,7 +455,7 @@ Step-by-step migration path from Sumo Logic to Dynatrace, from strategy and inve
 - [SL2DT-99: Summary & Runbook Index](SL2DT%20-%20Sumo%20Logic%20to%20Dynatrace/markdown/-%5BSL2DT%5D-99-summary-and-runbook-index.md) — Single-page index and reference card for the entire SL2DT series
 
 ### [SLO - Service Level Objectives](SLO%20-%20Service%20Level%20Objectives/README.md)
-Defining and operating Service Level Objectives in Dynatrace — SLIs, error budgets, composition, burn-rate alerting, SLOs as code, and upgrading Classic SLOs.
+Defining and operating Service Level Objectives in Dynatrace — SLIs, error budgets, composition, burn-rate alerting, SLOs as code, Site Reliability Guardians for point-in-time deployment gating, and upgrading Classic SLOs.
 - [SLO-01: SLO and SLI Fundamentals](SLO%20-%20Service%20Level%20Objectives/markdown/-%5BSLO%5D-01-fundamentals.md) — The three building blocks (SLI, SLO, error budget), the Dynatrace SLO model, and choosing your first SLOs
 - [SLO-02: Defining SLIs](SLO%20-%20Service%20Level%20Objectives/markdown/-%5BSLO%5D-02-defining-slis.md) — The good ÷ total ratio as DQL: availability, latency, error-rate, and custom business SLIs, validated on a live tenant
 - [SLO-03: Composition and Error Budgets](SLO%20-%20Service%20Level%20Objectives/markdown/-%5BSLO%5D-03-composition-and-error-budgets.md) — Error-budget math and burn rate, composite and weighted-global SLOs, and rolling vs calendar windows

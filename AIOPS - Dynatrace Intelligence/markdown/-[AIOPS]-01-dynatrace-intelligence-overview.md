@@ -1,6 +1,6 @@
 # AIOPS-01: Dynatrace Intelligence Overview
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 1 of 8 | **Created:** May 2026 | **Last Updated:** 12/25/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 1 of 8 | **Created:** May 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -81,7 +81,7 @@ Most surfaces compose categories. The Problems app is the clearest example — C
 
 > **SaaS 1.344 (rollout from 07/29/2026)** added the dedicated Smartscape view and the standalone Evaluations screen. On a tenant still below 1.344, prompt evaluations surface inside the general app views.
 
-> **`dt-evals` and the Evaluations tab are being retired. Start sending traces to Arize AX before January 1, 2027, and finish the move before January 31, 2027.** *"dt-evals receives security fixes only from January 1, 2027, and the Evaluations tab reaches end of life on January 31, 2027."* Evaluation results already written to Dynatrace remain available as business events (`event.type == "gen_ai.evaluation.result"`) for as long as your bucket retention keeps them. To move your evaluations, follow [Evaluate AI applications with Arize AX (DT docs)](https://docs.dynatrace.com/latest/observe/get-started/evaluate-with-arize-ax).
+> **`dt-evals` and the Evaluations tab are being retired. Start sending traces to Arize AX before January 1, 2027, and finish the move before January 31, 2027.** *"dt-evals receives security fixes only from January 1, 2027, and the Evaluations tab reaches end of life on January 31, 2027."* Evaluation results already written to Dynatrace remain available as business events (`event.type == "gen_ai.evaluation.result"`) for as long as your bucket retention keeps them. To move your evaluations, follow [Evaluate AI applications with Arize AX (DT docs)](https://docs.dynatrace.com/latest/observe/get-started/evaluate-with-arize-ax). If OneAgent instruments the app, that page says of sending OneAgent traces to Arize AX: *"Not available yet. To evaluate these requests now, also instrument them with OpenInference or OpenTelemetry and add an Arize AX exporter in your code or in the Collector."*
 
 > **Custom alerts move to Settings (SaaS 1.344).** *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings. Because Anomaly Detection is deprecated, we highly recommend that you use Settings to access your existing configurations and create new ones."* SaaS 1.344 rolls out to tenants in stages — check your tenant's version before following either path. On earlier versions the **Anomaly Detection** app is where custom alerts are created, and the *Anomaly Detection app* row above describes that path.
 

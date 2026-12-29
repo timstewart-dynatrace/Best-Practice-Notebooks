@@ -1,6 +1,6 @@
 # OPMIG-02: OpenPipeline Migration Guide: Part 2
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 2 of 10 | **Created:** December 2025 | **Last Updated:** 12/26/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 2 of 10 | **Created:** December 2025 | **Last Updated:** 12/28/2026
 
 ## Architecture & Key Concepts
 ---
@@ -381,12 +381,12 @@ This reference collects the OpenPipeline limits that matter most for planning yo
 
 | Limit | Value | Notes |
 |-------|-------|-------|
-| **Max custom buckets** | 250 by default from SaaS 1.346 (tenant rollout from 08/25/2026); 80 before it | Per environment. The upgrade guide still states 80, the Grail *organize data* page and the 1.346 release note state 250 — check which default your tenant has before planning to either number |
+| **Max custom buckets** | 250 by default (SaaS 1.346 and later) | Per environment. The *Partition data* and *Organize data* pages and the 1.346 release note all state 250. The Dynatrace Classic upgrade page still gives the earlier default of 80 |
 | **Min retention period** | 1 day | Per custom bucket |
 | **Max retention period** | 10 years, with an additional week | Per custom bucket |
 | **Bucket name** | 3–100 characters | Starts with a letter; lowercase letters, digits, underscores and hyphens |
 
-> <sub>**Sources:** [Data partitioning — upgrade best practices (DT docs)](https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-05-partition-data/data-partitioning) — *"The default bucket limit per environment is 80 buckets, which is typically sufficient for up to 5 TB/day per table."*; [Organize data (DT docs)](https://docs.dynatrace.com/latest/operate/setup) — *"The default limit per environment is 250 custom buckets."*, *"Unique bucket name. It has to be between 3-100 characters long and has to start with a letter. The bucket name can only contain lowercase alphanumeric characters, underscores and hyphens."*; [SaaS 1.346 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-346) — *"Dynatrace now supports up to 250 custom Grail buckets by default"*. Retention: [Organize data (DT docs)](https://docs.dynatrace.com/latest/operate/setup) — *"For custom buckets, the possible retention periods range from 1 day to 10 years, with an additional week."*</sub>
+> <sub>**Sources:** [Partition data (DT docs)](https://docs.dynatrace.com/latest/operate/setup/partition-data) — *"For each Dynatrace environment, you can configure up to 250 custom buckets by default."*; [Data partitioning, Dynatrace Classic page (DT docs)](https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-05-partition-data/data-partitioning) — *"The default bucket limit per environment is 80 buckets, which is typically sufficient for up to 5 TB/day per table."*; [Organize data (DT docs)](https://docs.dynatrace.com/latest/operate/setup) — *"The default limit per environment is 250 custom buckets."*, *"Unique bucket name. It has to be between 3-100 characters long and has to start with a letter. The bucket name can only contain lowercase alphanumeric characters, underscores and hyphens."*; [SaaS 1.346 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-346) — *"Dynatrace now supports up to 250 custom Grail buckets by default"*. Retention: [Organize data (DT docs)](https://docs.dynatrace.com/latest/operate/setup) — *"For custom buckets, the possible retention periods range from 1 day to 10 years, with an additional week."*</sub>
 
 ### Rate Limits
 

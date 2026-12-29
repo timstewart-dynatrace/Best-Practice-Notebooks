@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-10: Tagging at Source — The Foundation Under Every MZ Replacement</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 11 of 17 | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 11 of 17 | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/28/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Every replacement for a management zone reads a field on the data. A segment filters on it, an IAM boundary matches it, a workflow routes on it, and an OpenPipeline rule picks a bucket with it. None of them can see an auto-tag or a management zone. So the migration has one prerequisite that sits under all three of its jobs: <strong>the organizational context has to be on the records when they arrive.</strong></p>
@@ -677,7 +677,7 @@ For environments where SVG doesn't render
 </tbody>
 </table>
 <p><strong>Rule and key limits (SaaS 1.352, staged rollout from 12/01/2026).</strong> These limit the central rules themselves, not the data. <a href="https://docs.dynatrace.com/latest/news/saas/sprint-352">SaaS 1.352 (DT docs)</a>: <em>&quot;Cloud type rules (AWS tag, Azure tag, GCP label/tag) are limited to 20 rules in total. Kubernetes, Host/Process property, and custom rules are limited to 50 rules each. The number of unique primary_tags.* target keys per scope is limited to 20.&quot;</em> In <code>primary_tags.*</code> keys, <em>&quot;underscores ( _ ) are now the only allowed special character.&quot;</em> <em>&quot;The new restrictions apply only when you create or edit rules.&quot;</em> Size a one-for-one auto-tag conversion against these limits, and verify that 1.352 has reached your tenant before you rely on them.</p>
-<p><a href="https://docs.dynatrace.com/latest/news/saas/sprint-353">SaaS 1.353 (DT docs)</a>, rollout planned from 12/14/2026, changes the cloud-rule limit: <em>&quot;up to 30 cloud rules may be created per scope and cloud type (previous limit: 20 rules across all cloud types)&quot;</em>, and <em>&quot;up to 20 rules per scope and cloud type may have a Cloud Tag target&quot;</em>. <em>&quot;The Ingest Enrichment Configuration now allows up to 100 rules to be created per scope. Per-category limits remain unchanged.&quot;</em> Until 1.353 reaches your tenant, the 1.352 limits above apply. Verify which version your tenant runs before you size against either set.</p>
+<p><a href="https://docs.dynatrace.com/latest/news/saas/sprint-353">SaaS 1.353 (DT docs)</a>, rolling out from 12/14/2026, changes the cloud-rule limit: <em>&quot;up to 30 cloud rules may be created per scope and cloud type (previous limit: 20 rules across all cloud types)&quot;</em>, and <em>&quot;up to 20 rules per scope and cloud type may have a Cloud Tag target&quot;</em>. <em>&quot;The Ingest Enrichment Configuration now allows up to 100 rules to be created per scope. Per-category limits remain unchanged.&quot;</em> Until 1.353 reaches your tenant, the 1.352 limits above apply. Verify which version your tenant runs before you size against either set.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>

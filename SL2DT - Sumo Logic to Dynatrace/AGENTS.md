@@ -7,8 +7,9 @@ Humans: see [README.md](README.md).
 Dynatrace: strategy and wave planning, Sumo inventory and cut-scope, log
 ingest architecture, SumoQL→DQL translation, monitor and dashboard
 conversion, IAM governance, GitOps automation, and cutover/decommission.
-Scope is logs, dashboards, monitors, and Field Extraction Rules — Cloud SIEM
-is out of scope.
+Scope is logs, dashboards, monitors, and Field Extraction Rules, plus a
+parallel track for Telegraf-collected metrics (SL2DT-10) — Cloud SIEM is out
+of scope.
 
 ## Routing table
 

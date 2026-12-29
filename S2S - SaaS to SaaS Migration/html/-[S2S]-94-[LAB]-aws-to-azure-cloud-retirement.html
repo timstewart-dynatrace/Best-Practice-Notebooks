@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-94 LAB: Retiring AWS for Azure — Moving the Environment and the Workloads</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Reference:</strong> 94 — AWS-to-Azure Cloud Retirement LAB | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Reference:</strong> 94 — AWS-to-Azure Cloud Retirement LAB | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/28/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>An appendix LAB for an organization that is <strong>completely retiring AWS in favor of Azure</strong>. Two moves happen at once, and they are easy to conflate:</p>
@@ -423,7 +423,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><strong>Azure Native target:</strong> for a new environment created through the Azure Native Dynatrace Service, SaaS 1.352 (staged rollout from 12/01/2026) says <em>&quot;The connection itself stays managed by the Azure portal.&quot;</em> and <em>&quot;To get started, create a Dynatrace resource in the Azure portal.&quot;</em> Steps 2.1 and 2.3 describe a connection created in Dynatrace; the release note does not say how subscriptions are added on that path or whether a service principal is needed. Whichever path connects a subscription, keep it on one connection. Verify 1.352 has reached your tenant; until then, follow §9.</p>
+<p><strong>Azure Native target:</strong> for a new environment created through the Azure Native Dynatrace Service, SaaS 1.352 (staged rollout from 12/01/2026) says <em>&quot;The connection itself stays managed by the Azure portal.&quot;</em> and <em>&quot;To get started, create a Dynatrace resource in the Azure portal.&quot;</em> Steps 2.1 and 2.3 describe a connection created in Dynatrace; the release note does not say how subscriptions are added on that path. The set-up page does: you link them in the Azure portal, <em>&quot;repeat the following for each Azure subscription you want to link&quot;</em> (<a href="https://docs.dynatrace.com/latest/adopt/azure-marketplace/set-up">Set up Azure Native Dynatrace Service (DT docs)</a>). Its steps do not mention a service principal (read 12/28/2026). Whichever path connects a subscription, keep it on one connection. Verify 1.352 has reached your tenant; until then, follow §9.</p>
 </blockquote>
 <p><strong>AWS — a new connection from the target.</strong> <em>&quot;All AWS connection creation methods are powered by CloudFormation&quot;</em>: create the connection in the target and deploy its stack into each account. The AWS onboarding page read for this LAB carries no double-monitoring warning; keep any period in which both source and target poll the same account short, and confirm cost and API-quota implications with your account team.</p>
 <table>

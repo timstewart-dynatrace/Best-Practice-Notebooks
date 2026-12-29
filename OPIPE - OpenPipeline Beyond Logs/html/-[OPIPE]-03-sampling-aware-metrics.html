@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPIPE-03: Sampling-Aware Metrics</h1>
 <blockquote>
-<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 3 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 3 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/28/2026</p>
 </blockquote>
 <h2>Extracting Accurate Metrics from Sampled Trace Data</h2>
 <p>When distributed tracing uses sampling (head sampling, tail sampling, or adaptive sampling), only a fraction of spans are stored. Extracting metrics from these sampled spans requires special handling — a naive <code>count()</code> on sampled data gives you a fraction of reality, not the truth.</p>
@@ -305,7 +305,8 @@ fetch spans, from:-1h
 <p>Each sampled span carries metadata about the sampling decision — typically a sampling ratio or probability. When OpenPipeline extracts a metric, it can use this information.</p>
 <blockquote>
 <p><strong>OpenTelemetry caveat.</strong> The method depends on that metadata being present. Per the Metric extraction stage docs, <em>&quot;Note that OpenTelemetry spans don't typically expose sampling rate metadata, making extrapolation less effective.&quot;</em> Check whether your OTel spans carry <code>sampling.threshold</code> (cells above) before trusting extrapolated counts from them.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/metric-extraction">Metric extraction stage (DT docs)</a>.</sub></p>
+<p>Where spans do carry a rate, the environment setting <code>builtin:sampling-aware-metrics-for-otel</code> makes Dynatrace use it: service metrics, <em>&quot;metrics extracted via OpenPipeline, and extrapolated views in Distributed Traces will then reflect your total traffic&quot;</em>. It was off by default on the validation tenant (12/28/2026), and its docs page names no release, so check that your tenant has it. See <strong>OTEL-04 § 7</strong> for what changes when you turn it on.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/metric-extraction">Metric extraction stage (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-sampling-aware-metrics-for-otel">builtin:sampling-aware-metrics-for-otel (DT docs)</a>.</sub></p>
 </blockquote>
 <table>
 <thead>

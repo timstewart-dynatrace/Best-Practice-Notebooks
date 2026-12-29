@@ -1,6 +1,6 @@
 # AIOPS-03: Davis AI — Problems and Root Cause Analysis
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 3 of 8 | **Created:** May 2026 | **Last Updated:** 12/26/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 3 of 8 | **Created:** May 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -132,12 +132,12 @@ That last one is worth knowing before you conclude a detector has broken. A dete
 
 Custom string-typed fields can be propagated onto problems via Settings — useful for team / alerting-profile / service-tier attribution. Numeric custom fields are not supported.
 
-> **Changed (SaaS 1.346 — staged rollout from 08/25/2026): propagated problem fields keep only the latest value.** Verbatim: *"Propagated problem fields now store only the most recent event field value—they don't accumulate all historical values of an event field (for example, `trace_id`), rather they save only the latest value."*
+> **Changed (SaaS 1.346): propagated problem fields keep only the latest value.** Verbatim: *"Propagated problem fields now store only the most recent event field value—they don't accumulate all historical values of an event field (for example, `trace_id`), rather they save only the latest value."*
 >
 > This changes what a propagated field *means*, which matters more than it first appears. A field like `trace_id` on a long-running problem previously accumulated every value the underlying events carried; now it holds one — the most recent. Two consequences for anything you have built on those fields:
 >
 > - **Do not treat a propagated field as a complete history.** A query that pulled `trace_id` off a problem to enumerate every affected trace will, after this change, return the last one only. Where you need the full set, go to the **events** (§3) rather than the problem record — the events are where the history actually lives, and that distinction is now load-bearing rather than stylistic.
-> - **Comparisons across the rollout window are not like-for-like.** A problem that opened before the change and persisted through it may show accumulated values; one opened after will not.
+> - **Comparisons across the 1.346 change are not like-for-like.** A problem that opened before the change and persisted through it may show accumulated values; one opened after will not.
 >
 > The upside is that a propagated field is now unambiguous — one value, the newest — rather than a list whose length depended on how long the problem stayed open.
 
@@ -214,7 +214,7 @@ Two different axes, both useful in weekly operational reviews and for trending d
 
 Start with the severity rollup, then break down by category.
 
-> **Breaking change — SaaS 1.348 (rollout start 10/12/2026, staged tenant rollout):** *"Davis events and problems no longer default event.severity to 3."* Once it reaches your tenant, a problem with no severity set carries a null rather than 3 — the rollup below labels those *Not set* instead of letting them fall through to *Informational*, and a workflow filtering on `event.severity == 3` stops matching them. Until then, every unset severity still defaults to 3.
+> **Breaking change — SaaS 1.348:** *"Davis events and problems no longer default event.severity to 3."* From 1.348, a problem with no severity set carries a null rather than 3 — the rollup below labels those *Not set* instead of letting them fall through to *Informational*, and a workflow filtering on `event.severity == 3` stops matching them.
 
 > <sub>**Sources:** [What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-348), [Standardized event severity (DT docs)](https://docs.dynatrace.com/latest/operate/standardized-event-severity) — *"Dynatrace aligns with the ITIL framework standard for IT management systems when classifying event and alert severity."* **Dictionary:** `event.severity` (`stable`), read 12/01/2026.</sub>
 

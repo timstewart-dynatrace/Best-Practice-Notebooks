@@ -80,26 +80,14 @@ LCP measures the time from when the user initiates navigation to when the larges
 - Client-side rendering delays
 
 ```dql
-// Field vocabulary corrected 08/12/2026 — this series targets **New RUM**, but was written
-// against names that are null on New RUM data, so these cells returned nothing while erroring
-// nowhere. Verified against 5,556,127 user.events records (schema 0.24.0, javascript agent):
-//   action.type == "Load"              -> characteristics.has_page_summary == true
-//                                        (was characteristics.classifier — "not intended for query usage", SD 1.349)
-//   action.type                        -> user_action.type      (hard_navigation | soft_navigation | same_view | api)
-//   action.name                        -> page.detected_name
-//   LCP / CLS                          -> web_vitals.largest_contentful_paint / web_vitals.cumulative_layout_shift
-//                                        (stable — the fields Dynatrace's own DQL examples use), falling back to
-//                                        lcp.start_time / cls.value (corrected 10/14/2026)
-//   app.name                           -> frontend.name (stable; an array on user.sessions)
-// UNITS DIFFER BETWEEN THE TWO FAMILIES. web_vitals.largest_contentful_paint is a DURATION, so
-// `/ 1ms` turns it into milliseconds; lcp.start_time is a PLAIN NUMBER already in milliseconds,
-// and dividing it by 1ms yields null. The CWV cells therefore read
-// coalesce(web_vitals.largest_contentful_paint / 1ms, lcp.start_time) and
-// coalesce(web_vitals.cumulative_layout_shift, cls.value), against the 2500/4000 ms and 0.1/0.25 thresholds.
-// Why both: on the validation tenant every user event comes from the synthetic engine, which filled
-// lcp.* / cls.* but not web_vitals.* until early 12/2026 (0 of 243,494 page summaries in 30 days,
-// 10/14/2026). Since SaaS 1.352, browser monitors that use the new JS agent write Core Web Vitals to
-// Grail: web_vitals.* is populated there from 12/03/2026, and the fallback covers the older records.
+// New RUM field names; the Classic names are null on New RUM data and fail silently:
+//   action.type == "Load" -> characteristics.has_page_summary == true
+//   LCP                   -> web_vitals.largest_contentful_paint, falling back to lcp.start_time
+//   app.name              -> frontend.name
+// UNITS DIFFER: web_vitals.largest_contentful_paint is a DURATION, so `/ 1ms` turns it into
+// milliseconds; lcp.start_time is a PLAIN NUMBER already in milliseconds, and dividing it by 1ms
+// yields null. The fallback covers records without web_vitals.*: browser monitors write it only
+// since SaaS 1.352 with the new JS agent (from 12/03/2026 on the validation tenant).
 // Average LCP across all applications in the last 24 hours
 fetch user.events, from:-24h
 | filter dt.rum.user_type == "real_user"

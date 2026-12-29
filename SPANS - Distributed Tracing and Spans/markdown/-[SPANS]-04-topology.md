@@ -1,6 +1,6 @@
 # SPANS-04: Service Dependencies & Flow Analysis
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 4 of 8 | **Created:** December 2025 | **Last Updated:** 12/23/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 4 of 8 | **Created:** December 2025 | **Last Updated:** 12/25/2026
 
 ## Mapping Your Distributed System
 This notebook teaches you how to use span data to understand service relationships, analyze request flows, and identify critical dependencies in your system.
@@ -471,8 +471,10 @@ Identify the services and operations that contribute most to end-to-end latency:
 
 ![Critical Path Analysis](images/04-critical-path.png)
 
+The diagram shows each service's **self time** (its own time, excluding the calls it waits on), so the shares add up to the whole trace. The queries below sum **inclusive** time, so their per-service totals overlap and add up to more than the trace duration.
+
 <!--MARKDOWN_TABLE_ALTERNATIVE
-| Service | Duration | % of Total | Priority |
+| Service | Self time | % of Total | Priority |
 |---------|----------|------------|----------|
 | Frontend | 50ms | 10% | Low |
 | Checkout | 100ms | 20% | Medium |

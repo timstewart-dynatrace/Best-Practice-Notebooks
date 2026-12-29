@@ -1,6 +1,6 @@
 # SL2DT-01: Overview & Migration Strategy
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 1 of 11 | **Created:** April 2026 | **Last Updated:** 12/26/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 1 of 11 | **Created:** April 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -8,7 +8,7 @@
 
 This is not a how-to. It is the *why* — why Gen3, why Anomaly Detection over lift-and-shift thresholds, why train-the-trainer, why a bucket-plus-attribute `_sourceCategory` strategy, why OpenPipeline at ingest rather than parsing at query time.
 
-**Scope:** logs, dashboards, monitors, scheduled searches, Field Extraction Rules. Metrics and traces are addressed where they intersect log migration. Cloud SIEM migration is explicitly out of scope — it is a separate workstream.
+**Scope:** logs, dashboards, monitors, scheduled searches, Field Extraction Rules. Telegraf-collected metrics have their own parallel track (SL2DT-10); other metrics and traces are addressed where they intersect log migration. Cloud SIEM migration is explicitly out of scope — it is a separate workstream.
 
 ### Sprint 1.337 (April 2026) Updates Affecting SL2DT
 
@@ -79,6 +79,7 @@ This series is the procedural spine that prevents those failures.
 | 7 Governance | SL2DT-07 | IAM + bucket-scoped policies |
 | 8 Automation | SL2DT-08 | Monaco/Terraform/CI |
 | 9 Cutover | SL2DT-09 | Parallel run, validation, decommission |
+| Parallel track | SL2DT-10 | Telegraf-collected metrics, run alongside steps 2–6 |
 | Summary | SL2DT-99 | Runbook index + timeline template |
 For environments where SVG doesn't render
 -->

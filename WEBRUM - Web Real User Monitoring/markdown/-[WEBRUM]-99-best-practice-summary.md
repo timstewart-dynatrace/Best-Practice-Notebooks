@@ -121,9 +121,9 @@ This notebook consolidates every actionable best practice from the WEBRUM series
 
 | # | Best Practice | Recommended Setting/Value | Priority | Source |
 |---|---|---|---|---|
-| 49 | Use the Allow list masking option | Application settings → **General settings > Data privacy > Session Replay > Content masking preferences**: **Allow list** (Dynatrace's recommendation for most applications; *Mask user input* is the default) | Critical | WEBRUM-07 |
+| 49 | Use the Allow list masking option | **Experience Vitals > Overview > Web** > your frontend > **Settings** tab > **Data privacy > Session Replay > Content masking preferences** (RUM Classic: application settings → **General settings > Data privacy > Session Replay > Content masking preferences**): **Allow list** (Dynatrace's recommendation for most applications; *Mask user input* is the default) | Critical | WEBRUM-07 |
 | 50 | Mask elements holding sensitive data with `data-dtrum-mask` | Add `data-dtrum-mask` to any element holding sensitive data (SSN, CC, health info) | Critical | WEBRUM-07 |
-| 51 | Add CSS masking rules for all form inputs with sensitive data | Application settings → **General settings > Data privacy > Session Replay > Content masking preferences**, *Allow list* or *Block list*: add selectors like `.credit-card-form input`, `[data-sensitive]` | Critical | WEBRUM-07 |
+| 51 | Add CSS masking rules for all form inputs with sensitive data | **Experience Vitals > Overview > Web** > your frontend > **Settings** tab > **Data privacy > Session Replay > Content masking preferences** (RUM Classic: application settings → **General settings > Data privacy > Session Replay > Content masking preferences**), *Allow list* or *Block list*: add selectors like `.credit-card-form input`, `[data-sensitive]` | Critical | WEBRUM-07 |
 | 52 | Set Session Replay cost and traffic control for your use case | Error drill-down: a partial share is enough (20% can catch a not-too-sporadic error); complaint resolution: all sessions | Recommended | WEBRUM-07 |
 | 53 | Use opt-in mode to record chosen sessions | Start recording with `dtrum.enableSessionReplay()` after login, for chosen customers or on chosen pages | Recommended | WEBRUM-07 |
 | 54 | Exclude pages you don't need | Session Replay URL exclusion | Recommended | WEBRUM-07 |

@@ -90,7 +90,14 @@ Apply masking directly in your HTML:
 
 ### CSS Selector Masking Rules
 
-From the application settings, go to **General settings > Data privacy > Session Replay > Content masking preferences**, select *Allow list* or *Block list*, and add the rules. Elements are defined by CSS selector. With *Block list*, selectors like these name what gets masked:
+Set the rules under **Content masking preferences**:
+
+| Where you configure RUM | Path |
+|-------------------------|------|
+| **Latest Dynatrace** | **Experience Vitals > Overview > Web** > your frontend > **Settings** tab > **Data privacy > Session Replay > Content masking preferences** |
+| **RUM Classic** | Application settings > **General settings > Data privacy > Session Replay > Content masking preferences** |
+
+Select *Allow list* or *Block list*, and add the rules. Elements are defined by CSS selector. With *Block list*, selectors like these name what gets masked:
 
 | Selector | Effect |
 |----------|--------|
@@ -101,6 +108,7 @@ From the application settings, go to **General settings > Data privacy > Session
 > **Warning:** Always err on the side of over-masking. It is better to mask non-sensitive content than to accidentally capture PII. Conduct a privacy review before enabling Session Replay in production.
 
 > <sub>**Sources:**</sub>
+> - <sub>[Configure masking (DT docs)](https://docs.dynatrace.com/latest/observe/session-replay/web/masking) — *"select a predefined masking option for recording and playback."*</sub>
 > - <sub>[Configure Session Replay Classic for web applications (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay/configure-session-replay-web) — *"Mask user input is the default masking option."*; *"you can use data-dt-mask instead of data-dtrum-mask"*; *"General settings > Data privacy > Session Replay"*</sub>
 > - <sub>[Session Replay for strong privacy requirements (DT docs)](https://docs.dynatrace.com/latest/observe/session-replay/session-replay-strong-privacy-req-web) — *"Each HTML element that contains only allowed content can be marked with the attribute data-dtrum-allow"*</sub>
 
@@ -341,10 +349,10 @@ In this notebook, we covered:
 
 ### References
 
-- [Session Replay Classic (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay)
+- [Session Replay (DT docs)](https://docs.dynatrace.com/latest/observe/session-replay)
 - [Session Replay with strong privacy requirements (DT docs)](https://docs.dynatrace.com/latest/observe/session-replay/session-replay-strong-privacy-req-web)
-- [Configure Session Replay for web applications (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay/configure-session-replay-web)
-- [Technical restrictions for Session Replay Classic for web applications (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay/session-replay-restrictions-web)
+- [Configure masking (DT docs)](https://docs.dynatrace.com/latest/observe/session-replay/web/masking)
+- [Technical restrictions for Session Replay for web frontends (DT docs)](https://docs.dynatrace.com/latest/observe/session-replay/web/technical-restrictions)
 
 ---
 

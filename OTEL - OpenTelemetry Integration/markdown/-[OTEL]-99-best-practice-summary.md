@@ -1,6 +1,6 @@
 # OTEL-99: Best Practice Summary
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/26/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/28/2026
 
 ## Introduction
 
@@ -30,14 +30,14 @@ This notebook consolidates every actionable best practice from the OTEL series (
 | # | Best Practice | Recommended Setting/Value | Priority | Source |
 |---|---|---|---|---|
 | 1 | Always use the `batch` processor | `processors.batch.timeout: 10s`, `send_batch_size: 1000`, `send_batch_max_size: 1500` | Critical | OTEL-02 |
-| 2 | Always use the `memory_limiter` processor | `processors.memory_limiter.check_interval: 1s`, `limit_mib:` 80% of container memory, `spike_limit_mib:` 25% of limit | Critical | OTEL-02 |
+| 2 | Always use the `memory_limiter` processor | `processors.memory_limiter.check_interval: 1s`, in containers `limit_percentage: 80` and `spike_limit_percentage: 15` (both are percentages of total memory); on hosts of known size `limit_mib`, with `spike_limit_mib` starting at 20% of it | Critical | OTEL-02 |
 | 3 | Place `memory_limiter` first in every pipeline | `processors: [memory_limiter, resource, batch]` | Critical | OTEL-02, OTEL-08 |
 | 4 | Pin Collector image to a specific version | `image: ghcr.io/dynatrace/dynatrace-otel-collector/dynatrace-otel-collector:0.48.0` (never `latest`; 0.48.0 is the series' validated baseline, and each minor version is supported for three months, so pin a supported one in production; pin Contrib the same way in test setups, e.g. `otel/opentelemetry-collector-contrib:0.151.0`) | Critical | OTEL-03, OTEL-07 |
 | 5 | Validate config before deploy | Run `otelcol-contrib validate --config=config.yaml` | Critical | OTEL-08 |
 | 6 | Run the Dynatrace OTel Collector in production; use Contrib only for testing | Production: `ghcr.io/dynatrace/dynatrace-otel-collector/dynatrace-otel-collector` — the distribution Dynatrace Support covers; its limited support for Core, Contrib and Builder setups covers only the components the Dynatrace distribution includes. Test setups: `otel/opentelemetry-collector-contrib` | Recommended | OTEL-02, OTEL-07 |
 | 7 | Use `GOMEMLIMIT` instead of the removed `memory_ballast` | Set `GOMEMLIMIT` env var to ~80% of container memory limit | Critical | OTEL-02 |
 | 8 | Use environment variables for all secrets | `${DT_API_TOKEN}`, `${DT_ENV_ID}` in YAML config | Critical | OTEL-02 |
-| 9 | Add a default `service.name` via resource processor | `processors.resource.attributes: [{key: service.name, value: "unknown-service", action: insert}]` | Recommended | OTEL-07, OTEL-08 |
+| 9 | Set `service.name` in every SDK; add a Collector fallback | SDK: `OTEL_SERVICE_NAME`. Fallback for sources that send no name: `processors.resource.attributes: [{key: service.name, value: "unknown-service", action: insert}]`. SDKs always send one (`unknown_service:<executable>` when unset), so `insert` skips them; add a `transform` that rewrites `^unknown_service` | Recommended | OTEL-07, OTEL-08 |
 | 10 | Enable retry on failure for exporters | `retry_on_failure.enabled: true`, `initial_interval: 5s`, `max_interval: 30s`, `max_elapsed_time: 300s` | Recommended | OTEL-03, OTEL-07 |
 
 <a id="deployment-and-sizing"></a>
@@ -48,7 +48,7 @@ This notebook consolidates every actionable best practice from the OTEL series (
 | 11 | Use DaemonSet (agent mode) for per-node collection | `kind: DaemonSet` in K8s manifest | Recommended | OTEL-03 |
 | 12 | Use Deployment (gateway mode) for centralized processing | `kind: Deployment` with `replicas: 2+` | Recommended | OTEL-03 |
 | 13 | Size gateway resources by measured throughput | Community starting points — <1k spans/s: 100m/256Mi; <10k: 500m/1Gi; <100k: 2/4Gi; >100k: 4+/8Gi+ — then resize from your own memory headroom | Critical | OTEL-03 |
-| 14 | Set `memory_limiter.limit_mib` to 80% of container memory limit | Container limit 1Gi -> `limit_mib: 800` | Critical | OTEL-03 |
+| 14 | Keep the `memory_limiter` hard limit at about 80% of the container memory limit | `limit_percentage: 80`, `spike_limit_percentage: 15`: the limit then follows the container size. For a 1Gi container, `limit_mib: 800` is about the same | Critical | OTEL-03 |
 | 15 | Deploy gateway with minimum 2 replicas for HA | `spec.replicas: 2` | Recommended | OTEL-03 |
 | 16 | Add PodDisruptionBudget for gateway | `minAvailable: 1` | Recommended | OTEL-03 |
 | 17 | Use HorizontalPodAutoscaler at 70% CPU target | `averageUtilization: 70`, `minReplicas: 2`, `maxReplicas: 10` | Recommended | OTEL-03 |
@@ -123,7 +123,7 @@ This notebook consolidates every actionable best practice from the OTEL series (
 | # | Best Practice | Recommended Setting/Value | Priority | Source |
 |---|---|---|---|---|
 | 58 | Choose the correct instrument type | Counter for monotonic; Histogram for durations/sizes; UpDownCounter for values that rise and fall (active requests); ObservableGauge for current state | Critical | OTEL-05 |
-| 59 | Use hierarchical metric naming | `<domain>.<component>.<metric>` e.g. `http.server.request.duration` | Recommended | OTEL-05 |
+| 59 | Use hierarchical metric naming | `<domain>.<component>.<metric>` e.g. `myapp.orders.processed`; reuse a semantic-convention name only with its defined instrument and unit | Recommended | OTEL-05 |
 | 60 | Use the semantic-convention unit | `http.server.request.duration` is a Histogram in `s` (seconds); `unit="By"` for bytes. Never reuse a convention name with a different unit | Recommended | OTEL-05 |
 | 61 | Keep attribute cardinality low | Use route templates (`/users/{id}`), status classes (`2xx`), never user IDs or timestamps | Critical | OTEL-05 |
 | 62 | Configure explicit histogram bucket boundaries | `boundaries: [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10]` (seconds) for response times. On Dynatrace, the buckets are stored only after you turn on bucket ingestion (`builtin:histogram-metrics`); by default min, max, sum and count are kept | Recommended | OTEL-05 |

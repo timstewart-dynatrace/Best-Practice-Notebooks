@@ -1,6 +1,6 @@
 # CLOUD-02: AWS Integration
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 2 of 8 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 2 of 8 | **Created:** March 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -221,9 +221,9 @@ The connection already writes `aws.account.id` and `aws.region` on everything it
 |---|---|---|
 | Cloud metrics, cloud logs and AWS Smartscape nodes from the connection | **AWS tag** rule. Target **Cloud tag** forwards the tag as `aws.tags.<key>`; target *Security context*, *Cost center* or *Cost product* writes that primary field directly | AWS account |
 | The same data, as `primary_tags.<key>` | OpenPipeline **primary Grail tag** rule with two source fields, `aws.tags.<key>` (telemetry) and `` `tags:aws`[<key>] `` (Smartscape nodes), and the matching condition `isNull(primary_tags.<key>)` | OpenPipeline > Primary Grail tags |
-| OneAgent data from an EC2 instance | **Host/Process property** rule with the AWS tag as source (OneAgent 1.343+). Turn on instance tags in instance metadata first | Host group |
+| OneAgent data from an EC2 instance | **Host/Process property** rule with the AWS tag as source (OneAgent 1.343+ for host data, 1.353+ for injected processes). Turn on instance tags in instance metadata first | Host group |
 
-> **OneAgent 1.349 (rollout from 11/09/2026) — breaking change for the Host/Process property route.** The [OneAgent 1.349 release notes (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-349) say: *"In the Host/process property rules dropdown, the aws.tags and azure.tags based rules will temporarily no longer work as sources or in conditions for injected processes. Full cloud tags support, which brings that functionality back, is planned for a future release."* OneAgent updates roll out over weeks, so check the version your hosts run before relying on this route for data from injected processes; on OneAgent versions before 1.349 the route described above remains the working path. On OneAgent 1.349 and later, the [OneAgent 1.351 release notes (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-351) give the action plan: *"Use a custom value or a different supported source in Host/process property rules."*
+> **OneAgent 1.349 (rollout from 11/09/2026) — breaking change for the Host/Process property route.** The [OneAgent 1.349 release notes (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-349) say: *"In the Host/process property rules dropdown, the aws.tags and azure.tags based rules will temporarily no longer work as sources or in conditions for injected processes. Full cloud tags support, which brings that functionality back, is planned for a future release."* OneAgent updates roll out over weeks, so check the version your hosts run before relying on this route for data from injected processes; on OneAgent versions before 1.349 the route described above remains the working path for data from the host itself. For injected processes, plan on OneAgent 1.353 or later: the [OneAgent enrichment page (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent), updated 12/16/2026, lists `aws.tags.<key>` and `azure.tags.<key>` from OneAgent 1.343 for the OS agent, but from 1.353 for code modules. The [OneAgent 1.353 release notes (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-353) plan its rollout from January 12, 2027. On OneAgent 1.349 and later, the [OneAgent 1.351 release notes (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-351) give the action plan: *"Use a custom value or a different supported source in Host/process property rules."*
 
 Three details decide whether it works:
 

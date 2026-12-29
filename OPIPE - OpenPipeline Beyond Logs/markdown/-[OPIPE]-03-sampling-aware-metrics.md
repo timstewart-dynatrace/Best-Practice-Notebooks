@@ -1,6 +1,6 @@
 # OPIPE-03: Sampling-Aware Metrics
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 3 of 7 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 3 of 7 | **Created:** March 2026 | **Last Updated:** 12/28/2026
 
 ## Extracting Accurate Metrics from Sampled Trace Data
 
@@ -121,7 +121,9 @@ Each sampled span carries metadata about the sampling decision — typically a s
 
 > **OpenTelemetry caveat.** The method depends on that metadata being present. Per the Metric extraction stage docs, *"Note that OpenTelemetry spans don't typically expose sampling rate metadata, making extrapolation less effective."* Check whether your OTel spans carry `sampling.threshold` (cells above) before trusting extrapolated counts from them.
 >
-> <sub>**Sources:** [Metric extraction stage (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/metric-extraction).</sub>
+> Where spans do carry a rate, the environment setting `builtin:sampling-aware-metrics-for-otel` makes Dynatrace use it: service metrics, *"metrics extracted via OpenPipeline, and extrapolated views in Distributed Traces will then reflect your total traffic"*. It was off by default on the validation tenant (12/28/2026), and its docs page names no release, so check that your tenant has it. See **OTEL-04 § 7** for what changes when you turn it on.
+>
+> <sub>**Sources:** [Metric extraction stage (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/metric-extraction), [builtin:sampling-aware-metrics-for-otel (DT docs)](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-sampling-aware-metrics-for-otel).</sub>
 
 | Metric Type | Standard Extraction | Sampling-Aware Extraction |
 |-------------|--------------------|--------------------------|

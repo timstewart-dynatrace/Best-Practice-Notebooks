@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AIOPS-99: Series Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/28/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Closing notebook for the AIOPS series. Recaps the seven chapters, indexes the canonical DQL queries, lists the cross-series pointers, and surfaces the next steps for an AIOps initiative.</p>
@@ -253,8 +253,8 @@ which is why earlier revisions of this summary said to use it for triage but not
 integration against it.</p>
 <p>Confirm before you rely on it: the dictionary ships with the platform version. If your tenant
 still returns <code>experimental</code>, the original caution stands.</p>
-<p>SaaS 1.348 (rollout start 10/12/2026, staged tenant rollout) also changes the value itself:
-<em>&quot;Davis events and problems no longer default event.severity to 3.&quot;</em> Once that reaches your tenant,
+<p>SaaS 1.348 also changes the value itself:
+<em>&quot;Davis events and problems no longer default event.severity to 3.&quot;</em> From 1.348,
 an unset severity is null — the query below tests for it first and labels it <code>not set</code>, rather than
 letting it fall through to <code>5 - informational</code>.</p>
 <blockquote>

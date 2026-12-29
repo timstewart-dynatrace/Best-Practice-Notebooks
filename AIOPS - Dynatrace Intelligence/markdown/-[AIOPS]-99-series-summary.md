@@ -1,6 +1,6 @@
 # AIOPS-99: Series Summary
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 8 of 8 | **Created:** May 2026 | **Last Updated:** 12/22/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 8 of 8 | **Created:** May 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -72,8 +72,8 @@ integration against it.
 Confirm before you rely on it: the dictionary ships with the platform version. If your tenant
 still returns `experimental`, the original caution stands.
 
-SaaS 1.348 (rollout start 10/12/2026, staged tenant rollout) also changes the value itself:
-*"Davis events and problems no longer default event.severity to 3."* Once that reaches your tenant,
+SaaS 1.348 also changes the value itself:
+*"Davis events and problems no longer default event.severity to 3."* From 1.348,
 an unset severity is null — the query below tests for it first and labels it `not set`, rather than
 letting it fall through to `5 - informational`.
 

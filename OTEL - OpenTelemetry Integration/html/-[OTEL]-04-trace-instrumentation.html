@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OTEL-04: Trace Instrumentation</h1>
 <blockquote>
-<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/28/2026</p>
 </blockquote>
 <h2>Instrumenting Applications for Distributed Tracing</h2>
 <p>Traces provide visibility into request flows across services. This notebook covers automatic and manual instrumentation techniques for popular languages with OpenTelemetry.</p>
@@ -667,6 +667,14 @@ service:
       exporters: [otlphttp]
 </code></pre>
 <p>(Representative wiring — see the Dynatrace sampling docs demo for the full pipeline.)</p>
+<h4>Or let Dynatrace extrapolate</h4>
+<p>If you cannot compute metrics before sampling, Dynatrace has an environment setting for it: <code>builtin:sampling-aware-metrics-for-otel</code> (<em>Metrics are sampling-aware</em>). <em>&quot;If enabled, Dynatrace reads the sampling rate from incoming OpenTelemetry traces and uses it to estimate full traffic.&quot;</em> It covers service metrics, metrics extracted through OpenPipeline and the extrapolated views in Distributed Traces.</p>
+<ul>
+<li><strong>Check that your tenant has it.</strong> The docs page was first published on 12/18/2026 and names no release. On the validation tenant the schema is marked early adopter and is off by default (read 12/28/2026).</li>
+<li><strong>Expect a step in your charts.</strong> <em>&quot;Values for affected services may rise noticeably after you turn this on&quot;</em>, and the change <em>&quot;applies to newly ingested data only&quot;</em>. Review alert thresholds and SLOs before you enable it.</li>
+<li><strong>The sampling rate must be in the trace.</strong> Check whether your spans carry <code>sampling.threshold</code> first (<strong>OPIPE-03</strong>); without a rate there is nothing to extrapolate from.</li>
+<li><strong>It is an estimate.</strong> Metrics computed before sampling count every request, so keep the <code>span_metrics</code> pipeline where exact counts matter, and wherever the setting is not available yet.</li>
+</ul>
 <h3>Guidance</h3>
 <ul>
 <li><strong>Do not mix sampling modes on one trace.</strong> Combining OTel sampling and OneAgent sampling on the same distributed trace yields inconsistent, partial traces — pick one owner per trace (see OTEL-07 §9 signal routing).</li>
@@ -676,6 +684,7 @@ service:
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
 <li><sub><a href="https://docs.dynatrace.com/latest/ingest/opentelemetry/collector-use-cases/sampling">Sampling with the OTel Collector (DT docs)</a> — <code>tail_sampling</code> policies (<code>status_code</code>/<code>latency</code>/<code>probabilistic</code>, <code>decision_wait</code>), <code>span_metrics</code>-before-sampling to avoid metric bias, and the no-mixed-mode warning; its connector sets <code>aggregation_temporality: &quot;AGGREGATION_TEMPORALITY_DELTA&quot;</code></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-sampling-aware-metrics-for-otel">builtin:sampling-aware-metrics-for-otel (DT docs)</a> — the three quotes under <em>Or let Dynatrace extrapolate</em>. <strong>Derived:</strong> no rate in the trace means no extrapolation, from <em>&quot;reads the sampling rate from incoming OpenTelemetry traces&quot;</em></sub></li>
 <li><sub><a href="https://opentelemetry.io/docs/specs/otel/trace/api/">Trace API spec (opentelemetry.io)</a> — <em>&quot;this will override the default <code>Span</code> status, which is <code>Unset</code>&quot;</em></sub></li>
 <li><sub><a href="https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector-contrib/main/connector/spanmetricsconnector/README.md">spanmetrics connector README (OpenTelemetry Collector Contrib GitHub)</a> — <em>&quot;<code>aggregation_temporality</code> (default: <code>AGGREGATION_TEMPORALITY_CUMULATIVE</code>)&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/about-metrics-ingest">About OTLP metrics ingest (DT docs)</a> — <em>&quot;Cumulative histograms aren't ingested (similarly to cumulative counters).&quot;</em></sub></li>

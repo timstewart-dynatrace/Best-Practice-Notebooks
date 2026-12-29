@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-11: Multi-Tool Coexistence &amp; Advanced Configuration</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 11 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 11 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/28/2026</p>
 </blockquote>
 <h2>Running Dynatrace Alongside Other Monitoring Tools</h2>
 <p>Many organizations run multiple monitoring tools during migrations or for specialized use cases. This notebook covers patterns for running Dynatrace alongside tools like New Relic, Datadog, or Prometheus without conflicts.</p>
@@ -639,10 +639,10 @@ kubectl describe pod &lt;pod-name&gt; -n &lt;namespace&gt;
 <p><strong>Important:</strong> Log monitoring has a split configuration:</p>
 <ul>
 <li><code>spec.logMonitoring</code> — enables the feature; its only field is the optional <code>ingestRuleMatchers</code></li>
-<li><code>spec.templates.logMonitoring</code> — configures the Log module pods: image, resources, tolerations</li>
+<li><code>spec.templates.logMonitoring</code> — configures the pods of the standalone Kubernetes Log module: image, resources, tolerations. Use it with platform monitoring or application observability. With <code>cloudNativeFullStack</code>, the OneAgent on each node already includes the Log module, and <em>&quot;you only need to add the <code>spec.logMonitoring: {}</code> section to your DynaKube custom resource&quot;</em> (<a href="https://docs.dynatrace.com/latest/ingest/setup-on-k8s/deployment/k8s-log-monitoring">Kubernetes log monitoring (DT docs)</a>)</li>
 </ul>
 </blockquote>
-<h3>Correct Configuration</h3>
+<h3>Correct Configuration (Kubernetes Log Module)</h3>
 <pre><code class="language-yaml">spec:
   # Enable log monitoring ({} or with ingestRuleMatchers — nothing else)
   logMonitoring: {}
@@ -783,25 +783,9 @@ spec:
         limits:
           cpu: 500m
           memory: 512Mi
-    logMonitoring:
-      # Required by the DynaKube reference. The Operator resolves the Log Module image
-      # itself only from SaaS 1.350 with Operator 1.11; until then, set it here.
-      imageRef:
-        repository: public.ecr.aws/dynatrace/dynatrace-logmodule
-        tag: &lt;tag&gt;
-      resources:
-        requests:
-          cpu: 100m
-          memory: 256Mi
-        limits:
-          cpu: 500m
-          memory: 512Mi
-      tolerations:
-        - effect: NoSchedule
-          key: node-role.kubernetes.io/control-plane
-          operator: Exists
 
-  # Enable log monitoring (resources configured above)
+  # Enable log monitoring. The OneAgent on each node includes the Log module,
+  # so full-stack needs no templates.logMonitoring block (§ 6)
   logMonitoring: {}
 
   telemetryIngest:

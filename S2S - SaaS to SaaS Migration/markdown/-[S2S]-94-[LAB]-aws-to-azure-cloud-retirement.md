@@ -1,6 +1,6 @@
 # S2S-94 LAB: Retiring AWS for Azure — Moving the Environment and the Workloads
 
-> **Series:** S2S — SaaS to SaaS Migration | **Reference:** 94 — AWS-to-Azure Cloud Retirement LAB | **Created:** September 2026 | **Last Updated:** 12/23/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Reference:** 94 — AWS-to-Azure Cloud Retirement LAB | **Created:** September 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -114,7 +114,7 @@ The target needs **both** connections during the window: AWS for the workloads t
 | 2.2 | Remove the subscription from the source's integration (classic or Latest) | Source no longer polls it |
 | 2.3 | Add the subscription to the target's Azure connection | Its resources appear in the target (query in §7) |
 
-> **Azure Native target:** for a new environment created through the Azure Native Dynatrace Service, SaaS 1.352 (staged rollout from 12/01/2026) says *"The connection itself stays managed by the Azure portal."* and *"To get started, create a Dynatrace resource in the Azure portal."* Steps 2.1 and 2.3 describe a connection created in Dynatrace; the release note does not say how subscriptions are added on that path or whether a service principal is needed. Whichever path connects a subscription, keep it on one connection. Verify 1.352 has reached your tenant; until then, follow §9.
+> **Azure Native target:** for a new environment created through the Azure Native Dynatrace Service, SaaS 1.352 (staged rollout from 12/01/2026) says *"The connection itself stays managed by the Azure portal."* and *"To get started, create a Dynatrace resource in the Azure portal."* Steps 2.1 and 2.3 describe a connection created in Dynatrace; the release note does not say how subscriptions are added on that path. The set-up page does: you link them in the Azure portal, *"repeat the following for each Azure subscription you want to link"* ([Set up Azure Native Dynatrace Service (DT docs)](https://docs.dynatrace.com/latest/adopt/azure-marketplace/set-up)). Its steps do not mention a service principal (read 12/28/2026). Whichever path connects a subscription, keep it on one connection. Verify 1.352 has reached your tenant; until then, follow §9.
 
 **AWS — a new connection from the target.** *"All AWS connection creation methods are powered by CloudFormation"*: create the connection in the target and deploy its stack into each account. The AWS onboarding page read for this LAB carries no double-monitoring warning; keep any period in which both source and target poll the same account short, and confirm cost and API-quota implications with your account team.
 

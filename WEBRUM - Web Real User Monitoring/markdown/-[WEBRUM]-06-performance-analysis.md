@@ -4,7 +4,7 @@
 
 ## Overview
 
-Web performance directly impacts user experience, conversion rates, and SEO rankings. While Core Web Vitals (covered in WEBRUM-03) provide high-level scoring, a deeper performance analysis requires understanding the full page load waterfall — from DNS lookup to load complete — and how performance varies across geographies, network conditions, and device types.
+Web performance directly impacts user experience, conversion rates, and SEO rankings. While Core Web Vitals (covered in WEBRUM-03) provide high-level scoring, a deeper performance analysis requires understanding the full page load waterfall — from DNS lookup to load complete — and how performance varies across geographies, browsers, and operating systems.
 
 ---
 
@@ -14,7 +14,7 @@ Web performance directly impacts user experience, conversion rates, and SEO rank
 2. [Time to First Byte (TTFB)](#ttfb)
 3. [DOM Interactive and Load Event](#dom-timing)
 4. [Performance by Geography](#perf-by-geo)
-5. [Performance by Network and Device](#perf-by-device)
+5. [Performance by Browser and Operating System](#perf-by-device)
 6. [Identifying Slow Pages](#slow-pages)
 7. [Performance Trends](#performance-trends)
 8. [Summary and Next Steps](#summary)
@@ -217,11 +217,11 @@ fetch user.events, from:-24h
 
 <a id="perf-by-device"></a>
 
-## 5. Performance by Network and Device
+## 5. Performance by Browser and Operating System
 
-Network connection type and device capability significantly impact perceived performance.
+Page-load time varies by browser and operating system, so check whether a slow page is slow for everyone or only for one group.
 
-Web RUM has no connection-type field to split by: `network.connection.type` is documented as *"Only supported by OneAgent for Mobile"*, and `network.protocol.name` is the OSI application protocol (`http`), not wifi versus cellular. The queries below break page-load time down by browser and operating system instead.
+Web RUM has no connection-type field to split by: `network.connection.type` is documented as *"Only supported by OneAgent for Mobile"*, and `network.protocol.name` is the OSI application protocol (`http`), not wifi versus cellular. The queries below split page-load time by browser and operating system.
 
 > <sub>**Sources:** [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events) — *"The internet connection type. Only supported by OneAgent for Mobile."* **Dictionary:** `network.protocol.name` (`stable`) — *"OSI Application Layer or non-OSI equivalent."*, read 10/05/2026.</sub>
 
@@ -338,7 +338,7 @@ In this notebook, we covered:
 - **TTFB analysis** — Server response time measurement and classification
 - **DOM timing** — Interactive vs complete timing for resource load gap analysis
 - **Geographic performance** — Regional and continental performance differences
-- **Device performance** — Impact of browser and OS (web RUM has no connection-type field)
+- **Browser and OS performance** — Page-load time by browser and operating system (web RUM has no connection-type field)
 - **Slow page identification** — Ranking pages by p95 load time and impact score
 - **Performance trends** — Time-series tracking for regression detection
 
@@ -349,7 +349,7 @@ In this notebook, we covered:
 
 ### References
 
-- [Waterfall analysis, RUM Classic (DT docs)](https://docs.dynatrace.com/classic/observe/rum/analyze/waterfall-analysis)
+- [Monitor web performance with DQL (DT docs)](https://docs.dynatrace.com/latest/observe/digital-experience/analyze-and-alert/rum-dql-web-performance)
 - [Navigation timing (MDN)](https://developer.mozilla.org/en-US/docs/Web/API/Performance_API/Navigation_timing)
 - [Time to First Byte (web.dev)](https://web.dev/articles/ttfb)
 - [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events) — *"Used for internal optimization when storing the data and not intended for query usage."*

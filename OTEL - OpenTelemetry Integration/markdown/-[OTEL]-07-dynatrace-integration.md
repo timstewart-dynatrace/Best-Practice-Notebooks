@@ -1,6 +1,6 @@
 # OTEL-07: Dynatrace OTLP Integration
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 7 of 8 | **Created:** January 2026 | **Last Updated:** 12/23/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 7 of 8 | **Created:** January 2026 | **Last Updated:** 12/28/2026
 
 ## Complete Setup for OpenTelemetry with Dynatrace
 This notebook provides end-to-end configuration for sending OpenTelemetry data to Dynatrace, including authentication, endpoints, and verification.
@@ -149,7 +149,7 @@ Authorization: Api-Token dt0c01.XXXXXXXX...
 Authorization: Bearer dt0s16.XXXXXXXX...
 ```
 
-Using the wrong scheme returns **401 Unauthorized** even when the token has the correct scopes — a frequent first-deployment failure mode. On Latest Dynatrace, *"Platform tokens replace Classic access tokens"*; a platform token works *"within the bounds of the assigned user permissions"*. For OTLP ingest both token types work, with different scopes: a Platform Token needs `openpipeline:traces:ingest`, `openpipeline:metrics:ingest` and `openpipeline:logs:ingest`; a classic token needs the scopes in the table above.
+A request with the wrong scheme may be rejected with **401 Unauthorized**, even when the token has the correct scopes — a frequent first-deployment failure mode. On Latest Dynatrace, *"Platform tokens replace Classic access tokens"*; a platform token works *"within the bounds of the assigned user permissions"*. For OTLP ingest both token types work, with different scopes: a Platform Token needs `openpipeline:traces:ingest`, `openpipeline:metrics:ingest` and `openpipeline:logs:ingest`; a classic token needs the scopes in the table above.
 
 > <sub>**Sources:** [OTLP API (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api) — *"To authenticate, use a platform token with `Bearer` in the `Authorization` HTTP header."* *"The required scopes are `openpipeline:logs:ingest`, `openpipeline:metrics:ingest`, and `openpipeline:traces:ingest`."*; [API authentication (DT docs)](https://docs.dynatrace.com/latest/reference/api-basics/api-authentication) — `openTelemetryTrace.ingest`: *"Grants permission to ingest OpenTelemetry traces."* *"dt0s16 Platform Token enabling programmatic access to Dynatrace platform services."*; [Platform tokens (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens) — *"Platform tokens replace Classic access tokens"*, *"work within the bounds of the assigned user permissions"*</sub>
 
@@ -196,12 +196,23 @@ processors:
     limit_mib: 800       # Sized for a 1Gi container (Production row below); lower it, or use limit_percentage, for smaller limits
     spike_limit_mib: 200
 
-  # Add service.name if missing
+  # Add service.name when a source sends none. OTel SDKs always send one:
+  # unknown_service:<executable> when it is not configured, which insert leaves alone
   resource:
     attributes:
       - key: service.name
         value: "unknown-service"
         action: insert
+
+  # Replace the placeholder SDKs send when no name is set
+  transform/service_name:
+    error_mode: ignore
+    trace_statements: &service_name
+      - context: resource
+        statements:
+          - set(attributes["service.name"], "unknown-service") where IsMatch(attributes["service.name"], "^unknown_service")
+    metric_statements: *service_name
+    log_statements: *service_name
 
 exporters:
   otlphttp/dynatrace:
@@ -226,17 +237,21 @@ service:
   pipelines:
     traces:
       receivers: [otlp]
-      processors: [memory_limiter, resource, batch]
+      processors: [memory_limiter, resource, transform/service_name, batch]
       exporters: [otlphttp/dynatrace]
     metrics:
       receivers: [otlp]
-      processors: [memory_limiter, resource, batch]
+      processors: [memory_limiter, resource, transform/service_name, batch]
       exporters: [otlphttp/dynatrace]
     logs:
       receivers: [otlp]
-      processors: [memory_limiter, resource, batch]
+      processors: [memory_limiter, resource, transform/service_name, batch]
       exporters: [otlphttp/dynatrace]
 ```
+
+Setting `service.name` in each SDK is the real fix; the two processors only gather unnamed telemetry under one name. Leave out `transform/service_name` if you would rather keep the executable name in `unknown_service:<executable>`.
+
+> <sub>**Sources:** [service attribute registry (OpenTelemetry semantic-conventions GitHub)](https://raw.githubusercontent.com/open-telemetry/semantic-conventions/main/model/service/registry.yaml) — *"SDKs MUST fallback to `unknown_service:` concatenated with the process executable name, e.g. `unknown_service:bash`."*</sub>
 
 ### Resource Sizing Guide
 
@@ -333,7 +348,7 @@ sdk.start();
 
 | OTel Resource Attribute | Dynatrace Entity | Notes |
 |-------------------------|------------------|-------|
-| `service.name` | Service | Names the service; without it OTel SDKs report `unknown_service` |
+| `service.name` | Service | Names the service; without it OTel SDKs report `unknown_service:<executable>` |
 | `service.namespace` | — | Scopes `service.name`; two services may share a name in different namespaces |
 | `host.name` | Host | Links to host entity |
 | `k8s.namespace.name` | K8s namespace | Links to K8s entities |
@@ -510,7 +525,7 @@ fetch spans, from:-1h
 |-------|-------|-----|
 | 401 Unauthorized | Invalid token | Check token, regenerate |
 | 403 Forbidden | Missing scope | Add required scopes |
-| Service shows as `unknown_service` | service.name missing | Add the resource attribute |
+| Service shows as `unknown_service:<executable>` | `service.name` not set in the SDK | Set `OTEL_SERVICE_NAME` or the resource attribute |
 | Request rejected over payload format | JSON payload — *"Binary format must be used"* | Send binary protobuf (`OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf`) |
 | Partial data | Network timeout | Check batch size, retry config |
 
@@ -540,9 +555,9 @@ These do not conflict on the wire, but they overlap on what telemetry they produ
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Component | Pod placement | Signals it owns |
 |-----------|---------------|-----------------|
-| OneAgent (DaemonSet) | One per node | Host metrics, process group detection, auto-instrumented traces |
+| OneAgent (DaemonSet) | One per node | Host metrics where it is installed, process group detection, auto-instrumented traces |
 | DynaKube operator | Deployment in dynatrace namespace | Reconciles OneAgent + ActiveGate; injects OTLP env vars (v1.8+) |
-| OTel Collector | Deployment in o11y namespace | Prometheus scrape; OTLP receiver from app SDKs; logs (OTLP); OTLP export to DT |
+| OTel Collector | Deployment in o11y namespace | Prometheus scrape; OTLP receiver from app SDKs; logs (OTLP); host metrics on nodes without OneAgent (`hostmetrics` receiver, run per node); OTLP export to DT |
 For environments where SVG does not render
 -->
 
@@ -552,7 +567,7 @@ In community practice, placement tends to follow the table below — confirm it 
 
 | Signal type | Preferred path | Why |
 |-------------|----------------|-----|
-| Host CPU / memory / disk / network | OneAgent (DynaKube) | Auto-discovers; tightly integrated with the Smartscape host entity |
+| Host CPU / memory / disk / network | OneAgent where installed; OTel-only hosts: Collector `hostmetrics` + the OpenTelemetry Host Monitoring extension | OneAgent collects them automatically. The extension *"automatically generates entities for hosts and their running processes"* from Collector data, so OTel-only hosts get host entities too |
 | Process-level metrics, process group detection | OneAgent where installed; otherwise Collector `hostmetrics` + the OpenTelemetry Host Monitoring extension + its OpenPipeline dynamic route | OneAgent detects process groups automatically; the extension generates host and process entities from Collector data |
 | Application traces, team already on OpenTelemetry | OTel SDK → Collector → OTLP | A complete path; add OneAgent on workloads that need its runtime-access capabilities (Application Security, Live Debugger, RUM injection) |
 | Application traces, no preference, runtime OneAgent supports | OneAgent | Fully managed, automatic instrumentation, no code change |
@@ -666,6 +681,7 @@ Practical notes:
 - **Know which Collector Bindplane runs, and what its support covers.** *"Bindplane uses the Dynatrace Bindplane OTel Collector by default, or you can bring your own OpAMP-compatible OTel Collector."* The Dynatrace OTel Collector support statement in §1 covers *"only the components and their versions that are included in the Dynatrace OTel Collector."* The full Dynatrace Bindplane OTel Collector ships components the Dynatrace OTel Collector does not — `metricstatsprocessor` and `metricextractprocessor` from `dynatrace-bindplane-otel-contrib`, for example — and those fall outside that statement.
 
 > <sub>**Sources:**</sub>
+> - <sub>[OpenTelemetry Host Monitoring extension (DT docs)](https://docs.dynatrace.com/latest/observe/extensions/opentelemetry-host-monitoring) — *"This extension automatically generates entities for hosts and their running processes"*; Smartscape nodes also need the manual OpenPipeline dynamic route</sub>
 > - <sub>[propagate/__init__.py (OpenTelemetry Python GitHub)](https://raw.githubusercontent.com/open-telemetry/opentelemetry-python/main/opentelemetry-api/src/opentelemetry/propagate/__init__.py) — *"setting OTEL_PROPAGATORS to tracecontext,baggage (which is the default value)"*; `TraceContextTextMapPropagator` is in `opentelemetry/trace/propagation/tracecontext.py`, `W3CBaggagePropagator` in `opentelemetry/baggage/propagation`</sub>
 > - <sub>[k8sattributes processor (OpenTelemetry Collector Contrib GitHub)](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/k8sattributesprocessor)</sub>
 > - <sub>[Cumulative to Delta processor (OpenTelemetry Collector Contrib GitHub)](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/cumulativetodeltaprocessor) — *"Non-monotonic sums are excluded."*</sub>

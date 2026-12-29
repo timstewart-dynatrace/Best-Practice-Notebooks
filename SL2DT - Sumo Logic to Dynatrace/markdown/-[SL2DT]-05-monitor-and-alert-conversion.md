@@ -62,6 +62,10 @@ For each Sumo monitor, pick one of three targets:
 | Multi-condition (X AND Y but not Z) | **Workflow** | Multiple DQL tasks + branching |
 | SLO-backed alert | **SLO burn-rate alert** (if Dynatrace SLO) | Native SLO product |
 
+> **Monitors that fire on any match.** When a Sumo monitor fires on any occurrence of a log pattern, with no count to tune, consider a Davis event extracted from logs before you build a Workflow. Dynatrace's guidance: *"For simple alerting scenarios where setting thresholds is not necessary, use Davis events extracted from logs."* It adds: *"This method is not typically recommended as the primary alerting strategy."* Keep it for sparse, specific patterns.
+>
+> <sub>**Sources:** [Log alerts (DT docs)](https://docs.dynatrace.com/latest/observe/logs/alerting-on-logs). **Derived:** mapping an any-match Sumo monitor to the page's "thresholds not necessary" case.</sub>
+
 ![Monitor Conversion Decision Tree](images/05-monitor-decision-tree_930x500.png)
 
 <!-- MARKDOWN_TABLE_ALTERNATIVE
@@ -84,7 +88,7 @@ A **custom alert** evaluates a DQL `timeseries` query with one of three models â
 
 ### Where custom alerts live (SaaS 1.344)
 
-From SaaS 1.344 custom alerts are created and managed in **Settings**, and the Anomaly Detection app that used to hold them is deprecated. SaaS versions reach tenants in a staged rollout: on a tenant that is not yet on 1.344, the same custom alerts are still configured in the Anomaly Detection app. Programmatically, a custom alert is a Settings object of schema `builtin:davis.anomaly-detectors`.
+From SaaS 1.344 custom alerts are created and managed in **Settings**, and the Anomaly Detection app that used to hold them is deprecated. Programmatically, a custom alert is a Settings object of schema `builtin:davis.anomaly-detectors`.
 
 ### Configuration
 

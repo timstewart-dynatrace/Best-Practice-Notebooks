@@ -1,6 +1,6 @@
 # ORGNZ-99: Best Practice Summary & DQL Reference
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/23/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/28/2026
 
 ## Overview
 
@@ -175,7 +175,7 @@ fetch logs, from:-1h
 | 36 | Use type prefixes for security context values | Prefix with `team:`, `lob:`, `env:`, `cloud:` (e.g., `team:checkout`, `lob:finance`, `env:production`) | Recommended | Naming |
 | 37 | Plan security context hierarchy before implementation | OpenPipeline's security context processors assign `dt.security_context` *"when new data arrives"* ([advanced permission setup (DT docs)](https://docs.dynatrace.com/latest/operate/setup/advanced-permission-setup)) | Critical | Planning |
 | 38 | Use security context instead of additional buckets when at the bucket-count limit | Security context enables multi-team isolation within shared buckets without consuming bucket quota | Recommended | Scalability |
-| 39 | Set security context on entities via Grail Security Context settings | Settings → Topology model → Grail Security Context; this scopes the entities only, not their logs/spans/metrics — use a host tag or primary-field enrichment for those | Recommended | Security |
+| 39 | Set security context with an ingest enrichment rule | Settings → Collect and capture → Ingest enrichment configuration, target *Security context* (OneAgent 1.343+; Kubernetes rules need the new enrichment schema). Before 1.343, use a `dt.security_context` host tag. A policy that filters entities does not filter their logs, spans or metrics (**ORGNZ-06**) | Recommended | Security |
 | 40 | Always use MATCH for array-valued security context in IAM policies | `ALLOW storage:logs:read WHERE storage:dt.security_context MATCH ("team-a*")` | Critical | Security |
 
 ### Validation Queries — Security Context
