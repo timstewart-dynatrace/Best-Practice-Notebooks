@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPIPE-04: Cardinality Management</h1>
 <blockquote>
-<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 4 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 4 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/29/2026</p>
 </blockquote>
 <h2>Controlling Dimension Explosion Across All Scopes</h2>
 <p>Cardinality — the number of unique combinations of dimension values in your data — is the single biggest cost and performance driver in observability. High cardinality slows queries, inflates storage, and can cause metric data to be dropped entirely. OpenPipeline is the first line of defense: it lets you normalize, reduce, and manage cardinality <strong>before</strong> data reaches Grail.</p>
@@ -666,7 +666,7 @@ fetch spans, from:-1h
 <h2>References</h2>
 <ul>
 <li><a href="https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-metrics/metric-ingestion-protocol">Metric ingestion protocol (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">OpenPipeline processing (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Stages and processors (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/latest/observe/metrics/limits">Metric limits (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/latest/news/saas/sprint-346">What's new in Dynatrace SaaS 1.346 (DT docs)</a> — the sorting/grouping key size limit quoted in §8</li>
 <li><a href="https://docs.dynatrace.com/latest/operate/dynatrace-grail">Grail data model (DT docs)</a></li>

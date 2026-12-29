@@ -1,6 +1,6 @@
 # DASH-06: Variables and Filters
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/25/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/29/2026
 
 ## Overview
 
@@ -305,8 +305,9 @@ fetch dt.entity.service
 | limit 20
 
 // Smartscape note (dt.entity.* is deprecated but still functional): this query analyzes entity
-// tags, which are not a flat "tags" field on Smartscape nodes (resolve via getNodeField). Keep
-// the classic query above for tag analysis.
+// tags. On Smartscape nodes, tags is a key-value record (tags[`key`]), not the classic array of
+// "key:value" strings, so `expand tags` does not split it into one row per tag. Keep the classic
+// query above for tag analysis.
 ```
 
 ### Pattern 3: Golden Signals Template

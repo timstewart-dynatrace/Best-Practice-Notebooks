@@ -1,6 +1,6 @@
 # CLOUD-04: AWS Lambda & Serverless Monitoring
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 4 of 8 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 4 of 8 | **Created:** March 2026 | **Last Updated:** 12/29/2026
 
 ## Overview
 
@@ -426,7 +426,7 @@ fetch spans, from:-1h
 
 AWS Step Functions orchestrate Lambda functions into workflows. Step Functions is not among the invocation types whose Lambda invocations Dynatrace connects to a parent trace (SDK Invoke from an instrumented client, API Gateway, function URL, SQS, SNS, ALB, EventBridge), so expect each task's Lambda invocation as its own trace. Use Step Functions execution logs or metrics for the workflow-level view.
 
-> <sub>**Sources:** [Trace Lambda functions (DT docs)](https://docs.dynatrace.com/latest/ingest/amazon-web-services/aws-lambda-integration/trace-lambda-functions) — *"For other invocation types, OneAgent can't capture any specific information or connect the trace to any parent."*</sub>
+> <sub>**Sources:** [Trace Lambda functions (DT docs)](https://docs.dynatrace.com/latest/ingest/amazon-web-services/aws-lambda-integration/trace-lambda-functions) — *"For other invocation types, OneAgent can't capture any specific information or connect the trace to any parent."*, [Serverless compute support — Trigger support (DT docs)](https://docs.dynatrace.com/latest/reference/technology-support/serverless-compute-services#aws-lambda-trigger-support) — the trigger list.</sub>
 
 ### Step Functions Monitoring
 

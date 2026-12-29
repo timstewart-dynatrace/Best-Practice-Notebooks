@@ -1,6 +1,6 @@
 # CLOUD-01: Cloud Integration Fundamentals
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 1 of 8 | **Created:** March 2026 | **Last Updated:** 12/23/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 1 of 8 | **Created:** March 2026 | **Last Updated:** 12/29/2026
 
 ## Overview
 
@@ -37,7 +37,7 @@ Dynatrace supports multiple approaches for cloud integration, with **direct conn
 
 | Approach | Mechanism | Latency | Use Case |
 |---|---|---|---|
-| **Clouds App (Direct Connection)** | Dynatrace SaaS connects directly to cloud provider APIs — no ActiveGate needed | 5 min | Recommended for SaaS: full entity discovery, topology, metrics |
+| **Clouds App (Direct Connection)** | Dynatrace SaaS connects directly to cloud provider APIs — no ActiveGate needed | 5-min polling (AWS CloudWatch metrics: 5-minute window, 7-minute delay) | Recommended for SaaS: full entity discovery, topology, metrics |
 | **Classic ActiveGate Polling** | Environment ActiveGate queries cloud provider APIs on a schedule | 5-15 min | Legacy approach; required for Managed deployments |
 | **API-Based / Streaming** | Cloud provider pushes data to Dynatrace via API (e.g., Firehose, Event Hub, Pub/Sub) | Near real-time | Log forwarding (Event Hub, Pub/Sub, Firehose); high-frequency AWS metrics (Metric Streams via Firehose) |
 | **OneAgent on Host** | Agent installed directly on VMs/containers | Seconds | Deep code-level visibility, distributed tracing |
@@ -58,7 +58,7 @@ Dynatrace supports multiple approaches for cloud integration, with **direct conn
 
 Cloud integration (whether direct or via ActiveGate) provides **infrastructure-level** visibility (CPU, memory, network, cloud-specific metrics). For **application-level** visibility (distributed traces, code-level diagnostics), you add OneAgent, OpenTelemetry, or both.
 
-> <sub>**Sources:** [Buy Azure Native Dynatrace Service (DT docs)](https://docs.dynatrace.com/latest/adopt/azure-marketplace/buy) — *"Azure Native Dynatrace Service creates a new Dynatrace environment and account."*; [Set up Azure Native Dynatrace Service (DT docs)](https://docs.dynatrace.com/latest/adopt/azure-marketplace/set-up) — *"The Dynatrace environment runs on Azure and isn't already linked to another Azure subscription."*. **Derived:** the Clouds-app route for environments hosted elsewhere follows from the Azure-hosting condition.</sub>
+> <sub>**Sources:** [Buy Azure Native Dynatrace Service (DT docs)](https://docs.dynatrace.com/latest/adopt/azure-marketplace/buy) — *"Azure Native Dynatrace Service creates a new Dynatrace environment and account."*; [Set up Azure Native Dynatrace Service (DT docs)](https://docs.dynatrace.com/latest/adopt/azure-marketplace/set-up) — *"The Dynatrace environment runs on Azure and isn't already linked to another Azure subscription."*. [dynatrace-gcp-monitor (Dynatrace GitHub)](https://github.com/dynatrace-oss/dynatrace-gcp-monitor) — *"This integration is in maintenance mode."* [AWS CloudWatch metrics (DT docs)](https://docs.dynatrace.com/latest/ingest/amazon-web-services/ingest-telemetry/aws-cloudwatch-metrics) — *"Metric polling is scheduled every 5 minutes, evaluating a 5-minute window with a 7-minute delay."* **Derived:** the Clouds-app route for environments hosted elsewhere follows from the Azure-hosting condition.</sub>
 
 <a id="activegate-vs-api"></a>
 
@@ -108,7 +108,7 @@ For Managed deployments or environments with specific network constraints, the c
 | Strict network isolation | Classic ActiveGate (outbound-only) |
 | Large-scale environments (1000+ resources) | Clouds app + selective streaming for critical metrics |
 
-> <sub>**Sources:** [AWS integration (DT docs)](https://docs.dynatrace.com/latest/ingest/amazon-web-services) — CloudFormation onboarding and the connection model, [Azure Native Dynatrace Service (DT docs)](https://docs.dynatrace.com/latest/adopt/azure-marketplace) — the Azure onboarding path, [Google Cloud integration (DT docs)](https://docs.dynatrace.com/latest/ingest/google-cloud-platform) — GCP connection onboarding, [Amazon CloudWatch Metric Streams (DT docs)](https://docs.dynatrace.com/classic/ingest/amazon-web-services-classic/aws-metrics-ingest/cloudwatch-metric-streams) — the AWS streaming metric path, [Azure logs and events (DT docs)](https://docs.dynatrace.com/latest/ingest/microsoft-azure-services/ingest-telemetry) — *"Azure forwards your logs and events to an Azure Event Hubs namespace, and Dynatrace pulls them from there."* **Derived:** the Clouds-app-vs-classic advantages list is this entry's comparison; no page frames them as a trade-off table. *(The AWS row previously read "Generally Available" — no source applies that lifecycle term, so it now reads "Available", matching CLOUD-05 § 4 and DBMON-01 § 7.)*</sub>
+> <sub>**Sources:** [AWS integration (DT docs)](https://docs.dynatrace.com/latest/ingest/amazon-web-services) — CloudFormation onboarding and the connection model, [Azure Native Dynatrace Service (DT docs)](https://docs.dynatrace.com/latest/adopt/azure-marketplace) — the Azure onboarding path, [Google Cloud integration (DT docs)](https://docs.dynatrace.com/latest/ingest/google-cloud-platform) — GCP connection onboarding, [Amazon CloudWatch Metric Streams (DT docs)](https://docs.dynatrace.com/classic/ingest/amazon-web-services-classic/aws-metrics-ingest/cloudwatch-metric-streams) — the AWS streaming metric path, [Azure logs and events (DT docs)](https://docs.dynatrace.com/latest/ingest/microsoft-azure-services/ingest-telemetry) — *"Azure forwards your logs and events to an Azure Event Hubs namespace, and Dynatrace pulls them from there."* **Derived:** the Clouds-app-vs-classic advantages list is this entry's comparison; no page frames them as a trade-off table. *(The AWS row previously read "Generally Available" — no source applies that lifecycle term, so it now reads "Available".)*</sub>
 
 ### Two Directions of Authentication
 

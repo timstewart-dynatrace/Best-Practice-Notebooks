@@ -1,6 +1,6 @@
 # FAQ-03: OneAgent and OpenTelemetry — Choosing Per Workload
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 03 — OneAgent and OpenTelemetry — Choosing Per Workload | **Created:** May 2026 | **Last Updated:** 12/24/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 03 — OneAgent and OpenTelemetry — Choosing Per Workload | **Created:** May 2026 | **Last Updated:** 12/29/2026
 
 > **Applies to: Dynatrace SaaS.** Release-gated capabilities are named with their SaaS version.
 
@@ -281,7 +281,7 @@ When customers say "convert from OTel to OneAgent", they often imagine a 1:1 re-
 
 **The realization:** "Convert to OneAgent" is rarely a re-instrumentation project. It is an *agent installation* project, possibly followed by *deleting OTel auto-instrumentation* if you want to simplify the runtime stack. The custom OTel code in the application generally stays exactly where it is.
 
-> <sub>**Sources:** [Use OneAgent with OpenTelemetry (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-and-opentelemetry/oneagent-otel) — *"create duplicate spans"* warning; OpenTelemetry Span Sensor mechanism, [OneAgent SDK for Java (Dynatrace GitHub)](https://github.com/Dynatrace/OneAgent-SDK-for-Java), [OneAgent SDK for .NET (Dynatrace GitHub)](https://github.com/Dynatrace/OneAgent-SDK-for-DotNet) — the release notes record *"1.7.1 Deprecates metrics-related types and APIs"* and then *"1.8.0 Removes deprecated APIs and types."* — leaving the SDK with no metrics or logs surface; [OneAgent SDK for Python (Dynatrace GitHub)](https://github.com/Dynatrace/OneAgent-SDK-for-Python), [Python technology support (DT docs)](https://docs.dynatrace.com/latest/reference/technology-support/python) — *"we recommend migrating to enable auto-instrumentation using OneAgent for Python"*, [Technology support matrix (DT docs)](https://docs.dynatrace.com/latest/reference/technology-support) — Go library tables.</sub>
+> <sub>**Sources:** [Use OneAgent with OpenTelemetry (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-and-opentelemetry/oneagent-otel) — *"create duplicate spans"* warning; OpenTelemetry Span Sensor mechanism, [OneAgent SDK for Java (Dynatrace GitHub)](https://github.com/Dynatrace/OneAgent-SDK-for-Java), [OneAgent SDK for .NET (Dynatrace GitHub)](https://github.com/Dynatrace/OneAgent-SDK-for-DotNet) — the release notes record *"1.7.1 Deprecates metrics-related types and APIs"* and then *"1.8.0 Removes deprecated APIs and types."* — leaving the SDK with no metrics or logs surface; [OneAgent SDK for Python (Dynatrace GitHub)](https://github.com/Dynatrace/OneAgent-SDK-for-Python), [Python technology support (DT docs)](https://docs.dynatrace.com/latest/reference/technology-support/python) — *"we recommend migrating to enable auto-instrumentation using OneAgent for Python"*, [Go technology support (DT docs)](https://docs.dynatrace.com/latest/reference/technology-support/go) — Go library tables.</sub>
 
 <a id="framework-coverage"></a>
 ## 6. Framework Auto-Instrumentation Coverage Across Runtimes

@@ -1,6 +1,6 @@
 # DTM-01: Cluster Design Best Practices
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 01 — Cluster Design Best Practices | **Created:** October 2026 | **Last Updated:** 12/22/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 01 — Cluster Design Best Practices | **Created:** October 2026 | **Last Updated:** 12/29/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -43,7 +43,7 @@ The design choices that are hardest to change later are made before the first no
 <a id="short-answer"></a>
 ## 1. Short Answer
 
-Build at least **three identical nodes**, each on its **own host**, on a private network with **10 ms or less** between them, and size them **one-third above** expected load. Pick the availability model by what you must survive: a lost node (single cluster), a lost rack or room (rack awareness, three fault domains), or a lost data center (Premium High Availability, six nodes or more). Put Dynatrace data on **separate, resizable volumes**, never on the root volume or a network file system. Plan to grow by adding nodes.
+Build at least **three identical nodes**, each on its **own host**, on a private network with **10 ms or less** between them, and size them **one-third above** expected load. Pick the availability model by what you must survive: a lost node (single cluster), a lost rack or room, or one of three sites under 10 ms apart (rack awareness, three fault domains), or a lost data center (Premium High Availability, six nodes or more). Put Dynatrace data on **separate, resizable volumes**, never on the root volume or a network file system. Plan to grow by adding nodes.
 
 <a id="size-for-growth"></a>
 ## 2. Size for Growth, Not for Today
@@ -95,9 +95,9 @@ Choose by **what you must survive**. A single cluster *"tolerates the loss of in
 | Model | Survives | Minimum | Latency | Key conditions |
 |-------|----------|---------|---------|----------------|
 | **Single cluster** | One node | 3 nodes | *"Keep the latency between nodes at 10 ms or less."* | Identical hardware, separate hosts (§3) |
-| **Rack awareness** | All nodes in one rack | 3 racks, 3+ nodes each | Same low-latency network; *"network latency between sites needs to stay below 10 ms"* | *"The final number of racks is three"*; racks must *"reflect the underlying physical deployment location of nodes"* |
+| **Rack awareness** | All nodes in one rack; with the racks in three low-latency sites, a whole site (*"Use rack awareness for three low-latency locations."*) | 3 racks, 3+ nodes each | Same low-latency network; *"network latency between sites needs to stay below 10 ms"* | *"The final number of racks is three"*; racks must *"reflect the underlying physical deployment location of nodes"* |
 | **Premium High Availability (PHA)** | A whole data center | 6 nodes, 3 per data center | *"Keep round-trip network latency at 100 ms or less."* | Online cluster only, 2 data centers, symmetric sizing, encrypted links between data centers; at most 42 nodes, 21 per data center, from Managed 1.348 (30 and 15 before) |
-| **PHA + rack awareness** | A data center **and** a rack in the surviving one | 9+ nodes per data center to gain from racks | As above | *"For the highest resilience, make every data center in a PHA deployment rack-aware."* |
+| **PHA + rack awareness** | A data center **and** a rack in the surviving one | 9 nodes per data center recommended for production (6 gives limited tolerance) | As above | *"For the highest resilience, make every data center in a PHA deployment rack-aware."* |
 
 **Decide before you install.** Rack membership can be set at installation (`--rack-dc`, `--rack-name`) or added later by a conversion. Moving to PHA is one-way: *"You cannot reverse a migration to PHA."* And PHA has conditions a design can't work around: *"PHA is available only for online Managed Clusters."* Offline clusters are covered in DTM-14 §7.
 
@@ -114,7 +114,7 @@ Choose by **what you must survive**. A single cluster *"tolerates the loss of in
 > - <sub>[Rack awareness (DT docs)](https://docs.dynatrace.com/managed/cluster/rack-awareness/overview) — *"Each rack holds at least three nodes."*</sub>
 > - <sub>[Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/cluster/premium-high-availability/multi-data-centers) — *"Deploy at least six nodes, with three nodes per DC."*, *"Deploy no more than 42 nodes, with no more than 21 nodes per DC."*, *"Encrypt the connections between nodes in different DCs. Dynatrace Managed doesn't create or install the required certificates."*</sub>
 > - <sub>[Managed 1.348 (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-348) — *"You can now scale out your Managed Cluster to 42 nodes (21 nodes per data center with Premium High Availability)"*</sub>
-> - <sub>**Derived:** the "9+ nodes per data center" figure combines rack awareness's three racks with its three-nodes-per-rack recommendation.</sub>
+> - <sub>[PHA with rack awareness (DT docs)](https://docs.dynatrace.com/managed/cluster/rack-awareness/pha-rack-aware) — *"Dynatrace recommends three nodes per rack for production deployments—nine nodes per DC, 18 total."*</sub>
 
 <a id="storage-layout"></a>
 ## 5. Storage Layout

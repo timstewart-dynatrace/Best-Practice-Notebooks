@@ -1,6 +1,6 @@
 # CLOUD-06: GCP Integration
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 6 of 8 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 6 of 8 | **Created:** March 2026 | **Last Updated:** 12/29/2026
 
 ## Overview
 
@@ -102,7 +102,7 @@ The monitor's deployment script creates **custom IAM roles** holding only what i
 
 | Model | How it scales across projects |
 |---|---|
-| **Clouds-app connection** | Grant the impersonated service account viewer roles at folder or organization level; one connection covers everything beneath |
+| **Clouds-app connection** | Grant the impersonated service account viewer roles at folder or organization level; one connection covers the projects beneath that its folder and project filters select. Where possible, grant access at the same folder or project level the filters target (in large environments, not at organization level just so discovery finds the projects), and keep connections non-overlapping: a project visible to more than one connection is ingested more than once |
 | **`dynatrace-gcp-monitor`** | Configure a Cloud Monitoring **metrics scope** that aggregates the projects, and set `scopingProjectSupportEnabled: true` so the monitor collects from all monitored projects |
 
 > **Best Practice:** Host the service account, Pub/Sub topics and the monitor in a **dedicated monitoring project**, so monitoring IAM and cost are separate from workload projects.
@@ -111,6 +111,7 @@ The monitor's deployment script creates **custom IAM roles** holding only what i
 > - <sub>[Create GCP connection via gcloud CLI and dtctl (DT docs)](https://docs.dynatrace.com/latest/ingest/google-cloud-platform/create-your-first-connection/via-cli) — *"`roles/browser` at folder scope lets the service account list all folders and projects within that folder."*</sub>
 > - <sub>[Create a GCP connection via Settings app (DT docs)](https://docs.dynatrace.com/latest/ingest/google-cloud-platform/create-your-first-connection/via-settings-app) — *"Grant the Dynatrace principal `roles/iam.serviceAccountTokenCreator` on the new service account (impersonation trust)."*</sub>
 > - <sub>[dynatrace_gcp_connection (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/gcp_connection.md) — *"This resource uses service account impersonation, which requires the Dynatrace GCP Principal to be granted the `roles/iam.serviceAccountTokenCreator` role on the impersonated service account."*</sub>
+> - <sub>[Considerations for aligning Google Cloud connection scope (DT docs)](https://docs.dynatrace.com/latest/ingest/google-cloud-platform/manage-connections/gcp-connection-scope-considerations) — *"Where possible, grant the service account access at the same folder or project level that the connection's filters target."* *"If the same project is visible to more than one connection, its data is ingested more than once"*</sub>
 > - <sub>[dynatrace-gcp-monitor on GKE (DT docs)](https://docs.dynatrace.com/classic/ingest/google-cloud-platform-classic/deploy-k8)</sub>
 > - <sub>[dynatrace-gcp-monitor Helm values (Dynatrace GitHub)](https://github.com/dynatrace-oss/dynatrace-gcp-monitor/blob/master/k8s/helm-chart/dynatrace-gcp-monitor/values.yaml)</sub>
 
@@ -206,7 +207,7 @@ fetch dt.entity.kubernetes_cluster, from:-7d
 // Caveat: like dt.entity.*, Smartscape returns only entities seen in the query timeframe (use
 // the same from: on both) and can report fewer entities than
 // the classic entity store; for a pre-migration inventory keep the classic query above.
-// Note: entity tags are not a flat "tags" field on Smartscape (resolve via getNodeField).
+// Note: on Smartscape nodes, tags is a key-value record (tags[`key`]), not the classic array of "key:value" strings.
 ```
 
 ### Kubernetes Workload Count

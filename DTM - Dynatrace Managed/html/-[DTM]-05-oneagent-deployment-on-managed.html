@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DTM-05: OneAgent Deployment on Managed</h1>
 <blockquote>
-<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 05 — OneAgent Deployment on Managed | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 05 — OneAgent Deployment on Managed | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/29/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Dynatrace Classic only.</strong> This series applies to <strong>Dynatrace Managed</strong>, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.</p>
@@ -265,7 +265,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><strong>Turning automatic updates off is silent.</strong> <em>&quot;OneAgent doesn't update on its own. You aren't notified when instances are outdated.&quot;</em> If you choose it, watch the update statuses in <strong>Settings &gt; Deployment &gt; OneAgent updates</strong>.</li>
 <li><strong>Windows are shared with ActiveGates.</strong> <em>&quot;The same windows govern Environment ActiveGate updates&quot;</em>, so plan one calendar for both (DTM-04 §7).</li>
 <li><strong>New hosts wait.</strong> <em>&quot;By default, Dynatrace waits 45 minutes before updating hosts (both EC2 and non-EC2).&quot;</em> <em>Update now</em> skips the wait.</li>
-<li><strong>Very old OneAgents are cut off (Managed 1.348+).</strong> <em>&quot;Starting with this release, Dynatrace rejects connections from OneAgent versions 1.241 and earlier.&quot;</em> Managed 1.348 began rolling out on 10/27/2026. If you hold hosts on <em>No automatic updates</em>, find any agent at 1.241 or earlier before your cluster reaches 1.348.</li>
+<li><strong>Very old OneAgents are cut off (Managed 1.348+).</strong> <em>&quot;Starting with this release, Dynatrace rejects connections from OneAgent versions 1.241 and earlier.&quot;</em> Managed 1.348 began rolling out on 09/28/2026. If you hold hosts on <em>No automatic updates</em>, find any agent at 1.241 or earlier before your cluster reaches 1.348.</li>
 <li><strong>Installers are verified.</strong> <em>&quot;OneAgent installers are signed and the signature is verified for each downloaded installer package.&quot;</em></li>
 </ul>
 <p><strong>Best practice:</strong> use host groups as update rings. In community practice, a small non-production group updates at earliest convenience and production follows in update windows a few days later — verify the gap against your own change process.</p>

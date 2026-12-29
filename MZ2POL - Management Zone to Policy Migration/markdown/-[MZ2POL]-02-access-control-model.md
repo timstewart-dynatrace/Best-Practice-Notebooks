@@ -1,6 +1,6 @@
 # MZ2POL-02: Understanding the New Access Control Model
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 3 of 17 | **Created:** December 2025 | **Last Updated:** 12/22/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 3 of 17 | **Created:** December 2025 | **Last Updated:** 12/29/2026
 
 ## Overview
 
@@ -372,7 +372,8 @@ fetch dt.entity.host, from:-7d
 // the classic constructs this migration replaces, so keep the classic query above:
 //   - management zones have NO Smartscape node equivalent; they are what this migration
 //     replaces with segments and policies.
-//   - entity tags are not a flat "tags" field on Smartscape (resolve via getNodeField).
+//   - tags is a key-value record on Smartscape nodes (tags[`key`]), not the classic array of
+//     "key:value" strings.
 ```
 
 ### Check Kubernetes Cluster Distribution
@@ -392,7 +393,8 @@ fetch dt.entity.kubernetes_cluster, from:-7d
 // the classic constructs this migration replaces, so keep the classic query above:
 //   - management zones have NO Smartscape node equivalent; they are what this migration
 //     replaces with segments and policies.
-//   - entity tags are not a flat "tags" field on Smartscape (resolve via getNodeField).
+//   - tags is a key-value record on Smartscape nodes (tags[`key`]), not the classic array of
+//     "key:value" strings.
 ```
 
 ---

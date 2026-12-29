@@ -1,6 +1,6 @@
 # IAM-05: Boundary Design Patterns
 
-> **Series:** IAM — IAM Administration | **Notebook:** 5 of 12 | **Created:** January 2026 | **Last Updated:** 12/23/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 5 of 12 | **Created:** January 2026 | **Last Updated:** 12/29/2026
 
 ## Controlling Data Visibility with Boundaries
 Boundaries determine **what data** users can see. While policies control actions, boundaries filter visibility. This notebook covers boundary syntax, patterns, and implementation strategies, including how to scope access to lookup files in Grail.
@@ -945,7 +945,8 @@ fetch dt.entity.service, from:-7d
 // 58 of 58 services, Smartscape on 7 of 58 (re-run 11/30/2026 with from:-7d: both 53 of 53). A Smartscape service takes its value from its deployed
 // instances ("from the resource level"), so they measure different things — explain the gap before
 // trusting either number.
-// (entity tags are also not a flat "tags" field on Smartscape — resolve via getNodeField.)
+// (tags also differ: on Smartscape nodes, tags is a key-value record (tags[`key`]), not the classic
+// array of "key:value" strings.)
 ```
 
 ```dql

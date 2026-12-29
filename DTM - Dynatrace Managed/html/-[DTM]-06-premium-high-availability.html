@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DTM-06: Premium High Availability Across Two Data Centers</h1>
 <blockquote>
-<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 06 — Premium High Availability | <strong>Created:</strong> December 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 06 — Premium High Availability | <strong>Created:</strong> December 2026 | <strong>Last Updated:</strong> 12/29/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Dynatrace Classic only.</strong> This series applies to <strong>Dynatrace Managed</strong>, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.</p>
@@ -211,7 +211,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </table>
 <p><a id="short-answer"></a></p>
 <h2>1. Short Answer</h2>
-<p>Choose PHA when the cluster must survive losing a <strong>whole data center</strong>. A single cluster survives a node, and rack awareness survives a rack. PHA keeps an active copy of metrics, configuration and user sessions in a second site (raw transaction data is shared between the sites, §5) and fails over automatically through Mission Control.</p>
+<p>Choose PHA when the cluster must survive losing a <strong>whole data center</strong>. A single cluster survives a node, and rack awareness survives a rack, or one of three sites under 10 ms apart (§2). PHA keeps an active copy of metrics, configuration and user sessions in a second site (raw transaction data is shared between the sites, §5) and fails over automatically through Mission Control.</p>
 <p>It costs a matched second site. You need at least three nodes in each data center, the same number and hardware in both, and an online cluster within 100 ms round-trip time. The second site is redundancy, not extra capacity, so size for twice the nodes. <strong>The migration is one-way</strong>: there is no going back to one data center.</p>
 <p>Grow it in <strong>matched steps of three nodes per data center</strong> (3, 6, 9 … 21 in each). Add nodes one at a time across the whole cluster, using the PHA installer flags.</p>
 <blockquote>
@@ -235,7 +235,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>DTM-01 §3, §4</td>
 </tr>
 <tr>
-<td>One rack, or a room within one site</td>
+<td>One rack, a room, or one of three sites under 10 ms apart</td>
 <td>Rack awareness: three racks of three or more nodes</td>
 <td>DTM-01 §4</td>
 </tr>
@@ -256,7 +256,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
-<p>PHA is the only documented mechanism that keeps a cluster running when a site is lost: <em>&quot;PHA is a self-contained solution that keeps monitoring running with no data loss and minimal downtime when a DC fails.&quot;</em> (§11 notes what &quot;no data loss&quot; leaves out.) A single cluster stretched across two sites doesn't get the same protection, because the nodes of one cluster must stay within 10 ms of each other. PHA lifts that limit: <em>&quot;Asynchronous synchronization eliminates the 10 ms latency requirement that applies to Managed Clusters that span DCs.&quot;</em></p>
+<p>For two sites, PHA is the documented mechanism that keeps a cluster running when one is lost: <em>&quot;Use PHA for two locations that need geographic redundancy and automatic failover.&quot;</em> With three sites under 10 ms apart, the same page names rack awareness instead: <em>&quot;Use rack awareness for three low-latency locations.&quot;</em> PHA <em>&quot;is a self-contained solution that keeps monitoring running with no data loss and minimal downtime when a DC fails.&quot;</em> (§11 notes what &quot;no data loss&quot; leaves out.) A single cluster stretched across two sites doesn't get the same protection, because the nodes of one cluster must stay within 10 ms of each other. PHA lifts that limit: <em>&quot;Asynchronous synchronization eliminates the 10 ms latency requirement that applies to Managed Clusters that span DCs.&quot;</em></p>
 <p><strong>A second, independent cluster is not PHA.</strong> The documentation describes no standby arrangement between independent clusters. DTM-16 §8.1 covers what such a cluster can and can't do, and DTM-16 §8.2 sizes one to carry production.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/cluster/premium-high-availability/multi-data-centers">Multi-data center high availability (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/single-cluster-high-availability">Single-cluster high availability (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/rack-awareness/overview">Rack awareness (DT docs)</a>.</sub></p>
@@ -446,10 +446,11 @@ sub { font-size: .8em; vertical-align: baseline; }
 | Cluster ActiveGates | 2+ behind the load balancer | 2+ behind the load balancer |
 | Between sites | Asynchronous sync, 100 ms RTT or less, encrypted links | |
 | Mission Control | Health check every minute from each node; fails a site over when 2+ Cassandra or Elasticsearch nodes are down for 15 minutes | |
+| Beyond the failover | No manual failover; disconnections up to 72 hours repair automatically, beyond that rebuild the site or recover from backup | |
 -->
 <p><strong>Zones keep traffic local and give it somewhere to go.</strong> <em>&quot;PHA uses network zones to route telemetry to Cluster nodes in different DCs. Network zones let OneAgents and ActiveGates prefer local routes while retaining the ability to fail over to another DC during an outage.&quot;</em> Give each site its own zone, and make the other site's zone its alternative: <em>&quot;For each network zone, you can configure one or more alternative zones—network zones that OneAgents should use when no ActiveGate from the primary zone is available.&quot;</em></p>
 <p><strong>ActiveGates must reach both sites.</strong> <em>&quot;Although PHA optimizes traffic between the data centers, ActiveGates should send data to both data centers for redundancy.&quot;</em> Where an application runs active-passive, <em>&quot;keep ActiveGates active in the passive portions of the deployment&quot;</em>. Run at least two of each ActiveGate job in each site, sized so the survivors carry the load (DTM-04 §4). DTM-04 §8 covers adding an ActiveGate to a pool.</p>
-<p><strong>Put a load balancer in front of the web UI.</strong> <em>&quot;For Managed Clusters deployed in two data centers (using the Premium High Availability feature), Dynatrace recommends adding a load balancer that can optimize user access and handle failover across data centers.&quot;</em> Its target list must follow every node change: <em>&quot;This list needs to be updated after node join or removal&quot;</em> (DTM-14 §4).</p>
+<p><strong>Put a load balancer in front of the web UI.</strong> <em>&quot;For Managed Clusters deployed in two data centers (using the Premium High Availability feature), Dynatrace recommends adding a load balancer that can optimize user access and handle failover across data centers.&quot;</em> Its target list must follow every node change: <em>&quot;This list needs to be updated after node join or removal&quot;</em> (DTM-14 §3).</p>
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
@@ -509,7 +510,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td><strong>Rebuild from the surviving site</strong></td>
 <td>The other site is healthy</td>
-<td>Several hours: <em>&quot;the rebuild can take several hours.&quot;</em> The rebuilt site keeps the lost site's name: <em>&quot;During recovery to Target-DC, use the same name as the lost data center.&quot;</em></td>
+<td>The Cassandra rebuild step alone: <em>&quot;Depending on the size of your Cassandra database, the rebuild can take several hours.&quot;</em> The rebuilt site keeps the lost site's name: <em>&quot;During recovery to Target-DC, use the same name as the lost data center.&quot;</em></td>
 </tr>
 <tr>
 <td><strong>Recover from backup</strong></td>
@@ -708,7 +709,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
-<p><strong>Failover can't be triggered on demand.</strong> There is no manual failover, so a failover rehearsal means creating the real trigger: two or more Cassandra or Elasticsearch nodes in one site down for 15 minutes. In community practice, teams rehearse this on a non-production PHA cluster, or plan it with Dynatrace support. Confirm with support before you take nodes down on purpose in production.</p>
+<p><strong>Failover can't be triggered on demand.</strong> There is no manual failover, so a failover rehearsal means creating the real trigger: two or more Cassandra or Elasticsearch nodes in one site down for 15 minutes. In a rack-aware site they must be in different racks: <em>&quot;If two or more Cassandra nodes fail in the same rack, Dynatrace considers the DC healthy.&quot;</em> The page gives the same rule for Elasticsearch: <em>&quot;If two or more Elasticsearch nodes fail in the same rack, Dynatrace considers the DC healthy.&quot;</em> In community practice, teams rehearse this on a non-production PHA cluster, or plan it with Dynatrace support. Confirm with support before you take nodes down on purpose in production.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/cluster/prerequisites/managed-hardware-requirements">Hardware requirements (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/prerequisites/cluster-node-ports">Cluster node ports (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/premium-high-availability/add-data-center">Add a data center (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/cluster/premium-high-availability/failover">Multi-data center failover (DT docs)</a>. <strong>Derived:</strong> rows 1, 3, 4 and 6–13 restate the sections named in the last column. Row 14 and the rehearsal paragraph are community practice, not documented steps.</sub></p>
 </blockquote>
@@ -744,7 +745,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><a id="recommendation"></a></p>
 <h2>12. Recommended Approach</h2>
 <ol>
-<li><strong>Choose PHA only to survive a whole data center.</strong> For a node or a rack, a single cluster or rack awareness is enough (§2).</li>
+<li><strong>Choose PHA only to survive a whole data center.</strong> For a node or a rack, a single cluster or rack awareness is enough. With three sites under 10 ms apart, rack awareness also survives losing one of them (§2).</li>
 <li><strong>Confirm the entitlement, the latency, the certificates and Mission Control connectivity</strong> before anything else. Each one can block the project (§3).</li>
 <li><strong>Size for twice the nodes</strong>, with PHA figures multiplied by every node in both sites, and a one-third margin within each site (§4).</li>
 <li><strong>Tell trace-heavy teams</strong> that raw transaction data is shared between sites, not copied (§5).</li>

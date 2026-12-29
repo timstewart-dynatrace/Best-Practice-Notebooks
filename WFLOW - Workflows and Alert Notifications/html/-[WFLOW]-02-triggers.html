@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WFLOW-02: Triggers &amp; Event Types</h1>
 <blockquote>
-<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 2 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 2 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/29/2026</p>
 </blockquote>
 <h2>Event-Driven Workflow Triggers</h2>
 <p>Triggers determine when workflows execute. This notebook covers all trigger types, detected problem events, Davis events, schedules, and custom event triggers.</p>
@@ -180,7 +180,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>automation:workflows:write</code> (and <code>automation:workflows:run</code> for API runs, §5). The workflow's <strong>actor</strong> also needs read access to the table each trigger watches (§1)</td>
+<td><code>automation:workflows:write</code> (and <code>automation:workflows:run</code> for API runs, §5). The workflow's <strong>actor</strong> also needs read access to the table each trigger watches (§1); to run this notebook's queries: <code>storage:events:read</code> (<code>dt.davis.problems</code>, <code>events</code>), <code>storage:bizevents:read</code> and <code>storage:buckets:read</code></td>
 </tr>
 <tr>
 <td><strong>Prior Knowledge</strong></td>
@@ -835,7 +835,7 @@ For environments where SVG doesn't render
 <td><code>event.status_transition</code></td>
 <td>string</td>
 <td>Always</td>
-<td><code>CREATED</code>, <code>UPDATED</code>, <code>REFRESHED</code>, <code>RESOLVED</code>, <code>CLOSED</code>. <code>experimental</code> in the dictionary.</td>
+<td><code>CREATED</code>, <code>UPDATED</code>, <code>REFRESHED</code>, <code>RESOLVED</code>, <code>REOPENED</code>, <code>CLOSED</code>. <code>experimental</code> in the dictionary.</td>
 </tr>
 <tr>
 <td><code>event.severity</code></td>
@@ -937,7 +937,7 @@ For environments where SVG doesn't render
 </table>
 <p>There is no <code>problem_url</code> field. Use the <code>{{ problem_link() }}</code> expression.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/trigger/event-trigger">Event triggers for workflows (DT docs)</a> — <em>&quot;To browse past occurrences, explore available fields, and test filter conditions before configuring the trigger, run this query in a notebook&quot;</em>. <a href="https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification">Upgrade guide — alerting and notifications (DT docs)</a> — the placeholder mapping and the deprecations: <em>&quot;root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity, and affected_entity_ids in favor of smartscape.affected_entities.&quot;</em> <strong>Dictionary:</strong> <code>event.name</code>, <code>event.status</code>, <code>event.category</code> (<code>stable</code>), read 09/24/2026; <code>event.severity</code> (<code>stable</code>) and <code>event.status_transition</code> (<code>experimental</code>), read 11/23/2026. <strong>Observed 09/24/2026:</strong> the <em>Present</em> column records a 7-day field-presence count on a validation tenant — what one tenant's payloads carried, not a documented guarantee.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/trigger/event-trigger">Event triggers for workflows (DT docs)</a> — <em>&quot;To browse past occurrences, explore available fields, and test filter conditions before configuring the trigger, run this query in a notebook&quot;</em>. <a href="https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification">Upgrade guide — alerting and notifications (DT docs)</a> — the placeholder mapping and the deprecations: <em>&quot;root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity, and affected_entity_ids in favor of smartscape.affected_entities.&quot;</em> <strong>Dictionary:</strong> <code>event.name</code>, <code>event.status</code>, <code>event.category</code> (<code>stable</code>), read 09/24/2026; <code>event.severity</code> (<code>stable</code>), read 11/23/2026; <code>event.status_transition</code> (<code>experimental</code>, model <code>davis.problem</code>), read 12/29/2026. <strong>Observed 09/24/2026:</strong> the <em>Present</em> column records a 7-day field-presence count on a validation tenant — what one tenant's payloads carried, not a documented guarantee.</sub></p>
 </blockquote>
 <p><strong>Where the entity fields come from.</strong> <code>affected_entity_ids</code>, <code>root_cause_entity_id</code>, and <code>smartscape.affected_entities</code> are populated from the Davis events Dynatrace grouped into this problem, and that grouping runs on <code>dt.smartscape_source.id</code> — the Smartscape entity ID an event carries when it is properly attributed (84.9% of Davis events on a validation tenant over 7 days, 08/11/2026). Events naming the same entity within the correlation window merge into the single problem this payload describes.</p>
 <p>That has a direct consequence for anyone reading these fields in a workflow: a problem assembled from <strong>mis-attributed</strong> events arrives with those fields populated by the <em>environment</em> entity rather than the thing that broke, so routing that branches on <code>affected_entity_types</code>, <code>entity_tags</code>, or <code>root_cause_entity_id</code> silently falls through to its default — the environment entity carries none of the team or service tags the routing expects. If a workflow keeps landing on the fallback branch, suspect the upstream detector's event template before rewriting the routing logic. Note the accompanying symptom is over-merge, not a problem-count spike: an event template that leaves <code>dt.smartscape_source.id</code> unset makes every such alert name the same entity, so they collapse into one implausibly broad problem. AIOPS-03 §1 covers the correlation rules, AIOPS-02 §8 finds unattributed detectors in your own tenant, and ALERT-99 §3 explains which Davis data object to count when you audit.</p>
@@ -982,7 +982,7 @@ For environments where SVG doesn't render
 </tr>
 </tbody>
 </table>
-<p><code>event.status_transition</code> has five values (<code>CREATED</code>, <code>UPDATED</code>, <code>REFRESHED</code>, <code>RESOLVED</code>, <code>CLOSED</code>), and a close record can carry <code>RESOLVED</code> or <code>UPDATED</code> rather than <code>CLOSED</code>. Branch on <code>event.status</code>, which the upgrade guide uses for the close notification (<em>&quot;build a second workflow filtering event.status == &quot;CLOSED&quot;&quot;</em>), then read only the fields present for that branch.</p>
+<p>The dictionary lists six values for <code>event.status_transition</code> (<code>CREATED</code>, <code>UPDATED</code>, <code>REFRESHED</code>, <code>RESOLVED</code>, <code>REOPENED</code>, <code>CLOSED</code>), and a close record can carry <code>RESOLVED</code> or <code>UPDATED</code> rather than <code>CLOSED</code>. Branch on <code>event.status</code>, which the upgrade guide uses for the close notification (<em>&quot;build a second workflow filtering event.status == &quot;CLOSED&quot;&quot;</em>), then read only the fields present for that branch.</p>
 <h3>8.3. Joining the Payload to DQL</h3>
 <p>The workflow payload is a snapshot. For longer-window analysis (problem history, MTTR, fleet-wide patterns), join the payload's <code>event.id</code> to the canonical Grail table:</p>
 <pre><code class="language-dql">// Hydrate the workflow payload against the full Davis problems record.

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>CLOUD-08: Multi-Cloud Observability Patterns</h1>
 <blockquote>
-<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/29/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers strategies for building unified observability across multiple cloud providers with Dynatrace. You will learn how to create cross-cloud dashboards, establish consistent naming conventions, build unified alerting, compare costs across providers, and implement governance patterns for multi-cloud environments.</p>
@@ -383,7 +383,7 @@ fetch dt.entity.kubernetes_cluster, from:-7d
 // Caveat: like dt.entity.*, Smartscape returns only entities seen in the query timeframe (use
 // the same from: on both) and can report fewer entities than
 // the classic entity store; for a pre-migration inventory keep the classic query above.
-// Note: entity tags are not a flat &quot;tags&quot; field on Smartscape (resolve via getNodeField).
+// Note: on Smartscape nodes, tags is a key-value record (tags[`key`]), not the classic array of &quot;key:value&quot; strings.
 </code></pre>
 <h3>Cross-Cloud Problem Analysis</h3>
 <pre><code class="language-dql">// detected problems from the last 7 days across all infrastructure
@@ -744,7 +744,7 @@ fetch dt.entity.host, from:-7d
 // Caveat: like dt.entity.*, Smartscape returns only entities seen in the query timeframe (use
 // the same from: on both) and can report fewer entities than
 // the classic entity store; for a pre-migration inventory keep the classic query above.
-// Note: entity tags are not a flat &quot;tags&quot; field on Smartscape (resolve via getNodeField).
+// Note: on Smartscape nodes, tags is a key-value record (tags[`key`]), not the classic array of &quot;key:value&quot; strings.
 </code></pre>
 <h3>Problem Breakdown by Category and Status</h3>
 <pre><code class="language-dql">// Problem breakdown by category and status over the last 7 days

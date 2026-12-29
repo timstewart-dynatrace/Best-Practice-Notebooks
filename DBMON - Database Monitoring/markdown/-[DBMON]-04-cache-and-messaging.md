@@ -1,6 +1,6 @@
 # DBMON-04: Cache and Messaging Monitoring
 
-> **Series:** DBMON — Database Monitoring | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** DBMON — Database Monitoring | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 12/29/2026
 
 ## Overview
 
@@ -52,7 +52,7 @@ Caches and message brokers serve fundamentally different purposes from databases
 |-------|---------------|--------|---------------|
 | Messaging (Kafka/RabbitMQ) | messaging.operation.type = publish | No span on broker; trace context flows via headers | messaging.operation.type = process; messaging.consumer.group.name (older OTel instrumentations: messaging.kafka.consumer.group) |
 | Cache (Redis/Memcached) | db.system = redis; span.kind = client; db.operation.name or span.name = GET/SET | Sub-millisecond responses; compare in microseconds; slow > 5ms | (request-response, no separate consumer) |
-Note: brokers are identified by messaging.system; the cells also accept db.system for instrumentations that set it
+Note: brokers are identified by messaging.system; the discovery, unified-summary, Kafka throughput-by-topic and RabbitMQ flow-by-queue cells also accept db.system for instrumentations that set it
 For environments where SVG doesn't render
 -->
 
@@ -158,7 +158,7 @@ Apache Kafka monitoring through spans captures both producer (publish) and consu
 
 ### Kafka Span Attributes
 
-**`messaging.system`** (`stable` in the semantic dictionary) is the field for Kafka and other message brokers — not `db.system`. The queries below also accept `db.system == "kafka"` defensively, for instrumentations that set it; no source documents which ones do.
+**`messaging.system`** (`stable` in the semantic dictionary) is the field for Kafka and other message brokers — not `db.system`. The throughput query below also accepts `db.system == "kafka"` defensively, for instrumentations that set it; no source documents which ones do.
 
 | Attribute | Description | Example |
 |-----------|-------------|---------|

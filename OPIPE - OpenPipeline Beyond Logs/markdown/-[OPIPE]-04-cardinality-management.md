@@ -1,6 +1,6 @@
 # OPIPE-04: Cardinality Management
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 12/29/2026
 
 ## Controlling Dimension Explosion Across All Scopes
 
@@ -338,7 +338,7 @@ Continue to **OPIPE-05: Business & Security Event Pipelines** to configure OpenP
 ## References
 
 - [Metric ingestion protocol (DT docs)](https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-metrics/metric-ingestion-protocol)
-- [OpenPipeline processing (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors)
+- [Stages and processors (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors)
 - [Metric limits (DT docs)](https://docs.dynatrace.com/latest/observe/metrics/limits)
 - [What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-346) — the sorting/grouping key size limit quoted in §8
 - [Grail data model (DT docs)](https://docs.dynatrace.com/latest/operate/dynatrace-grail)

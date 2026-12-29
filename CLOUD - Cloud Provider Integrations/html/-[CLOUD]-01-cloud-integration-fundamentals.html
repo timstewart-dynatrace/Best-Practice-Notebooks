@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>CLOUD-01: Cloud Integration Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 1 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 1 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/29/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook introduces how Dynatrace integrates with major cloud providers (AWS, Azure, GCP) to deliver full-stack observability across cloud environments. You will learn the difference between ActiveGate-based polling and API-based ingestion, how the Dynatrace entity model maps cloud resources, and how to plan a multi-cloud monitoring strategy.</p>
@@ -207,7 +207,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td><strong>Clouds App (Direct Connection)</strong></td>
 <td>Dynatrace SaaS connects directly to cloud provider APIs — no ActiveGate needed</td>
-<td>5 min</td>
+<td>5-min polling (AWS CloudWatch metrics: 5-minute window, 7-minute delay)</td>
 <td>Recommended for SaaS: full entity discovery, topology, metrics</td>
 </tr>
 <tr>
@@ -246,7 +246,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h3>Key Consideration: Integration vs Agent</h3>
 <p>Cloud integration (whether direct or via ActiveGate) provides <strong>infrastructure-level</strong> visibility (CPU, memory, network, cloud-specific metrics). For <strong>application-level</strong> visibility (distributed traces, code-level diagnostics), you add OneAgent, OpenTelemetry, or both.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/adopt/azure-marketplace/buy">Buy Azure Native Dynatrace Service (DT docs)</a> — <em>&quot;Azure Native Dynatrace Service creates a new Dynatrace environment and account.&quot;</em>; <a href="https://docs.dynatrace.com/latest/adopt/azure-marketplace/set-up">Set up Azure Native Dynatrace Service (DT docs)</a> — <em>&quot;The Dynatrace environment runs on Azure and isn't already linked to another Azure subscription.&quot;</em>. <strong>Derived:</strong> the Clouds-app route for environments hosted elsewhere follows from the Azure-hosting condition.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/adopt/azure-marketplace/buy">Buy Azure Native Dynatrace Service (DT docs)</a> — <em>&quot;Azure Native Dynatrace Service creates a new Dynatrace environment and account.&quot;</em>; <a href="https://docs.dynatrace.com/latest/adopt/azure-marketplace/set-up">Set up Azure Native Dynatrace Service (DT docs)</a> — <em>&quot;The Dynatrace environment runs on Azure and isn't already linked to another Azure subscription.&quot;</em>. <a href="https://github.com/dynatrace-oss/dynatrace-gcp-monitor">dynatrace-gcp-monitor (Dynatrace GitHub)</a> — <em>&quot;This integration is in maintenance mode.&quot;</em> <a href="https://docs.dynatrace.com/latest/ingest/amazon-web-services/ingest-telemetry/aws-cloudwatch-metrics">AWS CloudWatch metrics (DT docs)</a> — <em>&quot;Metric polling is scheduled every 5 minutes, evaluating a 5-minute window with a 7-minute delay.&quot;</em> <strong>Derived:</strong> the Clouds-app route for environments hosted elsewhere follows from the Azure-hosting condition.</sub></p>
 </blockquote>
 <p><a id="activegate-vs-api"></a></p>
 <h2>2. Connection Methods: Clouds App vs Classic</h2>
@@ -338,7 +338,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/amazon-web-services">AWS integration (DT docs)</a> — CloudFormation onboarding and the connection model, <a href="https://docs.dynatrace.com/latest/adopt/azure-marketplace">Azure Native Dynatrace Service (DT docs)</a> — the Azure onboarding path, <a href="https://docs.dynatrace.com/latest/ingest/google-cloud-platform">Google Cloud integration (DT docs)</a> — GCP connection onboarding, <a href="https://docs.dynatrace.com/classic/ingest/amazon-web-services-classic/aws-metrics-ingest/cloudwatch-metric-streams">Amazon CloudWatch Metric Streams (DT docs)</a> — the AWS streaming metric path, <a href="https://docs.dynatrace.com/latest/ingest/microsoft-azure-services/ingest-telemetry">Azure logs and events (DT docs)</a> — <em>&quot;Azure forwards your logs and events to an Azure Event Hubs namespace, and Dynatrace pulls them from there.&quot;</em> <strong>Derived:</strong> the Clouds-app-vs-classic advantages list is this entry's comparison; no page frames them as a trade-off table. <em>(The AWS row previously read &quot;Generally Available&quot; — no source applies that lifecycle term, so it now reads &quot;Available&quot;, matching CLOUD-05 § 4 and DBMON-01 § 7.)</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/amazon-web-services">AWS integration (DT docs)</a> — CloudFormation onboarding and the connection model, <a href="https://docs.dynatrace.com/latest/adopt/azure-marketplace">Azure Native Dynatrace Service (DT docs)</a> — the Azure onboarding path, <a href="https://docs.dynatrace.com/latest/ingest/google-cloud-platform">Google Cloud integration (DT docs)</a> — GCP connection onboarding, <a href="https://docs.dynatrace.com/classic/ingest/amazon-web-services-classic/aws-metrics-ingest/cloudwatch-metric-streams">Amazon CloudWatch Metric Streams (DT docs)</a> — the AWS streaming metric path, <a href="https://docs.dynatrace.com/latest/ingest/microsoft-azure-services/ingest-telemetry">Azure logs and events (DT docs)</a> — <em>&quot;Azure forwards your logs and events to an Azure Event Hubs namespace, and Dynatrace pulls them from there.&quot;</em> <strong>Derived:</strong> the Clouds-app-vs-classic advantages list is this entry's comparison; no page frames them as a trade-off table. <em>(The AWS row previously read &quot;Generally Available&quot; — no source applies that lifecycle term, so it now reads &quot;Available&quot;.)</em></sub></p>
 </blockquote>
 <h3>Two Directions of Authentication</h3>
 <p>A cloud connection is <em>Dynatrace reading your cloud</em>: AWS role assumption, an Azure service principal, or GCP service-account impersonation. <strong>Workload identity federation</strong> is the opposite direction — <em>&quot;Workload identity federation (WIF) lets an external workload call the Dynatrace API with a token issued by its own identity provider.&quot;</em> It suits CI jobs, Azure and GCP workloads and Kubernetes pods that call Dynatrace APIs, and it is configured through the Account Management API. It is Preview: <em>&quot;Workload identity federation is a preview feature.&quot;</em></p>

@@ -1,6 +1,6 @@
 # OPIPE-01: OpenPipeline as a Multi-Scope Platform
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/28/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/29/2026
 
 ## Beyond Logs: Processing Spans, Metrics, and Events at Ingestion
 
@@ -139,7 +139,7 @@ A field whose name is prefixed **`dt.temp.`** (with the dot) lives for the durat
 
 Use it for intermediate calculations feeding extraction. Do **not** use it for enrichment you intend to query later — the field will not be there. SaaS 1.345 released 08/11/2026 with a **staged tenant rollout**; verify availability in your tenant before relying on the prefix, and note that a `dt.temp.` field written on a tenant that does not yet support the semantics would simply persist as an ordinary attribute.
 
-> <sub>**Sources:** [Stages and processors (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — *"Prefix a field name with dt.temp. to create a temporary field."*; `dt.temp` used as a field name itself *"is not a temporary field and is stored normally"*; *"Temporary fields are available to the subsequent processors within the same pipeline, starting from the processor that defines them."*; *"Temporary fields aren't applicable to Smartscape upsert events."*; [SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353) — *"The default (classic) logs and bizevents pipelines now also strip `dt.temp.*` fields when `OPEN_PIPELINE_STRIP_DT_TEMP_FIELDS` is enabled, like all other pipelines."*</sub>
+> <sub>**Sources:** [Temporary fields (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/temporary-fields) — *"Prefix a field name with dt.temp. to create a temporary field."*; `dt.temp` used as a field name itself *"is not a temporary field and is stored normally"*; *"Temporary fields are available to the subsequent processors within the same pipeline, starting from the processor that defines them."*; *"Temporary fields aren't applicable to Smartscape upsert events."*; [SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353) — *"The default (classic) logs and bizevents pipelines now also strip `dt.temp.*` fields when `OPEN_PIPELINE_STRIP_DT_TEMP_FIELDS` is enabled, like all other pipelines."*</sub>
 
 ![Multi-Scope Architecture](images/01-multi-scope-architecture.png)
 
@@ -478,7 +478,7 @@ In the Spans scope, a single pipeline processes server and client spans but need
 | A central team must enforce the same stages (for example masking) on many teams' pipelines | **Pipeline groups** — a composition of base pipelines that *"can restrict or mandate stages"* for its member pipelines; **OPIPE-07** covers running one |
 | Blast-radius isolation | **Separate pipelines** — a bad processor in one pipeline cannot affect another |
 
-> <sub>**Sources:** [Stages and processors (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — custom pipelines and owner-based access control, [Pipeline groups (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/pipeline-groups) — compositions, base and member pipelines.</sub>
+> <sub>**Sources:** [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines) — custom pipelines and owner-based access control, [Pipeline groups (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/pipeline-groups) — compositions, base and member pipelines.</sub>
 
 ### Common Mistakes
 

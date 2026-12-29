@@ -1,6 +1,6 @@
 # IAM-01: IAM Governance Foundations
 
-> **Series:** IAM — IAM Administration | **Notebook:** 1 of 12 | **Created:** January 2026 | **Last Updated:** 12/23/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 1 of 12 | **Created:** January 2026 | **Last Updated:** 12/29/2026
 
 ## Building a Strong Foundation for Identity Management
 Effective IAM governance is the cornerstone of enterprise security. This notebook establishes the framework for managing identities, groups, policies, and access controls in Dynatrace's Gen3 IAM system.
@@ -383,7 +383,8 @@ fetch dt.entity.service, from:-7d
 // 58 of 58 services, Smartscape on 7 of 58 (re-run 11/30/2026 with from:-7d: both 53 of 53). A Smartscape service takes its value from its deployed
 // instances ("from the resource level"), so they measure different things — explain the gap before
 // trusting either number.
-// (entity tags are also not a flat "tags" field on Smartscape — resolve via getNodeField.)
+// (tags also differ: on Smartscape nodes, tags is a key-value record (tags[`key`]), not the classic
+// array of "key:value" strings.)
 ```
 
 ```dql

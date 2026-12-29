@@ -1,6 +1,6 @@
 # DTM-05: OneAgent Deployment on Managed
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 05 — OneAgent Deployment on Managed | **Created:** October 2026 | **Last Updated:** 12/22/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 05 — OneAgent Deployment on Managed | **Created:** October 2026 | **Last Updated:** 12/29/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -102,7 +102,7 @@ Points that shape the policy:
 - **Turning automatic updates off is silent.** *"OneAgent doesn't update on its own. You aren't notified when instances are outdated."* If you choose it, watch the update statuses in **Settings > Deployment > OneAgent updates**.
 - **Windows are shared with ActiveGates.** *"The same windows govern Environment ActiveGate updates"*, so plan one calendar for both (DTM-04 §7).
 - **New hosts wait.** *"By default, Dynatrace waits 45 minutes before updating hosts (both EC2 and non-EC2)."* *Update now* skips the wait.
-- **Very old OneAgents are cut off (Managed 1.348+).** *"Starting with this release, Dynatrace rejects connections from OneAgent versions 1.241 and earlier."* Managed 1.348 began rolling out on 10/27/2026. If you hold hosts on *No automatic updates*, find any agent at 1.241 or earlier before your cluster reaches 1.348.
+- **Very old OneAgents are cut off (Managed 1.348+).** *"Starting with this release, Dynatrace rejects connections from OneAgent versions 1.241 and earlier."* Managed 1.348 began rolling out on 09/28/2026. If you hold hosts on *No automatic updates*, find any agent at 1.241 or earlier before your cluster reaches 1.348.
 - **Installers are verified.** *"OneAgent installers are signed and the signature is verified for each downloaded installer package."*
 
 **Best practice:** use host groups as update rings. In community practice, a small non-production group updates at earliest convenience and production follows in update windows a few days later — verify the gap against your own change process.

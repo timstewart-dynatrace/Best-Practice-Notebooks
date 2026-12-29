@@ -1,6 +1,6 @@
 # WFLOW-02: Triggers & Event Types
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 2 of 10 | **Created:** January 2026 | **Last Updated:** 12/23/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 2 of 10 | **Created:** January 2026 | **Last Updated:** 12/29/2026
 
 ## Event-Driven Workflow Triggers
 Triggers determine when workflows execute. This notebook covers all trigger types, detected problem events, Davis events, schedules, and custom event triggers.
@@ -25,7 +25,7 @@ Triggers determine when workflows execute. This notebook covers all trigger type
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Platform subscription |
-| **Permissions** | `automation:workflows:write` (and `automation:workflows:run` for API runs, §5). The workflow's **actor** also needs read access to the table each trigger watches (§1) |
+| **Permissions** | `automation:workflows:write` (and `automation:workflows:run` for API runs, §5). The workflow's **actor** also needs read access to the table each trigger watches (§1); to run this notebook's queries: `storage:events:read` (`dt.davis.problems`, `events`), `storage:bizevents:read` and `storage:buckets:read` |
 | **Prior Knowledge** | **WFLOW-01: Workflow Fundamentals** |
 
 <a id="trigger-types-overview"></a>
@@ -437,7 +437,7 @@ Workflows on a Detected Problem trigger receive one `event` object: the `dt.davi
 | `event.name` | string | Always | Problem title (`{ProblemTitle}`). |
 | `event.category` | string | Always | `AVAILABILITY`, `ERROR`, `SLOWDOWN`, `RESOURCE_CONTENTION`, `CUSTOM_ALERT`, `MONITORING_UNAVAILABLE`, `INFO`. `{ProblemSeverity}` maps here. |
 | `event.status` | string | Always | `ACTIVE` or `CLOSED`. The documented open/close discriminator. |
-| `event.status_transition` | string | Always | `CREATED`, `UPDATED`, `REFRESHED`, `RESOLVED`, `CLOSED`. `experimental` in the dictionary. |
+| `event.status_transition` | string | Always | `CREATED`, `UPDATED`, `REFRESHED`, `RESOLVED`, `REOPENED`, `CLOSED`. `experimental` in the dictionary. |
 | `event.severity` | long, 1–5 | Usually | 1 = most severe, 5 = least. `stable` (dictionary, read 11/11/2026). Typed `long` in Grail (validation tenant, 10/06/2026); keep `\| int(5)` in templates, which also covers a missing value. No longer defaulted from SaaS 1.348 (WFLOW-04 §3). |
 | `event.start` | timestamp | Always | When the problem opened (`{startTime}`). |
 | `event.end` | timestamp | Closed only | When the problem closed (`{endTime}`). |
@@ -457,7 +457,7 @@ Workflows on a Detected Problem trigger receive one `event` object: the `dt.davi
 
 There is no `problem_url` field. Use the `{{ problem_link() }}` expression.
 
-> <sub>**Sources:** [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger) — *"To browse past occurrences, explore available fields, and test filter conditions before configuring the trigger, run this query in a notebook"*. [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — the placeholder mapping and the deprecations: *"root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity, and affected_entity_ids in favor of smartscape.affected_entities."* **Dictionary:** `event.name`, `event.status`, `event.category` (`stable`), read 09/24/2026; `event.severity` (`stable`) and `event.status_transition` (`experimental`), read 11/23/2026. **Observed 09/24/2026:** the *Present* column records a 7-day field-presence count on a validation tenant — what one tenant's payloads carried, not a documented guarantee.</sub>
+> <sub>**Sources:** [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger) — *"To browse past occurrences, explore available fields, and test filter conditions before configuring the trigger, run this query in a notebook"*. [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — the placeholder mapping and the deprecations: *"root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity, and affected_entity_ids in favor of smartscape.affected_entities."* **Dictionary:** `event.name`, `event.status`, `event.category` (`stable`), read 09/24/2026; `event.severity` (`stable`), read 11/23/2026; `event.status_transition` (`experimental`, model `davis.problem`), read 12/29/2026. **Observed 09/24/2026:** the *Present* column records a 7-day field-presence count on a validation tenant — what one tenant's payloads carried, not a documented guarantee.</sub>
 
 **Where the entity fields come from.** `affected_entity_ids`, `root_cause_entity_id`, and `smartscape.affected_entities` are populated from the Davis events Dynatrace grouped into this problem, and that grouping runs on `dt.smartscape_source.id` — the Smartscape entity ID an event carries when it is properly attributed (84.9% of Davis events on a validation tenant over 7 days, 08/11/2026). Events naming the same entity within the correlation window merge into the single problem this payload describes.
 
@@ -477,7 +477,7 @@ With **Problem state** set to *active or closed*, a single workflow fires when t
 | `root_cause_entity_id` | sometimes empty | populated when determined |
 | `affected_entity_ids`, `smartscape.affected_entities` | initial set, may expand | final set |
 
-`event.status_transition` has five values (`CREATED`, `UPDATED`, `REFRESHED`, `RESOLVED`, `CLOSED`), and a close record can carry `RESOLVED` or `UPDATED` rather than `CLOSED`. Branch on `event.status`, which the upgrade guide uses for the close notification (*"build a second workflow filtering event.status == "CLOSED""*), then read only the fields present for that branch.
+The dictionary lists six values for `event.status_transition` (`CREATED`, `UPDATED`, `REFRESHED`, `RESOLVED`, `REOPENED`, `CLOSED`), and a close record can carry `RESOLVED` or `UPDATED` rather than `CLOSED`. Branch on `event.status`, which the upgrade guide uses for the close notification (*"build a second workflow filtering event.status == "CLOSED""*), then read only the fields present for that branch.
 
 ### 8.3. Joining the Payload to DQL
 
