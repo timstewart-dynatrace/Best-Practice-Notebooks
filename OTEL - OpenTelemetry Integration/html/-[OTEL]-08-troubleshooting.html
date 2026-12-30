@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OTEL-08: Troubleshooting OTel Pipelines</h1>
 <blockquote>
-<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/28/2026</p>
+<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/30/2026</p>
 </blockquote>
 <h2>Debugging OpenTelemetry Data Flows</h2>
 <p>When telemetry data doesn't arrive as expected, systematic troubleshooting is essential. This notebook covers common issues, diagnostic techniques, and resolution steps for OpenTelemetry pipelines.</p>
@@ -545,10 +545,10 @@ service:
 </code></pre>
 <h3>SDK Overhead</h3>
 <pre><code class="language-python"># Use sampling to reduce volume
-from opentelemetry.sdk.trace.sampling import TraceIdRatioBased
+from opentelemetry.sdk.trace.sampling import ParentBasedTraceIdRatio
 
 provider = TracerProvider(
-    sampler=TraceIdRatioBased(0.1),  # 10% sampling
+    sampler=ParentBasedTraceIdRatio(0.1),  # 10% of new traces; follows the parent's decision
     resource=resource
 )
 </code></pre>

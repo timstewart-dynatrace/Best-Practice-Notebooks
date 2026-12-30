@@ -1,6 +1,6 @@
 # OPMIG-99: Best Practice Summary
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 10 of 10 | **Created:** March 2026 | **Last Updated:** 12/23/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 10 of 10 | **Created:** March 2026 | **Last Updated:** 12/30/2026
 
 Recommended starting settings for migrating from classic logs to OpenPipeline. Each entry gives a concrete configuration to start from; adjust it to your environment.
 
@@ -39,7 +39,7 @@ Recommended starting settings for migrating from classic logs to OpenPipeline. E
 | Inventory all log sources first | `fetch logs, from:-7d \| summarize n = count(), by:{log.source} \| sort n desc` | Critical |
 | Score sources with weighted priority matrix | Volume 25%, Cost Savings 25%, Security Risk 25%, Parsing Complexity 10%, Business Criticality 15% | Critical |
 | Execute migration in 4 waves | Wave 1 (weeks 1-2): critical/security. Wave 2 (3-4): high-volume. Wave 3 (5-6): standard prod. Wave 4 (7+): dev/test | Critical |
-| Keep same API endpoint | `/api/v2/logs/ingest` works identically for Classic and OpenPipeline — no code changes | Recommended |
+| Keep same API endpoint | `/api/v2/logs/ingest` is unchanged — no client code changes. Field-name casing and data types differ after OpenPipeline processing, so review queries first (OPMIG-01 breaking changes): *"Update DQL queries and downstream consumers to use OpenPipeline field casing before rerouting data"* ([Upgrade from the classic pipeline (DT docs)](https://docs.dynatrace.com/latest/best-practices/upgrade-your-data-pipeline/migration-classic-pipeline)) | Recommended |
 | Maintain `logs.ingest` token scope | Metric and event extraction run inside the pipeline and need no extra ingest scope; configuring pipelines needs `settings:objects:read` / `settings:objects:write` | Critical |
 | Backup pipeline config before every change | Settings API: `GET /api/v2/settings/objects?schemaIds=builtin:openpipeline.logs.pipelines` (and `builtin:openpipeline.logs.routing`) — store timestamped JSON backups | Critical |
 
@@ -55,7 +55,7 @@ Recommended starting settings for migrating from classic logs to OpenPipeline. E
 | Processor order (Processing stage) | Masking → Drop → Parse → Enrich → Transform; bucket assignment and extraction are later, fixed stages | Critical |
 | Name processors descriptively | `{action}-{target}` format (e.g., `mask-credit-cards`, `drop-debug-logs`) | Recommended |
 | Test every processor with sample data | Use OpenPipeline UI "Sample data" field before saving | Critical |
-| Watch the default route | Unmatched records take the default route — the classic pipeline (`logs:default`) for logs and business events, the view-only built-in default pipeline elsewhere. High volume there = missing routes. Classic processing *"will be deactivated in a future release"* ([Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines)) | Recommended |
+| Watch the default route | Unmatched records take the default route — the classic pipeline (`logs:default`) for logs and business events where it exists (not on accounts created from September 2026), the view-only built-in default pipeline elsewhere. High volume there = missing routes. Classic processing *"will be deactivated in a future release"* ([Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines)) | Recommended |
 | Max 5 pipelines extract per record | A record takes one route; a pipeline group adds its base pipelines. After 5, extraction stops but the record still persists | Recommended |
 
 > <sub>**Sources:** [OpenPipeline limits (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/limits) — per-configuration-scope and per-pipeline tables; *"You can extract data on a single record in a maximum of five different pipelines"*.</sub>
@@ -80,7 +80,7 @@ Recommended starting settings for migrating from classic logs to OpenPipeline. E
 | Practice | Recommended Setting/Value | Priority |
 |----------|---------|----------|
 | 3-tier bucket strategy (small/medium orgs) | `critical_logs` 90d (10-15%), `default_logs` 35d (60-70%), `ephemeral_logs` 7d (20-30%) | Critical |
-| 5-tier bucket strategy (enterprise) | Add `compliance_logs` 365d (3-5%) and `security_logs` 180d (2-5%) | Critical |
+| 5-tier bucket strategy (enterprise) | Add `compliance_logs` 365d (3-5%) and `security_logs` 180d (2-5%). HIPAA documentation needs six years: give it its own `phi_logs` bucket (2,190–2,555 days, OPMIG-05) | Critical |
 | Bucket naming | `<environment>_<purpose>_logs` — 3–100 characters, starting with a letter; lowercase letters, digits, underscores and hyphens only; the name can't be changed later | Recommended |
 | Drop DEBUG/TRACE before storage | Drop processor: `loglevel == "DEBUG" OR loglevel == "TRACE"` — reduction equals your DEBUG/TRACE share; measure it first (OPMIG-03) | Critical |
 | Drop health check logs | `(matchesValue(content, "*/health*") OR matchesValue(content, "*/ready*") OR matchesValue(content, "*/metrics*")) AND NOT (status == "ERROR")` — measure the share first (`contains()` is not enabled in matchers) | Recommended |
@@ -110,7 +110,7 @@ Recommended starting settings for migrating from classic logs to OpenPipeline. E
 | Practice | Recommended Setting/Value | Priority |
 |----------|---------|----------|
 | Rate metric | Counter: `log.api.request_rate` with dimensions `method`, `endpoint`, `status_category`, `service.name` | Recommended |
-| Error metric | Counter: `log.api.request_errors` matching `http.response.status_code >= 500 OR status == "ERROR"` (log `status` is the severity group, so it also counts `SEVERE`, `CRITICAL` and `FATAL`) | Recommended |
+| Error metric | Counter: `log.api.request_errors` matching `isNotNull(path) AND (http.response.status_code >= 500 OR status == "ERROR")` — the same request records as the Rate counter, so the error rate is a share of requests, not of all log lines (log `status` is the severity group, so it also counts `SEVERE`, `CRITICAL` and `FATAL`) | Recommended |
 | Duration metric | Value: `log.api.response_time_ms` with dimensions `service.name`, `endpoint`, `status_category` | Recommended |
 | Metric naming convention | `<source>.<domain>.<metric>.<unit>` (e.g., `log.api.response_time_ms`) | Recommended |
 | Max 5-7 dimensions per metric | Never use `user_id`, `request_id`, `session_id`, `client_ip` as dimensions | Critical |

@@ -1,6 +1,6 @@
 # ONBRD-03: Deploying ActiveGate
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 3 of 10 | **Created:** December 2025 | **Last Updated:** 12/29/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 3 of 10 | **Created:** December 2025 | **Last Updated:** 12/30/2026
 
 ## Your Network Gateway to Dynatrace
 ActiveGate is a lightweight component that routes traffic between your infrastructure and Dynatrace. This notebook covers when you need ActiveGate, how many to deploy, where to place them, and installation steps - including comprehensive Kubernetes deployment options.
@@ -249,7 +249,7 @@ Don't skip the extension buffer. For the persistence directory the page warns th
 
 The routing/monitoring ActiveGate matrix changes every few sprints, so **the official requirements pages are the authority** — re-check them before you provision, not just when something breaks: [Linux ActiveGate hardware and system requirements](https://docs.dynatrace.com/latest/ingest/dynatrace-activegate/installation/linux-activegate-hardware-and-system-requirements) and [Windows ActiveGate hardware and system requirements](https://docs.dynatrace.com/latest/ingest/dynatrace-activegate/installation/windows-activegate-hardware-and-system-requirements).
 
-Currently listed for routing/monitoring ActiveGates (verified 12/09/2026 against the Linux page, updated 12/02/2026, and 12/14/2026 against the Windows page, updated 11/17/2026). Red Hat Enterprise Linux 9.4 and Ubuntu 16.04 have left the matrix: the ActiveGate end-of-support page lists them under *"The following operating systems are no longer supported since 01 November 2026"*. Architectures vary by distribution: ARM64 and x86-64 throughout, s390 on RHEL, SUSE and Ubuntu 20.04+. Only x86-64 supports every function (see above).
+Currently listed for routing/monitoring ActiveGates (verified 12/30/2026 against the Linux page, updated 12/22/2026, and the Windows page, updated 11/17/2026). Red Hat Enterprise Linux 9.4 and Ubuntu 16.04 have left the matrix: the ActiveGate end-of-support page lists them under *"The following operating systems are no longer supported since 01 November 2026"*. Architectures vary by distribution: ARM64 and x86-64 throughout, s390 on RHEL, SUSE and Ubuntu 20.04+. Only x86-64 supports every function (see above).
 
 | OS | Supported Versions |
 |----|-------------------|
@@ -258,12 +258,13 @@ Currently listed for routing/monitoring ActiveGates (verified 12/09/2026 against
 | **Rocky Linux** | 8.10, 9.8, 10.2 |
 | **Ubuntu** | 18.04, 20.04, 22.04, 24.04, 26.04 (x86-64); 20.04, 22.04, 24.04, 26.04 (ARM64 / s390) |
 | **Amazon Linux** | 2, 2023 |
-| **SUSE Linux Enterprise Server** | 15.7 (16.0 listed as "Pending (1.351+)") |
+| **SUSE Linux Enterprise Server** | 15.7, 16.0 (16.0: ActiveGate 1.351+) |
+| **Windows** | 11 (x86-64 only) |
 | **Windows Server** | 2016, 2019, 2022, 2025 (x86-64 only) |
 
 **Added in ActiveGate 1.343:** Oracle Linux 9.8 and 10.2, Rocky Linux 9.8 and 10.2. ActiveGate 1.343 has a staged fleet rollout from 07/28/2026 — the ActiveGates already running in your environment carry whatever version they last updated to, so check the version of the specific ActiveGate before assuming a newly added OS is installable on it.
 
-**SUSE Linux Enterprise Server 16.0 is pending.** The Linux requirements page lists it with the ActiveGate version "Pending (1.351+)" (table updated 12/02/2026), and the [ActiveGate 1.351 release notes (DT docs)](https://docs.dynatrace.com/latest/news/activegate/sprint-351) no longer list it. Until the requirements page gives it a released version, SUSE 15.7 remains the working choice.
+**SUSE Linux Enterprise Server 16.0 needs ActiveGate 1.351+.** The Linux requirements page lists it from ActiveGate 1.351 (table updated 12/22/2026), although the [ActiveGate 1.351 release notes (DT docs)](https://docs.dynatrace.com/latest/news/activegate/sprint-351) do not mention it. ActiveGate 1.351 has a staged rollout, so check the version of the specific ActiveGate before installing on 16.0; until it runs 1.351, SUSE 15.7 remains the working choice.
 
 > **On CentOS and Debian:** neither CentOS Linux, CentOS Stream, nor Debian appears on the current routing/monitoring ActiveGate matrix (verified 07/30/2026). Earlier revisions of this notebook combined "RHEL/CentOS" into a single row, which reads as an endorsement of CentOS that the requirements page does not make — and CentOS Linux is end-of-life upstream regardless of what Dynatrace supports. If you are planning ActiveGates on CentOS Stream or Debian, check the requirements page directly before provisioning rather than inferring support from the RHEL row.
 
@@ -377,7 +378,7 @@ Downloading the ActiveGate installer needs one of two token types, depending on 
 
 | Environment | Token | Required scope | Request header |
 |-------------|-------|----------------|----------------|
-| **Latest Dynatrace** (platform tokens only) | Platform token (**My platform tokens**) or OAuth client | `fleet-management:activegates:download` | `Authorization: Bearer <token>` |
+| **Latest environment** (platform tokens only) | Platform token (**My platform tokens**) or OAuth client | `fleet-management:activegates:download` | `Authorization: Bearer <token>` |
 | **Classic or hybrid** (classic access tokens still exist) | Access token (**Access Tokens** app → **Generate new token**) | `InstallerDownload` (*PaaS integration - Installer download*) | `Authorization: Api-Token <token>` |
 
 No further scopes are needed to install an ActiveGate. Scopes for the APIs you call later (extensions, synthetic locations) belong on the tokens that call them. The **Install ActiveGate** wizard in **Fleet Management** can also generate an installer token for you: *"select Generate token to create an installer download token. Generated platform tokens are valid for 24 hours"*.
@@ -422,7 +423,7 @@ Invoke-WebRequest -Uri "https://{tenant-id}.live.dynatrace.com/api/v1/deployment
 
 ### Container Deployment
 
-Dynatrace documents a containerized ActiveGate only *"using a StatefulSet on Kubernetes/OpenShift"* — see [ActiveGate container image (DT docs)](https://docs.dynatrace.com/latest/ingest/dynatrace-activegate/activegate-in-container) and section 7 below. A standalone `docker run` / Podman ActiveGate is not a documented deployment; use the Linux or Windows installer on a VM instead.
+*"Dynatrace supports running ActiveGate in a container."* The only deployment the [ActiveGate container image (DT docs)](https://docs.dynatrace.com/latest/ingest/dynatrace-activegate/activegate-in-container) page describes is an example: *"As an example of a container-based deployment, this page describes how to deploy container-based ActiveGate using a StatefulSet on Kubernetes/OpenShift."* (section 7 below). For a standalone `docker run` / Podman host there is no documented manifest, so the Linux or Windows installer on a VM is the documented path.
 
 ### Installation Parameters
 
@@ -626,7 +627,7 @@ kubectl apply -f dynakube-activegates.yaml
 
 The Operator (Method 1) is the only Helm-based path: the Dynatrace Helm repository publishes the `dynatrace-operator` chart, not a standalone ActiveGate chart.
 
-If you must run ActiveGate without the Operator, follow [ActiveGate container image (DT docs)](https://docs.dynatrace.com/latest/ingest/dynatrace-activegate/activegate-in-container) exactly rather than adapting a generic manifest. The documented StatefulSet takes `DT_TENANT`, `DT_SERVER`, `DT_ID_SEED_NAMESPACE`, `DT_ID_SEED_K8S_CLUSTER_ID`, `DT_CAPABILITIES` and `DT_DEPLOYMENT_METADATA`, mounts an **authentication token** at `/var/lib/dynatrace/secrets/tokens`, pulls the image from a documented registry, and uses `/rest/state` (liveness) and `/rest/health` (readiness) probes. There is no `DT_API_TOKEN` variable, and none of this is needed on the Operator path.
+If you must run ActiveGate without the Operator, follow [ActiveGate container image (DT docs)](https://docs.dynatrace.com/latest/ingest/dynatrace-activegate/activegate-in-container) exactly rather than adapting a generic manifest. The documented StatefulSet takes `DT_TENANT`, `DT_SERVER`, `DT_ID_SEED_NAMESPACE`, `DT_ID_SEED_K8S_CLUSTER_ID`, `DT_CAPABILITIES`, `DT_DEPLOYMENT_METADATA` and `DT_DNS_ENTRY_POINT` (the ActiveGate Service's `/communication` address), mounts an **authentication token** at `/var/lib/dynatrace/secrets/tokens`, pulls the image from a documented registry, and uses `/rest/state` (liveness) and `/rest/health` (readiness) probes. There is no `DT_API_TOKEN` variable, and none of this is needed on the Operator path.
 
 The Service, LoadBalancer, PodDisruptionBudget and anti-affinity snippets below are generic Kubernetes — adjust their `selector` labels to match the labels on your ActiveGate pods.
 
@@ -915,7 +916,7 @@ In this notebook, you learned:
 - Hardware requirements, the published per-shape capacity figures, and why FAQ-10 owns the sizing decision
 - Which operating systems are currently supported, and which ones lose support inside the next six months
 - Where to place ActiveGates in your network
-- Installation methods for Linux and Windows, and why a containerized ActiveGate means a Kubernetes/OpenShift StatefulSet
+- Installation methods for Linux and Windows, and the documented container example: a Kubernetes/OpenShift StatefulSet
 - **Kubernetes deployment** using the Operator, or the documented hand-managed StatefulSet
 - Platform-specific configurations for EKS, AKS, and GKE
 - How to verify successful deployment with `smartscapeNodes "ACTIVEGATE"` inventory, version, and HA queries

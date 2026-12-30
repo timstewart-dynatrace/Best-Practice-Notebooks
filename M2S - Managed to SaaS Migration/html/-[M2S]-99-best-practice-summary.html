@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/30/2026</p>
 </blockquote>
 <p>An actionable reference of every best practice extracted from the M2S Managed-to-SaaS Migration series (notebooks 01–09). Each practice names a concrete setting or action, its priority, and its step. Treat them as recommended starting settings and adjust them to your environment.</p>
 <h2>The 9-Step Migration Framework</h2>
@@ -408,12 +408,12 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Configure SAML SSO with full message signing</td>
-<td>IdP must sign the <strong>entire SAML message</strong>, not just the assertion. Microsoft Entra signs only the assertion by default — set <strong>Sign SAML response and assertion</strong> on the Dynatrace enterprise app. Failure causes authentication errors.</td>
+<td>IdP must sign the <strong>entire SAML message</strong>, not just the assertion. Microsoft Entra signs only the assertion by default for most gallery applications — set <strong>Sign SAML response and assertion</strong> on the Dynatrace enterprise app. Failure causes authentication errors.</td>
 <td>Critical</td>
 </tr>
 <tr>
 <td>Confirm data residency region at provisioning</td>
-<td>Select the correct region (US, EU, APAC) during tenant provisioning. <strong>Cannot be changed</strong> after provisioning.</td>
+<td>Select the region during tenant provisioning, from the AWS, Azure and Google Cloud regions on the data-security-controls page. <strong>Treat it as permanent</strong>: moving regions means a new tenant and another migration.</td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -512,7 +512,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Follow the 4-wave deployment order</td>
-<td><strong>Wave 1:</strong> Management zones, auto-tagging rules, host groups. <strong>Wave 2:</strong> Service detection, request attributes, deep monitoring, plus the settings on the documented manual-migration list (such as merged services and key requests), re-created by hand. <strong>Wave 3:</strong> Alerting profiles, anomaly detection, SLOs. <strong>Wave 4:</strong> Dashboards, remaining configs.</td>
+<td><strong>Wave 1:</strong> Management zones, auto-tagging rules, host groups. <strong>Wave 2:</strong> Service detection, request attributes, deep monitoring, plus the settings on the documented manual-migration list (such as merged services and key requests), re-created by hand. <strong>Wave 3:</strong> Alerting profiles, anomaly detection, SLOs, maintenance windows. <strong>Wave 4:</strong> Dashboards, calculated metrics, remaining configurations.</td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -653,7 +653,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Sign the entire SAML message</td>
-<td>Dynatrace rejects assertion-only signatures with <code>400 Bad Request</code>. Microsoft Entra signs only the assertion by default — set <em>Sign SAML response and assertion</em>.</td>
+<td>Dynatrace rejects assertion-only signatures with <code>400 Bad Request</code>. Microsoft Entra signs only the assertion by default for most gallery applications — set <em>Sign SAML response and assertion</em>.</td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -663,6 +663,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-fed-group-claims">Group claims (Microsoft Learn)</a> — <em>&quot;The number of groups emitted in a token is limited to 150 for SAML assertions and 200 for JWT, including nested groups.&quot;</em></sub></p>
+</blockquote>
 <p><a id="step-8-expand"></a></p>
 <h2>8. Step 8: Expand — Adopt New SaaS Capabilities</h2>
 <table>

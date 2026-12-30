@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OTEL-04: Trace Instrumentation</h1>
 <blockquote>
-<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/28/2026</p>
+<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/30/2026</p>
 </blockquote>
 <h2>Instrumenting Applications for Distributed Tracing</h2>
 <p>Traces provide visibility into request flows across services. This notebook covers automatic and manual instrumentation techniques for popular languages with OpenTelemetry.</p>
@@ -623,12 +623,13 @@ fetch spans, from:-1h
 </tbody>
 </table>
 <h3>Head sampling (SDK)</h3>
-<pre><code class="language-python">from opentelemetry.sdk.trace.sampling import TraceIdRatioBased
+<pre><code class="language-python">from opentelemetry.sdk.trace.sampling import ParentBasedTraceIdRatio
 
-# Keep 10% of traces — decided at the root span, propagated to children
-provider = TracerProvider(sampler=TraceIdRatioBased(0.1))
+# Keep 10% of new traces at the root; follow the caller's decision everywhere else
+provider = TracerProvider(sampler=ParentBasedTraceIdRatio(0.1))
+# or: OTEL_TRACES_SAMPLER=parentbased_traceidratio, OTEL_TRACES_SAMPLER_ARG=0.1
 </code></pre>
-<p>Head sampling is consistent across a trace (the root decision propagates), but it cannot prefer errors or slow requests — it does not yet know how the request ends.</p>
+<p>Head sampling is consistent across a trace only when every service follows the parent's decision (a <code>ParentBased</code> sampler; a bare <code>TraceIdRatioBased</code> ignores it), but it cannot prefer errors or slow requests — it does not yet know how the request ends.</p>
 <h3>Tail sampling (Collector)</h3>
 <p>The <code>tail_sampling</code> processor buffers each trace until it completes, then applies policies — so you can keep every error and slow trace and probabilistically sample only the healthy remainder:</p>
 <pre><code class="language-yaml">processors:
@@ -691,6 +692,9 @@ service:
 <li><sub><a href="https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/tailsamplingprocessor">Tail Sampling Processor (OpenTelemetry Collector Contrib GitHub)</a> — <em>&quot;All spans for a given trace MUST be received by the same collector instance for effective sampling decisions.&quot;</em></sub></li>
 <li><sub><a href="https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter/loadbalancingexporter">Load Balancing Exporter (OpenTelemetry Collector Contrib GitHub)</a> — <em>&quot;If no <code>routing_key</code> is configured, the default routing mechanism is <code>traceID</code> for traces&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/ingest/opentelemetry/opentelemetry-licensing">OpenTelemetry licensing (DT docs)</a> — <em>&quot;OpenTelemetry trace data is charged by ingested volume as Traces – Ingest &amp; Process.&quot;</em></sub></li>
+<li><sub><a href="https://raw.githubusercontent.com/open-telemetry/opentelemetry-specification/main/specification/trace/sdk.md">Tracing SDK specification (OpenTelemetry GitHub)</a> — <em>&quot;The <code>TraceIdRatioBased</code> MUST ignore the parent <code>SampledFlag</code>. To respect the parent <code>SampledFlag</code>, the <code>TraceIdRatioBased</code> should be used as a delegate of the <code>ParentBased</code> sampler specified below.&quot;</em></sub></li>
+<li><sub><a href="https://raw.githubusercontent.com/open-telemetry/opentelemetry-python/main/opentelemetry-sdk/src/opentelemetry/sdk/trace/sampling.py">opentelemetry-python sampling module (OpenTelemetry GitHub)</a> — <em>&quot;parentbased_traceidratio - Sampler that respects its parent span's sampling decision, but otherwise samples probabilistically based on rate.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/opentelemetry/troubleshooting">OpenTelemetry troubleshooting (DT docs)</a> — <em>&quot;To retain as many end-to-end transactions as possible, use ParentBasedSampler (or equivalent) so the backend follows the frontend agent's sampling decision.&quot;</em></sub></li>
 </ul>
 </blockquote>
 <p><a id="best-practices"></a></p>

@@ -1,6 +1,6 @@
 # S2S-04: Step 4 — Prepare: Export and Pre-Stage
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 4 of 9 | **Phase:** Upgrade | **Step:** Prepare | **Created:** March 2026 | **Last Updated:** 12/24/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 4 of 9 | **Phase:** Upgrade | **Step:** Prepare | **Created:** March 2026 | **Last Updated:** 12/30/2026
 
 ## Overview
 
@@ -175,11 +175,11 @@ IAM is the first configuration deployed to the target tenant. Users need access 
 
 ### Rebuild the IP Allowlist
 
-If the source environment restricts access with an IP allowlist, rebuild it on the target before users and automation cut over. It is configured per environment, and it blocks inbound access to the UI and API: *"If a user's IP isn't contained in the IP allowlist, they're blocked from accessing and using the latest Dynatrace web UI and API."* Include the addresses of your CI/CD runners and any automation that calls the target API.
+If the source environment restricts access with an IP allowlist, rebuild it on the target before users and automation cut over. It is configured per environment, and it blocks inbound access to the UI and API: *"If a user's IP isn't contained in the IP allowlist, they're blocked from accessing and using the latest Dynatrace web UI and API."* It does not block the previous Dynatrace web UI or any API on `*.live.dynatrace.com`, the ingest APIs included, so automation that calls those APIs is not restricted by it. Include the addresses of your CI/CD runners and any automation that calls the target API.
 
 The reverse direction — **egress** addresses of the new Azure-hosted cluster that your firewalls or webhook receivers may need to admit — is **unverified**: no primary source for them was found for this update. Ask Dynatrace for them rather than reusing the AWS-hosted source's addresses.
 
-> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/latest/administer/saml) — *"The entire SAML message must be signed (signing only SAML assertions is insufficient and generates a 400 Bad Request response)."* and *"Go to Account Management > your account > Identity & access management > SAML configuration to list all SAML configurations for the selected account"*; [Advanced certificate signing options in a SAML token (Microsoft Learn)](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/certificate-signing-options) — *"This default option is set for most of the gallery applications."*; [IP allowlist (DT docs)](https://docs.dynatrace.com/latest/administer/account-management-settings/ip-allowlist), [Azure SAML configuration for Dynatrace (DT docs)](https://docs.dynatrace.com/latest/administer/saml/idp-specific/azure) — *"Follow the examples below to configure Azure as the SAML identity provider (IdP) for Dynatrace SSO."*</sub>
+> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/latest/administer/saml) — *"The entire SAML message must be signed (signing only SAML assertions is insufficient and generates a 400 Bad Request response)."* and *"Go to Account Management > your account > Identity & access management > SAML configuration to list all SAML configurations for the selected account"*; [Advanced certificate signing options in a SAML token (Microsoft Learn)](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/certificate-signing-options) — *"This default option is set for most of the gallery applications."*; [IP allowlist (DT docs)](https://docs.dynatrace.com/latest/administer/account-management-settings/ip-allowlist) — *"Access to the previous Dynatrace web UI and APIs (this includes all APIs on the `*.live.dynatrace.com` domain, including the ingest APIs)"*, [Azure SAML configuration for Dynatrace (DT docs)](https://docs.dynatrace.com/latest/administer/saml/idp-specific/azure) — *"Follow the examples below to configure Azure as the SAML identity provider (IdP) for Dynatrace SSO."*</sub>
 
 > **Warning:** Do not enable SSO enforcement until you have confirmed that at least one admin account can log in via SSO. A misconfigured SSO with enforcement enabled will lock all users out of the tenant.
 

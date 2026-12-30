@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-03: Step 3 — Design: Create Target Architecture</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 3 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Design | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/24/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 3 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Design | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/30/2026</p>
 </blockquote>
 <p>With discovery and strategy complete, it's time to design the target architecture for your Dynatrace SaaS environment. This step produces the technical blueprints that guide every subsequent migration activity—network connectivity, ActiveGate topology, security controls, and high availability.</p>
 <blockquote>
@@ -828,7 +828,7 @@ For environments where SVG doesn't render
 <tbody>
 <tr>
 <td>SAML message signing</td>
-<td>Set to <strong>Sign SAML response and assertion</strong> (the Entra default signs the assertion only)</td>
+<td>Set to <strong>Sign SAML response and assertion</strong> (for most gallery applications, the Entra default signs the assertion only)</td>
 </tr>
 <tr>
 <td>Group claim limit</td>
@@ -846,6 +846,7 @@ For environments where SVG doesn't render
 </table>
 <blockquote>
 <p><strong>Warning:</strong> If a user belongs to more than 150 Azure Entra groups, the SAML token will contain a group overage claim instead of individual groups. Filter your SAML group claims to include only Dynatrace-relevant groups.</p>
+<p><sub><strong>Sources:</strong> <a href="https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-fed-group-claims">Group claims (Microsoft Learn)</a> — <em>&quot;The number of groups emitted in a token is limited to 150 for SAML assertions and 200 for JWT, including nested groups.&quot;</em></sub></p>
 </blockquote>
 <h3>4.3 IAM Role Mapping</h3>
 <p>Map your existing Managed roles to SaaS IAM policies:</p>

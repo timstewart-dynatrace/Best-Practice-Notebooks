@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-05: Deploying OneAgent</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/29/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/30/2026</p>
 </blockquote>
 <h2>Getting Data Into Dynatrace</h2>
 <p>OneAgent is the foundation of Dynatrace monitoring. This notebook covers deployment strategies, installation methods, and verification steps to ensure your infrastructure is reporting data.</p>
@@ -319,7 +319,7 @@ For environments where SVG doesn't render
 </thead>
 <tbody>
 <tr>
-<td><strong>Latest Dynatrace</strong> (platform tokens only)</td>
+<td><strong>Latest environment</strong> (platform tokens only)</td>
 <td>Platform token (or OAuth client)</td>
 <td><code>fleet-management:oneagents:download</code></td>
 <td><code>Authorization: Bearer &lt;token&gt;</code></td>
@@ -523,7 +523,7 @@ sudo /opt/dynatrace/oneagent/agent/tools/oneagentctl \
 </tr>
 <tr>
 <td><code>DataExport</code></td>
-<td>Notify the Dynatrace Cluster of graceful shutdown (optional)</td>
+<td>Notify the Dynatrace Cluster of graceful shutdown (Operator &lt;1.6.0 or 1.7.1+)</td>
 </tr>
 <tr>
 <td><code>activeGateTokenManagement.create</code></td>

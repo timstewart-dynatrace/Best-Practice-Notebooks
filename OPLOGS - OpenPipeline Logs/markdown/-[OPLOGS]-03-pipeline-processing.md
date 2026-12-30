@@ -1,6 +1,6 @@
 # OPLOGS-03: OpenPipeline Processing
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 3 of 8 | **Created:** December 2025 | **Last Updated:** 12/28/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 3 of 8 | **Created:** December 2025 | **Last Updated:** 12/30/2026
 
 ## Configuring Pipeline Stages for Log Transformation
 This notebook covers OpenPipeline processing stages: parsing, enrichment, metric extraction, event generation, bucket routing, and filtering.
@@ -54,7 +54,7 @@ Text Matchers:
 - WORD: Single word - "ERROR"
 - DATA: Any text, across lines - "any content"
 - NSPACE: Non-whitespace - "user@host.com"
-- SPACE: Whitespace characters - tabs/spaces
+- SPACE: Whitespace characters - spaces, tabs and line breaks
 
 Number Matchers:
 - INT: Integer - -1, 42, 1000
@@ -399,7 +399,9 @@ Buckets are chosen by **Bucket assignment** processors in the pipeline's **Bucke
 | 2 | `matchesValue(content, "*audit*") OR matchesValue(content, "*security*")` | `audit_logs` |
 | 3 | `status == "ERROR"` | `error_logs` |
 
-`status == "ERROR"` covers SEVERE, CRITICAL, FATAL and the other error-class levels; `loglevel == "ERROR" OR loglevel == "FATAL"` would miss SEVERE. In community practice, records matching none of the rows land in the default bucket (`default_logs`) — confirm with the bucket query below.
+`status == "ERROR"` covers SEVERE, CRITICAL, FATAL and the other error-class levels; `loglevel == "ERROR" OR loglevel == "FATAL"` would miss SEVERE. Records matching none of the rows are stored in the default bucket (`default_logs`) — confirm with the bucket query below.
+
+> <sub>**Sources:** [Bucket assignment stage (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/bucket-assignment-stage) — *"Records that don't match any processor are stored in the default bucket of the configuration scope, for example, `default_logs`."*</sub>
 
 ```dql
 // Current bucket distribution

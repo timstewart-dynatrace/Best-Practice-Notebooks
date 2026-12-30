@@ -1,6 +1,6 @@
 # ONBRD-06: Organizing Your Environment
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 6 of 10 | **Created:** December 2025 | **Last Updated:** 12/29/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 6 of 10 | **Created:** December 2025 | **Last Updated:** 12/30/2026
 
 ## Tags, Segments, and Naming Conventions
 As your Dynatrace environment grows, organization becomes critical. This notebook covers how to structure your environment with tags, segments, and naming conventions for maintainability and access control.
@@ -107,7 +107,7 @@ The modern Dynatrace platform (Gen3/Grail) uses a "tag at source" approach rathe
 |--------|--------------|----------|
 | **Primary tags / primary fields** | Set at OneAgent install or with `oneagentctl --set-host-tag` (OneAgent 1.333+) | Environment, team, security context, cost allocation — on all signals |
 | **Host Properties** | Set with `--set-host-property`; stay on the host node unless an ingest enrichment rule promotes them | Host-level metadata |
-| **Cloud Provider Tags** | Promoted onto signals by ingest enrichment rules (OneAgent / ActiveGate 1.343+; OneAgent 1.353+ for cloud tags on injected processes) | Cloud resource organization |
+| **Cloud Provider Tags** | Promoted onto signals by ingest enrichment rules (OneAgent / ActiveGate 1.343+ for AWS and Azure tags; OneAgent 1.353+ for GCP labels and for cloud tags on injected processes) | Cloud resource organization |
 | **Kubernetes Labels** | Promoted onto signals by ingest enrichment rules (Dynatrace Operator 1.10+ with `metadataEnrichment`; workload and pod rule types: Operator 1.11+ and ActiveGate 1.347+) | Container workload organization |
 | **OpenTelemetry Attributes** | Set in instrumentation | Custom service attributes |
 
@@ -176,7 +176,7 @@ For automation, the docs point to the command line: *"To automate the addition o
 
 ### Cloud Provider Tags
 
-Cloud tags reach your telemetry through **ingest enrichment rules**. The rule types are AWS tag, GCP label, GCP tag and Azure tag; the OneAgent route below needs OneAgent 1.343+ for host data and 1.353+ for injected processes. Until a rule exists, the raw provider tags are visible on the HOST node (for example a `tags:azure` record on an Azure VM) but are not fields on logs, spans, or metrics.
+Cloud tags reach your telemetry through **ingest enrichment rules**. The rule types are AWS tag, GCP label, GCP tag and Azure tag; the OneAgent route below needs OneAgent 1.343+ for AWS and Azure tags on host (OS agent) data and 1.353+ for injected processes. GCP labels need OneAgent 1.353+ for both, and the [OneAgent enrichment page (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent) lists no GCP tag input for OneAgent. OneAgent 1.353's rollout is planned from 01/12/2027, so verify the version your hosts run. Until a rule exists, the raw provider tags are visible on the HOST node (for example a `tags:azure` record on an Azure VM) but are not fields on logs, spans, or metrics.
 
 | Cloud | Tag Source | Attribute Written to Telemetry by a Rule |
 |-------|-----------|-----------|
@@ -414,7 +414,7 @@ fetch spans, from: now() - 1h
 ```
 
 ```dql
-// Find hosts by name pattern for environment identification
+// Hosts whose names carry no environment marker (prod / staging / dev) - candidates for an environment tag
 fetch dt.entity.host
 | filter not(contains(entity.name, "prod"))
       and not(contains(entity.name, "staging"))

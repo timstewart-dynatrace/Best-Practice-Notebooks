@@ -1,6 +1,6 @@
 # M2S-05: Step 5 — Execute: Migrate Configuration and Agents
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 5 of 9 | **Phase:** Upgrade | **Step:** Execute | **Created:** March 2026 | **Last Updated:** 12/24/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 5 of 9 | **Phase:** Upgrade | **Step:** Execute | **Created:** March 2026 | **Last Updated:** 12/30/2026
 
 With your SaaS environment prepared, it is time to execute the migration. This step covers deploying configurations via the SaaS Upgrade Assistant in dependency-ordered waves, redirecting OneAgents from Managed to SaaS, and validating data flow after each wave. By the end of this step, all hosts and services will be reporting to your SaaS tenant.
 
@@ -201,8 +201,10 @@ The SaaS Upgrade Assistant handles most configurations, but some items require m
 | **Webhook endpoints** | Create new notification integrations with SaaS-appropriate URLs | Before Wave 3 (alerting needs endpoints) |
 | **Synthetic private locations** | Deploy new Synthetic ActiveGates in SaaS, recreate locations | After ActiveGate deployment |
 | **Network zones** | Already created in Step 4 (Prepare) — verify they match Managed topology | Verify before OneAgent migration |
-| **Custom extensions (1.0)** | Rebuild as Extensions 2.0 — EF1 is deprecated | Plan separately (may be post-migration) |
+| **Custom extensions (1.0)** | Rebuild as Extensions 2.0 — EF1 reached end of support on 2025-03-31 (JMX and PMI EF1 extensions: July 1, 2027) | Plan separately (may be post-migration) |
 | **Plugin-based integrations** | Migrate to Extensions 2.0 or ActiveGate extensions | Plan separately |
+
+> <sub>**Sources:** [OneAgent end-of-support news (DT docs)](https://docs.dynatrace.com/latest/news/end-of-support-news/oneagent) — *"2025-03-31 End of support"*: *"Dynatrace Extension Framework 1.0"*; *"JMX and PMI EF1.0 will reach End of Support on July 1, 2027."*</sub>
 
 ### Credentials Vault Checklist
 
@@ -383,7 +385,7 @@ For each wave, follow this sequence:
 1. **Pre-check** — Verify SaaS ActiveGates are healthy and configurations are deployed
 2. **Reconfigure agents** — Run `oneagentctl` commands (manually or via automation)
 3. **Restart OneAgent** — `--restart-service` in the same call, or restart the agent service on each host
-4. **Verify host check-in** — Confirm hosts appear in SaaS within 5 minutes
+4. **Verify host check-in** — Confirm each host appears under **Deployment Status > OneAgents** in the SaaS tenant. The migration guide gives no check-in time: time the first wave and use that as the threshold for later waves
 5. **Restart applications** — Coordinate with application teams for process restarts
 6. **Validate data flow** — Run the DQL queries below to confirm metrics, traces, and logs
 7. **Document results** — Record successes, failures, and lessons learned

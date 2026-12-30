@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-04: Cloud &amp; SaaS Integrations</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/24/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/30/2026</p>
 </blockquote>
 <h2>Extending Visibility Beyond OneAgent</h2>
 <p>While OneAgent provides deep application and infrastructure monitoring, many organizations need visibility into cloud services and SaaS platforms that can't run an agent. This notebook covers how to integrate AWS, Azure, GCP, and third-party SaaS tools into Dynatrace.</p>
@@ -372,12 +372,11 @@ For environments where SVG doesn't render
         &quot;tag:GetResources&quot;,
         &quot;tag:GetTagKeys&quot;,
         &quot;ec2:DescribeAvailabilityZones&quot;,
-        &quot;tag:GetTagValues&quot;,
         &quot;ec2:DescribeInstances&quot;,
         &quot;ec2:DescribeVolumes&quot;,
         &quot;rds:DescribeDBInstances&quot;,
         &quot;lambda:ListFunctions&quot;,
-        &quot;lambda:GetFunction&quot;
+        &quot;lambda:ListTags&quot;
       ],
       &quot;Resource&quot;: &quot;*&quot;
     }

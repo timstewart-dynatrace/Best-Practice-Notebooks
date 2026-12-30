@@ -1,6 +1,6 @@
 # MOBL-09: Session Properties & Data Privacy
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 9 of 12 | **Created:** February 2026 | **Last Updated:** 12/23/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 9 of 12 | **Created:** February 2026 | **Last Updated:** 12/30/2026
 
 ## Overview
 
@@ -138,7 +138,7 @@ User tagging associates a mobile session with a specific user identity. This ena
 
 ### How User Tagging Works
 
-The `identifyUser()` SDK call sets the user tag for the current session. Once set, the tag persists for the duration of the session and appears in all related telemetry. In Grail it is the `user.identifier` field on `user.sessions`, which belongs to the sensitive fieldset `builtin-sensitive-user-events-and-sessions` and is hidden unless that fieldset is granted.
+The `identifyUser()` SDK call sets the user tag for the current session. Once set, the tag persists for the duration of the session and appears in all related telemetry. The tag is not stored: call `identifyUser()` in every new session, including after the app restarts and after `applyUserPrivacyOptions`, which starts a new session. Sessions split by idle or duration timeout are re-tagged automatically. In Grail it is the `user.identifier` field on `user.sessions`, which belongs to the sensitive fieldset `builtin-sensitive-user-events-and-sessions` and is hidden unless that fieldset is granted.
 
 **iOS (Swift):**
 
@@ -181,7 +181,7 @@ Dynatrace.identifyUser(nil)
 Dynatrace.identifyUser(null)
 ```
 
-> <sub>**Sources:** [User and session — iOS (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/ios/09-user-and-session) — *"To remove the user tag (for example, on logout), pass nil or an empty string"*; [User and session — Android (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/android/09-user-and-session) — *"To remove the user tag (for example, on logout), pass null or an empty string"*</sub>
+> <sub>**Sources:** [User and session — iOS (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/ios/09-user-and-session) — *"To remove the user tag (for example, on logout), pass nil or an empty string"*, *"Not persisted—the user tag is not stored. You must call identifyUser() for every new session."*, *"When the user closes the app or when privacy settings change, sessions are not automatically re-tagged."*, *"when a session splits due to idle or duration timeout, the subsequent session is automatically re-tagged with the same user identifier."*; [Privacy and data collection — iOS (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/ios/04-privacy-and-data-collection) — *"When you apply new privacy options, a new session is created"*; [User and session — Android (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/android/09-user-and-session) — *"To remove the user tag (for example, on logout), pass null or an empty string"*</sub>
 
 <a id="data-collection-levels"></a>
 

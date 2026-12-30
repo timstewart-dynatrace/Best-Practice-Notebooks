@@ -1,6 +1,6 @@
 # ONBRD-04: Cloud & SaaS Integrations
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 4 of 10 | **Created:** January 2026 | **Last Updated:** 12/24/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 4 of 10 | **Created:** January 2026 | **Last Updated:** 12/30/2026
 
 ## Extending Visibility Beyond OneAgent
 While OneAgent provides deep application and infrastructure monitoring, many organizations need visibility into cloud services and SaaS platforms that can't run an agent. This notebook covers how to integrate AWS, Azure, GCP, and third-party SaaS tools into Dynatrace.
@@ -127,12 +127,11 @@ On SaaS hosted on AWS, the classic integration needs no ActiveGate of your own f
         "tag:GetResources",
         "tag:GetTagKeys",
         "ec2:DescribeAvailabilityZones",
-        "tag:GetTagValues",
         "ec2:DescribeInstances",
         "ec2:DescribeVolumes",
         "rds:DescribeDBInstances",
         "lambda:ListFunctions",
-        "lambda:GetFunction"
+        "lambda:ListTags"
       ],
       "Resource": "*"
     }

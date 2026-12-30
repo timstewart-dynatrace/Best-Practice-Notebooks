@@ -1,6 +1,6 @@
 # OTEL-04: Trace Instrumentation
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 4 of 8 | **Created:** January 2026 | **Last Updated:** 12/28/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 4 of 8 | **Created:** January 2026 | **Last Updated:** 12/30/2026
 
 ## Instrumenting Applications for Distributed Tracing
 Traces provide visibility into request flows across services. This notebook covers automatic and manual instrumentation techniques for popular languages with OpenTelemetry.
@@ -423,13 +423,14 @@ Sampling discards a portion of traces to control trace volume and cost. *Where* 
 ### Head sampling (SDK)
 
 ```python
-from opentelemetry.sdk.trace.sampling import TraceIdRatioBased
+from opentelemetry.sdk.trace.sampling import ParentBasedTraceIdRatio
 
-# Keep 10% of traces — decided at the root span, propagated to children
-provider = TracerProvider(sampler=TraceIdRatioBased(0.1))
+# Keep 10% of new traces at the root; follow the caller's decision everywhere else
+provider = TracerProvider(sampler=ParentBasedTraceIdRatio(0.1))
+# or: OTEL_TRACES_SAMPLER=parentbased_traceidratio, OTEL_TRACES_SAMPLER_ARG=0.1
 ```
 
-Head sampling is consistent across a trace (the root decision propagates), but it cannot prefer errors or slow requests — it does not yet know how the request ends.
+Head sampling is consistent across a trace only when every service follows the parent's decision (a `ParentBased` sampler; a bare `TraceIdRatioBased` ignores it), but it cannot prefer errors or slow requests — it does not yet know how the request ends.
 
 ### Tail sampling (Collector)
 
@@ -504,6 +505,9 @@ If you cannot compute metrics before sampling, Dynatrace has an environment sett
 > - <sub>[Tail Sampling Processor (OpenTelemetry Collector Contrib GitHub)](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/tailsamplingprocessor) — *"All spans for a given trace MUST be received by the same collector instance for effective sampling decisions."*</sub>
 > - <sub>[Load Balancing Exporter (OpenTelemetry Collector Contrib GitHub)](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter/loadbalancingexporter) — *"If no `routing_key` is configured, the default routing mechanism is `traceID` for traces"*</sub>
 > - <sub>[OpenTelemetry licensing (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/opentelemetry-licensing) — *"OpenTelemetry trace data is charged by ingested volume as Traces – Ingest & Process."*</sub>
+> - <sub>[Tracing SDK specification (OpenTelemetry GitHub)](https://raw.githubusercontent.com/open-telemetry/opentelemetry-specification/main/specification/trace/sdk.md) — *"The `TraceIdRatioBased` MUST ignore the parent `SampledFlag`. To respect the parent `SampledFlag`, the `TraceIdRatioBased` should be used as a delegate of the `ParentBased` sampler specified below."*</sub>
+> - <sub>[opentelemetry-python sampling module (OpenTelemetry GitHub)](https://raw.githubusercontent.com/open-telemetry/opentelemetry-python/main/opentelemetry-sdk/src/opentelemetry/sdk/trace/sampling.py) — *"parentbased_traceidratio - Sampler that respects its parent span's sampling decision, but otherwise samples probabilistically based on rate."*</sub>
+> - <sub>[OpenTelemetry troubleshooting (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/troubleshooting) — *"To retain as many end-to-end transactions as possible, use ParentBasedSampler (or equivalent) so the backend follows the frontend agent's sampling decision."*</sub>
 
 <a id="best-practices"></a>
 ## 8. Best Practices

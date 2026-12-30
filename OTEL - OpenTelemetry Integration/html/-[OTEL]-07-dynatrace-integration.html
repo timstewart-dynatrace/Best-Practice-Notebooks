@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OTEL-07: Dynatrace OTLP Integration</h1>
 <blockquote>
-<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/28/2026</p>
+<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/30/2026</p>
 </blockquote>
 <h2>Complete Setup for OpenTelemetry with Dynatrace</h2>
 <p>This notebook provides end-to-end configuration for sending OpenTelemetry data to Dynatrace, including authentication, endpoints, and verification.</p>
@@ -254,8 +254,13 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>All</td>
 <td><code>https://{activegate-host}:9999/e/{env-id}/api/v2/otlp</code></td>
 </tr>
+<tr>
+<td>All (containerized Environment ActiveGate)</td>
+<td><code>https://{activegate-host}/e/{env-id}/api/v2/otlp</code></td>
+</tr>
 </tbody>
 </table>
+<p>Port 9999 is the Environment ActiveGate default (adjust it if you changed it). A containerized Environment ActiveGate takes no port; the docs note <em>&quot;A PVC is required for this setup.&quot;</em></p>
 <h3>Dynatrace Collector Distribution</h3>
 <p>Dynatrace provides its own <strong>Collector distribution</strong> with verified, production-ready components:</p>
 <table>
@@ -285,7 +290,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p>If you need a component the Dynatrace distribution does not ship, the same page lists the OpenTelemetry Collector Builder for building your own Collector — <em>&quot;When you need to fully customize the Collector instance and only run the components required for your use case.&quot;</em> A Builder setup gets the same limited support, so components outside the Dynatrace distribution are not covered.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/opentelemetry/collector">Dynatrace OTel Collector (DT docs)</a> — <em>&quot;Dynatrace provides limited support for Core, Contrib, and Builder setups.&quot;</em>, <a href="https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api">OTLP API (DT docs)</a> — <em>&quot;gRPC is not supported. API calls need to use HTTP.&quot;</em>, <em>&quot;Binary format must be used.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/opentelemetry/collector">Dynatrace OTel Collector (DT docs)</a> — <em>&quot;Dynatrace provides limited support for Core, Contrib, and Builder setups.&quot;</em>, <a href="https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api">OTLP API (DT docs)</a> — <em>&quot;gRPC is not supported. API calls need to use HTTP.&quot;</em>, <em>&quot;Binary format must be used.&quot;</em>, <em>&quot;Environment ActiveGates listen by default on port 9999&quot;</em>, <em>&quot;A PVC is required for this setup.&quot;</em></sub></p>
 </blockquote>
 <h3>Environment ID</h3>
 <p>Find your environment ID:</p>

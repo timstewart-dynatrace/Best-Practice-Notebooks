@@ -1,6 +1,6 @@
 # OTEL-99: Best Practice Summary
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/28/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/30/2026
 
 ## Introduction
 
@@ -79,7 +79,7 @@ This notebook consolidates every actionable best practice from the OTEL series (
 | 30 | Match the auth scheme to the token | Classic token: `Authorization: Api-Token <token>`. Platform token: `Authorization: Bearer <token>` | Critical | OTEL-07 |
 | 31 | Create a dedicated token with minimum required scopes | Platform: `openpipeline:traces:ingest` + `openpipeline:metrics:ingest` + `openpipeline:logs:ingest`. Classic: `openTelemetryTrace.ingest` + `metrics.ingest` + `logs.ingest` | Critical | OTEL-01, OTEL-07 |
 | 32 | Use Dynatrace Collector distribution for production | `ghcr.io/dynatrace/dynatrace-otel-collector/dynatrace-otel-collector` | Recommended | OTEL-07 |
-| 33 | Use ActiveGate endpoint for on-prem or network-restricted envs | `https://{activegate-host}:9999/e/{env-id}/api/v2/otlp` | Recommended | OTEL-07 |
+| 33 | Use ActiveGate endpoint for on-prem or network-restricted envs | `https://{activegate-host}:9999/e/{env-id}/api/v2/otlp` (Environment ActiveGate; containerized: no port) | Recommended | OTEL-07 |
 | 34 | Use Dynatrace Operator OTLP auto-config for K8s (v1.8+) | Annotation `otlp-exporter-configuration.dynatrace.com/inject` for per-pod control | Recommended | OTEL-07 |
 | 35 | Inventory OTLP metric dimensions before enabling Advanced OTLP metric dimensions | All attributes become dimensions, keys keep their case, and histograms change type (Counter → Histogram) — re-check SLOs, alerts and dashboards afterwards | Critical | OTEL-05, OTEL-07 |
 | 36 | Treat OTel and OneAgent as complementary — decide per workload | OTel-only is a complete path; OneAgent where fully managed collection or runtime depth is wanted; both where that fits. Mixed estates are normal | Critical | OTEL-01 |
@@ -115,7 +115,7 @@ This notebook consolidates every actionable best practice from the OTEL series (
 | 54 | Use W3C Trace Context propagation (required for OneAgent interop) | `TraceContextTextMapPropagator` + `W3CBaggagePropagator` (the Python SDK default, `OTEL_PROPAGATORS=tracecontext,baggage`) | Critical | OTEL-04, OTEL-07 |
 | 55 | Propagate context across async boundaries | In Python, asyncio tasks copy the current context when created — no explicit attach/detach is needed around `await` / `gather` / `create_task` | Critical | OTEL-04, OTEL-08 |
 | 56 | Propagate context in messaging (Kafka, RabbitMQ) | Inject context into message headers on produce; extract on consume | Recommended | OTEL-04 |
-| 57 | Use `TraceIdRatioBased` sampler to control trace volume | `TraceIdRatioBased(0.1)` for 10% sampling in high-throughput envs | Recommended | OTEL-08 |
+| 57 | Use a parent-based ratio sampler to control trace volume | `ParentBasedTraceIdRatio(0.1)` (or `OTEL_TRACES_SAMPLER=parentbased_traceidratio`) for 10% of new traces in high-throughput envs; downstream services follow the caller's decision | Recommended | OTEL-08 |
 
 <a id="metrics-instrumentation"></a>
 ## 7. Metrics Instrumentation

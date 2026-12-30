@@ -1,6 +1,6 @@
 # OTEL-07: Dynatrace OTLP Integration
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 7 of 8 | **Created:** January 2026 | **Last Updated:** 12/28/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 7 of 8 | **Created:** January 2026 | **Last Updated:** 12/30/2026
 
 ## Complete Setup for OpenTelemetry with Dynatrace
 This notebook provides end-to-end configuration for sending OpenTelemetry data to Dynatrace, including authentication, endpoints, and verification.
@@ -67,6 +67,9 @@ For on-premises or network-restricted environments:
 | Signal | Endpoint |
 |--------|----------|
 | All | `https://{activegate-host}:9999/e/{env-id}/api/v2/otlp` |
+| All (containerized Environment ActiveGate) | `https://{activegate-host}/e/{env-id}/api/v2/otlp` |
+
+Port 9999 is the Environment ActiveGate default (adjust it if you changed it). A containerized Environment ActiveGate takes no port; the docs note *"A PVC is required for this setup."*
 
 ### Dynatrace Collector Distribution
 
@@ -82,7 +85,7 @@ Dynatrace provides its own **Collector distribution** with verified, production-
 >
 > If you need a component the Dynatrace distribution does not ship, the same page lists the OpenTelemetry Collector Builder for building your own Collector — *"When you need to fully customize the Collector instance and only run the components required for your use case."* A Builder setup gets the same limited support, so components outside the Dynatrace distribution are not covered.
 
-> <sub>**Sources:** [Dynatrace OTel Collector (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/collector) — *"Dynatrace provides limited support for Core, Contrib, and Builder setups."*, [OTLP API (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api) — *"gRPC is not supported. API calls need to use HTTP."*, *"Binary format must be used."*</sub>
+> <sub>**Sources:** [Dynatrace OTel Collector (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/collector) — *"Dynatrace provides limited support for Core, Contrib, and Builder setups."*, [OTLP API (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api) — *"gRPC is not supported. API calls need to use HTTP."*, *"Binary format must be used."*, *"Environment ActiveGates listen by default on port 9999"*, *"A PVC is required for this setup."*</sub>
 
 ### Environment ID
 

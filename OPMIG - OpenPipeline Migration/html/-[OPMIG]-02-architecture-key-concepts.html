@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-02: OpenPipeline Migration Guide: Part 2</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 2 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/29/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 2 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/30/2026</p>
 </blockquote>
 <h2>Architecture &amp; Key Concepts</h2>
 <hr />
@@ -538,7 +538,7 @@ Result: All DEBUG logs are dropped before storage
 <tr>
 <td><code>SPACE</code></td>
 <td>Whitespace</td>
-<td>Spaces, tabs</td>
+<td>Spaces, tabs and line breaks</td>
 </tr>
 <tr>
 <td><code>NSPACE</code></td>
@@ -605,7 +605,7 @@ Result: All DEBUG logs are dropped before storage
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-time-date">DPL time and date (DT docs)</a> — <code>ISO8601</code>. <a href="https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-lines-strings">Lines and strings (DT docs)</a> — <code>DATA</code>: <em>&quot;Matches any characters until the next non-optional matcher of pattern expression.&quot;</em> <code>data record(content=&quot;a,b,c&quot;) | parse content, &quot;DATA:d ','&quot;</code> returns <code>d = &quot;a&quot;</code> (run 12/14/2026). Timestamp and quantifier results run with <code>data record(...)</code> on 10/30/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-time-date">DPL time and date (DT docs)</a> — <code>ISO8601</code>. <a href="https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-lines-strings">Lines and strings (DT docs)</a> — <code>SPACE</code>: <em>&quot;Matches all whitespace characters: <code>0x20</code>, <code>0x09</code>, <code>0x0A</code>, <code>0x0B</code>, <code>0x0C</code>, <code>0x0D</code>&quot;</em>; <code>DATA</code>: <em>&quot;Matches any characters until the next non-optional matcher of pattern expression.&quot;</em> <code>data record(content=&quot;a,b,c&quot;) | parse content, &quot;DATA:d ','&quot;</code> returns <code>d = &quot;a&quot;</code> (run 12/14/2026). Timestamp and quantifier results run with <code>data record(...)</code> on 10/30/2026.</sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Quantifier caveat:</strong> <code>{n,m}</code> is not universal. <code>INT</code> accepts only <code>*</code> and <code>+</code> —

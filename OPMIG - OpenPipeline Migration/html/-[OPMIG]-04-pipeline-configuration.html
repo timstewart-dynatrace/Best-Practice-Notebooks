@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-04: OpenPipeline Migration Guide: Part 4</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/26/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/30/2026</p>
 </blockquote>
 <h2>Pipeline Configuration Fundamentals</h2>
 <hr />
@@ -481,7 +481,10 @@ isNotNull(bytes)
 <li>Click <strong>[Save]</strong></li>
 </ol>
 <blockquote>
-<p>💡 <strong>Tip:</strong> Bucket assignment is <em>first match only</em> — the first processor whose condition matches decides the bucket. In community practice, records that match no bucket-assignment processor land in the scope's default bucket (<code>default_logs</code>); confirm where yours land with the bucket query in <a href="#verifying-pipeline-processing">Verifying Pipeline Processing</a>. To keep a record out of storage entirely (for example after extracting a metric), use <strong>No storage assignment</strong> instead.</p>
+<p>💡 <strong>Tip:</strong> Bucket assignment is <em>first match only</em> — the first processor whose condition matches decides the bucket. Records that match no bucket-assignment processor are stored in the scope's default bucket (<code>default_logs</code>); confirm where yours land with the bucket query in <a href="#verifying-pipeline-processing">Verifying Pipeline Processing</a>. To keep a record out of storage entirely (for example after extracting a metric), use <strong>No storage assignment</strong> instead.</p>
+</blockquote>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/bucket-assignment-stage">Bucket assignment stage (DT docs)</a> — <em>&quot;Records that don't match any processor are stored in the default bucket of the configuration scope, for example, <code>default_logs</code>.&quot;</em></sub></p>
 </blockquote>
 <hr />
 <h3>Step 5: Create Dynamic Routing</h3>
@@ -1047,7 +1050,7 @@ fetch logs, from: now() - 1h
 | limit 10
 </code></pre>
 <pre><code class="language-dql">// Check logs taking the default route (may need routing)
-// For logs, the default route is the classic pipeline: pipeline id &quot;logs:default&quot;.
+// For logs, the default route is the classic pipeline (pipeline id &quot;logs:default&quot;) where it exists — not on accounts created from September 2026.
 // dt.openpipeline.pipelines is an array, so use in(), never ==.
 fetch logs, from: now() - 1h
 | filter in(dt.openpipeline.pipelines, &quot;logs:default&quot;)

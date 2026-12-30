@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-01: Step 1 — Discover: Understand SaaS Differences</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 1 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Discover | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/24/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 1 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Discover | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/30/2026</p>
 </blockquote>
 <p>The first step in any Managed-to-SaaS migration is understanding what you are moving to and why. This notebook helps you document the benefits of Dynatrace SaaS for your organization, take inventory of your current Managed environment, and confirm your use cases and goals for the upgrade.</p>
 <blockquote>
@@ -842,7 +842,7 @@ smartscapeNodes &quot;ACTIVEGATE&quot;, from:-24h
 </tr>
 <tr>
 <td><strong>Custom extensions (1.0)</strong></td>
-<td>EF1 deprecated — must rebuild as Extensions 2.0</td>
+<td>EF1 reached end of support on 2025-03-31 (JMX/PMI: July 1, 2027) — rebuild as Extensions 2.0</td>
 <td>Rebuild using Extensions 2.0 framework</td>
 </tr>
 <tr>
@@ -896,7 +896,7 @@ smartscapeNodes &quot;ACTIVEGATE&quot;, from:-24h
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/shortlink/up-migrate-cfg#settings-that-require-manual-migration">Settings that require manual migration (DT docs)</a> — <em>&quot;The SaaS Upgrade Assistant is based on the Dynatrace Configuration as Code implementation, which does not support all of the settings that you may use.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/shortlink/up-migrate-cfg#settings-that-require-manual-migration">Settings that require manual migration (DT docs)</a> — <em>&quot;The SaaS Upgrade Assistant is based on the Dynatrace Configuration as Code implementation, which does not support all of the settings that you may use.&quot;</em>; <a href="https://docs.dynatrace.com/latest/news/end-of-support-news/oneagent">OneAgent end-of-support news (DT docs)</a> — <em>&quot;2025-03-31 End of support&quot;</em>: <em>&quot;Dynatrace Extension Framework 1.0&quot;</em>; <em>&quot;JMX and PMI EF1.0 will reach End of Support on July 1, 2027.&quot;</em></sub></p>
 </blockquote>
 <p><a id="product-safeguards-and-security-review"></a></p>
 <h2>6. Product Safeguards, Limits &amp; SaaS Security Review</h2>
@@ -985,7 +985,7 @@ smartscapeNodes &quot;ACTIVEGATE&quot;, from:-24h
 <td><strong>Network access control</strong></td>
 <td>—</td>
 <td><strong>IP allow-list</strong> (CIDR) for UI and API</td>
-<td>Caveat: it protects the latest (Grail/Gen3) UI and API only — it does <strong>not</strong> block the classic <code>*.live.dynatrace.com</code> UI or the data-ingest APIs.</td>
+<td>Caveat: it protects the latest Dynatrace UI and API only — it does <strong>not</strong> block the previous Dynatrace UI or any API on <code>*.live.dynatrace.com</code> (ingest APIs included), nor OneAgent and ActiveGate data ingest traffic.</td>
 </tr>
 <tr>
 <td><strong>Dynatrace Support access</strong></td>
@@ -996,7 +996,7 @@ smartscapeNodes &quot;ACTIVEGATE&quot;, from:-24h
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/shortlink/adaptive-traffic-management-saas-classic">Adaptive Traffic Management — classic license (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/oneagent/adaptive-traffic-management/adaptive-traffic-management-saas-dps">Adaptive Traffic Management — DPS (DT docs)</a> — <em>&quot;In many cases, this results in a trace capture rate of 100% of all possible traces.&quot;</em>, <a href="https://docs.dynatrace.com/latest/observe/distributed-tracing/use-cases/support-for-sql-bind-variables">Support for SQL bind variables (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/shortlink/access-saml">SAML SSO (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/best-practices/up-plan/overview">up-plan (DT Managed docs)</a>, <a href="https://docs.dynatrace.com/managed/best-practices/up-information">Pre-upgrade information (DT docs)</a> — <em>&quot;SSO with SAML/SCIM; LDAP via SCIM&quot;</em>, <a href="https://docs.dynatrace.com/docs/shortlink/email-integration">Email workflow action (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/shortlink/privacy-rights">Sensitive Data Center (DT docs)</a> — <em>&quot;Sensitive Data Center currently supports export, deletion, and cleanup of Grail logs. Other data types are not supported.&quot;</em>, <a href="https://docs.dynatrace.com/docs/shortlink/record-deletion-in-grail">Record deletion in Grail (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/shortlink/ip-allowlist">IP allow-listing (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/shortlink/data-security-controls">Data security controls (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/shortlink/up-migrate-cfg#settings-that-require-manual-migration">Settings that require manual migration (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/best-practices/up-information">Pre-upgrade information (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/shortlink/adaptive-traffic-management-saas-classic">Adaptive Traffic Management — classic license (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/oneagent/adaptive-traffic-management/adaptive-traffic-management-saas-dps">Adaptive Traffic Management — DPS (DT docs)</a> — <em>&quot;In many cases, this results in a trace capture rate of 100% of all possible traces.&quot;</em>, <a href="https://docs.dynatrace.com/latest/observe/distributed-tracing/use-cases/support-for-sql-bind-variables">Support for SQL bind variables (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/shortlink/access-saml">SAML SSO (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/best-practices/up-plan/overview">up-plan (DT Managed docs)</a>, <a href="https://docs.dynatrace.com/managed/best-practices/up-information">Pre-upgrade information (DT docs)</a> — <em>&quot;SSO with SAML/SCIM; LDAP via SCIM&quot;</em>, <a href="https://docs.dynatrace.com/docs/shortlink/email-integration">Email workflow action (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/shortlink/privacy-rights">Sensitive Data Center (DT docs)</a> — <em>&quot;Sensitive Data Center currently supports export, deletion, and cleanup of Grail logs. Other data types are not supported.&quot;</em>, <a href="https://docs.dynatrace.com/docs/shortlink/record-deletion-in-grail">Record deletion in Grail (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/shortlink/ip-allowlist">IP allow-listing (DT docs)</a> — <em>&quot;Access to the previous Dynatrace web UI and APIs (this includes all APIs on the <code>*.live.dynatrace.com</code> domain, including the ingest APIs)&quot;</em> and <em>&quot;Data ingest traffic of ActiveGates and OneAgents&quot;</em>, <a href="https://docs.dynatrace.com/docs/shortlink/data-security-controls">Data security controls (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/shortlink/up-migrate-cfg#settings-that-require-manual-migration">Settings that require manual migration (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/best-practices/up-information">Pre-upgrade information (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="step-completion-checklist"></a></p>
 <h2>7. Step Completion Checklist</h2>

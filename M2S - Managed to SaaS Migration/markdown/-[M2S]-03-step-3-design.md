@@ -1,6 +1,6 @@
 # M2S-03: Step 3 — Design: Create Target Architecture
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 3 of 9 | **Phase:** Plan | **Step:** Design | **Created:** March 2026 | **Last Updated:** 12/24/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 3 of 9 | **Phase:** Plan | **Step:** Design | **Created:** March 2026 | **Last Updated:** 12/30/2026
 
 With discovery and strategy complete, it's time to design the target architecture for your Dynatrace SaaS environment. This step produces the technical blueprints that guide every subsequent migration activity—network connectivity, ActiveGate topology, security controls, and high availability.
 
@@ -434,12 +434,14 @@ Dynatrace documents SAML 2.0 federation for SaaS user sign-in. If your Managed e
 
 | Consideration | Requirement |
 |---------------|-------------|
-| SAML message signing | Set to **Sign SAML response and assertion** (the Entra default signs the assertion only) |
+| SAML message signing | Set to **Sign SAML response and assertion** (for most gallery applications, the Entra default signs the assertion only) |
 | Group claim limit | 150 groups maximum per SAML token |
 | Group filtering | **Filter claims to Dynatrace-related groups only** |
 | Attribute mapping | Map UPN, email, first name, last name |
 
 > **Warning:** If a user belongs to more than 150 Azure Entra groups, the SAML token will contain a group overage claim instead of individual groups. Filter your SAML group claims to include only Dynatrace-relevant groups.
+>
+> <sub>**Sources:** [Group claims (Microsoft Learn)](https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-fed-group-claims) — *"The number of groups emitted in a token is limited to 150 for SAML assertions and 200 for JWT, including nested groups."*</sub>
 
 ### 4.3 IAM Role Mapping
 

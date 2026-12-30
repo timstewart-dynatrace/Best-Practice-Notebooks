@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Reference:</strong> 99 — Best Practice Summary | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/24/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Reference:</strong> 99 — Best Practice Summary | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/30/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Reference card for an architect or tenant lead onboarding a new 2026 Dynatrace tenant: recommended defaults, the key decision matrix, validation queries, anti-patterns, and the cross-series next-steps map.</p>
@@ -362,7 +362,8 @@ fetch logs, from:-1h
 | summarize { c = count() }, by:{dt.security_context}
 | sort c desc
 </code></pre>
-<pre><code class="language-dql">// Primary tags propagating
+<pre><code class="language-dql">// Primary tags propagating - replace &quot;environment&quot; with a primary tag key you set.
+// 0 rows means no log in the last hour carries that key.
 fetch logs, from:-1h
 | filter isNotNull(primary_tags.environment)
 | summarize { c = count() }, by:{primary_tags.environment}

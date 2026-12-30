@@ -1,6 +1,6 @@
 # OPMIG-02: OpenPipeline Migration Guide: Part 2
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 2 of 10 | **Created:** December 2025 | **Last Updated:** 12/29/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 2 of 10 | **Created:** December 2025 | **Last Updated:** 12/30/2026
 
 ## Architecture & Key Concepts
 ---
@@ -236,7 +236,7 @@ DPL is a powerful pattern matching language used in the `parse` command.
 | `ISO8601` | ISO 8601 timestamp | `2024-01-15T10:30:00Z` |
 | `LD` | Line data (to delimiter) | Any text until delimiter |
 | `DATA` | Multi-line data (shortest match) | Any characters, line breaks included, up to the next matcher |
-| `SPACE` | Whitespace | Spaces, tabs |
+| `SPACE` | Whitespace | Spaces, tabs and line breaks |
 | `NSPACE` | Non-whitespace | Any non-space chars |
 | `WORD` | Word characters | `hello`, `user123` |
 | `JSON` | JSON structure | `{"key": "value"}` |
@@ -253,7 +253,7 @@ DPL is a powerful pattern matching language used in the `parse` command.
 | Alternatives | `('opt1'\|'opt2')` | Match either option |
 | Quantifier | `MATCHER{2,5}` | Bounds the characters the matcher consumes: `WORD{1,3}` on `hello` returns `hel` |
 
-> <sub>**Sources:** [DPL time and date (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-time-date) — `ISO8601`. [Lines and strings (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-lines-strings) — `DATA`: *"Matches any characters until the next non-optional matcher of pattern expression."* `data record(content="a,b,c") | parse content, "DATA:d ','"` returns `d = "a"` (run 12/14/2026). Timestamp and quantifier results run with `data record(...)` on 10/30/2026.</sub>
+> <sub>**Sources:** [DPL time and date (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-time-date) — `ISO8601`. [Lines and strings (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-lines-strings) — `SPACE`: *"Matches all whitespace characters: `0x20`, `0x09`, `0x0A`, `0x0B`, `0x0C`, `0x0D`"*; `DATA`: *"Matches any characters until the next non-optional matcher of pattern expression."* `data record(content="a,b,c") | parse content, "DATA:d ','"` returns `d = "a"` (run 12/14/2026). Timestamp and quantifier results run with `data record(...)` on 10/30/2026.</sub>
 
 > **Quantifier caveat:** `{n,m}` is not universal. `INT` accepts only `*` and `+` —
 > `INT{3}` is rejected. For fixed-width digit runs use a character class: `[0-9]{3}`.

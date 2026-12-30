@@ -1,6 +1,6 @@
 # FAQ-02: Tagging — Sources, Standards, and Strategy
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 02 — Tagging Sources, Standards, and Strategy | **Created:** May 2026 | **Last Updated:** 12/29/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 02 — Tagging Sources, Standards, and Strategy | **Created:** May 2026 | **Last Updated:** 12/30/2026
 
 > **Applies to: Dynatrace SaaS.** Written for the latest Dynatrace (Grail, OpenPipeline, primary tags).
 
@@ -315,7 +315,7 @@ Two condition examples from the documentation: `matchesValue(dt.process_group.de
 | Context already on the host as a host tag | Promote it: static or transform on `host.tags.<key>` | An existing `owner` host tag → primary tag `team` |
 | Meaning encoded in the host name | **DPL transformation** on `host.name` — one rule per extracted tag | See below |
 
-The documentation's host-name example: for `<env>-<team>-<region>-<role>-<index>` (e.g. `prod-payments-eu-web-01`), create five rules sharing the condition `matchesPhrase(host.name, "*-*-*-*-*")`, each moving the `:value` export to a different segment:
+The documentation's host-name example: for `<env>-<team>-<region>-<role>-<index>` (e.g. `prod-payments-eu-web-01`), create five rules sharing the condition `matchesPhrase(host.name, "*-*")`, each moving the `:value` export to a different segment:
 
 | Rule | Primary tag key | Value extraction |
 |---|---|---|

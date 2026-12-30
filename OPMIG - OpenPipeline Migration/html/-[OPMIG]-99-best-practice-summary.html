@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/30/2026</p>
 </blockquote>
 <p>Recommended starting settings for migrating from classic logs to OpenPipeline. Each entry gives a concrete configuration to start from; adjust it to your environment.</p>
 <hr />
@@ -222,7 +222,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Keep same API endpoint</td>
-<td><code>/api/v2/logs/ingest</code> works identically for Classic and OpenPipeline — no code changes</td>
+<td><code>/api/v2/logs/ingest</code> is unchanged — no client code changes. Field-name casing and data types differ after OpenPipeline processing, so review queries first (OPMIG-01 breaking changes): <em>&quot;Update DQL queries and downstream consumers to use OpenPipeline field casing before rerouting data&quot;</em> (<a href="https://docs.dynatrace.com/latest/best-practices/upgrade-your-data-pipeline/migration-classic-pipeline">Upgrade from the classic pipeline (DT docs)</a>)</td>
 <td>Recommended</td>
 </tr>
 <tr>
@@ -285,7 +285,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Watch the default route</td>
-<td>Unmatched records take the default route — the classic pipeline (<code>logs:default</code>) for logs and business events, the view-only built-in default pipeline elsewhere. High volume there = missing routes. Classic processing <em>&quot;will be deactivated in a future release&quot;</em> (<a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines">Pipelines in OpenPipeline (DT docs)</a>)</td>
+<td>Unmatched records take the default route — the classic pipeline (<code>logs:default</code>) for logs and business events where it exists (not on accounts created from September 2026), the view-only built-in default pipeline elsewhere. High volume there = missing routes. Classic processing <em>&quot;will be deactivated in a future release&quot;</em> (<a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines">Pipelines in OpenPipeline (DT docs)</a>)</td>
 <td>Recommended</td>
 </tr>
 <tr>
@@ -369,7 +369,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>5-tier bucket strategy (enterprise)</td>
-<td>Add <code>compliance_logs</code> 365d (3-5%) and <code>security_logs</code> 180d (2-5%)</td>
+<td>Add <code>compliance_logs</code> 365d (3-5%) and <code>security_logs</code> 180d (2-5%). HIPAA documentation needs six years: give it its own <code>phi_logs</code> bucket (2,190–2,555 days, OPMIG-05)</td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -478,7 +478,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Error metric</td>
-<td>Counter: <code>log.api.request_errors</code> matching <code>http.response.status_code &gt;= 500 OR status == &quot;ERROR&quot;</code> (log <code>status</code> is the severity group, so it also counts <code>SEVERE</code>, <code>CRITICAL</code> and <code>FATAL</code>)</td>
+<td>Counter: <code>log.api.request_errors</code> matching <code>isNotNull(path) AND (http.response.status_code &gt;= 500 OR status == &quot;ERROR&quot;)</code> — the same request records as the Rate counter, so the error rate is a share of requests, not of all log lines (log <code>status</code> is the severity group, so it also counts <code>SEVERE</code>, <code>CRITICAL</code> and <code>FATAL</code>)</td>
 <td>Recommended</td>
 </tr>
 <tr>

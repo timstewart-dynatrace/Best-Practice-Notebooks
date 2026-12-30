@@ -1,6 +1,6 @@
 # OTEL-06: Logs Instrumentation
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 6 of 8 | **Created:** January 2026 | **Last Updated:** 12/25/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 6 of 8 | **Created:** January 2026 | **Last Updated:** 12/30/2026
 
 ## Integrating Logs with OpenTelemetry
 OpenTelemetry logs bridge traditional logging with distributed tracing, enabling correlation between log events and traces. This notebook covers log instrumentation, correlation, and best practices.
@@ -86,7 +86,7 @@ logger.info("Application started")
 logger.error("Connection failed", extra={"host": "db.example.com"})
 ```
 
-> **SDK 1.40.0+:** `LoggingHandler` in `opentelemetry-sdk` is deprecated in favor of the `opentelemetry-instrumentation-logging` package (0.61b0+), whose `LoggingInstrumentor` installs the handler, as above. On an SDK older than 1.40.0, attach `opentelemetry.sdk._logs.LoggingHandler(logger_provider=logger_provider)` to the root logger instead.
+> **SDK 1.40.0+:** `LoggingHandler` in `opentelemetry-sdk` is deprecated in favor of the `opentelemetry-instrumentation-logging` package (0.61b0+), whose `LoggingInstrumentor` installs the handler, as above; **SDK 1.46.0 removes `LoggingHandler`**. SDK 1.46.0+ also deprecates the private `_logs` and `_log_exporter` modules imported above in favor of `opentelemetry.logs`, `opentelemetry.sdk.logs` and `log_exporter`; the imports above still work there but are deprecated. On an SDK older than 1.40.0, attach `opentelemetry.sdk._logs.LoggingHandler(logger_provider=logger_provider)` to the root logger instead.
 
 ### Java Log4j Bridge
 
@@ -117,7 +117,7 @@ The appender *"needs access to an `OpenTelemetry` instance. This must be set pro
 OpenTelemetryAppender.install(openTelemetrySdk);
 ```
 
-> <sub>**Sources:** [log4j-appender-2.17 library README (OpenTelemetry GitHub)](https://raw.githubusercontent.com/open-telemetry/opentelemetry-java-instrumentation/main/instrumentation/log4j/log4j-appender-2.17/library/README.md) — *"In order to function, `OpenTelemetryAppender` needs access to an `OpenTelemetry` instance. This must be set programmatically during application startup as follows:"*; [opentelemetry-python CHANGELOG (OpenTelemetry GitHub)](https://raw.githubusercontent.com/open-telemetry/opentelemetry-python/main/CHANGELOG.md) — *"`opentelemetry-sdk`: deprecate `LoggingHandler` in favor of `opentelemetry-instrumentation-logging`"* (Version 1.40.0/0.61b0); [opentelemetry-instrumentation-logging (OpenTelemetry GitHub)](https://raw.githubusercontent.com/open-telemetry/opentelemetry-python-contrib/main/instrumentation/opentelemetry-instrumentation-logging/src/opentelemetry/instrumentation/logging/__init__.py) — *"automatically instruments Python logging system with an handler to convert log messages into OpenTelemetry logs"*</sub>
+> <sub>**Sources:** [log4j-appender-2.17 library README (OpenTelemetry GitHub)](https://raw.githubusercontent.com/open-telemetry/opentelemetry-java-instrumentation/main/instrumentation/log4j/log4j-appender-2.17/library/README.md) — *"In order to function, `OpenTelemetryAppender` needs access to an `OpenTelemetry` instance. This must be set programmatically during application startup as follows:"*; [opentelemetry-python CHANGELOG (OpenTelemetry GitHub)](https://raw.githubusercontent.com/open-telemetry/opentelemetry-python/main/CHANGELOG.md) — *"`opentelemetry-sdk`: deprecate `LoggingHandler` in favor of `opentelemetry-instrumentation-logging`"* (Version 1.40.0/0.61b0), *"`opentelemetry-sdk`: remove deprecated `LoggingHandler`"*, *"`opentelemetry-sdk`: deprecate `opentelemetry.sdk._logs` in favor of `opentelemetry.sdk.logs`"*, *"`opentelemetry-api`: deprecate `opentelemetry._logs` in favor of `opentelemetry.logs`"*, *"deprecate the `_log_exporter` module in favor of `log_exporter`"* (Version 1.46.0/0.67b0); [opentelemetry-instrumentation-logging (OpenTelemetry GitHub)](https://raw.githubusercontent.com/open-telemetry/opentelemetry-python-contrib/main/instrumentation/opentelemetry-instrumentation-logging/src/opentelemetry/instrumentation/logging/__init__.py) — *"automatically instruments Python logging system with an handler to convert log messages into OpenTelemetry logs"*</sub>
 
 <a id="log-trace-correlation"></a>
 ## 3. Log-Trace Correlation

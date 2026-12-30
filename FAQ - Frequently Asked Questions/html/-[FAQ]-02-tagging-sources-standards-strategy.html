@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-02: Tagging — Sources, Standards, and Strategy</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 02 — Tagging Sources, Standards, and Strategy | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/29/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 02 — Tagging Sources, Standards, and Strategy | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/30/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS.</strong> Written for the latest Dynatrace (Grail, OpenPipeline, primary tags).</p>
@@ -675,7 +675,7 @@ describes for the at-source path.</p>
 </tr>
 </tbody>
 </table>
-<p>The documentation's host-name example: for <code>&lt;env&gt;-&lt;team&gt;-&lt;region&gt;-&lt;role&gt;-&lt;index&gt;</code> (e.g. <code>prod-payments-eu-web-01</code>), create five rules sharing the condition <code>matchesPhrase(host.name, &quot;*-*-*-*-*&quot;)</code>, each moving the <code>:value</code> export to a different segment:</p>
+<p>The documentation's host-name example: for <code>&lt;env&gt;-&lt;team&gt;-&lt;region&gt;-&lt;role&gt;-&lt;index&gt;</code> (e.g. <code>prod-payments-eu-web-01</code>), create five rules sharing the condition <code>matchesPhrase(host.name, &quot;*-*&quot;)</code>, each moving the <code>:value</code> export to a different segment:</p>
 <table>
 <thead>
 <tr>
