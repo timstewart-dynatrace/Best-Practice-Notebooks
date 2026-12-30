@@ -1,6 +1,6 @@
 # OPMIG-04: OpenPipeline Migration Guide: Part 4
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 4 of 10 | **Created:** December 2025 | **Last Updated:** 12/26/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 4 of 10 | **Created:** December 2025 | **Last Updated:** 12/30/2026
 
 ## Pipeline Configuration Fundamentals
 ---
@@ -290,7 +290,9 @@ isNotNull(bytes)
 3. In the **Storage** list, choose the bucket — for example a custom `web_logs` bucket with 14-day retention
 4. Click **[Save]**
 
-> 💡 **Tip:** Bucket assignment is *first match only* — the first processor whose condition matches decides the bucket. In community practice, records that match no bucket-assignment processor land in the scope's default bucket (`default_logs`); confirm where yours land with the bucket query in [Verifying Pipeline Processing](#verifying-pipeline-processing). To keep a record out of storage entirely (for example after extracting a metric), use **No storage assignment** instead.
+> 💡 **Tip:** Bucket assignment is *first match only* — the first processor whose condition matches decides the bucket. Records that match no bucket-assignment processor are stored in the scope's default bucket (`default_logs`); confirm where yours land with the bucket query in [Verifying Pipeline Processing](#verifying-pipeline-processing). To keep a record out of storage entirely (for example after extracting a metric), use **No storage assignment** instead.
+
+> <sub>**Sources:** [Bucket assignment stage (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/bucket-assignment-stage) — *"Records that don't match any processor are stored in the default bucket of the configuration scope, for example, `default_logs`."*</sub>
 
 ---
 
@@ -800,7 +802,7 @@ fetch logs, from: now() - 1h
 
 ```dql
 // Check logs taking the default route (may need routing)
-// For logs, the default route is the classic pipeline: pipeline id "logs:default".
+// For logs, the default route is the classic pipeline (pipeline id "logs:default") where it exists — not on accounts created from September 2026.
 // dt.openpipeline.pipelines is an array, so use in(), never ==.
 fetch logs, from: now() - 1h
 | filter in(dt.openpipeline.pipelines, "logs:default")

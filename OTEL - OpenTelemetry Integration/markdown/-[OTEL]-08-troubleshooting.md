@@ -1,6 +1,6 @@
 # OTEL-08: Troubleshooting OTel Pipelines
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 8 of 8 | **Created:** January 2026 | **Last Updated:** 12/28/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 8 of 8 | **Created:** January 2026 | **Last Updated:** 12/30/2026
 
 ## Debugging OpenTelemetry Data Flows
 When telemetry data doesn't arrive as expected, systematic troubleshooting is essential. This notebook covers common issues, diagnostic techniques, and resolution steps for OpenTelemetry pipelines.
@@ -297,10 +297,10 @@ exporters:
 
 ```python
 # Use sampling to reduce volume
-from opentelemetry.sdk.trace.sampling import TraceIdRatioBased
+from opentelemetry.sdk.trace.sampling import ParentBasedTraceIdRatio
 
 provider = TracerProvider(
-    sampler=TraceIdRatioBased(0.1),  # 10% sampling
+    sampler=ParentBasedTraceIdRatio(0.1),  # 10% of new traces; follows the parent's decision
     resource=resource
 )
 ```

@@ -1,6 +1,6 @@
 # M2S-02: Step 2 — Strategize: Define Your Migration Approach
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 2 of 9 | **Phase:** Plan | **Step:** Strategize | **Created:** March 2026 | **Last Updated:** 12/23/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 2 of 9 | **Phase:** Plan | **Step:** Strategize | **Created:** March 2026 | **Last Updated:** 12/30/2026
 
 With your discovery complete, it's time to turn inventory into action. This notebook helps you select a migration approach, sequence your operations, assess risks, and build a timeline that earns stakeholder confidence.
 
@@ -239,7 +239,7 @@ These are the non-obvious factors that derail migrations when overlooked.
 | Consideration | Detail |
 |---------------|--------|
 | **Security approvals** | Firewall change requests may require weeks of lead time |
-| **SSO/SAML configuration** | IdP must sign the **entire SAML message**, not just the assertion — Microsoft Entra signs only the assertion by default (M2S-04 § 3) |
+| **SSO/SAML configuration** | IdP must sign the **entire SAML message**, not just the assertion — Microsoft Entra signs only the assertion by default for most gallery applications (M2S-04 § 3) |
 | **SSO federation** | Dynatrace documents **SAML 2.0** federation (plus SCIM provisioning) for SaaS, and LDAP directories via SCIM ([Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/best-practices/up-information): *"SSO with SAML/SCIM; LDAP via SCIM"*) — confirm your IdP can federate via SAML |
 | **Outbound email (SMTP)** | SaaS sends email only through the Dynatrace email service, no custom SMTP ([Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/best-practices/up-information)) — route to an internal relay via a webhook or Workflow action if required |
 | **API token rotation** | New tokens needed for SaaS — update all automation and integrations |

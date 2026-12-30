@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-05: Dynamic Routing &amp; Bucket Management</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/26/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/30/2026</p>
 </blockquote>
 <hr />
 <h2>Table of Contents</h2>
@@ -511,10 +511,13 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>No processor matched</strong></td>
-<td>In community practice the record lands in the scope's default bucket (<code>default_logs</code>) — confirm with the bucket queries below</td>
+<td>The record is stored in the scope's default bucket (<code>default_logs</code>) — confirm with the bucket queries below</td>
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/bucket-assignment-stage">Bucket assignment stage (DT docs)</a> — <em>&quot;Records that don't match any processor are stored in the default bucket of the configuration scope, for example, <code>default_logs</code>.&quot;</em></sub></p>
+</blockquote>
 <blockquote>
 <p>⚠️ <strong>Important:</strong> A record is stored at most <strong>once</strong>, in one bucket. Bucket assignment is first-match-only, so order the processors from most specific to least specific.</p>
 </blockquote>
@@ -827,7 +830,7 @@ fetch logs, from: now() - 7d
 <td><strong>Critical</strong></td>
 <td><code>critical_logs</code></td>
 <td>90 days</td>
-<td>Errors, security, audit</td>
+<td>Errors, security</td>
 <td>10-15%</td>
 </tr>
 <tr>
@@ -849,9 +852,7 @@ fetch logs, from: now() - 7d
 <p><strong>Routing Configuration:</strong></p>
 <pre><code class="language-text">Route 1 (Critical):
   Condition: status == &quot;ERROR&quot; OR 
-             matchesValue(log.source, &quot;*security*&quot;) OR 
-             matchesValue(log.source, &quot;*audit*&quot;) OR
-             matchesPhrase(content, &quot;payment&quot;)
+             matchesValue(log.source, &quot;*security*&quot;)
   Pipeline:  critical-logs
   Bucket:    critical_logs (90 days)
 
@@ -867,6 +868,7 @@ Route 3 (Standard, catch-all — last in the list):
   Pipeline:  standard-logs
   Bucket:    default_logs (35 days)
 </code></pre>
+<p>Payment and audit logs are not in this tier: PCI DSS 10.5.1 needs at least 12 months of audit log history, and <em>Compliance retention</em> below keeps audit logs 365+ days for your audit window. Neither fits this tier’s 90 days. Give them their own compliance bucket and route them ahead of Route 1, as in the Hybrid Strategy below.</p>
 <p><strong>Expected savings:</strong> depends on your level mix — run <em>Estimate storage reduction from tiered retention</em> above on your own data before committing to a number.</p>
 <h3>5-Tier Strategy (Enterprise Organizations)</h3>
 <p><strong>Recommended for:</strong> 500+ GB/day, multiple environments, strict compliance</p>
@@ -885,7 +887,7 @@ Route 3 (Standard, catch-all — last in the list):
 <td><strong>Compliance</strong></td>
 <td><code>compliance_logs</code></td>
 <td>365 days</td>
-<td>SOC 2, GDPR, HIPAA audit trails</td>
+<td>SOC 2, PCI DSS, GDPR audit trails</td>
 <td>3-5%</td>
 </tr>
 <tr>
@@ -918,6 +920,7 @@ Route 3 (Standard, catch-all — last in the list):
 </tr>
 </tbody>
 </table>
+<p>HIPAA documentation needs six years (45 CFR §164.316(b)(2), <em>Compliance retention</em> below), longer than this tier: give it its own <code>phi_logs</code> bucket at 2,190–2,555 days.</p>
 <p><strong>Expected savings:</strong> measure, as above — the volume percentages in the table are illustrative.</p>
 <h3>Hybrid Strategy (Compliance + Cost)</h3>
 <p><strong>Best for:</strong> Organizations with compliance requirements AND cost constraints</p>

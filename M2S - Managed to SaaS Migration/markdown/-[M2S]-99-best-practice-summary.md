@@ -1,6 +1,6 @@
 # M2S-99: Best Practice Summary
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/23/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/30/2026
 
 An actionable reference of every best practice extracted from the M2S Managed-to-SaaS Migration series (notebooks 01–09). Each practice names a concrete setting or action, its priority, and its step. Treat them as recommended starting settings and adjust them to your environment.
 
@@ -88,8 +88,8 @@ Within the upgrade phase, follow this precise execution order:
 | Use ActiveGate routing for restricted networks | If hosts cannot reach the internet directly, deploy Environment ActiveGates. OneAgents connect to AG on port **9999**; AG connects outbound on **443**. | Critical |
 | Have every network zone in SaaS before migrating | The Upgrade Assistant can import network zones (its Hub listing names them); confirm they arrived, create missing ones via Settings or the Settings API (`builtin:networkzones.zones`), then assign the new ActiveGates. | Critical |
 | Deploy minimum 2 ActiveGates per network zone | Provides high availability within each zone. OneAgent auto-discovers available AGs. | Recommended |
-| Configure SAML SSO with full message signing | IdP must sign the **entire SAML message**, not just the assertion. Microsoft Entra signs only the assertion by default — set **Sign SAML response and assertion** on the Dynatrace enterprise app. Failure causes authentication errors. | Critical |
-| Confirm data residency region at provisioning | Select the correct region (US, EU, APAC) during tenant provisioning. **Cannot be changed** after provisioning. | Critical |
+| Configure SAML SSO with full message signing | IdP must sign the **entire SAML message**, not just the assertion. Microsoft Entra signs only the assertion by default for most gallery applications — set **Sign SAML response and assertion** on the Dynatrace enterprise app. Failure causes authentication errors. | Critical |
+| Confirm data residency region at provisioning | Select the region during tenant provisioning, from the AWS, Azure and Google Cloud regions on the data-security-controls page. **Treat it as permanent**: moving regions means a new tenant and another migration. | Critical |
 | Enforce TLS 1.2+ for all traffic | Dynatrace SaaS enforces TLS 1.2 minimum. Verify no legacy TLS 1.0/1.1 configurations on proxies or load balancers. | Critical |
 | Ensure DNS resolves SaaS domains | Verify DNS resolution for `{tenant-id}.live.dynatrace.com`, `{tenant-id}.apps.dynatrace.com`, and `*.dynatrace.com`. | Critical |
 | Match network zones to physical topology | Name zones by datacenter or region (e.g., `datacenter-east`, `aws-us-east-1`). Define alternative zones for failover. | Recommended |
@@ -117,7 +117,7 @@ Within the upgrade phase, follow this precise execution order:
 | Practice | Recommended Setting/Value | Priority |
 |----------|--------------------------|----------|
 | Migrate configurations BEFORE redirecting OneAgents | Deploy foundational settings (management zones, tags, service detection rules) to SaaS before any agents start reporting. | Critical |
-| Follow the 4-wave deployment order | **Wave 1:** Management zones, auto-tagging rules, host groups. **Wave 2:** Service detection, request attributes, deep monitoring, plus the settings on the documented manual-migration list (such as merged services and key requests), re-created by hand. **Wave 3:** Alerting profiles, anomaly detection, SLOs. **Wave 4:** Dashboards, remaining configs. | Critical |
+| Follow the 4-wave deployment order | **Wave 1:** Management zones, auto-tagging rules, host groups. **Wave 2:** Service detection, request attributes, deep monitoring, plus the settings on the documented manual-migration list (such as merged services and key requests), re-created by hand. **Wave 3:** Alerting profiles, anomaly detection, SLOs, maintenance windows. **Wave 4:** Dashboards, calculated metrics, remaining configurations. | Critical |
 | Use `oneagentctl` to reconfigure (not reinstall) | Run one call: `oneagentctl --set-server="https://{tenant}.live.dynatrace.com:443/communication" --set-tenant={tenant} --set-tenant-token={token} --restart-service`. Omitting `--set-tenant` leaves the agent on its Managed environment ID. Preserves the installation and host metadata; entity IDs are re-minted. | Critical |
 | Restart application processes after migration | Full-stack monitoring requires process restarts—Java, .NET, Node.js, PHP all inject instrumentation at process startup. Without restart: host metrics flow but **no distributed tracing, no service detection, no code-level visibility**. | Critical |
 | Migrate non-production first, then production | Validate data flow on non-prod hosts before touching production. Apply lessons learned to each subsequent wave. | Critical |
@@ -152,8 +152,10 @@ Within the upgrade phase, follow this precise execution order:
 | Establish support channels | Create dedicated Slack/Teams channels for migration questions. Designate migration champions in each application team. | Recommended |
 | Map Managed roles to SaaS IAM policies | Cluster admin > Account admin. Environment admin > Admin User (environment-level binding). Monitor user > Standard User + data read policy. Custom roles > Custom IAM policies. | Critical |
 | Replace LDAP with SAML | Dynatrace documents SAML 2.0 federation for SaaS sign-in. Migrate LDAP users to SAML 2.0 SSO through your IdP. | Critical |
-| Sign the entire SAML message | Dynatrace rejects assertion-only signatures with `400 Bad Request`. Microsoft Entra signs only the assertion by default — set *Sign SAML response and assertion*. | Critical |
+| Sign the entire SAML message | Dynatrace rejects assertion-only signatures with `400 Bad Request`. Microsoft Entra signs only the assertion by default for most gallery applications — set *Sign SAML response and assertion*. | Critical |
 | Filter SAML group claims to Dynatrace groups only | Azure Entra limit: **150 groups** per user in SAML claim. Filter to Dynatrace-related groups to stay under the limit. | Recommended |
+
+> <sub>**Sources:** [Group claims (Microsoft Learn)](https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-fed-group-claims) — *"The number of groups emitted in a token is limited to 150 for SAML assertions and 200 for JWT, including nested groups."*</sub>
 
 <a id="step-8-expand"></a>
 ## 8. Step 8: Expand — Adopt New SaaS Capabilities

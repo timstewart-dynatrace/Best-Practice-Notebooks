@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-01: Mobile Monitoring Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 1 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 1 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/30/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook introduces Dynatrace mobile Real User Monitoring (RUM) -- the architecture, supported platforms, mobile entity types, and how beacon data flows from device to Grail. Whether you're a mobile developer instrumenting an app or an SRE analyzing mobile performance, this is your starting point.</p>
@@ -601,8 +601,8 @@ smartscapeNodes &quot;FRONTEND&quot;
 <p><a id="mobile-vs-web-rum"></a></p>
 <h2>6. Mobile vs Web RUM</h2>
 <blockquote>
-<p><strong>Mobile sessions gain bounce classification (SaaS 1.346 — staged rollout from 08/25/2026).</strong> Mobile sessions are now classified as bounces using the <strong>same definition already applied to web sessions</strong>, which removes one of the mobile-vs-web asymmetries this section documents: bounce rate becomes comparable across both surfaces rather than web-only. It carries a hard floor — <strong>Mobile agent 8.343+</strong> — so an app on an older agent will not produce the classification regardless of tenant version. Check your app's shipped agent version, not just the tenant, before reporting on it.</p>
-<p><sub>Source: <a href="https://docs.dynatrace.com/latest/news/saas/sprint-346">What's new in Dynatrace SaaS 1.346 (DT docs)</a></sub></p>
+<p><strong>Mobile sessions can carry bounce classification.</strong> The semantic dictionary documents <code>characteristics.is_bounce</code> (<code>experimental</code>) on user sessions, including mobile sessions: sessions from agents older than the minimum version for the current session definition, or with an unknown agent version, are not evaluated and are always <code>false</code>. Check your app's shipped agent version, not just the tenant, before comparing bounce rate with web.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-sessions">user-sessions (DT docs, semantic dictionary)</a> — <em>&quot;Mobile sessions from agents older than the minimum version for the current session definition, or with an unknown agent version, are not evaluated and are always&quot;</em> <code>false</code>. <strong>Dictionary:</strong> <code>characteristics.is_bounce</code> (<code>experimental</code>), read 12/30/2026.</sub></p>
 </blockquote>
 <p>Understanding the differences between mobile and web RUM helps you choose the right approach and set correct expectations for each platform:</p>
 <table>

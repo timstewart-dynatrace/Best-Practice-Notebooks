@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-04: Cross-Platform Frameworks</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 4 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/28/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 4 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/30/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Cross-platform frameworks like Flutter and React Native let teams ship to iOS and Android from a single codebase. Dynatrace provides dedicated plugins for these frameworks that bridge into the native mobile SDKs, giving you auto-instrumentation, crash reporting, and custom action tracking without writing platform-specific monitoring code. (Session Replay for Flutter and React Native is available as a preview on Latest Dynatrace with DPS licensing; it is not available for Cordova, Xamarin or .NET MAUI -- see MOBL-08.)</p>
@@ -567,7 +567,7 @@ fetch user.events, from:-1h
 <h3>.NET MAUI</h3>
 <p>.NET MAUI is the successor to Xamarin.Forms and is supported:</p>
 <ol>
-<li>Create a mobile app in Dynatrace, open <strong>Instrumentation wizard &gt; .NET MAUI</strong>, and download <code>dynatrace.config.json</code>.</li>
+<li>Create the frontend and download <code>dynatrace.config.json</code>. <strong>Latest Dynatrace:</strong> go to <strong>Experience Vitals</strong>, select <strong>Add Frontend</strong>, select <strong>MAUI</strong> as the platform, and complete the wizard to generate the file. The Latest setup page lists .NET 8.0, Android API level 21 and iOS SDK 12 as minimums. <strong>RUM Classic:</strong> create a mobile app in Dynatrace and open <strong>Instrumentation wizard &gt; .NET MAUI</strong>.</li>
 <li>Add the <code>Dynatrace.OneAgent.MAUI</code> NuGet package (from nuget.org) to the native projects of your app.</li>
 <li>Add <code>dynatrace.config.json</code> to your project as described on the MAUI page.</li>
 <li>Start OneAgent: add <code>using Dynatrace.MAUI;</code> and call <code>Agent.Instance.Start();</code> on Android and iOS — <em>&quot;The start method is required for OneAgent to start.&quot;</em> To instrument web requests, pass <code>Agent.Instance.GetHttpMessageHandler()</code> to your <code>HttpClient</code>.</li>
@@ -578,7 +578,7 @@ fetch user.events, from:-1h
 <p><strong>Correction (09/28/2026).</strong> Earlier revisions named the package <code>Dynatrace.Xamarin</code> (not a published package; nuget.org returns 404) and described Xamarin as supported and .NET MAUI as &quot;preview&quot;. Both statuses were inverted.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/observe/mobile/cross-platform-frameworks/xamarin-nuget">Xamarin NuGet package (DT docs)</a> — <em>&quot;we will end support for the Dynatrace Xamarin NuGet package in May 2025.&quot;</em>, <a href="https://docs.dynatrace.com/classic/observe/mobile/cross-platform-frameworks/maui">.NET MAUI (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/observe/mobile/cross-platform-frameworks/xamarin-nuget">Xamarin NuGet package (DT docs)</a> — <em>&quot;we will end support for the Dynatrace Xamarin NuGet package in May 2025.&quot;</em>, <a href="https://docs.dynatrace.com/classic/observe/mobile/cross-platform-frameworks/maui">.NET MAUI (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/observe/mobile/maui/01-initial-setup">Initial setup for .NET MAUI frontends (DT docs)</a> — <em>&quot;Select Add Frontend in the upper-right corner.&quot;</em>, <em>&quot;Complete the wizard to generate your dynatrace.config.json file.&quot;</em></sub></p>
 </blockquote>
 <h3>Platform Distribution</h3>
 <p>Understand which operating systems your mobile users are on. <code>user.sessions</code> holds one record per session, so <code>count()</code> is a session count. This is especially useful for cross-platform apps to see the iOS-to-Android ratio:</p>
@@ -663,7 +663,7 @@ fetch user.sessions, from:-24h
 <li><strong>Flutter integration</strong>: Add the <code>dynatrace_flutter_plugin</code> dependency, apply <code>dynatrace.config.yaml</code> with <code>dart run dynatrace_flutter_plugin</code>, and start with <code>Dynatrace().start(MyApp())</code>.</li>
 <li><strong>React Native integration</strong>: Install <code>@dynatrace/react-native-plugin</code> (then <code>pod install</code> on iOS), register the Dynatrace Babel plugin in <code>babel.config.js</code>, run <code>npx instrumentDynatrace</code>, and configure via <code>dynatrace.config.js</code>.</li>
 <li><strong>Configuration bridging</strong>: Cross-platform plugins delegate to native iOS/Android SDKs. Each platform needs its own Application ID.</li>
-<li><strong>Symbolication</strong>: React Native requires source map upload for readable crash stack traces.</li>
+<li><strong>Symbolication</strong>: React Native needs a source map upload for readable crash stack traces, and symbolication happens on Latest Dynatrace only (Classic stores the file).</li>
 <li><strong>Other frameworks</strong>: Cordova and .NET MAUI are supported; Xamarin reached end of support in May 2025.</li>
 <li><strong>Decision matrix</strong>: Choose your framework based on project status, team expertise, and required monitoring depth.</li>
 </ul>

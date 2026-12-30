@@ -1,6 +1,6 @@
 # FAQ-01: Why you need a good Host Group naming strategy
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 01 — Host Group Naming Strategy | **Created:** May 2026 | **Last Updated:** 12/22/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 01 — Host Group Naming Strategy | **Created:** May 2026 | **Last Updated:** 12/30/2026
 
 > **Applies to: Dynatrace SaaS.** Written for the latest Dynatrace, where host-group dimensions belong in primary Grail tags.
 
@@ -110,7 +110,7 @@ This rollup is also why retroactive restructuring is disruptive: changing a host
 
 > <sub>**Sources:**</sub>
 > - <sub>[Host groups (DT docs)](https://docs.dynatrace.com/docs/shortlink/host-groups) — a Dynatrace Classic page: *"When the same process is running in two different host groups, Dynatrace will create one process group for each host group. This means you can also configure process groups differently depending on which host group they run in. Consequently, services are also grouped per host group."* and *"You can define alerting thresholds and OneAgent update settings on a per-host-group basis."*</sub>
-> - <sub>[Process groups and process group instances (DT docs)](https://docs.dynatrace.com/docs/shortlink/process-groups)</sub>
+> - <sub>[Process grouping rules (DT docs)](https://docs.dynatrace.com/docs/shortlink/process-groups) — *"Process grouping rules define how OneAgent groups monitored processes into process groups (PGs) and process group instances (PGIs)"*</sub>
 > - <sub>[oneagentctl (DT docs)](https://docs.dynatrace.com/docs/shortlink/oneagentctl) — *"Using `--set-host-group` requires restart of OneAgent, as well as restart of all the monitored services"*; *"Changing the host group assignments results in recalculation of process group IDs, which impacts data aggregation."*</sub>
 > - <sub>[Primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/primary-tags) — *"Define record-level and bucket-level access policies based on primary Grail fields such as dt.host_group.id"*</sub>
 > - <sub>[Classic auto-tagging vs primary Grail tags (DT docs)](https://docs.dynatrace.com/latest/best-practices/foundations/tags-difference-classic) — *"Management zones are not supported by any platform feature or Dynatrace app. They remain available only on classic pages for backward compatibility."*</sub>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-03: OpenPipeline Processing</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 3 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/28/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 3 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/30/2026</p>
 </blockquote>
 <h2>Configuring Pipeline Stages for Log Transformation</h2>
 <p>This notebook covers OpenPipeline processing stages: parsing, enrichment, metric extraction, event generation, bucket routing, and filtering.</p>
@@ -193,7 +193,7 @@ Text Matchers:
 - WORD: Single word - "ERROR"
 - DATA: Any text, across lines - "any content"
 - NSPACE: Non-whitespace - "user@host.com"
-- SPACE: Whitespace characters - tabs/spaces
+- SPACE: Whitespace characters - spaces, tabs and line breaks
 
 Number Matchers:
 - INT: Integer - -1, 42, 1000
@@ -746,7 +746,10 @@ fetch logs, from: now() - 1h
 </tr>
 </tbody>
 </table>
-<p><code>status == &quot;ERROR&quot;</code> covers SEVERE, CRITICAL, FATAL and the other error-class levels; <code>loglevel == &quot;ERROR&quot; OR loglevel == &quot;FATAL&quot;</code> would miss SEVERE. In community practice, records matching none of the rows land in the default bucket (<code>default_logs</code>) — confirm with the bucket query below.</p>
+<p><code>status == &quot;ERROR&quot;</code> covers SEVERE, CRITICAL, FATAL and the other error-class levels; <code>loglevel == &quot;ERROR&quot; OR loglevel == &quot;FATAL&quot;</code> would miss SEVERE. Records matching none of the rows are stored in the default bucket (<code>default_logs</code>) — confirm with the bucket query below.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/bucket-assignment-stage">Bucket assignment stage (DT docs)</a> — <em>&quot;Records that don't match any processor are stored in the default bucket of the configuration scope, for example, <code>default_logs</code>.&quot;</em></sub></p>
+</blockquote>
 <pre><code class="language-dql">// Current bucket distribution
 fetch logs, from: now() - 1h
 | summarize {count = count()}, by: {dt.system.bucket}

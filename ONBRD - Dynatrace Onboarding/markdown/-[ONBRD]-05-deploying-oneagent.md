@@ -1,6 +1,6 @@
 # ONBRD-05: Deploying OneAgent
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 5 of 10 | **Created:** December 2025 | **Last Updated:** 12/29/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 5 of 10 | **Created:** December 2025 | **Last Updated:** 12/30/2026
 
 ## Getting Data Into Dynatrace
 OneAgent is the foundation of Dynatrace monitoring. This notebook covers deployment strategies, installation methods, and verification steps to ensure your infrastructure is reporting data.
@@ -105,7 +105,7 @@ The installer download accepts two kinds of token. Which one you have depends on
 
 | Environment | Token | Required scope | Request header |
 |-------------|-------|----------------|----------------|
-| **Latest Dynatrace** (platform tokens only) | Platform token (or OAuth client) | `fleet-management:oneagents:download` | `Authorization: Bearer <token>` |
+| **Latest environment** (platform tokens only) | Platform token (or OAuth client) | `fleet-management:oneagents:download` | `Authorization: Bearer <token>` |
 | **Classic or hybrid** (classic access tokens still exist) | Access token — **Access Tokens** app → **Generate new token** | `InstallerDownload` (*PaaS integration - Installer download*) | `Authorization: Api-Token <token>` |
 
 Create new automation with a platform token where your environment offers one; keep a classic `InstallerDownload` token only where scripts still depend on it.
@@ -253,7 +253,7 @@ Create the Operator token in **Access Tokens** from the *Kubernetes: Dynatrace O
 | `entities.read` | Read topology — *no longer required from Operator v1.7.0* |
 | `settings.read` | Manage the ActiveGate object for Kubernetes API monitoring (optional from Operator v1.7.0) |
 | `settings.write` | Manage the ActiveGate object for Kubernetes API monitoring (optional from Operator v1.7.0) |
-| `DataExport` | Notify the Dynatrace Cluster of graceful shutdown (optional) |
+| `DataExport` | Notify the Dynatrace Cluster of graceful shutdown (Operator <1.6.0 or 1.7.1+) |
 | `activeGateTokenManagement.create` | Create ActiveGate token (API v2) — needed for any DynaKube that deploys an ActiveGate |
 
 > <sub>**Sources:** [Tokens and permissions Classic (DT docs)](https://docs.dynatrace.com/classic/ingest/setup-on-k8s/deployment/tokens-permissions-classic) — *"Creates an authentication token for your ActiveGate to connect to the Dynatrace Cluster."*; `entities.read`: *"No longer required with Dynatrace Operator version v1.7.0+"*; `DataExport`: *"Notifies the Dynatrace Cluster of graceful shutdown."*</sub>

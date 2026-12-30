@@ -1,6 +1,6 @@
 # OPMIG-09: Troubleshooting & Validation
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 9 of 10 | **Created:** December 2025 | **Last Updated:** 12/28/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 9 of 10 | **Created:** December 2025 | **Last Updated:** 12/30/2026
 > **Level:** Intermediate  
 > **Prerequisites:** OPMIG-01 through OPMIG-08  
 > **Estimated Time:** 45 minutes  
@@ -45,12 +45,12 @@ By the end of this notebook, you will be able to:
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | Dynatrace SaaS with Grail and active OpenPipeline pipelines — Managed is not covered by this series |
-| **Permissions** | `settings:objects:read` (OpenPipeline configuration), `storage:logs:read`, `storage:system:read` (Log Module events), `storage:buckets:read`, plus `storage:metrics:read` for the `timeseries` query |
+| **Permissions** | `settings:objects:read` and `settings:objects:write` (OpenPipeline configuration; write is needed to disable a processor or route and to restore a version), `storage:bucket-definitions:read` and `storage:bucket-definitions:write` (Scenario 4 creates a bucket), `storage:logs:read`, `storage:system:read` (Log Module events), `storage:buckets:read`, plus `storage:metrics:read` for the `timeseries` query |
 | **API Access** | `settings.read` and `settings.write` token scopes (Settings API calls in Emergency Rollback Procedures) |
-| **Pipeline access** | Pipelines and ingest sources use owner-based access control, so the permissions above alone don't grant access to a pipeline: whoever runs a rollback must own it, have view or edit access shared by its owner, or be an administrator (`settings:objects:admin`). Check this before an incident. Routing has no owner-based control. |
+| **Pipeline access** | Pipelines and ingest sources use owner-based access control, so the permissions above alone don't grant access to a pipeline: whoever runs a rollback must own it, have edit access shared by its owner (view access is not enough to change it), or be an administrator (`settings:objects:admin`). Check this before an incident. Routing has no owner-based control. |
 | **Knowledge** | OPMIG-01 through OPMIG-08; at least one active pipeline configured |
 
-> <sub>**Sources:** [Owner-based access control in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/access-control) — *"If owner-based control is available for a settings object, permissions alone won't grant access to the settings object. The owner (or administrator) needs to share access for each object with the users or user groups."*; *"Owner-based control is available for pipelines and ingest sources, and not routing."*</sub>
+> <sub>**Sources:** [Owner-based access control in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/access-control) — *"If owner-based control is available for a settings object, permissions alone won't grant access to the settings object. The owner (or administrator) needs to share access for each object with the users or user groups."*; *"Owner-based control is available for pipelines and ingest sources, and not routing."*; *"Because the user group lacks write permissions, the user group can't create or edit custom pipelines, even if owners share edit access."* [What's new in SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353) — restore from change history is *"Available on all new-generation settings pages with history for users with settings:objects:write permissions"*. [Organize data in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup) — *"To manage your buckets, ensure that you have configured the following permissions"*: `storage:bucket-definitions:read`, `storage:bucket-definitions:write`.</sub>
 
 ---
 

@@ -1,6 +1,6 @@
 # OPMIG-05: Dynamic Routing & Bucket Management
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 5 of 10 | **Created:** December 2025 | **Last Updated:** 12/26/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 5 of 10 | **Created:** December 2025 | **Last Updated:** 12/30/2026
 
 ---
 
@@ -195,7 +195,9 @@ Each pipeline can route data to a specific bucket:
 |------|----------|
 | **First match only** | The first Bucket assignment processor whose condition matches decides the bucket |
 | **No storage assignment** | The record runs through every later stage (metric, Alerts (formerly Davis), data extraction) and is then not stored |
-| **No processor matched** | In community practice the record lands in the scope's default bucket (`default_logs`) — confirm with the bucket queries below |
+| **No processor matched** | The record is stored in the scope's default bucket (`default_logs`) — confirm with the bucket queries below |
+
+> <sub>**Sources:** [Bucket assignment stage (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/bucket-assignment-stage) — *"Records that don't match any processor are stored in the default bucket of the configuration scope, for example, `default_logs`."*</sub>
 
 > ⚠️ **Important:** A record is stored at most **once**, in one bucket. Bucket assignment is first-match-only, so order the processors from most specific to least specific.
 
@@ -510,7 +512,7 @@ Different organizations need different bucket architectures based on their scale
 
 | Tier | Bucket Name | Retention | Use Case | Volume % |
 |------|-------------|-----------|----------|----------|
-| **Critical** | `critical_logs` | 90 days | Errors, security, audit | 10-15% |
+| **Critical** | `critical_logs` | 90 days | Errors, security | 10-15% |
 | **Standard** | `default_logs` | 35 days | WARN, INFO, app logs | 60-70% |
 | **Ephemeral** | `ephemeral_logs` | 7 days | DEBUG, health checks | 20-30% |
 
@@ -518,9 +520,7 @@ Different organizations need different bucket architectures based on their scale
 ```text
 Route 1 (Critical):
   Condition: status == "ERROR" OR 
-             matchesValue(log.source, "*security*") OR 
-             matchesValue(log.source, "*audit*") OR
-             matchesPhrase(content, "payment")
+             matchesValue(log.source, "*security*")
   Pipeline:  critical-logs
   Bucket:    critical_logs (90 days)
 
@@ -537,6 +537,8 @@ Route 3 (Standard, catch-all — last in the list):
   Bucket:    default_logs (35 days)
 ```
 
+Payment and audit logs are not in this tier: PCI DSS 10.5.1 needs at least 12 months of audit log history, and *Compliance retention* below keeps audit logs 365+ days for your audit window. Neither fits this tier’s 90 days. Give them their own compliance bucket and route them ahead of Route 1, as in the Hybrid Strategy below.
+
 **Expected savings:** depends on your level mix — run *Estimate storage reduction from tiered retention* above on your own data before committing to a number.
 
 ### 5-Tier Strategy (Enterprise Organizations)
@@ -545,11 +547,13 @@ Route 3 (Standard, catch-all — last in the list):
 
 | Tier | Bucket Name | Retention | Use Case | Volume % |
 |------|-------------|-----------|----------|----------|
-| **Compliance** | `compliance_logs` | 365 days | SOC 2, GDPR, HIPAA audit trails | 3-5% |
+| **Compliance** | `compliance_logs` | 365 days | SOC 2, PCI DSS, GDPR audit trails | 3-5% |
 | **Security** | `security_logs` | 180 days | Security events, attacks, vulns | 2-5% |
 | **Production** | `prod_logs` | 90 days | Production errors, warnings | 10-15% |
 | **Standard** | `default_logs` | 35 days | INFO logs, standard operations | 40-50% |
 | **Development** | `dev_logs` | 7 days | Dev/staging, DEBUG, testing | 30-40% |
+
+HIPAA documentation needs six years (45 CFR §164.316(b)(2), *Compliance retention* below), longer than this tier: give it its own `phi_logs` bucket at 2,190–2,555 days.
 
 **Expected savings:** measure, as above — the volume percentages in the table are illustrative.
 

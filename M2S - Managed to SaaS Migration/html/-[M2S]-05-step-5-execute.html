@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-05: Step 5 — Execute: Migrate Configuration and Agents</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Execute | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/24/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Execute | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/30/2026</p>
 </blockquote>
 <p>With your SaaS environment prepared, it is time to execute the migration. This step covers deploying configurations via the SaaS Upgrade Assistant in dependency-ordered waves, redirecting OneAgents from Managed to SaaS, and validating data flow after each wave. By the end of this step, all hosts and services will be reporting to your SaaS tenant.</p>
 <blockquote>
@@ -583,7 +583,7 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td><strong>Custom extensions (1.0)</strong></td>
-<td>Rebuild as Extensions 2.0 — EF1 is deprecated</td>
+<td>Rebuild as Extensions 2.0 — EF1 reached end of support on 2025-03-31 (JMX and PMI EF1 extensions: July 1, 2027)</td>
 <td>Plan separately (may be post-migration)</td>
 </tr>
 <tr>
@@ -593,6 +593,9 @@ For environments where SVG doesn't render
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/end-of-support-news/oneagent">OneAgent end-of-support news (DT docs)</a> — <em>&quot;2025-03-31 End of support&quot;</em>: <em>&quot;Dynatrace Extension Framework 1.0&quot;</em>; <em>&quot;JMX and PMI EF1.0 will reach End of Support on July 1, 2027.&quot;</em></sub></p>
+</blockquote>
 <h3>Credentials Vault Checklist</h3>
 <p>For each credential in Managed, recreate in SaaS:</p>
 <table>
@@ -907,7 +910,7 @@ sudo /opt/dynatrace/oneagent/agent/tools/oneagentctl \
 <li><strong>Pre-check</strong> — Verify SaaS ActiveGates are healthy and configurations are deployed</li>
 <li><strong>Reconfigure agents</strong> — Run <code>oneagentctl</code> commands (manually or via automation)</li>
 <li><strong>Restart OneAgent</strong> — <code>--restart-service</code> in the same call, or restart the agent service on each host</li>
-<li><strong>Verify host check-in</strong> — Confirm hosts appear in SaaS within 5 minutes</li>
+<li><strong>Verify host check-in</strong> — Confirm each host appears under <strong>Deployment Status &gt; OneAgents</strong> in the SaaS tenant. The migration guide gives no check-in time: time the first wave and use that as the threshold for later waves</li>
 <li><strong>Restart applications</strong> — Coordinate with application teams for process restarts</li>
 <li><strong>Validate data flow</strong> — Run the DQL queries below to confirm metrics, traces, and logs</li>
 <li><strong>Document results</strong> — Record successes, failures, and lessons learned</li>

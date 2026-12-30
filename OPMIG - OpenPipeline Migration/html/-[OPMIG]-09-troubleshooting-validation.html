@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-09: Troubleshooting &amp; Validation</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 9 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/28/2026
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 9 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/30/2026
 <strong>Level:</strong> Intermediate<br />
 <strong>Prerequisites:</strong> OPMIG-01 through OPMIG-08<br />
 <strong>Estimated Time:</strong> 45 minutes</p>
@@ -199,7 +199,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>settings:objects:read</code> (OpenPipeline configuration), <code>storage:logs:read</code>, <code>storage:system:read</code> (Log Module events), <code>storage:buckets:read</code>, plus <code>storage:metrics:read</code> for the <code>timeseries</code> query</td>
+<td><code>settings:objects:read</code> and <code>settings:objects:write</code> (OpenPipeline configuration; write is needed to disable a processor or route and to restore a version), <code>storage:bucket-definitions:read</code> and <code>storage:bucket-definitions:write</code> (Scenario 4 creates a bucket), <code>storage:logs:read</code>, <code>storage:system:read</code> (Log Module events), <code>storage:buckets:read</code>, plus <code>storage:metrics:read</code> for the <code>timeseries</code> query</td>
 </tr>
 <tr>
 <td><strong>API Access</strong></td>
@@ -207,7 +207,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Pipeline access</strong></td>
-<td>Pipelines and ingest sources use owner-based access control, so the permissions above alone don't grant access to a pipeline: whoever runs a rollback must own it, have view or edit access shared by its owner, or be an administrator (<code>settings:objects:admin</code>). Check this before an incident. Routing has no owner-based control.</td>
+<td>Pipelines and ingest sources use owner-based access control, so the permissions above alone don't grant access to a pipeline: whoever runs a rollback must own it, have edit access shared by its owner (view access is not enough to change it), or be an administrator (<code>settings:objects:admin</code>). Check this before an incident. Routing has no owner-based control.</td>
 </tr>
 <tr>
 <td><strong>Knowledge</strong></td>
@@ -216,7 +216,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/access-control">Owner-based access control in OpenPipeline (DT docs)</a> — <em>&quot;If owner-based control is available for a settings object, permissions alone won't grant access to the settings object. The owner (or administrator) needs to share access for each object with the users or user groups.&quot;</em>; <em>&quot;Owner-based control is available for pipelines and ingest sources, and not routing.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/access-control">Owner-based access control in OpenPipeline (DT docs)</a> — <em>&quot;If owner-based control is available for a settings object, permissions alone won't grant access to the settings object. The owner (or administrator) needs to share access for each object with the users or user groups.&quot;</em>; <em>&quot;Owner-based control is available for pipelines and ingest sources, and not routing.&quot;</em>; <em>&quot;Because the user group lacks write permissions, the user group can't create or edit custom pipelines, even if owners share edit access.&quot;</em> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-353">What's new in SaaS 1.353 (DT docs)</a> — restore from change history is <em>&quot;Available on all new-generation settings pages with history for users with settings:objects:write permissions&quot;</em>. <a href="https://docs.dynatrace.com/latest/operate/setup">Organize data in Grail (DT docs)</a> — <em>&quot;To manage your buckets, ensure that you have configured the following permissions&quot;</em>: <code>storage:bucket-definitions:read</code>, <code>storage:bucket-definitions:write</code>.</sub></p>
 </blockquote>
 <hr />
 <p><a id="migration-validation-checklist"></a></p>

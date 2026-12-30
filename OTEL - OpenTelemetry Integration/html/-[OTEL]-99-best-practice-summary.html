@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OTEL-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/28/2026</p>
+<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/30/2026</p>
 </blockquote>
 <h2>Introduction</h2>
 <p>This notebook consolidates every actionable best practice from the OTEL series (notebooks 01-08) into reference-ready tables. Each practice gives a concrete setting or value to start from, with a priority level and its category; adjust it to your environment. Use this as a checklist when planning, deploying, or auditing OpenTelemetry integration with Dynatrace.</p>
@@ -453,7 +453,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>33</td>
 <td>Use ActiveGate endpoint for on-prem or network-restricted envs</td>
-<td><code>https://{activegate-host}:9999/e/{env-id}/api/v2/otlp</code></td>
+<td><code>https://{activegate-host}:9999/e/{env-id}/api/v2/otlp</code> (Environment ActiveGate; containerized: no port)</td>
 <td>Recommended</td>
 <td>OTEL-07</td>
 </tr>
@@ -650,8 +650,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>57</td>
-<td>Use <code>TraceIdRatioBased</code> sampler to control trace volume</td>
-<td><code>TraceIdRatioBased(0.1)</code> for 10% sampling in high-throughput envs</td>
+<td>Use a parent-based ratio sampler to control trace volume</td>
+<td><code>ParentBasedTraceIdRatio(0.1)</code> (or <code>OTEL_TRACES_SAMPLER=parentbased_traceidratio</code>) for 10% of new traces in high-throughput envs; downstream services follow the caller's decision</td>
 <td>Recommended</td>
 <td>OTEL-08</td>
 </tr>

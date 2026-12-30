@@ -1,6 +1,6 @@
 # ONBRD-99: Best Practice Summary
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Reference:** 99 — Best Practice Summary | **Created:** March 2026 | **Last Updated:** 12/24/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Reference:** 99 — Best Practice Summary | **Created:** March 2026 | **Last Updated:** 12/30/2026
 
 ## Overview
 
@@ -114,7 +114,8 @@ fetch logs, from:-1h
 ```
 
 ```dql
-// Primary tags propagating
+// Primary tags propagating - replace "environment" with a primary tag key you set.
+// 0 rows means no log in the last hour carries that key.
 fetch logs, from:-1h
 | filter isNotNull(primary_tags.environment)
 | summarize { c = count() }, by:{primary_tags.environment}

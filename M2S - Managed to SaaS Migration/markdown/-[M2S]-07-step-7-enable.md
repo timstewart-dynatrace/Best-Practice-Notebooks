@@ -1,6 +1,6 @@
 # M2S-07: Step 7 — Enable: User Enablement and Communication
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 7 of 9 | **Phase:** Run | **Step:** Enable | **Created:** March 2026 | **Last Updated:** 12/23/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 7 of 9 | **Phase:** Run | **Step:** Enable | **Created:** March 2026 | **Last Updated:** 12/30/2026
 
 A successful migration is measured not by the technical cutover but by whether every team in the organization can use the new platform effectively. Step 7 focuses on communication, training, documentation, and establishing the support structures that ensure adoption. Without deliberate enablement, teams will struggle with new URLs, unfamiliar interfaces, and unanswered questions — undermining the value of the migration.
 
@@ -86,7 +86,9 @@ What changes:
 
 What stays the same:
 - Your dashboards, management zones, and alerting rules are migrated
-- OneAgent monitoring continues without interruption
+- Monitoring moves to SaaS host by host: each host has a short gap while its
+  OneAgent restarts, and applications are restarted in scheduled windows to
+  restore full tracing
 - Historical data stays in Managed — it does not move to SaaS, so keep the
   Managed environment readable until it is decommissioned
 
@@ -94,6 +96,8 @@ Timeline: [Insert dates]
 Training: [Insert schedule link]
 Questions: [Insert support channel]
 ```
+
+> <sub>**Sources:** [oneagentctl (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-configuration-via-command-line-interface) — *"These parameters require restart of OneAgent, as well as restart of all the applications monitored with deep code modules."*</sub>
 
 #### Post-Migration Email (Example)
 

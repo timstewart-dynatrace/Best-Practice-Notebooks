@@ -1,6 +1,6 @@
 # OPLOGS-05: Querying & Parsing Logs
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 5 of 8 | **Created:** December 2025 | **Last Updated:** 12/28/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 5 of 8 | **Created:** December 2025 | **Last Updated:** 12/30/2026
 
 ## DQL Fundamentals and DPL Pattern Matching
 This notebook covers DQL query syntax, filtering, string matching, and DPL (Dynatrace Pattern Language) for extracting structured data from logs.
@@ -246,7 +246,7 @@ DPL extracts structured data from unstructured log content.
 | `IPADDR` | IP address | `192.168.1.1`, `::1` |
 | `LD` | Line data (to delimiter) | Any text |
 | `WORD` | Word characters | `hello`, `user123` |
-| `SPACE` | Whitespace | spaces, tabs |
+| `SPACE` | Whitespace | spaces, tabs and line breaks |
 | `JSON` | JSON structure | `{"key": "value"}` |
 
 ### Pattern Syntax

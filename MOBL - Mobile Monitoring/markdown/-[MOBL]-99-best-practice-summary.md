@@ -1,6 +1,6 @@
 # MOBL-99: Best Practice Summary
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/25/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/30/2026
 
 ## Overview
 
@@ -162,7 +162,7 @@ Best practices for GDPR, CCPA, and general data privacy compliance.
 
 | # | Best Practice | Recommended Setting/Value | Priority | Source |
 |---|--------------|-----------------|----------|--------|
-| 1 | Implement opt-in mode for GDPR compliance | Turn on **Enable user opt-in mode** (New RUM: the frontend's **Settings** tab > Data privacy; RUM Classic: app settings > General > Data privacy), then `DTXUserOptIn = true` (iOS) or `userOptIn(true)` (Android); call `applyUserPrivacyOptions` after user consent | **Critical** | MOBL-09 |
+| 1 | Implement opt-in mode (consent before collection) | Turn on **Enable user opt-in mode** (New RUM: the frontend's **Settings** tab > Data privacy; RUM Classic: app settings > General > Data privacy), then `DTXUserOptIn = true` (iOS) or `userOptIn(true)` (Android); call `applyUserPrivacyOptions` after user consent; in community practice the usual basis for GDPR consent, so confirm with your privacy counsel | **Critical** | MOBL-09 |
 | 2 | Collect nothing until the user chooses | In opt-in mode OneAgent stays at `Off` until `applyUserPrivacyOptions` is called. New RUM: `Off` sends no data. RUM Classic: `Off` still sends a single "Loading <App>" event (device metadata) -- turn off auto-start and start manually after consent if nothing may be sent | **Critical** | MOBL-09 |
 | 3 | Rely on OneAgent to persist the applied preferences | OneAgent persists privacy preferences and re-applies them on restart; the app only needs to ask when no choice exists yet | **Critical** | MOBL-09 |
 | 4 | Provide a way to withdraw consent in app settings | Set data collection level to `Off` and `crashReportingOptedIn` to `false` when the user revokes consent; crash reports are sent regardless of the level | **Critical** | MOBL-09 |

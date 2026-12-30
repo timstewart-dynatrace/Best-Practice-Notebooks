@@ -1,6 +1,6 @@
 # M2S-04: Step 4 — Prepare: Readiness and Pre-Migration
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 4 of 9 | **Phase:** Upgrade | **Step:** Prepare | **Created:** March 2026 | **Last Updated:** 12/26/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 4 of 9 | **Phase:** Upgrade | **Step:** Prepare | **Created:** March 2026 | **Last Updated:** 12/30/2026
 
 With the target architecture designed, it is time to prepare everything needed for migration execution. This step ensures your SaaS tenant is provisioned, identity is configured, ActiveGates are deployed in parallel, and rollback procedures are tested—so that when you flip the switch in Step 5, there are no surprises.
 
@@ -110,7 +110,7 @@ SaaS uses the DPS consumption model. Key differences from Managed licensing:
 | **Billing unit** | Host units (HU), or DPS | DPS credits |
 | **Consumption model** | Fixed capacity (HU), or consumption-based (DPS) | Consumption-based |
 | **Data retention** | Managed by customer | Configurable per Grail bucket (Grail metrics: 15 months included by default) |
-| **Grail storage** | N/A (Managed uses Cassandra) | Included in DPS |
+| **Grail storage** | N/A (Managed uses Cassandra) | Consumed under DPS through Retain capabilities. For example, *"Only data you keep beyond day 462 generates Metrics - Retain consumption"* ([Metrics (DPS) (DT docs)](https://docs.dynatrace.com/latest/administer/license/telemetry/metrics)) |
 
 ### 1.3 Timeline Coordination
 
@@ -234,6 +234,8 @@ For organizations using Azure Entra ID as their IdP:
 | 6 | Test SSO login |
 
 > **Warning:** Azure Entra has a **150-group limit** per SAML token. If a user belongs to more than 150 groups, the token will contain a group overage claim instead of individual group IDs. Always filter group claims to include only Dynatrace-relevant groups.
+>
+> <sub>**Sources:** [Group claims (Microsoft Learn)](https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-fed-group-claims) — *"The number of groups emitted in a token is limited to 150 for SAML assertions and 200 for JWT, including nested groups."*</sub>
 
 ### 3.3 DNS Domain Validation
 
@@ -276,7 +278,7 @@ Bind a data policy as well — default policies grant feature access; data polic
 
 > <sub>**Sources:** [Default policies (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/default-policies) — Admin User: *"Grants administrative access across all Platform Services."*; Pro User: *"Grants advanced permissions to build, deploy, and run fully featured Dynatrace Apps and automated workflows"*; Standard User: *"Grants access to Dynatrace environment and run Dynatrace Apps."*; *"control access to data types in Grail"*.</sub>
 
-> **Note:** These are starting groups. Refine IAM after migration is complete in Step 6 (Integrate). The goal here is to have enough access for migration activities.
+> **Note:** These are starting groups. Refine IAM after migration is complete (the **IAM** series covers policy design). The goal here is to have enough access for migration activities.
 
 ---
 
@@ -437,7 +439,9 @@ The Upgrade Assistant does not connect to the Managed cluster. It works from a *
 
 After the upload, confirm the app lists configurations for the environment you exported, and that the archive came from a Managed version aligned with the SaaS tenant (§ 5.1).
 
-> **Tip:** Upload and review now, but do **not** deploy any configurations yet. Configuration migration happens in Step 5. Export a fresh archive just before Step 5 if anything changed on Managed since — the configuration freeze (§ 7) is what keeps that delta small.
+> **Tip:** Upload and review now, but do **not** deploy any configurations yet. Configuration migration happens in Step 5. Export a fresh archive just before Step 5 if anything changed on Managed since — the configuration freeze (§ 7) is what keeps that delta small. The Assistant deletes the upgrade status and any uploaded configuration after 30 days of inactivity, so re-upload the archive if more than 30 days pass before Step 5.
+>
+> <sub>**Sources:** [SaaS Upgrade Assistant (DT Managed docs)](https://docs.dynatrace.com/managed/best-practices/saas-upgrade-assistant/overview) — *"The upgrade status and any uploaded configurations will be deleted after 30 days of inactivity."*</sub>
 
 ### 5.5 Review Configuration Scope
 
@@ -479,7 +483,9 @@ Create any zone the archive did not carry.
 
 **Turn network zones on first:** go to **Settings > Preferences > Network zones** and turn on **Enable network zones in this environment**. Then create zones with the Settings 2.0 API below, and review them under **Deployment Status > Network zones**.
 
-> <sub>**Sources:** [Network zones basic information (DT docs)](https://docs.dynatrace.com/classic/administer/network-zones-classic/network-zones-basic-info) — *"To activate network zones Go to Settings and select Preferences > Network zones. Turn on Enable network zones in this environment."*; *"To get an overview of network zones, use the Settings API or go to Deployment Status and select Network zones."*</sub>
+In Latest Dynatrace, you can also manage network zones centrally under **Settings > Fleet management > Network zones** to view, edit, or create them.
+
+> <sub>**Sources:** [Network zones basic information (DT docs)](https://docs.dynatrace.com/classic/administer/network-zones-classic/network-zones-basic-info) — *"To activate network zones Go to Settings and select Preferences > Network zones. Turn on Enable network zones in this environment."*; *"To get an overview of network zones, use the Settings API or go to Deployment Status and select Network zones."*; [Configure ActiveGate (DT docs)](https://docs.dynatrace.com/latest/ingest/dynatrace-activegate/configuration/configure-activegate) — *"you can manage network zones centrally by going to Settings > Fleet management > Network zones to view, edit, or create network zones"*</sub>
 
 > **API 1.339 deprecation (May 2026):** the `/api/v2/networkZones` endpoints are deprecated in favor of the Settings 2.0 schema `builtin:networkzones.zones`. Prefer the Settings 2.0 form below for new automation; the legacy endpoint still works during the deprecation period.
 
@@ -688,7 +694,7 @@ Test rollback on a non-production host **before** the production migration:
 | Step | Action | Validation |
 |------|--------|------------|
 | 1 | Select a non-production host currently reporting to Managed | Host visible in Managed UI |
-| 2 | Redirect OneAgent to SaaS: `oneagentctl --set-server=... --set-tenant={tenant-id} --set-tenant-token=... --restart-service` (M2S-05 § 4) | Host appears in SaaS UI within 5 minutes |
+| 2 | Redirect OneAgent to SaaS: `oneagentctl --set-server=... --set-tenant={tenant-id} --set-tenant-token=... --restart-service` (M2S-05 § 4) | Host appears in the SaaS tenant; record how long it took |
 | 3 | Verify monitoring data flows to SaaS | Metrics, logs, spans visible in SaaS |
 | 4 | Execute rollback with the full command in § 8.2 | Host reappears in Managed UI |
 | 5 | Verify monitoring data resumes in Managed | Metrics, logs, spans visible in Managed |
@@ -708,7 +714,7 @@ Record these values for use during migration:
 | **SaaS environment ID** | `{tenant-id}` |
 | **SaaS tenant token** | (`tenantToken` from the SaaS tenant's Deployment API, `GET /api/v1/deployment/installer/agent/connectioninfo`) |
 | **Rollback tested on** | {hostname}, {date} |
-| **Rollback time** | ~5 minutes for agent to reconnect |
+| **Rollback time** | The agent reconnect time measured in this test |
 
 > <sub>**Sources:** [Tenant token (DT Managed docs)](https://docs.dynatrace.com/managed/administer/access-tokens/rotate-tenant-token) — *"To obtain a tenant token for your environment, execute the GET connectivity information for OneAgent request of the Deployment API."*; *"You'll need your PaaS token to authenticate the request."*</sub>
 
