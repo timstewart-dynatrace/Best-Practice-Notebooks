@@ -1,6 +1,6 @@
 # NRLC-08: Validation, Diff & Rollback
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 8 of 9 | **Created:** April 2026 | **Last Updated:** 12/25/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 8 of 9 | **Created:** April 2026 | **Last Updated:** 12/30/2026
 
 ## Overview
 
@@ -28,7 +28,7 @@ Validation is what separates a real migration from "we hope this works." This de
 | **Access** | Permission to run DQL and read configuration in the target tenant; write permission for each object type you may need to roll back |
 | **Optional tools** | Monaco or Terraform, if you manage the migrated configuration as code |
 | **Recommended reading** | NRLC-02 (how the DQL under test was translated from NRQL) |
-| **Permissions** | To run the `dt.system.events` query: `storage:system:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
+| **Permissions** | To run the example queries: `storage:metrics:read` (the `metrics` query), `storage:system:read` (the `dt.system.events` query) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements), [metric-commands (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/metric-commands)) |
 
 <a id="tiers"></a>
 ## 1. Three-Tier Validation Model
@@ -131,7 +131,7 @@ Both platforms produce numbers from the same underlying world. Validate they agr
 1. Configure NR and DT both ingesting from the same source (during the dual-run window)
 2. For each migrated artifact, run the original NRQL against NR and the translated DQL against DT for the **same time window**
 3. Compare the result shape and magnitudes
-4. Investigate any discrepancy > acceptable tolerance (typically 1–5% depending on artifact type)
+4. Investigate any discrepancy > acceptable tolerance (see Tolerance by Artifact Type below)
 
 ### Recording the Comparison
 

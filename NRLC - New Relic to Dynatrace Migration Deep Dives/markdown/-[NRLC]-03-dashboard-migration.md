@@ -1,6 +1,6 @@
 # NRLC-03: Dashboard Migration
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 3 of 9 | **Created:** April 2026 | **Last Updated:** 12/26/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 3 of 9 | **Created:** April 2026 | **Last Updated:** 12/30/2026
 
 ## Overview
 
@@ -149,7 +149,8 @@ Dynatrace Gen3 dashboards are stored as **Documents** in the Document API (`/pla
       "title": "...",
       "query": "fetch logs | filter ...",
       "visualization": "lineChart",
-      "visualizationSettings": { ... }
+      "visualizationSettings": { ... },
+      "querySettings": {}
     }
   },
   "layouts": {
@@ -167,6 +168,8 @@ Critical structural differences from NR:
 | Layout grid | Row-based, fixed widths | Free grid (`x, y, w, h`) |
 | Widget identity | UUIDs in raw config | Tile IDs in `tiles` map |
 | Storage | Account-scoped | Document with sharing settings (private/shared/public) |
+
+> <sub>**Sources:** [document-structure-dashboards (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/document-api/document-structure-dashboards) — *"Query-specific settings object. Can be empty."*, *"Use `21` for new dashboards."*</sub>
 
 <a id="rebuild"></a>
 ## 3. Rebuilding a Dashboard

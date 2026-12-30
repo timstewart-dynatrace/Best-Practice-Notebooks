@@ -37,7 +37,7 @@ Recommended starting settings for migrating from classic logs to OpenPipeline. E
 | Practice | Recommended Setting/Value | Priority |
 |----------|---------|----------|
 | Inventory all log sources first | `fetch logs, from:-7d \| summarize n = count(), by:{log.source} \| sort n desc` | Critical |
-| Score sources with weighted priority matrix | Volume 25%, Cost Savings 25%, Security Risk 25%, Parsing Complexity 10%, Business Criticality 15% | Critical |
+| Score sources with weighted priority matrix | Volume 25%, Droppable Volume 25%, Security Risk 25%, Parsing Complexity 10%, Business Criticality 15% | Critical |
 | Execute migration in 4 waves | Wave 1 (weeks 1-2): critical/security. Wave 2 (3-4): high-volume. Wave 3 (5-6): standard prod. Wave 4 (7+): dev/test | Critical |
 | Keep same API endpoint | `/api/v2/logs/ingest` is unchanged — no client code changes. Field-name casing and data types differ after OpenPipeline processing, so review queries first (OPMIG-01 breaking changes): *"Update DQL queries and downstream consumers to use OpenPipeline field casing before rerouting data"* ([Upgrade from the classic pipeline (DT docs)](https://docs.dynatrace.com/latest/best-practices/upgrade-your-data-pipeline/migration-classic-pipeline)) | Recommended |
 | Maintain `logs.ingest` token scope | Metric and event extraction run inside the pipeline and need no extra ingest scope; configuring pipelines needs `settings:objects:read` / `settings:objects:write` | Critical |

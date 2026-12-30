@@ -1,6 +1,6 @@
 # NRLC-06: SLO & Workload Migration
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 6 of 9 | **Created:** April 2026 | **Last Updated:** 12/24/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 6 of 9 | **Created:** April 2026 | **Last Updated:** 12/30/2026
 
 ## Overview
 
@@ -223,7 +223,7 @@ Build the pieces for each workload in this order:
 
 1. The OpenPipeline enrichment that writes the workload identifier, and `dt.security_context` or a bucket assignment if access depends on it.
 2. A **segment** that filters on the enriched attribute, so users can pick the workload in an app. Create it in the UI, with `POST /platform/storage/filter-segments/v1/filter-segments` (scope `storage:filter-segments:write`), or as a `dynatrace_segment` Terraform resource.
-3. The **IAM policy**, only when the workload also limits who can read the data. IAM policies are account-level objects managed through the Account Management API, not Settings objects.
+3. The **IAM policy**, only when the workload also limits who can read the data. IAM policies are created at account or environment level through the Account Management API; they are not Settings objects.
 
 A segment narrows what a user sees; it does not restrict access. Only the IAM policy does.
 
@@ -256,7 +256,7 @@ DT entity selectors are the language for entity rules. Common patterns:
 Over a 7-day window, run each SLO's NRQL indicator in New Relic and its DQL SLI in Dynatrace, and compare. Run the §3 checks first, so that you compare SLOs that already evaluate. Acceptance criteria:
 
 - Per-SLO delta ≤ 0.5% (tunable per service-criticality)
-- All SLOs report a value (no MISSING_DATA results)
+- All SLOs report a value in every evaluation window
 - Bucket + enriched-attribute scope returns the same entity count in both platforms (±5%)
 
 When delta exceeds tolerance:

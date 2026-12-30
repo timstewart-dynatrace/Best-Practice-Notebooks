@@ -1,6 +1,6 @@
 # OPMIG-03: OpenPipeline Migration Guide: Part 3
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 3 of 10 | **Created:** December 2025 | **Last Updated:** 12/25/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 3 of 10 | **Created:** December 2025 | **Last Updated:** 12/30/2026
 
 ## Migration Assessment & Planning
 ---
@@ -27,7 +27,7 @@
 By the end of this notebook, you will:
 
 - ✅ Discover and analyze your current data landscape
-- ✅ **Use Dynatrace Assist for intelligent discovery**
+- ✅ **Use the Dynatrace MCP server (or Dynatrace Assist) for discovery**
 - ✅ Assess parsing requirements and coverage
 - ✅ Identify cost optimization opportunities
 - ✅ Detect sensitive data requiring masking

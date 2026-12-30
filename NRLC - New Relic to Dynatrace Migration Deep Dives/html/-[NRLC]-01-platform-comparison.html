@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-01: New Relic vs. Dynatrace — Platform Comparison</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 1 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 1 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/30/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This deep dive establishes the conceptual foundation for migrating from New Relic to Dynatrace. Before you translate queries or rebuild configuration, a clear understanding of how the two platforms differ in <strong>architecture, ingest model, query language, entity hierarchy, IAM, and pricing</strong> prevents the most common migration mistakes — those that come from assuming the platforms are functionally equivalent.</p>
@@ -159,7 +159,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li>
 <p><strong>OTel <code>service.name</code> customizes SDv1 service names</strong> — the OpenTelemetry <code>service.name</code> attribute can now customize the name of SDv1 services; Smartscape shows <code>service.name (detected name)</code>. This also changes the value of the existing <code>dt.service.name</code> attribute on spans and metrics.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-337">What's new in Dynatrace SaaS 1.337 (DT docs)</a> — <em>&quot;You can now use the OTel service.name attribute to customize the name of SDv1 services in Smartscape.&quot;</em>; <em>&quot;This affects the service name in all Smartscape use cases and the dt.service.name attribute on spans and metrics.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-337">What's new in Dynatrace SaaS 1.337 (DT docs)</a> — <em>&quot;You can now use the OTel service.name attribute to customize the name of SDv1 services.&quot;</em>; <em>&quot;This affects the service name in all Smartscape use cases, and the dt.service.name attribute on spans and metrics.&quot;</em></sub></p>
 </blockquote>
 </li>
 <li>

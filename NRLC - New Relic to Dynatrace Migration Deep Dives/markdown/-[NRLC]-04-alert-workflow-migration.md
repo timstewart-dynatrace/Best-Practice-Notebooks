@@ -1,6 +1,6 @@
 # NRLC-04: Alert & Workflow Migration
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 4 of 9 | **Created:** April 2026 | **Last Updated:** 12/23/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 4 of 9 | **Created:** April 2026 | **Last Updated:** 12/30/2026
 
 ## Overview
 
@@ -41,7 +41,7 @@ Alerts are the highest-stakes migration artifact — they wake people up. This d
 
 Each NRQL alert condition contains a query that becomes a DQL Metric Event. The patterns below cover the vast majority of alert conditions — enough to migrate alerts without consulting the full NRLC-02 translation guide.
 
-An anomaly detector evaluates these queries, so each one returns a timeseries at `interval:1m` and sets no `from:` (*"The query result must be of the type timeseries, either by using timeseries or makeTimeseries DQL commands"*; *"The query must have a time interval explicitly set to interval:1m"*; *"You can't set timeframes using from: and to: DQL operators with this configuration"*). A `fetch … | summarize` query returns one row and does not work as a detector query.
+An anomaly detector evaluates these queries, so each one returns a timeseries at `interval:1m` and sets no `from:` (*"The query result must be of the type timeseries, either by using timeseries or makeTimeseries DQL commands"*; *"The query must have a time interval explicitly set to interval:1m"*; *"You can't set timeframes using from: and to: DQL operators with this configuration"*). With the Timeseries data type, a `fetch … | summarize` query returns one row and does not work as a detector query. A custom alert with the Records data type does accept aggregation queries (*"a records-based analyzer supports a wider range of Grail queries. This means that you can use a variety of commands, such as aggregation commands, to set the threshold."*).
 
 ### Threshold on simple count
 ```sql
@@ -104,7 +104,7 @@ fetch spans
 | Baseline (NR adaptive) | Don't port the numbers. Use an adaptive detector and tune it during the dual-alert window |
 | APM condition (built-in error rate, etc.) | Whether Dynatrace already detects this for the service (§5) before you build a detector |
 
-> <sub>**Sources:** [Set up anomaly detectors via API (DT docs)](https://docs.dynatrace.com/latest/intelligence/set-up-anomaly-detectors-via-api) — *"The query must have a time interval explicitly set to interval:1m"*. **Derived:** the three queries were run on a validation tenant on 11/30/2026 and each returned a 1-minute timeseries.</sub>
+> <sub>**Sources:** [Set up anomaly detectors via API (DT docs)](https://docs.dynatrace.com/latest/intelligence/set-up-anomaly-detectors-via-api) — *"The query must have a time interval explicitly set to interval:1m"*, [anomaly-detection-configuration (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-configuration) — *"a records-based analyzer supports a wider range of Grail queries."*. **Derived:** the three queries were run on a validation tenant on 11/30/2026 and each returned a 1-minute timeseries.</sub>
 
 <a id="nr-alerts"></a>
 ## 1. NR Alert Model

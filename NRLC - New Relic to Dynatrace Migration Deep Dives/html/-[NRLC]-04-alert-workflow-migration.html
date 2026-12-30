@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-04: Alert &amp; Workflow Migration</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 4 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 4 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/30/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Alerts are the highest-stakes migration artifact — they wake people up. This deep dive covers the structural mismatch between NR alert policies and Gen3 Dynatrace, where alert routing lives in <strong>Workflows</strong> (not the Gen2 Alerting Profile object). It covers how NRQL conditions become anomaly detectors, which conditions translate directly and which you redesign, the notification mapping (Workflow tasks instead of standalone Notification Channels), and the dual-alert window pattern that protects on-call during cutover.</p>
@@ -202,7 +202,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><a id="translation-ctx"></a></p>
 <h2>Embedded Translation Context — Alert Condition Query Patterns</h2>
 <p>Each NRQL alert condition contains a query that becomes a DQL Metric Event. The patterns below cover the vast majority of alert conditions — enough to migrate alerts without consulting the full NRLC-02 translation guide.</p>
-<p>An anomaly detector evaluates these queries, so each one returns a timeseries at <code>interval:1m</code> and sets no <code>from:</code> (<em>&quot;The query result must be of the type timeseries, either by using timeseries or makeTimeseries DQL commands&quot;</em>; <em>&quot;The query must have a time interval explicitly set to interval:1m&quot;</em>; <em>&quot;You can't set timeframes using from: and to: DQL operators with this configuration&quot;</em>). A <code>fetch … | summarize</code> query returns one row and does not work as a detector query.</p>
+<p>An anomaly detector evaluates these queries, so each one returns a timeseries at <code>interval:1m</code> and sets no <code>from:</code> (<em>&quot;The query result must be of the type timeseries, either by using timeseries or makeTimeseries DQL commands&quot;</em>; <em>&quot;The query must have a time interval explicitly set to interval:1m&quot;</em>; <em>&quot;You can't set timeframes using from: and to: DQL operators with this configuration&quot;</em>). With the Timeseries data type, a <code>fetch … | summarize</code> query returns one row and does not work as a detector query. A custom alert with the Records data type does accept aggregation queries (<em>&quot;a records-based analyzer supports a wider range of Grail queries. This means that you can use a variety of commands, such as aggregation commands, to set the threshold.&quot;</em>).</p>
 <h3>Threshold on simple count</h3>
 <pre><code class="language-sql">-- NRQL
 SELECT count(*) FROM TransactionError WHERE appName = 'checkout'
@@ -272,7 +272,7 @@ SELECT percentage(count(*), WHERE error) FROM Transaction
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/intelligence/set-up-anomaly-detectors-via-api">Set up anomaly detectors via API (DT docs)</a> — <em>&quot;The query must have a time interval explicitly set to interval:1m&quot;</em>. <strong>Derived:</strong> the three queries were run on a validation tenant on 11/30/2026 and each returned a 1-minute timeseries.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/intelligence/set-up-anomaly-detectors-via-api">Set up anomaly detectors via API (DT docs)</a> — <em>&quot;The query must have a time interval explicitly set to interval:1m&quot;</em>, <a href="https://docs.dynatrace.com/latest/intelligence/anomaly-detection-configuration">anomaly-detection-configuration (DT docs)</a> — <em>&quot;a records-based analyzer supports a wider range of Grail queries.&quot;</em>. <strong>Derived:</strong> the three queries were run on a validation tenant on 11/30/2026 and each returned a 1-minute timeseries.</sub></p>
 </blockquote>
 <p><a id="nr-alerts"></a></p>
 <h2>1. NR Alert Model</h2>

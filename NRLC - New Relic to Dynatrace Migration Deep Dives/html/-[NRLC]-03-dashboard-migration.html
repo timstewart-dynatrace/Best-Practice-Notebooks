@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-03: Dashboard Migration</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 3 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/26/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 3 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/30/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Dashboards are the highest-volume migration artifact and the most user-visible. This deep dive covers the structural differences between NR dashboards and DT documents, how to rebuild a dashboard page by page, which visualization replaces each NR widget type, the parts with no direct equivalent (funnels, custom Nerdpack widgets, multi-page dashboards), and the validation pattern.</p>
@@ -320,7 +320,8 @@ SELECT count(*) FROM Transaction COMPARE WITH 1 week ago SINCE 1 day ago
       &quot;title&quot;: &quot;...&quot;,
       &quot;query&quot;: &quot;fetch logs | filter ...&quot;,
       &quot;visualization&quot;: &quot;lineChart&quot;,
-      &quot;visualizationSettings&quot;: { ... }
+      &quot;visualizationSettings&quot;: { ... },
+      &quot;querySettings&quot;: {}
     }
   },
   &quot;layouts&quot;: {
@@ -365,6 +366,9 @@ SELECT count(*) FROM Transaction COMPARE WITH 1 week ago SINCE 1 day ago
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/document-api/document-structure-dashboards">document-structure-dashboards (DT docs)</a> — <em>&quot;Query-specific settings object. Can be empty.&quot;</em>, <em>&quot;Use <code>21</code> for new dashboards.&quot;</em></sub></p>
+</blockquote>
 <p><a id="rebuild"></a></p>
 <h2>3. Rebuilding a Dashboard</h2>
 <p>Work through one NR page at a time. Each page becomes one Dynatrace dashboard:</p>
