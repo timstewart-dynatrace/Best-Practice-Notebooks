@@ -1,6 +1,6 @@
 # NRLC-01: New Relic vs. Dynatrace — Platform Comparison
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 1 of 9 | **Created:** April 2026 | **Last Updated:** 12/23/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 1 of 9 | **Created:** April 2026 | **Last Updated:** 12/30/2026
 
 ## Overview
 
@@ -14,7 +14,7 @@ Three sprint-1.337 changes affect how New Relic components map to Dynatrace:
 
 1. **OTel `service.name` customizes SDv1 service names** — the OpenTelemetry `service.name` attribute can now customize the name of SDv1 services; Smartscape shows `service.name (detected name)`. This also changes the value of the existing `dt.service.name` attribute on spans and metrics.
 
-   > <sub>**Sources:** [What's new in Dynatrace SaaS 1.337 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-337) — *"You can now use the OTel service.name attribute to customize the name of SDv1 services in Smartscape."*; *"This affects the service name in all Smartscape use cases and the dt.service.name attribute on spans and metrics."*</sub>
+   > <sub>**Sources:** [What's new in Dynatrace SaaS 1.337 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-337) — *"You can now use the OTel service.name attribute to customize the name of SDv1 services."*; *"This affects the service name in all Smartscape use cases, and the dt.service.name attribute on spans and metrics."*</sub>
 2. **OneAgent primary fields on AWS Lambda logs and spans** — OneAgent 1.337 adds primary fields set via `DT_TAGS` to logs and spans from its AWS Lambda deployments. For migrated Lambda workloads, that can reduce parse-processor work; verify against your own data.
 
    > <sub>**Sources:** [What's new in OneAgent 1.337 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-337) — *"Primary fields set via DT_TAGS are now added to logs and spans in AWS Lambda deployments of OneAgent."*</sub>

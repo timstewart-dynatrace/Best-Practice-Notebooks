@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-08: Validation, Diff &amp; Rollback</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 8 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/25/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 8 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/30/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Validation is what separates a real migration from &quot;we hope this works.&quot; This deep dive covers checking that translated DQL parses, checking that what it refers to exists in your tenant, comparing New Relic and Dynatrace results during the dual run, comparing your changes with the configuration already in the tenant, keeping a record that lets you undo each wave, and documenting translation quality. Work through these safety nets before each cutover gate.</p>
@@ -191,7 +191,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td>To run the <code>dt.system.events</code> query: <code>storage:system:read</code> and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
+<td>To run the example queries: <code>storage:metrics:read</code> (the <code>metrics</code> query), <code>storage:system:read</code> (the <code>dt.system.events</code> query) and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/metric-commands">metric-commands (DT docs)</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -360,7 +360,7 @@ For environments where SVG doesn't render
 <li>Configure NR and DT both ingesting from the same source (during the dual-run window)</li>
 <li>For each migrated artifact, run the original NRQL against NR and the translated DQL against DT for the <strong>same time window</strong></li>
 <li>Compare the result shape and magnitudes</li>
-<li>Investigate any discrepancy &gt; acceptable tolerance (typically 1–5% depending on artifact type)</li>
+<li>Investigate any discrepancy &gt; acceptable tolerance (see Tolerance by Artifact Type below)</li>
 </ol>
 <h3>Recording the Comparison</h3>
 <p>The comparison is manual. Keep one row per query, so that the result can be reviewed and repeated:</p>

@@ -1,6 +1,6 @@
 # OPMIG-01: OpenPipeline Migration Guide: Part 1
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 1 of 10 | **Created:** December 2025 | **Last Updated:** 12/26/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 1 of 10 | **Created:** December 2025 | **Last Updated:** 12/30/2026
 
 ## Introduction & Why Migrate from Classic to OpenPipeline
 
@@ -62,14 +62,14 @@ By the end of this notebook, you will:
 
 ![OpenPipeline Architecture](images/openpipeline-architecture.png)
 
-<!--MARKDOWN_TABLE_ALTERNATIVE
-| Stage | Purpose | Components |
-|-------|---------|------------|
-| **INGEST** | Data entry | OneAgent, Log API, OTLP, Generic API |
-| **ROUTING** | Pipeline selection | Matching conditions |
-| **PROCESS** | Transformation | Masking, parsing, transform, drop |
-| **EXTRACT** | Derived signals | Metrics, events, bizevents, attributes |
-| **STORE** | Persistence | Grail buckets, retention, routing |
+<!-- MARKDOWN_TABLE_ALTERNATIVE
+| Stage | Components | Description |
+|-------|------------|-------------|
+| **Ingest** | OneAgent, Generic API, OTLP, Custom (built-in / ready-made / custom sources) | Data entry points; source recorded in `dt.openpipeline.source` |
+| **Pre-processing** *(configurable on custom sources only)* | Source-level DQL transform | Normalize raw data into a common shape before routing |
+| **Routing** | Dynamic matchers (DQL) or static assignment (ready-made and custom sources) | Each record takes the first matching route; extraction in at most 5 pipelines (pipeline groups) |
+| **Pipeline** | Fixed sequence of stages: **Processing** (DQL, Add/Remove/Rename fields, Drop record, GeoIP lookup (Early Access), Inline lookup) → Smartscape node → Smartscape edge → Permission → Product allocation → Cost allocation → **Bucket assignment** → **Metric extraction** → **Alerts** (Davis before SaaS 1.351) → **Data extraction** | Masking, dropping, parsing and transformation all happen in the first stage (Processing); the extraction stages run after bucket assignment |
+| **Storage** | Grail bucket chosen by the Bucket assignment stage (or not stored — No storage assignment), retention per bucket | Persist to a Grail bucket, or skip retention with the No storage assignment processor |
 -->
 
 ### Core Capabilities
