@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-16: How Do I Migrate Classic Entity Selectors to Smartscape?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 16 — Migrating Classic Entity Selectors to Smartscape | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/26/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 16 — Migrating Classic Entity Selectors to Smartscape | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/31/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS</strong> with Grail and Smartscape on Grail.</p>
@@ -582,7 +582,7 @@ smartscapeNodes &quot;HOST&quot;
 <p>Each of these was hit while validating this document.</p>
 <p><strong><code>getNodeField()</code> returns null inside <code>smartscapeNodes</code>.</strong> It resolves a node id held in <em>mass data</em> — it is not for the node you are already iterating. Inside <code>smartscapeNodes</code>, read the field directly.</p>
 <pre><code class="language-dql">// Wrong — returns null, no error
-smartscapeNodes &quot;HOST&quot; | fieldsAdd tags = getNodeField(dt.smartscape.host, &quot;tags&quot;)
+smartscapeNodes &quot;HOST&quot; | fieldsAdd t = getNodeField(dt.smartscape.host, &quot;tags&quot;)
 
 // Right — the node exposes its fields directly
 smartscapeNodes &quot;HOST&quot; | fields id, name, dt.host_group.id

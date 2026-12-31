@@ -1,6 +1,6 @@
 # FAQ-16: How Do I Migrate Classic Entity Selectors to Smartscape?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 16 — Migrating Classic Entity Selectors to Smartscape | **Created:** July 2026 | **Last Updated:** 12/26/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 16 — Migrating Classic Entity Selectors to Smartscape | **Created:** July 2026 | **Last Updated:** 12/31/2026
 
 > **Applies to: Dynatrace SaaS** with Grail and Smartscape on Grail.
 
@@ -278,7 +278,7 @@ Each of these was hit while validating this document.
 
 ```dql
 // Wrong — returns null, no error
-smartscapeNodes "HOST" | fieldsAdd tags = getNodeField(dt.smartscape.host, "tags")
+smartscapeNodes "HOST" | fieldsAdd t = getNodeField(dt.smartscape.host, "tags")
 
 // Right — the node exposes its fields directly
 smartscapeNodes "HOST" | fields id, name, dt.host_group.id

@@ -1,6 +1,6 @@
 # WFLOW-07: Problem-Triggered Remediation
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 7 of 10 | **Created:** January 2026 | **Last Updated:** 12/29/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 7 of 10 | **Created:** January 2026 | **Last Updated:** 12/31/2026
 
 ## Auto-Remediation with Workflows
 Move beyond notifications to automated problem resolution. This notebook covers remediation patterns, safety guardrails, runbook automation, and common remediation scenarios.
@@ -29,7 +29,7 @@ Move beyond notifications to automated problem resolution. This notebook covers 
 | **External Systems** | Credentials for the target system in the Credential Vault, or a connection for the Kubernetes or AWS Connector |
 | **Outbound access** | Every host a script or HTTP task calls added under **Settings > General > External requests**. Hosts on a private network (an internal automation API, a Kubernetes API server, an `.internal` endpoint) also need an EdgeConnect host pattern — see the **WFLOW-94 LAB** |
 
-> <sub>**Sources:** [Run JavaScript action (DT docs)](https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action) — *"The external endpoint must be added to External requests."*; [Workflows security (DT docs)](https://docs.dynatrace.com/latest/operate/security) — *"If the required permission for a workflow task is missing, an attempt to execute this task results in a 403 Forbidden error."*; [EdgeConnect (DT docs)](https://docs.dynatrace.com/latest/operate/edgeconnect-overview) — *"When an app function, ad hoc function, or workflow action targets a host that matches a configured host pattern, the Dynatrace runtime forwards the request to EdgeConnect."*.</sub>
+> <sub>**Sources:** [Run JavaScript action (DT docs)](https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action) — *"The external endpoint must be added to External requests."*; [Workflows security (DT docs)](https://docs.dynatrace.com/latest/operate/security) — *"If the required permission for a workflow task is missing, an attempt to execute this task results in a 403 Forbidden error."*; [EdgeConnect (DT docs)](https://docs.dynatrace.com/latest/operate/concepts) — *"When an app function, ad hoc function, or workflow action targets a host that matches a configured host pattern, the Dynatrace runtime forwards the request to EdgeConnect."*.</sub>
 
 <a id="auto-remediation-principles"></a>
 ## 1. Auto-Remediation Principles
@@ -756,7 +756,7 @@ In this notebook, you learned:
 - [Upgrade guide: alert notifications (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification)
 - [Actions for Kubernetes Connector (DT docs)](https://docs.dynatrace.com/latest/operate/kubernetes-automation/kubernetes-workflow-actions)
 - [AWS EC2 Connector (DT docs)](https://docs.dynatrace.com/latest/operate/aws/aws-workflows-actions-ec2)
-- [EdgeConnect (DT docs)](https://docs.dynatrace.com/latest/operate/edgeconnect-overview)
+- [EdgeConnect (DT docs)](https://docs.dynatrace.com/latest/operate/concepts)
 - [Kubernetes API reference (kubernetes.io)](https://kubernetes.io/docs/reference/kubernetes-api/)
 
 ---

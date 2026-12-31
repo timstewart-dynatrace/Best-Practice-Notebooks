@@ -1,6 +1,6 @@
 # S2S-02: Step 2 — Strategize: Define Your Migration Approach
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 2 of 9 | **Phase:** Plan | **Step:** Strategize | **Created:** March 2026 | **Last Updated:** 12/24/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 2 of 9 | **Phase:** Plan | **Step:** Strategize | **Created:** March 2026 | **Last Updated:** 12/31/2026
 
 With your discovery complete, it's time to turn inventory into action. This notebook helps you select a migration approach, sequence your operations, assess risks, and build a timeline that earns stakeholder confidence.
 
@@ -353,6 +353,10 @@ Define measurable success criteria before migration starts. These criteria deter
 smartscapeNodes "HOST", from:-24h
 | summarize totalHosts = count()
 | fieldsAdd target = "<YOUR_DISCOVERY_COUNT>", coverage = "Compare totalHosts to target"
+
+// The S2S-01 discovery inventory reads 7 days; a 24-hour window lists only hosts seen in the
+// last 24 hours, so it can read below a complete migration. Compare against an inventory
+// taken over the same window, or widen this one to match (from:-7d).
 
 // Classic fallback: fetch dt.entity.host | summarize totalHosts = count()
 // Use the same surface in source and target — the classic store can retain hosts Smartscape

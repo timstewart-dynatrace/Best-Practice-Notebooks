@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-05: Synthetic Monitor Migration</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 5 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 5 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/31/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>New Relic has seven synthetic monitor types: Ping, Simple Browser, Step, Scripted Browser, Scripted API, Certificate Check, and Broken Links. Dynatrace offers HTTP, Browser, and Multi-step HTTP monitors. This deep dive maps the NR types to their DT equivalents, covers locations and credentials, and flags the scripted monitors that drive most of the manual migration effort.</p>
@@ -530,9 +530,6 @@ curl -H &quot;Authorization: Api-Token $DT_API_TOKEN&quot; \
 <li><strong>Failure detection:</strong> intentionally break the target (in a non-prod env) and confirm DT detects the failure within the same window NR would have</li>
 <li><strong>SLA continuity:</strong> during dual-run, confirm DT's availability % matches NR's within ±0.5%</li>
 </ol>
-<h2>Summary</h2>
-<p>Ping, Simple Browser and Certificate Check monitors are quick to re-create from their settings. Broken Links monitors become a fixed request list, and Step monitors are re-recorded as clickpaths. Scripted API monitors are rebuilt by hand, and Scripted Browser monitors are the long pole — budget 30–60 min per script. Map locations once and reuse the table. Plan for credential re-entry as a coordinated event.</p>
-<p>Continue to <strong>NRLC-06 SLO &amp; Workload Migration</strong> for service-level migration.</p>
 <p><a id="runbook-synthetics"></a></p>
 <h2>9. Runbook: Synthetic-Only Migration</h2>
 <ol>
@@ -573,6 +570,9 @@ curl -H &quot;Authorization: Api-Token $DT_API_TOKEN&quot; \
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/create-and-configure-an-http-monitor">Create and configure an HTTP monitor (DT docs)</a>, <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/http_monitor.md">dynatrace_http_monitor (Dynatrace GitHub)</a>, <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/browser_monitor.md">dynatrace_browser_monitor (Dynatrace GitHub)</a>.</sub></p>
 </blockquote>
+<h2>Summary</h2>
+<p>Ping, Simple Browser and Certificate Check monitors are quick to re-create from their settings. Broken Links monitors become a fixed request list, and Step monitors are re-recorded as clickpaths. Scripted API monitors are rebuilt by hand, and Scripted Browser monitors are the long pole — budget 30–60 min per script. Map locations once and reuse the table. Plan for credential re-entry as a coordinated event.</p>
+<p>Continue to <strong>NRLC-06 SLO &amp; Workload Migration</strong> for service-level migration.</p>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace or New Relic. Always verify information against the official <a href="https://docs.dynatrace.com/docs">Dynatrace documentation</a> and <a href="https://docs.newrelic.com">New Relic documentation</a>.</em></sub></p>
 

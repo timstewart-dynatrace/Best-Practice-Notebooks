@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>APPSEC-05: Security Posture Management</h1>
 <blockquote>
-<p><strong>Series:</strong> APPSEC — Application Security | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
+<p><strong>Series:</strong> APPSEC — Application Security | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/31/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Security Posture Management (SPM)</strong> evaluates the configuration state of Kubernetes clusters, cloud accounts (AWS, Azure, GCP), and VMware environments against hardening guidelines and compliance standards (CIS, PCI DSS, NIST, DORA, and others) and records the results as findings in the same <code>security.events</code> table as RVA and RAP.</p>
@@ -228,9 +228,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
-<p>Container-image vulnerabilities are <strong>not</strong> SPM — they are RVA findings (APPSEC-06 § 2). The exact catalog of checks lives in the SPM product surface and evolves per release.</p>
+<p>Container-image vulnerabilities are <strong>not</strong> SPM either — they are <code>VULNERABILITY_FINDING</code> records with <code>object.type == &quot;CONTAINER_IMAGE&quot;</code>, which include ingested third-party image-scanner results (APPSEC-06 § 2). The exact catalog of checks lives in the SPM product surface and evolves per release.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/secure/spm">Security Posture Management (DT docs)</a> — <em>&quot;Security Posture Management provides comprehensive visibility into the security posture of your Kubernetes, cloud, and VMware environments.&quot;</em> and <em>&quot;Analyzed data originates from the Kubernetes API Server and the Kubernetes Node Configuration Collector via ActiveGate.&quot;</em>; <a href="https://docs.dynatrace.com/latest/secure/application-security-overview">Application Security (DT docs)</a> — <em>&quot;Dynatrace Security Posture Management (SPM) works independently of monitoring modes.&quot;</em> (re-read 09/18/2026).</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/secure/spm">Security Posture Management (DT docs)</a> — <em>&quot;Security Posture Management provides comprehensive visibility into the security posture of your Kubernetes, cloud, and VMware environments.&quot;</em> and <em>&quot;Analyzed data originates from the Kubernetes API Server and the Kubernetes Node Configuration Collector via ActiveGate.&quot;</em>; <a href="https://docs.dynatrace.com/latest/secure/application-security-overview">Application Security (DT docs)</a> — <em>&quot;Dynatrace Security Posture Management (SPM) works independently of monitoring modes.&quot;</em> (re-read 09/18/2026); <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/security-events/vulnerability/vulnerability-event">Vulnerability finding and scan events (DT semantic dictionary)</a> — <em>&quot;Vulnerability finding events carry scan results from both Dynatrace Runtime Vulnerability Analytics (library, code-level, and runtime vulnerabilities) and ingested findings from third-party scanners (Snyk, Qualys, Amazon Inspector, and others).&quot;</em> (re-read 12/31/2026).</sub></p>
 </blockquote>
 <p><a id="frameworks"></a></p>
 <h2>2. Compliance Frameworks</h2>

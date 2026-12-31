@@ -1,6 +1,6 @@
 # APPSEC-09: IAM and Gen3 Permissions for AppSec
 
-> **Series:** APPSEC — Application Security | **Notebook:** 9 of 10 | **Created:** June 2026 | **Last Updated:** 12/23/2026
+> **Series:** APPSEC — Application Security | **Notebook:** 9 of 10 | **Created:** June 2026 | **Last Updated:** 12/31/2026
 
 ## Overview
 
@@ -193,7 +193,7 @@ Workflows and external automation authenticate differently:
 
 In community practice, teams avoid granting `vulnerability-service:vulnerabilities:write` on a long-lived shared OAuth client — too much blast radius — and bind it to a dedicated Service User that holds only this permission. The policy-statement reference lists no conditions for `vulnerability-service:vulnerabilities:write`, so the permission itself cannot be narrowed — and management zones are not available in Latest Dynatrace to narrow it with. Scope *which* findings the workflow acts on in its trigger filter instead, using `dt.security_context`, a primary Grail field, or `primary_tags.*`.
 
-> <sub>**Sources:** [Manage workflow permissions (DT docs)](https://docs.dynatrace.com/latest/operate/security) — *"By default, the workflow actor is the user who created the workflow. However, there is the option to select a non-interactive service user as the actor of a workflow."*; [Upgrade security notifications (DT docs)](https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-09-team-based-global-alerting/upgrade-security-notifications) — *"Management zones are not available in Latest Dynatrace. Replace management zone scoping with Grail record-based field filters."* and *"Use custom metadata enrichment to set dt.security_context on security events via OpenPipeline, then filter by it in the workflow trigger."* and *"Assign this permission to both the human user creating the Workflow and the service user the Workflow runs as."*; [IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `vulnerability-service:vulnerabilities:write` is listed with no conditions.</sub>
+> <sub>**Sources:** [Manage workflow permissions (DT docs)](https://docs.dynatrace.com/latest/operate/security) — *"By default, the workflow actor is the user who created the workflow. However, there is the option to select a non-interactive service user as the actor of a workflow."*; [Upgrade security notifications (DT docs)](https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-09-team-based-global-alerting/upgrade-security-notifications) — *"Management zones are not available in Latest Dynatrace. Replace management zone scoping with Grail record-based field filters."* and *"use custom metadata enrichment to set `dt.security_context` on security events via OpenPipeline, then filter by it in the Workflow trigger."* and *"Assign this permission to both the human user creating the Workflow and the service user the Workflow runs as."*; [IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `vulnerability-service:vulnerabilities:write` is listed with no conditions.</sub>
 
 <a id="audit"></a>
 ## 8. Audit and Periodic Review

@@ -1,6 +1,6 @@
 # S2S-03: Step 3 — Design: Target Tenant Architecture
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 3 of 9 | **Phase:** Plan | **Step:** Design | **Created:** March 2026 | **Last Updated:** 12/24/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 3 of 9 | **Phase:** Plan | **Step:** Design | **Created:** March 2026 | **Last Updated:** 12/31/2026
 
 ## Overview
 
@@ -14,7 +14,7 @@ This notebook produces five deliverables: an IAM architecture, a Grail bucket an
 |-------|-------|-------|
 | **Plan** | 1. Discover → 2. Strategize → **3. Design** | Understand what exists, choose approach, design target |
 | Upgrade | 4. Prepare → 5. Execute → 6. Integrate | Build target, move config, connect integrations |
-| Run | 7. Expand → 8. Enable → 9. Optimize | Roll out agents, enable teams, tune and decommission |
+| Run | 7. Expand → 8. Enable → 9. Optimize | Migrate pipelines, SLOs and alerting; run in parallel and hand over; cut over and decommission |
 
 > **You are here: Step 3 — Design.** You have inventoried the source tenant (Step 1) and selected a migration strategy (Step 2). Now you design the target tenant architecture before building anything.
 
@@ -466,7 +466,7 @@ Before proceeding to Step 4 (Prepare), verify all design deliverables are comple
 
 ## Next Step
 
-Continue to **S2S-04: Step 4 — Prepare: Build the Target Tenant** to begin deploying the designed architecture into the target tenant.
+Continue to **S2S-04: Step 4 — Prepare: Export and Pre-Stage** to begin deploying the designed architecture into the target tenant.
 
 | Completed | Next | Remaining |
 |-----------|------|-----------|

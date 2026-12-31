@@ -1,6 +1,6 @@
 # NRLC-05: Synthetic Monitor Migration
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 5 of 9 | **Created:** April 2026 | **Last Updated:** 12/23/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 5 of 9 | **Created:** April 2026 | **Last Updated:** 12/31/2026
 
 ## Overview
 
@@ -240,12 +240,6 @@ After migration, validate synthetics with this pattern:
 4. **Failure detection:** intentionally break the target (in a non-prod env) and confirm DT detects the failure within the same window NR would have
 5. **SLA continuity:** during dual-run, confirm DT's availability % matches NR's within ±0.5%
 
-## Summary
-
-Ping, Simple Browser and Certificate Check monitors are quick to re-create from their settings. Broken Links monitors become a fixed request list, and Step monitors are re-recorded as clickpaths. Scripted API monitors are rebuilt by hand, and Scripted Browser monitors are the long pole — budget 30–60 min per script. Map locations once and reuse the table. Plan for credential re-entry as a coordinated event.
-
-Continue to **NRLC-06 SLO & Workload Migration** for service-level migration.
-
 <a id="runbook-synthetics"></a>
 ## 9. Runbook: Synthetic-Only Migration
 
@@ -267,6 +261,12 @@ Continue to **NRLC-06 SLO & Workload Migration** for service-level migration.
 9. **Disable the NR monitors** when the dual-run matches, and delete them only after sign-off. To roll back, enable them again.
 
 > <sub>**Sources:** [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/create-and-configure-an-http-monitor), [dynatrace_http_monitor (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/http_monitor.md), [dynatrace_browser_monitor (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/browser_monitor.md).</sub>
+
+## Summary
+
+Ping, Simple Browser and Certificate Check monitors are quick to re-create from their settings. Broken Links monitors become a fixed request list, and Step monitors are re-recorded as clickpaths. Scripted API monitors are rebuilt by hand, and Scripted Browser monitors are the long pole — budget 30–60 min per script. Map locations once and reuse the table. Plan for credential re-entry as a coordinated event.
+
+Continue to **NRLC-06 SLO & Workload Migration** for service-level migration.
 
 ---
 

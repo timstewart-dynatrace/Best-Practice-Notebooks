@@ -1,6 +1,6 @@
 # S2S-10: Migration Scripts
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 10 | **Created:** April 2026 | **Last Updated:** 12/23/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 10 | **Created:** April 2026 | **Last Updated:** 12/31/2026
 
 ## Overview
 
@@ -27,7 +27,7 @@ Reusable scripts for SaaS-to-SaaS configuration export. They download Monaco, ex
 | **API Token** | Token with `apiTokens.write` scope on the source tenant — the scripts use it to create, then revoke, a short-lived export token |
 | **Shell (Option A)** | Bash (macOS, Linux, or WSL) with `curl`, `jq`, `shasum` — plus `tar` for the optional SUA package |
 | **Shell (Option B)** | PowerShell 5.1+ on Windows 10/11 — the optional SUA package uses the `tar.exe` that ships with Windows 10 1803+ and Windows 11 |
-| **Network** | HTTPS access to `github.com` (Monaco download), the source tenant URL, and — for the deploy — the target tenant URL |
+| **Network** | HTTPS access to `github.com` and `release-assets.githubusercontent.com` for the Monaco download (GitHub serves release files from the second host: [self-hosted runners reference (GitHub Docs)](https://docs.github.com/en/actions/reference/runners/self-hosted-runners) lists it as *"Needed for downloading release assets"*), the source tenant URL, and — for the deploy — the target tenant URL |
 | **Target credentials** | For the deploy: a target API token for classic configuration and settings, plus a platform token or OAuth client for platform configuration (documents, automations, buckets, segments, SLOs). OpenPipeline is Settings 2.0 and goes with the API token |
 
 <a id="why-direct-deploy"></a>

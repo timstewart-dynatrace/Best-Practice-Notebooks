@@ -1,6 +1,6 @@
 # S2S-05: Step 5 — Execute: Configuration Import and Agent Cutover
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 5 of 9 | **Phase:** Upgrade | **Step:** Execute | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 5 of 9 | **Phase:** Upgrade | **Step:** Execute | **Created:** March 2026 | **Last Updated:** 12/31/2026
 
 ## Overview
 
@@ -14,7 +14,7 @@ This is the highest-risk step in the migration. Every action in this notebook ch
 |-------|-------|-------|
 | Plan | 1. Discover → 2. Strategize → 3. Design | Understand what exists, choose approach, design target |
 | **Upgrade** | 4. Prepare → **5. Execute** → 6. Integrate | Build target, move config, connect integrations |
-| Run | 7. Expand → 8. Enable → 9. Optimize | Roll out agents, enable teams, tune and decommission |
+| Run | 7. Expand → 8. Enable → 9. Optimize | Migrate pipelines, SLOs and alerting; run in parallel and hand over; cut over and decommission |
 
 > **You are here: Step 5 — Execute.** The target tenant is provisioned, configuration is exported, ActiveGates are deployed, and the configuration freeze is active (Step 4). Now you import configuration and redirect agents.
 
@@ -148,7 +148,7 @@ export DT_TARGET_URL="https://<target-env-id>.live.dynatrace.com"
 export DT_TARGET_TOKEN="dt0c01.xxx..."
 ```
 
-Platform configurations (documents, automations, buckets, segments, SLOs) additionally need a platform token or an OAuth client under the environment's `auth` block. OpenPipeline configuration is Settings 2.0 objects (**S2S-07**), so the API token or OAuth client covers it.
+Platform configurations (documents, automations, buckets, segments, SLOs) additionally need a platform token or an OAuth client under the environment's `auth` block. With either in `auth`, the manifest URL must be the platform URL (`https://<target-env-id>.apps.dynatrace.com`), not the `live.dynatrace.com` one above; otherwise Monaco stops with an error such as *"Please check your dynatrace environment URL to match the following pattern: https://<env-id>.apps.dynatrace.com"* ([metadata.go v2.33.0 (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.33.0/pkg/client/metadata/metadata.go)). OpenPipeline configuration is Settings 2.0 objects (**S2S-07**), so the API token or OAuth client covers it.
 
 ### Dry-Run (Offline)
 

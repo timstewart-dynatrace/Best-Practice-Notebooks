@@ -1,6 +1,6 @@
 # APPSEC-01: Fundamentals and the Three Pillars of Application Security
 
-> **Series:** APPSEC — Application Security | **Notebook:** 1 of 10 | **Created:** June 2026 | **Last Updated:** 12/23/2026
+> **Series:** APPSEC — Application Security | **Notebook:** 1 of 10 | **Created:** June 2026 | **Last Updated:** 12/31/2026
 
 ## Overview
 
@@ -130,7 +130,7 @@ Environmental context that adjusts the score:
 
 Where that context is missing — hosts in Infrastructure or Discovery mode (§ 3) — no adjustment happens and DSS equals the CVSS base score.
 
-What's not published: the exact weighting formula.
+The method is documented: the score comes from the official CVSS v4 calculator (CVSS v3 where no v4 vector exists), with the modified impact metrics (`MVC`, `MVI` for v4; `MC`, `MI` for v3) set from that context. DSS is calculated for each affected entity, and the highest entity score is used. The concepts page does not list which modifier value each exposure or data-asset state sets.
 
 **How to consume DSS in practice:**
 
@@ -139,7 +139,7 @@ What's not published: the exact weighting formula.
 - Pair those counts with the backlog burn-rate from APPSEC-08: a rising count with a flat close rate means remediation is not keeping up.
 - Don't set absolute count thresholds across business units without normalizing for estate size and monitoring-mode coverage — a Full-Stack estate surfaces more findings adjusted *down* from CVSS than an Infrastructure-mode one, whose findings keep their CVSS base score.
 
-> <sub>**Sources:** [Vulnerabilities concepts (DT docs)](https://docs.dynatrace.com/latest/secure/vulnerabilities-concepts) — *"DSS never exceeds the original CVSS Base Score; environmental modifiers can only reduce or maintain the score."*, *"The DSS scale ranges between 0.1 (lowest risk) and 10.0 (most critical risk)"*, *"The score of a code-level vulnerability is always 10 and the risk always Critical"*, and reachable data assets means *"at least one process that has database access (runs a database service)"*; [Application Security (DT docs)](https://docs.dynatrace.com/latest/secure/application-security-overview) for the environmental signals and *"public internet exposure is detected via eBPF. Potential states are Public network and Not detected. Dynatrace Security Score isn't influenced by either of these states."* (re-read 10/02/2026). **Dictionary:** `vulnerability.davis_assessment.score` (`stable`), `vulnerability.risk.level` (`stable`), read 09/18/2026. **Softened:** the cross-unit normalization guidance is community practice.</sub>
+> <sub>**Sources:** [Vulnerabilities concepts (DT docs)](https://docs.dynatrace.com/latest/secure/vulnerabilities-concepts) — *"DSS never exceeds the original CVSS Base Score; environmental modifiers can only reduce or maintain the score."*, *"The DSS scale ranges between 0.1 (lowest risk) and 10.0 (most critical risk)"*, *"The score of a code-level vulnerability is always 10 and the risk always Critical"*, and reachable data assets means *"at least one process that has database access (runs a database service)"*; [Application Security (DT docs)](https://docs.dynatrace.com/latest/secure/application-security-overview) for the environmental signals and *"public internet exposure is detected via eBPF. Potential states are Public network and Not detected. Dynatrace Security Score isn't influenced by either of these states."* (re-read 10/02/2026); the concepts page also states *"Scoring is based on the official CVSS v4 calculator"*, *"If CVSS v4 is not available, CVSS v3 vectors are used as a fallback."* and *"DSS is calculated individually for each affected entity. If multiple entities are impacted, the highest DSS score is used."* (re-read 12/31/2026). **Dictionary:** `vulnerability.davis_assessment.score` (`stable`), `vulnerability.risk.level` (`stable`), read 09/18/2026. **Softened:** the cross-unit normalization guidance is community practice.</sub>
 
 <a id="series-map"></a>
 ## 5. The Series Map

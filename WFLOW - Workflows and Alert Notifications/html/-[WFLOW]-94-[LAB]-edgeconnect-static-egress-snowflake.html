@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WFLOW-94 LAB: Static Egress IP for Workflow Connectors — EdgeConnect on AWS ECS (Snowflake)</h1>
 <blockquote>
-<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Reference:</strong> 94 — EdgeConnect Static Egress LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/29/2026</p>
+<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Reference:</strong> 94 — EdgeConnect Static Egress LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/31/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Many SaaS and internal targets a Dynatrace Workflow needs to call are <strong>IP-allow-listed</strong>: the target rejects any client whose source address isn't on a short approved list. Workflow actions run in the Dynatrace AppEngine runtime and egress from Dynatrace's <strong>shared SaaS IP ranges</strong> — addresses you don't control and wouldn't want to allow-list wholesale.</p>
@@ -662,7 +662,7 @@ fetch bizevents, from:-24h
 </blockquote>
 <h2>References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/latest/operate/edgeconnect-overview">EdgeConnect (DT docs)</a> — host patterns, env-var configuration, <code>restrict_hosts_to</code>, the 20-concurrent/120 s/6 MB limits, URL verification</li>
+<li><a href="https://docs.dynatrace.com/latest/operate/edgeconnect-reference">EdgeConnect reference (DT docs)</a> — host patterns, env-var configuration, <code>restrict_hosts_to</code>, the 20-concurrent/120 s/6 MB limits, URL verification</li>
 <li><a href="https://docs.dynatrace.com/latest/operate/snowflake">Snowflake for Workflows (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/latest/operate/snowflake/snowflake-workflows-setup">Set up Snowflake (DT docs)</a> — auth methods (PAT / key-pair JWT / external OAuth), the no-MFA requirement, Limit Outbound Connections</li>
 <li><a href="https://docs.dynatrace.com/latest/operate/snowflake/snowflake-workflows-actions">Snowflake actions (DT docs)</a> — Execute Statement vs Store Statement Result semantics</li>

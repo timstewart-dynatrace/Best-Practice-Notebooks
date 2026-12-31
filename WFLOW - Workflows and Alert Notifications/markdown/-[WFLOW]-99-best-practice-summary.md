@@ -1,6 +1,6 @@
 # WFLOW-99: Best Practice Summary
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/23/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/31/2026
 
 ## Overview
 
@@ -275,7 +275,7 @@ This notebook contains **128 best practices** across 13 categories extracted fro
 - [Set up Slack Connector (DT docs)](https://docs.dynatrace.com/latest/operate/slack/automation-workflows-slack-setup)
 - [Email (DT docs)](https://docs.dynatrace.com/latest/operate/email)
 - [ServiceNow Connector (DT docs)](https://docs.dynatrace.com/latest/operate/service-now)
-- [EdgeConnect (DT docs)](https://docs.dynatrace.com/latest/operate/edgeconnect-overview)
+- [EdgeConnect (DT docs)](https://docs.dynatrace.com/latest/operate/concepts)
 - [Dynatrace Developer Portal (Dynatrace)](https://developer.dynatrace.com/develop/)
 
 ---

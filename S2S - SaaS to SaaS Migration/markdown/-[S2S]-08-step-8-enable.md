@@ -1,6 +1,6 @@
 # S2S-08: Step 8 — Enable: Parallel Operation and Stakeholder Handover
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 8 of 9 | **Phase:** Run | **Step:** Enable | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 8 of 9 | **Phase:** Run | **Step:** Enable | **Created:** March 2026 | **Last Updated:** 12/31/2026
 
 ## Overview
 
@@ -64,7 +64,7 @@ An illustrative timeline, not a fixed schedule: size each wave's overlap from me
 | Model | Description | Best For | Duration |
 |-------|-------------|----------|----------|
 | **Full Parallel** | Both tenants live; each host reports to exactly one — pending waves to source, migrated waves to target. Synthetics and log forwarders can feed both; Azure subscriptions switch per subscription rather than feeding both (see S2S-06 §1) | High-risk environments, regulatory requirements | 4–6 weeks |
-| **Phased** | Migrate groups of hosts/services incrementally | Large environments (1000+ hosts) | 6–10 weeks |
+| **Phased** | Migrate groups of hosts/services incrementally | Environments of roughly 500+ hosts (community rule of thumb, **S2S-02** §2) | 6–10 weeks |
 | **Reference** | Source receives data, target receives from a representative subset only | Cost-constrained, low-risk migrations | 2–4 weeks |
 
 > **Cost impact:** overlap cost comes from the integrations, synthetics and forwarders you point at both tenants, plus the per-wave window — not from agents, because a host reports to one tenant at a time. Work with your Dynatrace account team to negotiate temporary parallel licensing.

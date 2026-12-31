@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-03: Step 3 — Design: Target Tenant Architecture</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 3 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Design | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/24/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 3 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Design | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/31/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>With discovery complete (Step 1) and a migration strategy selected (Step 2), this step designs the target tenant architecture. Good design prevents the most painful migration failures — naming collisions, broken data pipelines, overprivileged access, and orphaned integrations. Every design decision made here becomes a deployment instruction in Step 4 (Prepare).</p>
@@ -176,7 +176,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>Run</td>
 <td>7. Expand → 8. Enable → 9. Optimize</td>
-<td>Roll out agents, enable teams, tune and decommission</td>
+<td>Migrate pipelines, SLOs and alerting; run in parallel and hand over; cut over and decommission</td>
 </tr>
 </tbody>
 </table>
@@ -1237,7 +1237,7 @@ fetch dt.system.events, from:-30d
 </blockquote>
 <hr />
 <h2>Next Step</h2>
-<p>Continue to <strong>S2S-04: Step 4 — Prepare: Build the Target Tenant</strong> to begin deploying the designed architecture into the target tenant.</p>
+<p>Continue to <strong>S2S-04: Step 4 — Prepare: Export and Pre-Stage</strong> to begin deploying the designed architecture into the target tenant.</p>
 <table>
 <thead>
 <tr>

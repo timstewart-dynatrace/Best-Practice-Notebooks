@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-08: Step 8 — Enable: Parallel Operation and Stakeholder Handover</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 8 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Enable | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 8 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Enable | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/31/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>With data pipelines, SLOs, and alerting configured in the target tenant (Step 7), this step focuses on the human side of migration: managing parallel operation, communicating changes to stakeholders, establishing Dynatrace Intelligence baselines, and preparing users for the cutover. Parallel operation is the most expensive phase of the migration — you are paying for two tenants — so the goal is to keep it as short as possible while ensuring confidence in the target tenant.</p>
@@ -276,7 +276,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td><strong>Phased</strong></td>
 <td>Migrate groups of hosts/services incrementally</td>
-<td>Large environments (1000+ hosts)</td>
+<td>Environments of roughly 500+ hosts (community rule of thumb, <strong>S2S-02</strong> §2)</td>
 <td>6–10 weeks</td>
 </tr>
 <tr>

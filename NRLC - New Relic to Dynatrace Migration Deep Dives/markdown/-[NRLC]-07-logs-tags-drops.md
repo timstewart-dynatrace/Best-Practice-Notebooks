@@ -1,6 +1,6 @@
 # NRLC-07: Logs, Tags & Drop Rules
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 7 of 9 | **Created:** April 2026 | **Last Updated:** 12/23/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 7 of 9 | **Created:** April 2026 | **Last Updated:** 12/31/2026
 
 ## Overview
 
@@ -282,14 +282,14 @@ The string must match the tag exactly as stored, including any `[Context]` prefi
 2. **Create the buckets** the data will land in (§5), before any data arrives.
 3. **Build the pipeline in OpenPipeline.** Add masking and parsing first, then enrichment (§4), then the drop rules (§2). Test every DPL pattern and matching condition against sample data first (§3, §6).
 4. **Reconfigure the log forwarders** (Filebeat, Fluent Bit, Lambda extension) to send to Dynatrace as well as New Relic (§1).
-5. **Compare volume** while the Dynatrace-only drop rules are still off (§6), then enable them one at a time and confirm each one works.
+5. **Compare volume** while the Dynatrace-only drop rules (§5) are still off (§6), then enable them one at a time and confirm each one works.
 6. **Dual-ship for 1–2 weeks**, then stop sending to New Relic.
 
 Record every pipeline, processor and bucket you create, so that you can undo a wave (**NRLC-08** §6).
 
 ## Summary
 
-The logs/tags/drops layer is where migration pays for itself in cost terms. Drop rules port directly; Grok→DPL parsing is mostly mechanical; tags become OpenPipeline enrichment rules that attach attributes to ingested data (Gen3 pattern). Combined with a tiered Grail bucket strategy (see **ORGNZ-02 / ORGNZ-99**), expect a substantial cost reduction; measure your own baseline to size it.
+The logs/tags/drops layer is where migration pays for itself in cost terms. Drop rules translate rule by rule once each NR attribute is mapped to a field your logs carry; Grok→DPL parsing needs the right DPL matcher for each primitive and a test against sample lines; tags become OpenPipeline enrichment rules that attach attributes to ingested data (Gen3 pattern). Combined with a tiered Grail bucket strategy (see **ORGNZ-02 / ORGNZ-99**), expect a substantial cost reduction; measure your own baseline to size it.
 
 Continue to **NRLC-08 Validation, Diff & Rollback** for the verification layer.
 

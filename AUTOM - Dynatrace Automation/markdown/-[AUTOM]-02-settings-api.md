@@ -1,6 +1,6 @@
 # AUTOM-02: Settings API
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 2 of 9 | **Created:** January 2026 | **Last Updated:** 12/23/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 2 of 9 | **Created:** January 2026 | **Last Updated:** 12/31/2026
 
 The Settings API (also called Settings 2.0) is Dynatrace's modern REST API for configuration management. It provides a unified way to manage all Dynatrace settings through JSON objects with schema validation.
 
@@ -436,7 +436,7 @@ The response is an **array** with one entry per submitted object, so errors are 
 ]
 ```
 
-> <sub>**Sources:** [Settings API - POST an object (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-post) — *"207 Settings Object Response [] Multi-status: different objects in the payload resulted in different statuses."*; *"409 Settings Object Response [] Failed. Conflicting resource."*; response elements `code`, `error`, `constraintViolations`, `parameterLocation`. [Access limits (DT docs)](https://docs.dynatrace.com/latest/reference/api-basics/access-limit) — *"When you reach the limit, your requests return the response code 429."*</sub>
+> <sub>**Sources:** [Settings API - POST an object (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-post) — *"207 SettingsObjectResponse[] Multi-status: different objects in the payload resulted in different statuses."*; *"409 SettingsObjectResponse[] Failed. Conflicting resource."*; response elements `code`, `error`, `constraintViolations`, `parameterLocation`. [Access limits (DT docs)](https://docs.dynatrace.com/latest/reference/api-basics/access-limit) — *"When you reach the limit, your requests return the response code 429."*</sub>
 
 ---
 

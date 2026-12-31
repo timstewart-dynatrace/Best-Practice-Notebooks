@@ -1,6 +1,6 @@
 # SYNTH-05: Synthetic Network Monitoring
 
-> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 5 of 6 | **Created:** December 2025 | **Last Updated:** 12/24/2026
+> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 5 of 6 | **Created:** December 2025 | **Last Updated:** 12/31/2026
 
 ## Network Availability, DNS, and ICMP Monitoring
 This notebook covers Dynatrace Synthetic **Network Availability Monitors** (multi-protocol monitors), which test ICMP (ping), DNS, and TCP port reachability.
@@ -120,7 +120,7 @@ smartscapeNodes "NETWORK_AVAILABILITY_MONITOR", from: now() - 30d  // the defaul
 | **Request timeout** | Per request | up to 2 minutes |
 | **Success-rate constraint** | Share of requests in a step that must succeed | default ≥ 80% |
 
-> **Custom-device targets on Latest Dynatrace:** per [Replace custom-device targets in network monitors (DT docs)](https://docs.dynatrace.com/latest/best-practices/upgrade-digital-experience-monitoring/upgrade-synthetic-monitoring/upgrade-network-monitors), *"Network availability monitors that use a custom device expression in targetFilter must be updated to use supported IP addresses or hostnames in targetList."* After that change, *"New or changed devices are not added automatically."*
+> **Custom-device targets on Latest Dynatrace:** per [Replace custom-device targets in network monitors (DT docs)](https://docs.dynatrace.com/latest/best-practices/upgrade-digital-experience-monitoring/upgrade-synthetic-monitoring/upgrade-network-monitors), *"Network availability monitors that use a custom-device expression in `targetFilter` must be updated to use supported IP addresses or hostnames in `targetList`."* After that change, *"new or changed devices are not added automatically."*
 
 ### Creating an ICMP Monitor
 

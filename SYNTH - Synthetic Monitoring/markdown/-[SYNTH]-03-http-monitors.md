@@ -1,6 +1,6 @@
 # SYNTH-03: HTTP Monitors
 
-> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 3 of 6 | **Created:** December 2025 | **Last Updated:** 12/22/2026
+> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 3 of 6 | **Created:** December 2025 | **Last Updated:** 12/31/2026
 
 ## Lightweight API and Endpoint Monitoring
 This notebook covers HTTP monitors for API health checks, endpoint validation, and multi-step API workflows using the latest Dynatrace platform.
@@ -24,6 +24,7 @@ This notebook covers HTTP monitors for API health checks, endpoint validation, a
 
 - ✅ Access to a Dynatrace environment with Synthetic Monitoring
 - ✅ Permissions to run the DQL cells: `storage:smartscape:read` (monitor list), `storage:events:read` (`dt.synthetic.events`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements))
+- ✅ `synthetic:monitors:write` to create or edit monitors: *"Create, edit, and delete monitors"* ([Access control for Synthetic (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-access-control))
 - ✅ Completed SYNTH-01 Fundamentals
 - ✅ API endpoint(s) to monitor
 
@@ -107,7 +108,9 @@ smartscapeNodes "HTTP_MONITOR", from: now() - 7d  // the default 2 h window hide
 | limit 50
 
 // Multi-step HTTP requests are separate nodes (HTTP_MONITOR_STEP) joined to the monitor
-// by an edge, not fields of the monitor record. Steps per monitor:
+// by an edge, not fields of the monitor record. Steps per monitor. Docs caveat:
+// "HTTP monitor step nodes (`HTTP_MONITOR_STEP`) are not always materialized", so this
+// can return no rows even when a monitor has steps (Synthetic monitors in Smartscape, DT docs).
 //
 // smartscapeNodes "HTTP_MONITOR_STEP", from: now() - 7d
 // | traverse edgeTypes: {"belongs_to"}, targetTypes: {"HTTP_MONITOR"}, direction: forward
@@ -181,7 +184,7 @@ Reference a stored value in any later request field with **single braces and no 
 
 `${userId}` is not substituted — the monitor sends the literal text.
 
-> <sub>**Sources:** [Pre- and post-execution scripting for HTTP monitors (DT docs)](https://docs.dynatrace.com/classic/observe/synthetic/http-monitors/pre-and-post-scripting-for-http-monitors-classic) — *"You can also apply the value of a variable previously set using api.setValue() in subsequent HTTP monitor configuration fields using the {variable_name} convention."*; [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/create-and-configure-an-http-monitor) — *"Pre and post execution scripts allows you to add custom logic between HTTP monitor requests to do things like parsing the response, modifying the request URL, or skipping requests under certain conditions."*</sub>
+> <sub>**Sources:** [Pre- and post-execution scripting for HTTP monitors (DT docs)](https://docs.dynatrace.com/classic/observe/synthetic/http-monitors/pre-and-post-scripting-for-http-monitors-classic) — *"You can also apply the value of a variable previously set using api.setValue() in subsequent HTTP monitor configuration fields using the {variable_name} convention."*; [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/create-and-configure-an-http-monitor) — *"pre- and post-execution scripts allows you to add custom logic between HTTP monitor requests to do things like parsing the response, modifying the request URL, or skipping requests under certain conditions."*</sub>
 
 ```dql
 // Multi-step HTTP monitor — per-step performance
