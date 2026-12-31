@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ADOPT-03: Success Metrics</h1>
 <blockquote>
-<p><strong>Series:</strong> ADOPT — Observability Adoption &amp; Maturity | <strong>Notebook:</strong> 3 of 6 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> ADOPT — Observability Adoption &amp; Maturity | <strong>Notebook:</strong> 3 of 6 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/31/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>What gets measured gets improved. This notebook defines the key success metrics for an observability practice: Mean Time to Detect (MTTD), Mean Time to Resolve (MTTR), change failure rate, problem count trends, and alert-quality signals (short-lived and in-maintenance problem shares). For each metric, we provide a baseline DQL query, explain how to interpret results, and describe how to track improvement over time. These metrics translate observability investment into language that leadership understands.</p>
@@ -360,6 +360,9 @@ fetch dt.davis.problems, from:-7d
 </code></pre>
 <h3>5.2 Which Problem Types Are Short-Lived</h3>
 <p>The aggregate tells you there is noise; the breakdown tells you where. A problem type that closes within five minutes almost every time is a tuning candidate, not an incident.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/best-practices/intelligence/avoid-overalerting">avoid-overalerting (DT docs)</a> — <em>&quot;Short-lived problems that open and close within a few minutes are most often false positives.&quot;</em></sub></p>
+</blockquote>
 <pre><code class="language-dql">// Top problem types by volume, with the share that closed within 5 minutes, 30 days
 fetch dt.davis.problems, from:-30d
 | filter dt.davis.is_duplicate == false

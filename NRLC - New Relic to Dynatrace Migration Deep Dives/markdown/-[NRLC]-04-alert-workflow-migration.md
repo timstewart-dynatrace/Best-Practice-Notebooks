@@ -1,6 +1,6 @@
 # NRLC-04: Alert & Workflow Migration
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 4 of 9 | **Created:** April 2026 | **Last Updated:** 12/30/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 4 of 9 | **Created:** April 2026 | **Last Updated:** 12/31/2026
 
 ## Overview
 
@@ -323,19 +323,6 @@ A New Relic muting rule selects incidents by their attributes (`policyName`, `co
 
 **Test each window before you rely on it.** Create a short window over a non-production entity, raise a problem there, and confirm that the problem opens and the Workflow stays quiet.
 
-## Summary
-
-Alert migration is the highest-risk phase: errors here wake people up. The pattern is:
-
-1. Translate static NRQL conditions to detectors with the same threshold; build baseline conditions as adaptive detectors; check existing Dynatrace detection before you rebuild APM, infrastructure and synthetic conditions
-2. Review every detector's entity attribution (§4) — Dynatrace Intelligence adaptive behavior also differs from NR fixed thresholds
-3. Recreate notification secrets manually
-4. Rebuild muting rules as maintenance windows, and add the maintenance filter to each Workflow (§8)
-5. Run dual-alert for 1–2 weeks before silencing NR
-6. Cut over one policy at a time, starting with a low-risk one
-
-Continue to **NRLC-05 Synthetic Monitor Migration** for monitor-type-by-monitor-type migration.
-
 <a id="runbook-alerts"></a>
 ## 9. Runbook: Alert-Only Migration
 
@@ -364,6 +351,19 @@ Use this order when you migrate only alerts (Metric Events + Workflows).
 **Before you re-run a script or template,** list the detectors and Workflows that already exist. Creating a detector a second time gives you two alerts for one fault. Match them by title, and keep the NR policy and condition name in the description so that you can trace each one.
 
 > <sub>**Sources:** [Ingest an event — POST /api/v2/events/ingest (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/events/events-ingest-post), [Set up anomaly detectors via API (DT docs)](https://docs.dynatrace.com/latest/intelligence/set-up-anomaly-detectors-via-api), [builtin:davis.anomaly-detectors schema (DT docs)](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-davis-anomaly-detectors) — *"Queries will be executed on behalf of the service user."*, [dynatrace_davis_anomaly_detectors (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/davis_anomaly_detectors.md), [dynatrace_automation_workflow (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/automation_workflow.md).</sub>
+
+## Summary
+
+Alert migration is the highest-risk phase: errors here wake people up. The pattern is:
+
+1. Translate static NRQL conditions to detectors with the same threshold; build baseline conditions as adaptive detectors; check existing Dynatrace detection before you rebuild APM, infrastructure and synthetic conditions
+2. Review every detector's entity attribution (§4) — Dynatrace Intelligence adaptive behavior also differs from NR fixed thresholds
+3. Recreate notification secrets manually
+4. Rebuild muting rules as maintenance windows, and add the maintenance filter to each Workflow (§8)
+5. Run dual-alert for 1–2 weeks before silencing NR
+6. Cut over one policy at a time, starting with a low-risk one
+
+Continue to **NRLC-05 Synthetic Monitor Migration** for monitor-type-by-monitor-type migration.
 
 ---
 

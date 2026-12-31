@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-06: Step 6 — Integrate: Cloud, Dashboards, and Workflows</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 6 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Integrate | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 6 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Integrate | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/31/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>With agents reporting to the target tenant and core configuration imported (Step 5), this step reconnects everything that depends on external systems: cloud integrations, dashboards, workflows, notification channels, synthetic monitors, and extensions. These integrations were deliberately deferred until agents were providing entity context — without entities, cloud metrics have no topology to attach to, dashboards show no data, and workflows have no triggers.</p>
@@ -176,7 +176,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>Run</td>
 <td>7. Expand → 8. Enable → 9. Optimize</td>
-<td>Roll out agents, enable teams, tune and decommission</td>
+<td>Migrate pipelines, SLOs and alerting; run in parallel and hand over; cut over and decommission</td>
 </tr>
 </tbody>
 </table>
@@ -1137,11 +1137,11 @@ smartscapeNodes &quot;BROWSER_MONITOR&quot;, from: now() - 7d
 </tbody>
 </table>
 <blockquote>
-<p><strong>Phase transition:</strong> Completing this checklist ends the <strong>Upgrade</strong> phase. The target tenant is now fully operational. The <strong>Run</strong> phase (Steps 7–9) focuses on expanding agent coverage, enabling teams, and optimizing the target tenant.</p>
+<p><strong>Phase transition:</strong> Completing this checklist ends the <strong>Upgrade</strong> phase. The target tenant is now fully operational. The <strong>Run</strong> phase (Steps 7–9) migrates OpenPipeline, SLOs and alerting, runs both tenants in parallel through handover, and ends with cutover validation and decommission.</p>
 </blockquote>
 <hr />
 <h2>Next Step</h2>
-<p>Continue to <strong>S2S-07: Step 7 — Expand: Agent Rollout and Coverage</strong> to expand agent coverage to remaining hosts, enable team access, and begin the Run phase.</p>
+<p>Continue to <strong>S2S-07: Step 7 — Expand: OpenPipeline, SLOs, and Alerting</strong> to migrate OpenPipeline configuration, Grail buckets, SLOs and alerting, and begin the Run phase.</p>
 <table>
 <thead>
 <tr>

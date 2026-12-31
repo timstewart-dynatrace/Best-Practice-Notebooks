@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SYNTH-03: HTTP Monitors</h1>
 <blockquote>
-<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 3 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 3 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/31/2026</p>
 </blockquote>
 <h2>Lightweight API and Endpoint Monitoring</h2>
 <p>This notebook covers HTTP monitors for API health checks, endpoint validation, and multi-step API workflows using the latest Dynatrace platform.</p>
@@ -168,6 +168,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <ul>
 <li>✅ Access to a Dynatrace environment with Synthetic Monitoring</li>
 <li>✅ Permissions to run the DQL cells: <code>storage:smartscape:read</code> (monitor list), <code>storage:events:read</code> (<code>dt.synthetic.events</code>) and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a>)</li>
+<li>✅ <code>synthetic:monitors:write</code> to create or edit monitors: <em>&quot;Create, edit, and delete monitors&quot;</em> (<a href="https://docs.dynatrace.com/latest/observe/synthetic/synthetic-access-control">Access control for Synthetic (DT docs)</a>)</li>
 <li>✅ Completed SYNTH-01 Fundamentals</li>
 <li>✅ API endpoint(s) to monitor</li>
 </ul>
@@ -361,7 +362,9 @@ smartscapeNodes &quot;HTTP_MONITOR&quot;, from: now() - 7d  // the default 2 h w
 | limit 50
 
 // Multi-step HTTP requests are separate nodes (HTTP_MONITOR_STEP) joined to the monitor
-// by an edge, not fields of the monitor record. Steps per monitor:
+// by an edge, not fields of the monitor record. Steps per monitor. Docs caveat:
+// &quot;HTTP monitor step nodes (`HTTP_MONITOR_STEP`) are not always materialized&quot;, so this
+// can return no rows even when a monitor has steps (Synthetic monitors in Smartscape, DT docs).
 //
 // smartscapeNodes &quot;HTTP_MONITOR_STEP&quot;, from: now() - 7d
 // | traverse edgeTypes: {&quot;belongs_to&quot;}, targetTypes: {&quot;HTTP_MONITOR&quot;}, direction: forward
@@ -424,7 +427,7 @@ api.setValue(&quot;userId&quot;, jsonData.user.id);
 </ul>
 <p><code>${userId}</code> is not substituted — the monitor sends the literal text.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/observe/synthetic/http-monitors/pre-and-post-scripting-for-http-monitors-classic">Pre- and post-execution scripting for HTTP monitors (DT docs)</a> — <em>&quot;You can also apply the value of a variable previously set using api.setValue() in subsequent HTTP monitor configuration fields using the {variable_name} convention.&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/create-and-configure-an-http-monitor">Create and configure an HTTP monitor (DT docs)</a> — <em>&quot;Pre and post execution scripts allows you to add custom logic between HTTP monitor requests to do things like parsing the response, modifying the request URL, or skipping requests under certain conditions.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/observe/synthetic/http-monitors/pre-and-post-scripting-for-http-monitors-classic">Pre- and post-execution scripting for HTTP monitors (DT docs)</a> — <em>&quot;You can also apply the value of a variable previously set using api.setValue() in subsequent HTTP monitor configuration fields using the {variable_name} convention.&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/create-and-configure-an-http-monitor">Create and configure an HTTP monitor (DT docs)</a> — <em>&quot;pre- and post-execution scripts allows you to add custom logic between HTTP monitor requests to do things like parsing the response, modifying the request URL, or skipping requests under certain conditions.&quot;</em></sub></p>
 </blockquote>
 <pre><code class="language-dql">// Multi-step HTTP monitor — per-step performance
 fetch dt.synthetic.events, from: now() - 24h

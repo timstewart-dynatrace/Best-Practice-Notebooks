@@ -1,6 +1,6 @@
 # NRLC-03: Dashboard Migration
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 3 of 9 | **Created:** April 2026 | **Last Updated:** 12/30/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 3 of 9 | **Created:** April 2026 | **Last Updated:** 12/31/2026
 
 ## Overview
 
@@ -230,7 +230,7 @@ fetch spans, from:-1h
 > - <sub>[Edit visualizations (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations)</sub>
 > - <sub>[Bar chart (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar) — *"When you want to show the frequency of a single or a few (2-3) different categories over time."*, *"Not all visualization types have thresholds settings"*</sub>
 > - <sub>[Categorical bar chart (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar-categorical), [Heatmap (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-heatmap), [Histogram (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-histogram), [Raw (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-raw)</sub>
-> - <sub>[newrelic_one_dashboard (New Relic GitHub)](https://github.com/newrelic/terraform-provider-newrelic/blob/main/website/docs/r/one_dashboard.html.markdown) for the NR widget types</sub>
+> - <sub>[create-widgets-dashboards-api (New Relic docs)](https://docs.newrelic.com/docs/apis/nerdgraph/examples/create-widgets-dashboards-api/) for the `viz.*` widget IDs, [newrelic_one_dashboard (New Relic GitHub)](https://github.com/newrelic/terraform-provider-newrelic/blob/main/website/docs/r/one_dashboard.html.markdown) for the NR widget types</sub>
 > - <sub>**Derived:** the pairing of NR widgets with Dynatrace visualizations compares what each page says the chart is for</sub>
 
 ![NR ↔ Dynatrace Entity Mapping (overview)](images/03-entity-mapping_930x500.png)
@@ -327,18 +327,6 @@ Notebooks need the open-check too. With **SaaS 1.349** (staged tenant rollout fr
 
 **Recommended:** run Tier 3 on a 10–20% sample of dashboards. Full visual review is rarely cost-justified; sampling catches systemic issues (a wrong template or a wrong field mapping) without exhaustive manual work. Tier 1's open-and-check is cheaper than Tier 3's side-by-side comparison, so sample it more aggressively — or exhaustively for the first batch built from a new template.
 
-## Summary
-
-Dashboard migration is mostly repetitive work: translate the queries, pick the visualizations, place the tiles. The parts that need judgment are:
-
-- Splitting multi-page dashboards into multiple documents (and rebuilding navigation)
-- Rebuilding funnels and custom widgets, which have no direct equivalent
-- Reviewing variable cascades, multi-select filters and defaults
-- Re-entering thresholds, colors and sharing settings
-- Validating visual fidelity on a sample
-
-Continue to **NRLC-04 Alert & Notification Migration** for the higher-stakes work (alerts directly affect on-call).
-
 <a id="runbook-dashboards"></a>
 ## 9. Runbook: Dashboard-Only Migration
 
@@ -361,6 +349,18 @@ Use this order when you migrate only dashboards and touch no other component.
 8. **Keep the NR dashboards readable** until the owners sign off. That is your rollback: nothing in New Relic changes while you rebuild. In Dynatrace, use version history to restore an earlier version of a dashboard, or delete the document.
 
 > <sub>**Sources:** [Dashboards (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new), [dynatrace_document resource (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/document.md).</sub>
+
+## Summary
+
+Dashboard migration is mostly repetitive work: translate the queries, pick the visualizations, place the tiles. The parts that need judgment are:
+
+- Splitting multi-page dashboards into multiple documents (and rebuilding navigation)
+- Rebuilding funnels and custom widgets, which have no direct equivalent
+- Reviewing variable cascades, multi-select filters and defaults
+- Re-entering thresholds, colors and sharing settings
+- Validating visual fidelity on a sample
+
+Continue to **NRLC-04 Alert & Notification Migration** for the higher-stakes work (alerts directly affect on-call).
 
 ---
 

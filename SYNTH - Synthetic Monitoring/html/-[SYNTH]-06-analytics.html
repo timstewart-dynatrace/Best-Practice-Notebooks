@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SYNTH-06: Synthetic Analytics &amp; Alerting</h1>
 <blockquote>
-<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 6 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/24/2026</p>
+<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 6 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/31/2026</p>
 </blockquote>
 <h2>Dashboards, SLOs, and Alerting Strategies</h2>
 <p>This notebook covers advanced analytics for synthetic monitoring, including building dashboards, configuring SLOs, and implementing effective alerting strategies using the latest Dynatrace platform.</p>
@@ -697,7 +697,7 @@ fetch dt.synthetic.events, from: now() - 7d
 </tr>
 </tbody>
 </table>
-<p>Synthetic outage handling has no separate alert-delay or auto-resolve-after-N-successes setting. Both outage types use the consecutive-failure count. A global outage problem fires when the monitor is <em>&quot;unavailable at all configured locations&quot;</em>; a local outage problem uses the minimum-locations setting above (<em>&quot;you can specify the minimum number of locations that must be affected so the problem is generated&quot;</em>); performance problems close once <em>&quot;no performance threshold is violated in the five most recent executions&quot;</em>. Browser monitors can also retry once: the option <em>&quot;configures the monitor to avoid false positives by making one more execution after the first one failed&quot;</em>.</p>
+<p>Synthetic outage handling has no separate alert-delay or auto-resolve-after-N-successes setting. Both outage types use the consecutive-failure count. A global outage problem fires when the monitor is <em>&quot;unavailable at all configured locations&quot;</em>; a local outage problem uses the minimum-locations setting above (<em>&quot;The minimum number of locations that must be affected so the problem is generated.&quot;</em>); performance problems close once <em>&quot;no performance threshold is violated in the five most recent executions&quot;</em>. Browser monitors can also retry once: the option <em>&quot;configures the monitor to avoid false positives by making one more execution after the first one failed&quot;</em>.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/synthetic/synthetic-alerting-overview-on-grail">Synthetic alerting overview (DT docs)</a> — <em>&quot;You can specify how many consecutive executions must fail so the problem is generated&quot;</em>.</sub></p>
 </blockquote>

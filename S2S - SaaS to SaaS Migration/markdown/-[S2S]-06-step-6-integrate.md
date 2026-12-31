@@ -1,6 +1,6 @@
 # S2S-06: Step 6 — Integrate: Cloud, Dashboards, and Workflows
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 6 of 9 | **Phase:** Upgrade | **Step:** Integrate | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 6 of 9 | **Phase:** Upgrade | **Step:** Integrate | **Created:** March 2026 | **Last Updated:** 12/31/2026
 
 ## Overview
 
@@ -14,7 +14,7 @@ This step completes the Upgrade phase. After this step, the target tenant is ful
 |-------|-------|-------|
 | Plan | 1. Discover → 2. Strategize → 3. Design | Understand what exists, choose approach, design target |
 | **Upgrade** | 4. Prepare → 5. Execute → **6. Integrate** | Build target, move config, connect integrations |
-| Run | 7. Expand → 8. Enable → 9. Optimize | Roll out agents, enable teams, tune and decommission |
+| Run | 7. Expand → 8. Enable → 9. Optimize | Migrate pipelines, SLOs and alerting; run in parallel and hand over; cut over and decommission |
 
 > **You are here: Step 6 — Integrate.** Agents are reporting to the target tenant and core configuration is deployed (Step 5). Now you reconnect cloud integrations, migrate dashboards and workflows, and restore all external connections.
 
@@ -452,13 +452,13 @@ Before proceeding to Step 7 (Expand), verify all integration tasks are complete:
 | **Extensions installed and collecting** | ☐ | Platform | Extension metrics visible in target tenant |
 | **No critical detected problems** | ☐ | Platform | All migration-related problems resolved or documented |
 
-> **Phase transition:** Completing this checklist ends the **Upgrade** phase. The target tenant is now fully operational. The **Run** phase (Steps 7–9) focuses on expanding agent coverage, enabling teams, and optimizing the target tenant.
+> **Phase transition:** Completing this checklist ends the **Upgrade** phase. The target tenant is now fully operational. The **Run** phase (Steps 7–9) migrates OpenPipeline, SLOs and alerting, runs both tenants in parallel through handover, and ends with cutover validation and decommission.
 
 ---
 
 ## Next Step
 
-Continue to **S2S-07: Step 7 — Expand: Agent Rollout and Coverage** to expand agent coverage to remaining hosts, enable team access, and begin the Run phase.
+Continue to **S2S-07: Step 7 — Expand: OpenPipeline, SLOs, and Alerting** to migrate OpenPipeline configuration, Grail buckets, SLOs and alerting, and begin the Run phase.
 
 | Completed | Next | Remaining |
 |-----------|------|-----------|

@@ -1,6 +1,6 @@
 # ADOPT-03: Success Metrics
 
-> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 3 of 6 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 3 of 6 | **Created:** March 2026 | **Last Updated:** 12/31/2026
 
 ## Overview
 
@@ -221,6 +221,8 @@ fetch dt.davis.problems, from:-7d
 ### 5.2 Which Problem Types Are Short-Lived
 
 The aggregate tells you there is noise; the breakdown tells you where. A problem type that closes within five minutes almost every time is a tuning candidate, not an incident.
+
+> <sub>**Sources:** [avoid-overalerting (DT docs)](https://docs.dynatrace.com/latest/best-practices/intelligence/avoid-overalerting) — *"Short-lived problems that open and close within a few minutes are most often false positives."*</sub>
 
 ```dql
 // Top problem types by volume, with the share that closed within 5 minutes, 30 days

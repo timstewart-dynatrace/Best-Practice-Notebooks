@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-02: Step 2 — Strategize: Define Your Migration Approach</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 2 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Strategize | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/24/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 2 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Strategize | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/31/2026</p>
 </blockquote>
 <p>With your discovery complete, it's time to turn inventory into action. This notebook helps you select a migration approach, sequence your operations, assess risks, and build a timeline that earns stakeholder confidence.</p>
 <blockquote>
@@ -1061,6 +1061,10 @@ smartscapeNodes &quot;ACTIVEGATE&quot;
 smartscapeNodes &quot;HOST&quot;, from:-24h
 | summarize totalHosts = count()
 | fieldsAdd target = &quot;&lt;YOUR_DISCOVERY_COUNT&gt;&quot;, coverage = &quot;Compare totalHosts to target&quot;
+
+// The S2S-01 discovery inventory reads 7 days; a 24-hour window lists only hosts seen in the
+// last 24 hours, so it can read below a complete migration. Compare against an inventory
+// taken over the same window, or widen this one to match (from:-7d).
 
 // Classic fallback: fetch dt.entity.host | summarize totalHosts = count()
 // Use the same surface in source and target — the classic store can retain hosts Smartscape

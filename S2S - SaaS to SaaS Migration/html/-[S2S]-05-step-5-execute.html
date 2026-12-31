@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-05: Step 5 — Execute: Configuration Import and Agent Cutover</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Execute | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Execute | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/31/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>With the target tenant provisioned and all prerequisites staged (Step 4), this step performs the actual migration: importing configuration, redirecting agents, and validating data flow. Execution follows a wave-based approach — non-production environments first, production last — with DQL validation gates between each wave.</p>
@@ -176,7 +176,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>Run</td>
 <td>7. Expand → 8. Enable → 9. Optimize</td>
-<td>Roll out agents, enable teams, tune and decommission</td>
+<td>Migrate pipelines, SLOs and alerting; run in parallel and hand over; cut over and decommission</td>
 </tr>
 </tbody>
 </table>
@@ -543,7 +543,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <pre><code class="language-bash">export DT_TARGET_URL=&quot;https://&lt;target-env-id&gt;.live.dynatrace.com&quot;
 export DT_TARGET_TOKEN=&quot;dt0c01.xxx...&quot;
 </code></pre>
-<p>Platform configurations (documents, automations, buckets, segments, SLOs) additionally need a platform token or an OAuth client under the environment's <code>auth</code> block. OpenPipeline configuration is Settings 2.0 objects (<strong>S2S-07</strong>), so the API token or OAuth client covers it.</p>
+<p>Platform configurations (documents, automations, buckets, segments, SLOs) additionally need a platform token or an OAuth client under the environment's <code>auth</code> block. With either in <code>auth</code>, the manifest URL must be the platform URL (<code>https://&lt;target-env-id&gt;.apps.dynatrace.com</code>), not the <code>live.dynatrace.com</code> one above; otherwise Monaco stops with an error such as <em>&quot;Please check your dynatrace environment URL to match the following pattern: https://<env-id>.apps.dynatrace.com&quot;</em> (<a href="https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.33.0/pkg/client/metadata/metadata.go">metadata.go v2.33.0 (Dynatrace GitHub)</a>). OpenPipeline configuration is Settings 2.0 objects (<strong>S2S-07</strong>), so the API token or OAuth client covers it.</p>
 <h3>Dry-Run (Offline)</h3>
 <pre><code class="language-bash">monaco deploy ./export/manifest.yaml --environment target-tenant --dry-run
 </code></pre>

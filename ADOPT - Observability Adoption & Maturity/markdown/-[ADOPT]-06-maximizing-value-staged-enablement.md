@@ -1,6 +1,6 @@
 # ADOPT-06: Maximizing Platform Value — Coverage Audit and Staged Enablement
 
-> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 6 of 6 | **Created:** July 2026 | **Last Updated:** 12/22/2026
+> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 6 of 6 | **Created:** July 2026 | **Last Updated:** 12/31/2026
 
 ## Overview
 
@@ -26,7 +26,7 @@ This is a maturity play, not a switch-flip: it deliberately builds on ADOPT-01 (
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | SaaS on DPS (Discovery mode and the mode-split billing series are DPS constructs). |
-| **Permissions** | Settings access for monitoring modes and process-group monitoring rules; `storage:system:read`, `storage:logs:read`, `storage:metrics:read` and `storage:buckets:read` for the audit DQL. |
+| **Permissions** | Settings access for monitoring modes and process-group monitoring rules; `storage:system:read`, `storage:logs:read`, `storage:metrics:read` and `storage:buckets:read` for the audit DQL; `storage:user.sessions:read` for the Wave 0 RUM coverage count. |
 | **Companion reading** | **FAQ-12** — the per-capability impact matrix this program operationalizes; ADOPT-01/02/03 for maturity level, health baseline, and metrics. |
 | **Audience** | Platform / Observability Lead running an enablement program; account teams building the customer business case. |
 

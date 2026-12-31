@@ -1,6 +1,6 @@
 # WFLOW-94 LAB: Static Egress IP for Workflow Connectors — EdgeConnect on AWS ECS (Snowflake)
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Reference:** 94 — EdgeConnect Static Egress LAB | **Created:** July 2026 | **Last Updated:** 12/29/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Reference:** 94 — EdgeConnect Static Egress LAB | **Created:** July 2026 | **Last Updated:** 12/31/2026
 
 ## Overview
 
@@ -445,7 +445,7 @@ Capacity: the 20-concurrent/120 s/6 MB limits are **per container** — scale `d
 
 ## References
 
-- [EdgeConnect (DT docs)](https://docs.dynatrace.com/latest/operate/edgeconnect-overview) — host patterns, env-var configuration, `restrict_hosts_to`, the 20-concurrent/120 s/6 MB limits, URL verification
+- [EdgeConnect reference (DT docs)](https://docs.dynatrace.com/latest/operate/edgeconnect-reference) — host patterns, env-var configuration, `restrict_hosts_to`, the 20-concurrent/120 s/6 MB limits, URL verification
 - [Snowflake for Workflows (DT docs)](https://docs.dynatrace.com/latest/operate/snowflake)
 - [Set up Snowflake (DT docs)](https://docs.dynatrace.com/latest/operate/snowflake/snowflake-workflows-setup) — auth methods (PAT / key-pair JWT / external OAuth), the no-MFA requirement, Limit Outbound Connections
 - [Snowflake actions (DT docs)](https://docs.dynatrace.com/latest/operate/snowflake/snowflake-workflows-actions) — Execute Statement vs Store Statement Result semantics

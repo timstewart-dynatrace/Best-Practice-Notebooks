@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WFLOW-08: JavaScript &amp; HTTP Actions</h1>
 <blockquote>
-<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/29/2026</p>
+<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/31/2026</p>
 </blockquote>
 <h2>Custom Code and API Integration</h2>
 <p>When built-in actions aren't enough, use JavaScript and HTTP requests for custom integrations. This notebook covers the JavaScript SDK, HTTP request patterns, and common integration scenarios.</p>
@@ -377,7 +377,7 @@ export default async function () {
 <h3>Allow the Host First</h3>
 <p>Every host a task calls must be allow-listed. For a script, <em>&quot;The external endpoint must be added to External requests.&quot;</em> For the HTTP Request action, <em>&quot;All HTTP calls are validated against the global allowlist.&quot;</em> Add the host under <strong>Settings &gt; General &gt; External requests</strong>. The workflow runs in Dynatrace SaaS, so a host on your private network also needs an EdgeConnect host pattern: <em>&quot;When an app function, ad hoc function, or workflow action targets a host that matches a configured host pattern, the Dynatrace runtime forwards the request to EdgeConnect.&quot;</em>. The <strong>WFLOW-94 LAB</strong> sets one up.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action">Run JavaScript action (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions/http-request-workflow-action">HTTP request action (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/operate/edgeconnect-overview">EdgeConnect (DT docs)</a> — <em>&quot;EdgeConnect securely connects Dynatrace apps and workflows to internal systems by routing requests to configured hosts.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions/run-javascript-workflow-action">Run JavaScript action (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/operate/default-workflow-actions/http-request-workflow-action">HTTP request action (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/operate/concepts">EdgeConnect (DT docs)</a> — <em>&quot;EdgeConnect securely connects Dynatrace apps and workflows to internal systems by routing requests to configured hosts.&quot;</em></sub></p>
 </blockquote>
 <h3>HTTP Request Action</h3>
 <pre><code class="language-yaml">name: call_external_api

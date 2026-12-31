@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SYNTH-05: Synthetic Network Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 5 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/24/2026</p>
+<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 5 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/31/2026</p>
 </blockquote>
 <h2>Network Availability, DNS, and ICMP Monitoring</h2>
 <p>This notebook covers Dynatrace Synthetic <strong>Network Availability Monitors</strong> (multi-protocol monitors), which test ICMP (ping), DNS, and TCP port reachability.</p>
@@ -307,7 +307,7 @@ smartscapeNodes &quot;NETWORK_AVAILABILITY_MONITOR&quot;, from: now() - 30d  // 
 </tbody>
 </table>
 <blockquote>
-<p><strong>Custom-device targets on Latest Dynatrace:</strong> per <a href="https://docs.dynatrace.com/latest/best-practices/upgrade-digital-experience-monitoring/upgrade-synthetic-monitoring/upgrade-network-monitors">Replace custom-device targets in network monitors (DT docs)</a>, <em>&quot;Network availability monitors that use a custom device expression in targetFilter must be updated to use supported IP addresses or hostnames in targetList.&quot;</em> After that change, <em>&quot;New or changed devices are not added automatically.&quot;</em></p>
+<p><strong>Custom-device targets on Latest Dynatrace:</strong> per <a href="https://docs.dynatrace.com/latest/best-practices/upgrade-digital-experience-monitoring/upgrade-synthetic-monitoring/upgrade-network-monitors">Replace custom-device targets in network monitors (DT docs)</a>, <em>&quot;Network availability monitors that use a custom-device expression in <code>targetFilter</code> must be updated to use supported IP addresses or hostnames in <code>targetList</code>.&quot;</em> After that change, <em>&quot;new or changed devices are not added automatically.&quot;</em></p>
 </blockquote>
 <h3>Creating an ICMP Monitor</h3>
 <p>Per <a href="https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/create-a-nam-monitor-synthetic-app">Create a NAM monitor (DT docs)</a>, <em>&quot;To create a NAM monitor, go to Synthetic and select Create monitor&quot;</em>. Then select <strong>Network monitor (NAM)</strong> and, under <strong>Select a protocol</strong>, choose <strong>ICMP</strong>.</p>
