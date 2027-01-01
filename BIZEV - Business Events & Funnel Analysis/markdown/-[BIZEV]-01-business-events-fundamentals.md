@@ -1,6 +1,6 @@
 # BIZEV-01: Business Events Fundamentals
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/25/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 01/01/2027
 
 ## Overview
 
@@ -294,9 +294,9 @@ In this notebook, you learned:
 
 ### References
 
-- [Dynatrace Business Analytics](https://docs.dynatrace.com/latest/observe)
+- [Business Observability overview (DT docs)](https://docs.dynatrace.com/latest/observe/business-observability)
 - [Environment API (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2)
-- [Business event capture (DT docs)](https://docs.dynatrace.com/latest/observe/business-events/bo-events-capturing/bo-events-capturing-rum) — *"RUM business events can be obtained by leveraging a dedicated method for the corresponding RUM technology."*
+- [Get business events from web and mobile RUM (DT docs)](https://docs.dynatrace.com/latest/observe/business-events/bo-events-capturing/bo-events-capturing-rum) — *"RUM business events can be obtained by leveraging a dedicated method for the corresponding RUM technology."*
 - [Get business events via OneAgent (DT docs)](https://docs.dynatrace.com/latest/observe/business-events/bo-events-capturing/bo-events-capturing-oneagent) — *"To capture business events using OneAgent, you need to first enable the feature."*
 - [RUM JavaScript API — dynatrace (DT docs)](https://docs.dynatrace.com/javascriptapi/doc/types/dynatrace.html)
 - [Ingest business events via API (DT docs)](https://docs.dynatrace.com/latest/observe/business-events/bo-events-capturing/bo-events-capturing-external-sources) — *"In addition to pure JSON, Dynatrace offers the CloudEvents and CloudEvents batch payload formats, specified in the Content-Type request header."*

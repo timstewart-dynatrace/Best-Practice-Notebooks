@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>BIZEV-06: Executive Reporting</h1>
 <blockquote>
-<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 01/01/2027</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Executive stakeholders need a clear, business-focused view of platform health — not infrastructure metrics and log counts. This notebook demonstrates how to build executive-ready queries that combine technical and business signals, create SLA/SLO tracking from a business perspective, design queries suitable for scheduled report workflows, and present data in formats that non-technical audiences can immediately understand. The queries here are designed to populate dashboards and automated reports.</p>
@@ -366,13 +366,13 @@ fetch bizevents, from:bin(now(), 24h) - 24h, to:bin(now(), 24h)
 <p><a id="business-value-dashboards"></a></p>
 <h2>5. Business Value Dashboards</h2>
 <p>Dashboard tiles should each answer one specific question. Here are the essential tiles for a business value dashboard.</p>
-<h3>Tile 1: Current Transaction Rate</h3>
+<h3>Tile 1: Current Business Event Rate</h3>
 <pre><code class="language-dql">// Dashboard tile: current business events per minute (last 15 min)
 fetch bizevents, from:-15m
 | summarize event_count = count()
 | fieldsAdd events_per_minute = round(toDouble(event_count) / 15.0, decimals: 1)
 </code></pre>
-<h3>Tile 2: Transaction Trend</h3>
+<h3>Tile 2: Business Event Trend</h3>
 <pre><code class="language-dql">// Dashboard tile: business event trend (last 6 hours, 15-min intervals)
 fetch bizevents, from:-6h
 | makeTimeseries event_count = count(default: 0), interval:15m
@@ -477,7 +477,7 @@ fetch bizevents, from:-7d
 </ol>
 <h3>References</h3>
 <ul>
-<li><a href="https://docs.dynatrace.com/latest/observe">Dynatrace Business Analytics</a></li>
+<li><a href="https://docs.dynatrace.com/latest/observe/business-observability">Business Observability overview (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new">Dashboards (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/latest/operate/workflows-overview">Workflows (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/latest/operate/service-level-objectives-overview">Service-level objectives (DT docs)</a></li>

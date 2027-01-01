@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>BIZEV-05: KPIs and Metrics</h1>
 <blockquote>
-<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 5 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/26/2026</p>
+<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 5 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 01/01/2027</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Business events contain the raw signals needed to compute meaningful Key Performance Indicators (KPIs) — transaction volume, average order value, error rates by business process, and more. This notebook shows how to define and compute business KPIs from event data using DQL, extract metrics from business events via OpenPipeline for long-term retention, build composite business health scores, and perform trend analysis to detect shifts in business performance.</p>
@@ -502,8 +502,8 @@ fetch bizevents, from:-28d
 fetch bizevents, from:-14d
 | fieldsAdd week = getWeekOfYear(timestamp, timezone: &quot;America/New_York&quot;),
            dow = getDayOfWeek(timestamp, timezone: &quot;America/New_York&quot;)
-| summarize volume = count(), by:{week, dow}
-| sort week asc, dow asc
+| summarize {volume = count(), first_seen = min(timestamp)}, by:{week, dow}
+| sort first_seen asc
 </code></pre>
 <pre><code class="language-dql">// Timeseries trend of business events by type — 7 days, 6h intervals
 fetch bizevents, from:-7d
@@ -528,7 +528,7 @@ fetch bizevents, from:-7d
 </ul>
 <h3>References</h3>
 <ul>
-<li><a href="https://docs.dynatrace.com/latest/observe">Dynatrace Business Analytics</a></li>
+<li><a href="https://docs.dynatrace.com/latest/observe/business-observability">Business Observability overview (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/metric-extraction">Metric extraction stage in OpenPipeline (DT docs)</a> — <em>&quot;The Counter metric processor increments a counter by 1 for each matching record.&quot;</em></li>
 <li><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/reference/dql-matcher-in-openpipeline">DQL matcher in OpenPipeline (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/latest/observe/metrics/faq">Metrics FAQ (DT docs)</a> — <em>&quot;Grail metrics come with 15 months of included retention at 1-minute granularity by default. This retention can be increased to up to 10 years.&quot;</em></li>

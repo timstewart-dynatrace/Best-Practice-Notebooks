@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OTEL-06: Logs Instrumentation</h1>
 <blockquote>
-<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 6 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/30/2026</p>
+<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 6 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 01/01/2027</p>
 </blockquote>
 <h2>Integrating Logs with OpenTelemetry</h2>
 <p>OpenTelemetry logs bridge traditional logging with distributed tracing, enabling correlation between log events and traces. This notebook covers log instrumentation, correlation, and best practices.</p>
@@ -482,8 +482,12 @@ service:
       # Extract k8s metadata from filename
       - type: regex_parser
         parse_from: attributes[&quot;log.file.name&quot;]
-        regex: '^(?P&lt;pod_name&gt;[^_]+)_(?P&lt;namespace&gt;[^_]+)_(?P&lt;container&gt;.+)\.log$'
+        regex: '^(?P&lt;pod_name&gt;[^_]+)_(?P&lt;namespace&gt;[^_]+)_(?P&lt;container&gt;.+)-(?P&lt;container_id&gt;[^-]+)\.log$'
 </code></pre>
+<p>The kubelet names each <code>/var/log/containers</code> link <code>&lt;pod&gt;_&lt;namespace&gt;_&lt;container&gt;-&lt;containerID&gt;.log</code>, so the last group captures the container ID and <code>container</code> holds only the container name.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://github.com/kubernetes/kubernetes/blob/master/pkg/kubelet/kuberuntime/legacy.go">legacy.go (Kubernetes GitHub)</a> — <code>logPath := fmt.Sprintf(&quot;%s_%s-%s&quot;, podFullName, containerName, containerID)</code>, <a href="https://github.com/kubernetes/kubernetes/blob/master/pkg/kubelet/container/runtime.go">runtime.go (Kubernetes GitHub)</a> — <code>return name + &quot;_&quot; + namespace</code>.</sub></p>
+</blockquote>
 <p><a id="structured-logging"></a></p>
 <h2>6. Structured Logging</h2>
 <h3>JSON Logging</h3>

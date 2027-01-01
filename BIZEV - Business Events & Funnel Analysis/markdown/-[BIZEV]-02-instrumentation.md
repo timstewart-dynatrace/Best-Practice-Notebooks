@@ -1,6 +1,6 @@
 # BIZEV-02: Instrumentation
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 2 of 7 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 2 of 7 | **Created:** March 2026 | **Last Updated:** 01/01/2027
 
 ## Overview
 
@@ -46,10 +46,11 @@ Then navigate to **Settings > Collect and Capture > Business events** (**Incomin
 
 | Setting | Description | Example |
 |---------|-------------|----------|
-| **Trigger** | Request path, HTTP method, header, query string, request body, or response field | `/api/v1/orders/*` |
-| **Event type** | The `event.type` value to assign | `com.myapp.order.created` |
-| **Data extraction** | Request/response attributes to capture | `order_id`, `total_amount` |
-| **Filtering** | Conditions to limit capture | HTTP method == `POST` |
+| **Definition** | Mandatory `event.provider` and `event.type`; optional `event.category` | `www.myapp.com`, `com.myapp.order.created` |
+| **Triggers** | Request path, HTTP method, header, query string parameters, request body, or response body, header or status code. Triggers in one rule are combined with `AND`: all must match | Path starts with `/api/v1/orders` AND HTTP method equals `POST` |
+| **Data fields** | Request/response attributes to capture | `order_id`, `total_amount` |
+
+The docs build each rule from these three parts ([bo-events-capturing-oneagent (DT docs)](https://docs.dynatrace.com/latest/observe/business-events/bo-events-capturing/bo-events-capturing-oneagent)): *"Configuration requires one or more capture rules that consist of triggers, mandatory data fields, and optional event data fields."*
 
 ### What Gets Captured Automatically
 
@@ -113,8 +114,8 @@ For high-volume scenarios, send multiple events in a single request using `appli
 
 ```json
 [
-  {"specversion": "1.0", "type": "com.myapp.event1", "source": "svc", "data": {}},
-  {"specversion": "1.0", "type": "com.myapp.event2", "source": "svc", "data": {}}
+  {"specversion": "1.0", "id": "evt-1", "type": "com.myapp.event1", "source": "svc", "data": {}},
+  {"specversion": "1.0", "id": "evt-2", "type": "com.myapp.event2", "source": "svc", "data": {}}
 ]
 ```
 
@@ -297,11 +298,11 @@ fetch bizevents, from:-24h
 ```
 
 ```dql
-// Validate that required fields are populated (not null)
+// Validate that required fields are populated (missing type/provider are stored as "unknown")
 fetch bizevents, from:-1h
 | summarize {total = count(),
-           has_type = countIf(isNotNull(event.type)),
-           has_provider = countIf(isNotNull(event.provider)),
+           has_type = countIf(event.type != "unknown"),
+           has_provider = countIf(event.provider != "unknown"),
            has_category = countIf(isNotNull(event.category))}
 | fieldsAdd type_pct = round(toDouble(has_type) / toDouble(total) * 100, decimals: 1),
            provider_pct = round(toDouble(has_provider) / toDouble(total) * 100, decimals: 1),
@@ -332,7 +333,7 @@ In this notebook, you learned:
 - [Get business events via OneAgent (DT docs)](https://docs.dynatrace.com/latest/observe/business-events/bo-events-capturing/bo-events-capturing-oneagent) — *"OneAgent Full-Stack Monitoring mode is mandatory for the hosts in which you want to capture business events."*
 - [Get business events from web and mobile RUM (DT docs)](https://docs.dynatrace.com/latest/observe/business-events/bo-events-capturing/bo-events-capturing-rum) — *"Business events are available for all Dynatrace RUM technologies (web RUM, mobile RUM, and OpenKit)."*
 - [RUM JavaScript API — dynatrace (DT docs)](https://docs.dynatrace.com/javascriptapi/doc/types/dynatrace.html) — *"Business events are only supported on Dynatrace SaaS deployments currently."*
-- [Business event capture (DT docs)](https://docs.dynatrace.com/latest/observe/business-events/bo-events-capturing/bo-events-capturing-workflows-overview) — *"Generate business events from automated workflow tasks."*
+- [Get business events from Workflows (DT docs)](https://docs.dynatrace.com/latest/observe/business-events/bo-events-capturing/bo-events-capturing-workflows-overview) — *"Generate business events from automated workflow tasks."*
 - [Get business events from logs and spans (DT docs)](https://docs.dynatrace.com/latest/observe/business-events/bo-events-capturing/bo-events-capturing-logs-and-spans) — *"When spans are captured by OneAgent, span-level request attributes are available and can be mapped as data fields."*
 - [DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/dql-matcher-in-openpipeline)
 - [OpenPipeline Processing](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow)

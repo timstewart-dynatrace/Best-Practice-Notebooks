@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>BIZEV-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/26/2026</p>
+<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 01/01/2027</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the BIZEV series (notebooks 01 through 07) into a single reference of recommended starting settings. Each practice gives a concrete setting to start from; adjust it to your environment. Use this as a checklist when instrumenting business events, building conversion funnels, and creating executive reports in Dynatrace.</p>
@@ -287,7 +287,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>10</td>
 <td>Use CloudEvents format for API ingestion</td>
-<td><code>Content-Type: application/cloudevents+json</code> with <code>specversion</code>, <code>type</code>, <code>source</code>, <code>data</code> fields</td>
+<td><code>Content-Type: application/cloudevents+json</code> with the required <code>specversion</code>, <code>id</code>, <code>type</code> and <code>source</code> fields, plus <code>data</code></td>
 <td>Critical</td>
 <td>Ingestion</td>
 </tr>
@@ -336,7 +336,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>17</td>
 <td>Validate required field completeness after instrumentation</td>
-<td>Query <code>countIf(isNotNull(event.type))</code> / <code>total</code> to confirm &gt;99% field population</td>
+<td>Query <code>countIf(event.type != &quot;unknown&quot;)</code> / <code>total</code> to confirm &gt;99% field population</td>
 <td>Critical</td>
 <td>Monitoring</td>
 </tr>
@@ -753,8 +753,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>66</td>
-<td>Dashboard tile for current transaction rate</td>
-<td><code>count() / 15.0</code> over <code>from:-15m</code> = transactions per minute</td>
+<td>Dashboard tile for current business event rate</td>
+<td><code>count() / 15.0</code> over <code>from:-15m</code> = business events per minute</td>
 <td>Recommended</td>
 <td>Dashboard Design</td>
 </tr>

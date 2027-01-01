@@ -1,6 +1,6 @@
 # BIZEV-06: Executive Reporting
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 01/01/2027
 
 ## Overview
 
@@ -221,7 +221,7 @@ There is no single "Send notification" action. For complete scheduled-report wor
 
 Dashboard tiles should each answer one specific question. Here are the essential tiles for a business value dashboard.
 
-### Tile 1: Current Transaction Rate
+### Tile 1: Current Business Event Rate
 
 ```dql
 // Dashboard tile: current business events per minute (last 15 min)
@@ -230,7 +230,7 @@ fetch bizevents, from:-15m
 | fieldsAdd events_per_minute = round(toDouble(event_count) / 15.0, decimals: 1)
 ```
 
-### Tile 2: Transaction Trend
+### Tile 2: Business Event Trend
 
 ```dql
 // Dashboard tile: business event trend (last 6 hours, 15-min intervals)
@@ -330,7 +330,7 @@ This is the last of the core analysis notebooks in the BIZEV series. Across the 
 
 ### References
 
-- [Dynatrace Business Analytics](https://docs.dynatrace.com/latest/observe)
+- [Business Observability overview (DT docs)](https://docs.dynatrace.com/latest/observe/business-observability)
 - [Dashboards (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new)
 - [Workflows (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-overview)
 - [Service-level objectives (DT docs)](https://docs.dynatrace.com/latest/operate/service-level-objectives-overview)

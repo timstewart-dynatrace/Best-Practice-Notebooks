@@ -1,6 +1,6 @@
 # BIZEV-07: Gen2 vs Gen3 — Business Events Without (or Before) the Full Move
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 7 of 7 | **Created:** July 2026 | **Last Updated:** 12/22/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 7 of 7 | **Created:** July 2026 | **Last Updated:** 01/01/2027
 
 ## Overview
 
@@ -100,7 +100,7 @@ What this rules out on Managed (and on any non-Grail tenant):
 | `dynatrace.sendBizEvent()` from RUM, mobile SDK bizevents | Same |
 | Business Events ingest API (`/api/v2/bizevents/ingest`) | Same |
 | OpenPipeline (including log/span-to-bizevent extraction and metric extraction) | OpenPipeline is a Grail-platform component |
-| Business Flow app, Workflows-based business alerting (BIZEV-06 §4) | AppEngine apps are SaaS/Gen3 |
+| Business Flow app, Workflows-based scheduled business reports (BIZEV-06 §4) | AppEngine apps are SaaS/Gen3 |
 
 There is no partial or preview form of any of these on Managed. Anything marketed as "business analytics on Managed" resolves to the classic toolchain in Section 6 — capable, but a different data model (metrics and user sessions, not retained raw business events).
 

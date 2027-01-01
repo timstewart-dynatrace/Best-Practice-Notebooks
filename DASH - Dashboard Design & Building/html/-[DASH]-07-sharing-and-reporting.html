@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DASH-07: Sharing and Reporting</h1>
 <blockquote>
-<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 7 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/24/2026</p>
+<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 7 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 01/01/2027</p>
 </blockquote>
 <h2>Overview</h2>
 <p>A dashboard only delivers value when the right people can access it. This final notebook in the DASH series covers the full lifecycle of dashboard distribution — permission models, sharing with teams and stakeholders, scheduled reports via Dynatrace Workflows, exporting dashboard snapshots, managing dashboards as code through the Documents API, and version control patterns that keep your dashboard library maintainable.</p>
@@ -598,7 +598,7 @@ curl -X GET &quot;https://&lt;environment&gt;.apps.dynatrace.com/platform/docume
 </table>
 <h3>Validate the Payload Before You Merge It</h3>
 <blockquote>
-<p><strong>A dashboard that fails validation does not load (SaaS 1.346).</strong> SaaS 1.346 (rollout from 08/25/2026) states the rule: <em>&quot;Starting with Dynatrace version 1.346, Dynatrace applies stricter validation rules to dashboards and won't display dashboards that fail validation until you fix them.&quot;</em> Treat it as <strong>current behavior</strong> rather than something to wait for — while still confirming which version your tenant runs, because the enforcement arrives with the version. Before 1.346, a dashboard whose payload failed validation still loaded and surfaced validation warnings; now it does not load at all until fixed. Dynatrace names dashboards <strong>created externally via API or by AI tooling</strong> as the most affected population — which is precisely what every approach in the table above produces. Treat the warning state as a grace period, not a supported state — and note that 1.346 describes the rules as <em>stricter</em>, so a payload that used to load with warnings is not guaranteed to pass.</p>
+<p><strong>A dashboard that fails validation does not load (SaaS 1.346).</strong> SaaS 1.346 (rollout from 08/25/2026) states the rule: <em>&quot;Starting with Dynatrace version 1.346, Dynatrace applies stricter validation rules to dashboards and won't display dashboards that fail validation until you fix them.&quot;</em> Treat it as <strong>current behavior</strong> rather than something to wait for — while still confirming which version your tenant runs, because the enforcement arrives with the version. Before 1.346, a dashboard whose payload failed validation still loaded and surfaced validation warnings (<a href="https://docs.dynatrace.com/latest/news/saas/sprint-344">What's new in Dynatrace SaaS 1.344 (DT docs)</a>); now it does not load at all until fixed. Dynatrace names dashboards <strong>created externally via API or by AI tooling</strong> as the most affected population — which is precisely what every approach in the table above produces. Treat the warning state as a grace period, not a supported state — and note that 1.346 describes the rules as <em>stricter</em>, so a payload that used to load with warnings is not guaranteed to pass.</p>
 <p><strong>Gate every payload before you merge it:</strong></p>
 <ol>
 <li>Deploy it to a <strong>non-production tenant</strong> and open the dashboard in the Dashboards app.</li>

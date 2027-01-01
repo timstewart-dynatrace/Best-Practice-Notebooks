@@ -1,6 +1,6 @@
 # BIZEV-05: KPIs and Metrics
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 12/26/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 01/01/2027
 
 ## Overview
 
@@ -260,8 +260,8 @@ fetch bizevents, from:-28d
 fetch bizevents, from:-14d
 | fieldsAdd week = getWeekOfYear(timestamp, timezone: "America/New_York"),
            dow = getDayOfWeek(timestamp, timezone: "America/New_York")
-| summarize volume = count(), by:{week, dow}
-| sort week asc, dow asc
+| summarize {volume = count(), first_seen = min(timestamp)}, by:{week, dow}
+| sort first_seen asc
 ```
 
 ```dql
@@ -291,7 +291,7 @@ In this notebook, you learned:
 
 ### References
 
-- [Dynatrace Business Analytics](https://docs.dynatrace.com/latest/observe)
+- [Business Observability overview (DT docs)](https://docs.dynatrace.com/latest/observe/business-observability)
 - [Metric extraction stage in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/metric-extraction) — *"The Counter metric processor increments a counter by 1 for each matching record."*
 - [DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/dql-matcher-in-openpipeline)
 - [Metrics FAQ (DT docs)](https://docs.dynatrace.com/latest/observe/metrics/faq) — *"Grail metrics come with 15 months of included retention at 1-minute granularity by default. This retention can be increased to up to 10 years."*

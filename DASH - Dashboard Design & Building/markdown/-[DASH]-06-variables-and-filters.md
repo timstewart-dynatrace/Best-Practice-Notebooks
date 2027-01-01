@@ -1,6 +1,6 @@
 # DASH-06: Variables and Filters
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/29/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 01/01/2027
 
 ## Overview
 
@@ -241,7 +241,7 @@ Filter propagation ensures that when a user selects a variable value, all releva
 2. All tiles that reference `$service` in their query re-execute with the new filter
 3. Tiles that do not reference the variable remain unchanged
 
-**Data-point filters.** The Dashboard variables page describes filtering a dashboard from a chart: *"In a DQL tile chart, select a data point."* Then, *"In the menu that opens, in the Filter dashboard by section, select the field you want to filter by."* *"By default, filtering happens in your browser, on query results that are already loaded"*, and *"Aggregated values, for example from count() or avg(), aren't recalculated for the filtered records."* SaaS 1.353 (rollout started 12/14/2026) adds **Server-side filtering** in the variables bar menu: *"To rerun queries with the filters added, turn on server-side filtering."* It is *"turned off each time you open the dashboard."* Verify that it has reached your tenant before you rely on it. If your tenant does not show **Filter dashboard by**, variables remain the way to filter tiles.
+**Data-point filters.** The Dashboard variables page describes filtering a dashboard from a chart: *"In a DQL tile chart, select a data point."* Then, *"In the menu that opens, in the Filter dashboard by section, select the field you want to filter by."* *"By default, filtering happens in your browser, on query results that are already loaded"*, and *"Aggregated values, for example from count() or avg(), aren't recalculated for the filtered records."* SaaS 1.353 (rollout started 12/14/2026) adds **Server-side filtering** in the variables bar menu: *"To rerun queries with the filters added, turn on server-side filtering."* It is *"turned off each time you open the dashboard."* Verify that it has reached your tenant before you rely on it. If your tenant does not show **Filter dashboard by**, variables remain the way to filter tiles. SaaS 1.353 also adds a way to turn such a filter into a variable: *"You can now turn a filter into a dashboard variable with one click on its convert button. The variable takes over the filter’s selected values. All tiles the filter applies to are updated to filter by the variable instead, and the filter is then removed."* Verify that it has reached your tenant as well.
 
 > <sub>**Sources:** [Dashboard variables (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new/dashboard-component-variable), [SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353).</sub>
 
@@ -361,7 +361,7 @@ smartscapeNodes "PROCESS"
 
 ```
 
-Note the tag-access syntax: on a `smartscapeNodes` result, `tags` is a map, and map keys are read with **unquoted** bracket identifiers — `tags[DT_RELEASE_PRODUCT]`, not `tags["DT_RELEASE_PRODUCT"]`. The quoted form is a parse error.
+Note the tag-access syntax: on a `smartscapeNodes` result, `tags` is a key-value record, and its keys are read with **unquoted** bracket identifiers — `tags[DT_RELEASE_PRODUCT]`, not `tags["DT_RELEASE_PRODUCT"]`. The quoted form is a parse error.
 
 ### Step 2: Assemble the URL with `concat()`
 

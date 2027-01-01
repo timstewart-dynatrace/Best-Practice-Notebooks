@@ -1,6 +1,6 @@
 # WFLOW-02: Triggers & Event Types
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 2 of 10 | **Created:** January 2026 | **Last Updated:** 12/29/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 2 of 10 | **Created:** January 2026 | **Last Updated:** 01/01/2027
 
 ## Event-Driven Workflow Triggers
 Triggers determine when workflows execute. This notebook covers all trigger types, detected problem events, Davis events, schedules, and custom event triggers.
@@ -642,7 +642,7 @@ In this notebook, you learned:
 - [Workflow triggers (DT docs)](https://docs.dynatrace.com/latest/operate/trigger)
 - [Workflow reference / Jinja expressions (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-reference)
 - [Davis Problems app (DT docs)](https://docs.dynatrace.com/latest/intelligence/introduction-problems-app)
-- [Business Observability umbrella (DT docs)](https://docs.dynatrace.com/latest/observe)
+- [Business Observability overview (DT docs)](https://docs.dynatrace.com/latest/observe/business-observability)
 - [Workflows umbrella (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-overview)
 - [Cron expression sandbox (crontab.guru)](https://crontab.guru/)
 - [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification)
