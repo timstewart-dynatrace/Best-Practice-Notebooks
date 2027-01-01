@@ -1,6 +1,6 @@
 # DASH-01: Dashboard Fundamentals
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/24/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 01/01/2027
 
 ## Overview
 
@@ -8,7 +8,7 @@ Dashboards are the primary visualization layer in Dynatrace, turning raw observa
 
 ### Dashboards Failing Validation Do Not Load (SaaS 1.346)
 
-> **A dashboard that fails validation does not load (SaaS 1.346).** SaaS 1.346 has a staged tenant rollout from 08/25/2026. Confirm which version your tenant runs — enforcement arrives with the version. Before 1.346, a dashboard whose payload failed validation still loaded and surfaced validation warnings; from 1.346 it does not load at all until fixed.
+> **A dashboard that fails validation does not load (SaaS 1.346).** SaaS 1.346 has a staged tenant rollout from 08/25/2026. Confirm which version your tenant runs — enforcement arrives with the version. Before 1.346, a dashboard whose payload failed validation still loaded and surfaced validation warnings ([What's new in Dynatrace SaaS 1.344 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-344)); from 1.346 it does not load at all until fixed.
 >
 > Dynatrace names dashboards **created externally via API or by AI tooling** as the most affected population. If you build dashboards only in the UI, this changes little — the UI emits shapes it can render. If you deploy dashboards as code (Documents API, Monaco, Terraform) or generate them with a script or an assistant, treat the warning state as a grace period rather than a supported state: deploy to a non-production tenant, open the dashboard in the Dashboards app, and confirm zero validation warnings before merging. **DASH-07 §5** carries the full gate, including why a `2xx` from the Documents API is not render confirmation.
 >
@@ -119,9 +119,10 @@ Tiles are the individual visualization units. Each data tile runs a DQL query an
 | **Top list** (SaaS 1.349+) | Ranking entities by a metric | Top 10 hosts by CPU usage |
 | **Pie / Donut** | Proportional breakdowns | Traffic by region |
 | **Honeycomb** | Entity health at a glance | Host health grid |
+| **Node graph** (SaaS 1.353+) | Relationships between entities | Which services throw which exceptions |
 | **Markdown** | Static text, instructions | Section headers, links |
 
-> <sub>**Sources:** [Top list visualization (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-top-list) — *"Rank entities by a metric. For example, to identify the top 10 hosts by CPU usage"*; [What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-349) — *"Top list visualizations are now integrated into Dashboards and Notebooks"* (rollout start 10/27/2026, staged tenant rollout; verify it has reached your tenant, and until then use a Table); [Categorical chart (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar-categorical) — *"compare their aggregated values rather than see them over time"*; [Bar chart (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar) — *"When you want to show the frequency of a single or a few (2-3) different categories over time."*; [Dashboards (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new) — *"In the numbered Code box, enter custom JavaScript to fetch external data from any available API."*; [Base query (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new/dashboard-component-base-query) — *"A base query is a DQL query that you define once on a dashboard and reuse as the first part of the query in several tiles."*; [What's new in Dynatrace SaaS 1.350 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-350) — *"Dashboards now let you define base queries centrally and reference them across multiple tiles"*.</sub>
+> <sub>**Sources:** [Top list visualization (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-top-list) — *"Rank entities by a metric. For example, to identify the top 10 hosts by CPU usage"*; [What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-349) — *"Top list visualizations are now integrated into Dashboards and Notebooks"* (rollout start 10/27/2026, staged tenant rollout; verify it has reached your tenant, and until then use a Table); [Categorical chart (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar-categorical) — *"compare their aggregated values rather than see them over time"*; [Bar chart (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar) — *"When you want to show the frequency of a single or a few (2-3) different categories over time."*; [Dashboards (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new) — *"In the numbered Code box, enter custom JavaScript to fetch external data from any available API."*; [Base query (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new/dashboard-component-base-query) — *"A base query is a DQL query that you define once on a dashboard and reuse as the first part of the query in several tiles."*; [What's new in Dynatrace SaaS 1.350 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-350) — *"Dashboards now let you define base queries centrally and reference them across multiple tiles"*; [Node graph visualization (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-node-graph) — *"Use a node graph to visualize relationships between entities. Examples include which services throw which exceptions"*; [What's new in Dynatrace SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353) — *"The new Node graph visualization is now available in Notebooks and Dashboards."* (rollout start 12/14/2026, staged tenant rollout; verify it has reached your tenant).</sub>
 
 ### Grouping Tiles
 
@@ -161,7 +162,7 @@ Effective dashboards follow consistent design principles regardless of the audie
 
 ### Audience Awareness
 
-- **Executives** need 3-5 high-level KPIs, not 30 detailed charts
+- **Executives** need 4-5 high-level KPIs, not 30 detailed charts
 - **Operations** teams need real-time status and alert context
 - **Engineers** need drill-down capability and raw data access
 

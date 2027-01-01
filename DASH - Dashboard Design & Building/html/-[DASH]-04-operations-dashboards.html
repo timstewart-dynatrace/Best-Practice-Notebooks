@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DASH-04: Operations Dashboards</h1>
 <blockquote>
-<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 4 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/24/2026</p>
+<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 4 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 01/01/2027</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Operations dashboards serve as the real-time control panel for SREs, platform engineers, and NOC teams. Unlike executive dashboards that summarize weekly trends, operations dashboards focus on what is happening right now — service response times, error rates, log volume anomalies, active problems, and infrastructure health. This notebook covers tile selection, query patterns for real-time monitoring, and layout strategies for operations-tier dashboards.</p>
@@ -312,7 +312,7 @@ timeseries avg_mem = avg(dt.host.memory.usage), from:-2h, by:{dt.entity.host}
 </code></pre>
 <p><a id="deployment-correlation"></a></p>
 <h2>6. Deployment Correlation</h2>
-<p>Deployments are the most common cause of production issues. Overlaying deployment events on service metrics helps operations teams immediately correlate &quot;what changed.&quot;</p>
+<p>Deployments are a frequent cause of production issues, so overlaying deployment events on service metrics helps operations teams immediately correlate &quot;what changed.&quot;</p>
 <h3>Recent Deployment Events</h3>
 <p>Deployment events arrive in two shapes: classic Events-API deployments (<code>event.type == &quot;CUSTOM_DEPLOYMENT&quot;</code>) and SDLC deployment task events, where <code>event.kind</code> is always <code>SDLC_EVENT</code>, <code>event.category</code> is <code>task</code> and <code>event.type</code> is <code>deployment</code>. The query below catches both. The SDLC branch follows the semantic dictionary's model; it executes, but the validation tenant (09/28/2026) held no deployment events of either shape over 365 days, so it has not been checked against live SDLC data — confirm it returns your pipeline's deployments before putting it on a dashboard.</p>
 <blockquote>

@@ -1,6 +1,6 @@
 # OTEL-06: Logs Instrumentation
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 6 of 8 | **Created:** January 2026 | **Last Updated:** 12/30/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 6 of 8 | **Created:** January 2026 | **Last Updated:** 01/01/2027
 
 ## Integrating Logs with OpenTelemetry
 OpenTelemetry logs bridge traditional logging with distributed tracing, enabling correlation between log events and traces. This notebook covers log instrumentation, correlation, and best practices.
@@ -282,8 +282,12 @@ receivers:
       # Extract k8s metadata from filename
       - type: regex_parser
         parse_from: attributes["log.file.name"]
-        regex: '^(?P<pod_name>[^_]+)_(?P<namespace>[^_]+)_(?P<container>.+)\.log$'
+        regex: '^(?P<pod_name>[^_]+)_(?P<namespace>[^_]+)_(?P<container>.+)-(?P<container_id>[^-]+)\.log$'
 ```
+
+The kubelet names each `/var/log/containers` link `<pod>_<namespace>_<container>-<containerID>.log`, so the last group captures the container ID and `container` holds only the container name.
+
+> <sub>**Sources:** [legacy.go (Kubernetes GitHub)](https://github.com/kubernetes/kubernetes/blob/master/pkg/kubelet/kuberuntime/legacy.go) — `logPath := fmt.Sprintf("%s_%s-%s", podFullName, containerName, containerID)`, [runtime.go (Kubernetes GitHub)](https://github.com/kubernetes/kubernetes/blob/master/pkg/kubelet/container/runtime.go) — `return name + "_" + namespace`.</sub>
 
 <a id="structured-logging"></a>
 ## 6. Structured Logging

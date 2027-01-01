@@ -1,6 +1,6 @@
 # BIZEV-99: Best Practice Summary
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/26/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 01/01/2027
 
 ## Overview
 
@@ -55,14 +55,14 @@ This notebook consolidates every actionable best practice from the BIZEV series 
 | # | Best Practice | Recommended Setting/Value | Priority | Category |
 |---|---------------|-----------------|----------|----------|
 | 9 | Start with OneAgent auto-capture for web apps | Configure capture rules in **Settings > Collect and Capture > Business events** | Critical | Ingestion |
-| 10 | Use CloudEvents format for API ingestion | `Content-Type: application/cloudevents+json` with `specversion`, `type`, `source`, `data` fields | Critical | Ingestion |
+| 10 | Use CloudEvents format for API ingestion | `Content-Type: application/cloudevents+json` with the required `specversion`, `id`, `type` and `source` fields, plus `data` | Critical | Ingestion |
 | 11 | Use batch ingestion for high-volume scenarios | `Content-Type: application/cloudevents-batch+json` — send arrays of events in a single POST | Recommended | Ingestion |
 | 12 | Implement retry logic with exponential backoff | Retry on `429` and `5xx`; keep each request under the documented 5 MB payload limit (no request-rate figure is published) | Recommended | Ingestion |
 | 13 | Use the RUM and mobile APIs for client-side capture | `dynatrace.sendBizEvent(type, fields)` (RUM JavaScript API) or the mobile agents' equivalent; backend code without a capture rule uses the ingest API — there is no OneAgent SDK method for business events | Recommended | Ingestion |
 | 14 | Use OpenPipeline for span-to-bizevent mapping | A **Business event** processor in the OpenPipeline **Data extraction** stage emits a new bizevent per matching span — no second instrumentation | Recommended | Ingestion |
 | 15 | Never double-instrument | If spans already carry business data, extract it with a Business event processor (Data extraction stage) — do not add a second telemetry call in code | Critical | Ingestion |
 | 16 | Verify ingestion health with a 15-minute interval timeseries | Run `makeTimeseries event_count = count(default: 0), interval:15m` daily to detect ingestion gaps | Recommended | Monitoring |
-| 17 | Validate required field completeness after instrumentation | Query `countIf(isNotNull(event.type))` / `total` to confirm >99% field population | Critical | Monitoring |
+| 17 | Validate required field completeness after instrumentation | Query `countIf(event.type != "unknown")` / `total` to confirm >99% field population | Critical | Monitoring |
 
 <a id="event-naming-and-payload-design"></a>
 
@@ -146,7 +146,7 @@ This notebook consolidates every actionable best practice from the BIZEV series 
 | 63 | Automate report delivery via Workflows | Schedule daily reports at 8 AM weekdays with a Schedule trigger (Fixed time, weekdays — or Cron schedule `0 8 * * 1-5`) | Critical | Automation |
 | 64 | Use `bin(now(), 24h) - 24h` to `bin(now(), 24h)` for "yesterday" queries | Produces clean 24-hour boundaries for scheduled reports | Recommended | DQL Pattern |
 | 65 | Include a weekly business review query set | Daily volume trend, problems resolved with MTTR, week-over-week volume comparison, busiest hours | Recommended | Reporting |
-| 66 | Dashboard tile for current transaction rate | `count() / 15.0` over `from:-15m` = transactions per minute | Recommended | Dashboard Design |
+| 66 | Dashboard tile for current business event rate | `count() / 15.0` over `from:-15m` = business events per minute | Recommended | Dashboard Design |
 | 67 | Limit top-N lists to 10 items max in executive views | `limit 10` on all ranked queries for readability | Optional | Dashboard Design |
 
 <a id="dql-query-patterns"></a>

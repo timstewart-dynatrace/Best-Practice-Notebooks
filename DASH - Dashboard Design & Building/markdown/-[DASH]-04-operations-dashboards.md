@@ -1,6 +1,6 @@
 # DASH-04: Operations Dashboards
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 12/24/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 01/01/2027
 
 ## Overview
 
@@ -203,7 +203,7 @@ timeseries avg_mem = avg(dt.host.memory.usage), from:-2h, by:{dt.entity.host}
 
 ## 6. Deployment Correlation
 
-Deployments are the most common cause of production issues. Overlaying deployment events on service metrics helps operations teams immediately correlate "what changed."
+Deployments are a frequent cause of production issues, so overlaying deployment events on service metrics helps operations teams immediately correlate "what changed."
 
 ### Recent Deployment Events
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DASH-06: Variables and Filters</h1>
 <blockquote>
-<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/29/2026</p>
+<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 01/01/2027</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Variables transform a static dashboard into a dynamic, reusable tool. Instead of building separate dashboards for each service, environment, or team, a single template dashboard with variables can serve everyone. This notebook covers variable types in Dynatrace dashboards, filter propagation across tiles, variable-driven DQL queries, DQL-populated dropdowns for services and hosts, and strategies for building template dashboards that work across environments.</p>
@@ -451,7 +451,7 @@ For environments where SVG doesn't render
 <li>All tiles that reference <code>$service</code> in their query re-execute with the new filter</li>
 <li>Tiles that do not reference the variable remain unchanged</li>
 </ol>
-<p><strong>Data-point filters.</strong> The Dashboard variables page describes filtering a dashboard from a chart: <em>&quot;In a DQL tile chart, select a data point.&quot;</em> Then, <em>&quot;In the menu that opens, in the Filter dashboard by section, select the field you want to filter by.&quot;</em> <em>&quot;By default, filtering happens in your browser, on query results that are already loaded&quot;</em>, and <em>&quot;Aggregated values, for example from count() or avg(), aren't recalculated for the filtered records.&quot;</em> SaaS 1.353 (rollout started 12/14/2026) adds <strong>Server-side filtering</strong> in the variables bar menu: <em>&quot;To rerun queries with the filters added, turn on server-side filtering.&quot;</em> It is <em>&quot;turned off each time you open the dashboard.&quot;</em> Verify that it has reached your tenant before you rely on it. If your tenant does not show <strong>Filter dashboard by</strong>, variables remain the way to filter tiles.</p>
+<p><strong>Data-point filters.</strong> The Dashboard variables page describes filtering a dashboard from a chart: <em>&quot;In a DQL tile chart, select a data point.&quot;</em> Then, <em>&quot;In the menu that opens, in the Filter dashboard by section, select the field you want to filter by.&quot;</em> <em>&quot;By default, filtering happens in your browser, on query results that are already loaded&quot;</em>, and <em>&quot;Aggregated values, for example from count() or avg(), aren't recalculated for the filtered records.&quot;</em> SaaS 1.353 (rollout started 12/14/2026) adds <strong>Server-side filtering</strong> in the variables bar menu: <em>&quot;To rerun queries with the filters added, turn on server-side filtering.&quot;</em> It is <em>&quot;turned off each time you open the dashboard.&quot;</em> Verify that it has reached your tenant before you rely on it. If your tenant does not show <strong>Filter dashboard by</strong>, variables remain the way to filter tiles. SaaS 1.353 also adds a way to turn such a filter into a variable: <em>&quot;You can now turn a filter into a dashboard variable with one click on its convert button. The variable takes over the filter’s selected values. All tiles the filter applies to are updated to filter by the variable instead, and the filter is then removed.&quot;</em> Verify that it has reached your tenant as well.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new/dashboard-component-variable">Dashboard variables (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/news/saas/sprint-353">SaaS 1.353 (DT docs)</a>.</sub></p>
 </blockquote>
@@ -638,7 +638,7 @@ smartscapeNodes &quot;PROCESS&quot;
 | sort release asc
 
 </code></pre>
-<p>Note the tag-access syntax: on a <code>smartscapeNodes</code> result, <code>tags</code> is a map, and map keys are read with <strong>unquoted</strong> bracket identifiers — <code>tags[DT_RELEASE_PRODUCT]</code>, not <code>tags[&quot;DT_RELEASE_PRODUCT&quot;]</code>. The quoted form is a parse error.</p>
+<p>Note the tag-access syntax: on a <code>smartscapeNodes</code> result, <code>tags</code> is a key-value record, and its keys are read with <strong>unquoted</strong> bracket identifiers — <code>tags[DT_RELEASE_PRODUCT]</code>, not <code>tags[&quot;DT_RELEASE_PRODUCT&quot;]</code>. The quoted form is a parse error.</p>
 <h3>Step 2: Assemble the URL with <code>concat()</code></h3>
 <p><code>concat()</code> builds the target URL from the selected variable values. Two rules make it survive contact with real data:</p>
 <ul>

@@ -1,6 +1,6 @@
 # BIZEV-04: Revenue Impact Analysis
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 12/26/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 01/01/2027
 
 ## Overview
 
@@ -296,7 +296,7 @@ In this notebook, you learned:
 ### References
 
 - [Davis Problems app (DT docs)](https://docs.dynatrace.com/latest/intelligence/introduction-problems-app)
-- [Dynatrace Business Analytics](https://docs.dynatrace.com/latest/observe)
+- [Business Observability overview (DT docs)](https://docs.dynatrace.com/latest/observe/business-observability)
 
 ---
 
