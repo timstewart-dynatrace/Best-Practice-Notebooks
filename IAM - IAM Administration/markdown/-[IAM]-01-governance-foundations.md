@@ -1,6 +1,6 @@
 # IAM-01: IAM Governance Foundations
 
-> **Series:** IAM — IAM Administration | **Notebook:** 1 of 12 | **Created:** January 2026 | **Last Updated:** 12/29/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 1 of 12 | **Created:** January 2026 | **Last Updated:** 01/02/2027
 
 ## Building a Strong Foundation for Identity Management
 Effective IAM governance is the cornerstone of enterprise security. This notebook establishes the framework for managing identities, groups, policies, and access controls in Dynatrace's Gen3 IAM system.
@@ -27,6 +27,7 @@ Effective IAM governance is the cornerstone of enterprise security. This noteboo
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Gen3 IAM enabled |
 | **Permissions** | Account Administrator or IAM Administrator |
+| **Grail read permissions** | To run the DQL cells: `storage:entities:read` (`dt.entity.*`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 | **Knowledge** | Basic understanding of identity concepts |
 
 <a id="gen3-iam-overview"></a>

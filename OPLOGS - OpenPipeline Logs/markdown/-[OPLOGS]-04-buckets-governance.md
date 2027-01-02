@@ -1,6 +1,6 @@
 # OPLOGS-04: Buckets & Data Governance
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 4 of 8 | **Created:** December 2025 | **Last Updated:** 12/30/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 4 of 8 | **Created:** December 2025 | **Last Updated:** 01/02/2027
 
 ## Strategic Storage Management for OpenPipeline Logs
 This notebook covers Grail bucket architecture, retention policies, routing configuration, access control, and cost optimization strategies.
@@ -380,7 +380,8 @@ fetch dt.system.events, from: now() - 24h
 ```dql
 // Bucket-aware dashboarding: hourly ingest volume by bucket
 // Billing usage events again, so a refreshing tile does not re-scan 24 h of logs
-fetch dt.system.events, from: now() - 24h
+// Snapped to the hour so the first and last bins are whole hours, not partial ones
+fetch dt.system.events, from: -24h@h, to: @h
 | filter event.kind == "BILLING_USAGE_EVENT" and event.type == "Log Management & Analytics - Ingest & Process"
 | dedup event.id
 | makeTimeseries {ingested_bytes = sum(billed_bytes, default: 0)}, by: {usage.bucket}, interval: 1h

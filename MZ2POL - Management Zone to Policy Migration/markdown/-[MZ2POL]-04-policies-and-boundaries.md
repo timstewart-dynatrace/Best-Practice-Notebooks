@@ -1,6 +1,6 @@
 # MZ2POL-04: Policies and Boundaries
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 5 of 17 | **Created:** December 2025 | **Last Updated:** 12/29/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 5 of 17 | **Created:** December 2025 | **Last Updated:** 01/02/2027
 
 ## Overview
 
@@ -32,6 +32,7 @@ This notebook provides a comprehensive guide to **IAM Policies** and **Policy Bo
 - Completed MZ2POL-01 through MZ2POL-03
 - Access to Dynatrace Account Management
 - Policy Management permissions
+- Permissions to run the DQL cells: `storage:entities:read` (`dt.entity.service`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements))
 
 ## Learning Objectives
 

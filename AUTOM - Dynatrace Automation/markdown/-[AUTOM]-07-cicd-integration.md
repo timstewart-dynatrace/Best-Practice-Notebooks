@@ -1,6 +1,6 @@
 # AUTOM-07: CI/CD Integration
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 7 of 9 | **Created:** January 2026 | **Last Updated:** 12/22/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 7 of 9 | **Created:** January 2026 | **Last Updated:** 01/02/2027
 
 CI/CD integration brings software development practices to Dynatrace configuration management. By storing configs in Git and deploying via pipelines, teams gain version control, review processes, and automated deployments.
 
@@ -1084,7 +1084,7 @@ resource "bitbucket_pipeline_variables" "dt_env_url" {
   secured   = "false"  # String
 }
 
-# Without this the Dynatrace provider falls back to the API token for everything
+# Without this, resources that accept either credential (Settings 2.0) use the API token; workflows, documents, segments and buckets always use the platform token
 resource "bitbucket_pipeline_variables" "dt_oauth_preference" {
   workspace = var.workspace
   repo_slug = bitbucket_repos.config_repo.repo_slug

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2D-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/28/2026</p>
+<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 01/02/2027</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the S2D (Splunk to Dynatrace) migration series into a single reference. Each practice gives a concrete setting, value, or action to start from; adjust it to your environment.</p>
@@ -545,7 +545,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>92</td>
 <td>For a Splunk alert that fires on any match, with no threshold to tune, consider a Davis event extracted from logs</td>
-<td>Suits sparse, specific log patterns; not a primary alerting strategy. <strong>S2D-04</strong> <em>Migration Decision Tree</em> covers when to choose it</td>
+<td>Suits sparse, specific log patterns (once a week, once a month) where a metric would not help. <strong>S2D-04</strong> <em>Migration Decision Tree</em> covers when to choose it</td>
 <td>Recommended</td>
 <td>Alerting</td>
 </tr>

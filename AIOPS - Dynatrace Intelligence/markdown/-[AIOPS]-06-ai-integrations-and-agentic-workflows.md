@@ -1,6 +1,6 @@
 # AIOPS-06: AI Integrations and Agentic Workflows
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 6 of 8 | **Created:** May 2026 | **Last Updated:** 12/28/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 6 of 8 | **Created:** May 2026 | **Last Updated:** 01/02/2027
 
 ## Overview
 
@@ -73,7 +73,7 @@ These three are complementary, not exclusive. A mature observability practice us
 
 **SaaS 1.344 (rollout from 07/29/2026)** added two dedicated surfaces: a **Smartscape view** for GenAI topology, and a standalone **Evaluations** screen for prompt evaluations. On a tenant still below 1.344, prompt evaluations surface inside the general app views — the underlying span data is identical either way.
 
-> **`dt-evals` and the Evaluations tab are being retired. Start sending traces to Arize AX before January 1, 2027, and finish the move before January 31, 2027.** *"dt-evals receives security fixes only from January 1, 2027, and the Evaluations tab reaches end of life on January 31, 2027."* Evaluation results already written to Dynatrace remain available as business events (`event.type == "gen_ai.evaluation.result"`) for as long as your bucket retention keeps them. To move your evaluations, follow [Evaluate AI applications with Arize AX (DT docs)](https://docs.dynatrace.com/latest/observe/get-started/evaluate-with-arize-ax). If OneAgent instruments the app, that page says of sending OneAgent traces to Arize AX: *"Not available yet. To evaluate these requests now, also instrument them with OpenInference or OpenTelemetry and add an Arize AX exporter in your code or in the Collector."*
+> **`dt-evals` has received security fixes only since January 1, 2027, and the Evaluations tab reaches end of life on January 31, 2027. Send your traces to Arize AX now if you have not started, and finish the move before January 31, 2027.** *"dt-evals receives security fixes only from January 1, 2027, and the Evaluations tab reaches end of life on January 31, 2027."* Evaluation results already written to Dynatrace remain available as business events (`event.type == "gen_ai.evaluation.result"`) for as long as your bucket retention keeps them. To move your evaluations, follow [Evaluate AI applications with Arize AX (DT docs)](https://docs.dynatrace.com/latest/observe/get-started/evaluate-with-arize-ax). If OneAgent instruments the app, that page says of sending OneAgent traces to Arize AX: *"Not available yet. To evaluate these requests now, also instrument them with OpenInference or OpenTelemetry and add an Arize AX exporter in your code or in the Collector."*
 >
 > <sub>**Sources:** [AI Observability (DT docs)](https://docs.dynatrace.com/latest/observe/ai-observability-for-generative-ai) — *"dt-evals receives security fixes only from January 1, 2027, and the Evaluations tab reaches end of life on January 31, 2027."*; *"Arize AX, from Arize, a Dynatrace company, is where you evaluate the quality of your LLM applications and agents."* (page updated 12/14/2026, read 12/25/2026), [Evaluate AI applications with Arize AX (DT docs)](https://docs.dynatrace.com/latest/observe/get-started/evaluate-with-arize-ax) — *"Before January 1, 2027, send your traces to Arize AX as well."*; *"Before January 31, 2027, stop dt-evals and move dashboards and alerts on evaluation scores to Arize AX."* (read 12/25/2026)</sub>
 
@@ -92,7 +92,7 @@ Each turn of a conversational GenAI application is a **separate HTTP request wit
 
 Supporting attributes for cost and model analysis: `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`.
 
-> **Attribute-existence note.** `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.usage.input_tokens` and `gen_ai.usage.output_tokens` are present in the Dynatrace semantic dictionary (stability: *experimental*), as is `dt.rum.session.id` (stability: *stable*). **`gen_ai.conversation.id` and `session.id` are not** — they are application-set span attributes that you populate, per the implementation below, not platform-declared fields. That is expected for this pattern, but it means a typo in the attribute name fails silently: the query returns zero rows rather than an error. Confirm the attribute is arriving before you build on it.
+> **Attribute-existence note.** `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.usage.input_tokens` and `gen_ai.usage.output_tokens` are present in the Dynatrace semantic dictionary (stability: *experimental*), as is `dt.rum.session.id` (stability: *stable*). **`gen_ai.conversation.id` and `session.id` are not**. `gen_ai.conversation.id` is an application-set span attribute that you populate, per the implementation below; `session.id` is set by AI Observability as an alias for it. Neither is a platform-declared field. That is expected for this pattern, but it means a typo in the attribute name fails silently: the query returns zero rows rather than an error. Confirm the attribute is arriving before you build on it.
 
 #### Implementation shape
 
@@ -131,7 +131,7 @@ fetch spans, from:-24h
 
 **Reading the result:** one row per LLM span, in conversation order — the turn sequence, which model served each turn, and the token cost of each. `feedback.rating` appears only if your application writes a user-feedback attribute onto the span; it is not a platform field, so expect nulls until you add it.
 
-**Verification status:** syntax-verified **and executed** against a live tenant on 07/30/2026 — the query parses and runs. It returned **0 rows**, because that tenant ingests no GenAI telemetry. So the query *shape* is confirmed; *field population* is not, and cannot be from this environment. Note also that `gen_ai.conversation.id`, `session.id` and `feedback.rating` are **application-set attributes, not platform fields** — they exist only if your instrumentation writes them, they will not appear in the semantic dictionary, and a misspelling fails **silently** with zero rows rather than an error. Confirm the attributes are populated in your own environment before building on it.
+**Verification status:** syntax-verified **and executed** against a live tenant on 07/30/2026 — the query parses and runs. It returned **0 rows**, because that tenant ingests no GenAI telemetry. So the query *shape* is confirmed; *field population* is not, and cannot be from this environment. Note also that `gen_ai.conversation.id` and `feedback.rating` are **application-set attributes, not platform fields** — they exist only if your instrumentation writes them, they will not appear in the semantic dictionary, and a misspelling fails **silently** with zero rows rather than an error. Confirm the attributes are populated in your own environment before building on it.
 
 Aggregating across conversations turns the same join key into a cost view:
 
@@ -276,7 +276,7 @@ export DT_PLATFORM_TOKEN=<PLATFORM_TOKEN>
 claude
 ```
 
-Set both variables before you start the session, then ask a first question, for example *"What are the active problems in my Dynatrace environment and their root causes?"* `/plugin list` confirms the plugin loaded. Cursor, Antigravity and Devin take the plugin from the [Dynatrace for AI](https://github.com/Dynatrace/dynatrace-for-ai) repository; any other MCP client is pointed at the MCP server endpoint shown on the MCP server page. For VS Code with GitHub Copilot, that configuration goes in `.vscode/mcp.json` in the project.
+Set both variables before you start the session, then ask a first question, for example *"What are the active problems in my Dynatrace environment and their root causes?"* To confirm the plugin is installed, open the **Installed** tab in `/plugin`, or run `claude plugin list` in your shell. Cursor, Antigravity and Devin take the plugin from the [Dynatrace for AI](https://github.com/Dynatrace/dynatrace-for-ai) repository; any other MCP client is pointed at the MCP server endpoint shown on the MCP server page. For VS Code with GitHub Copilot, that configuration goes in `.vscode/mcp.json` in the project.
 
 ### 5c. Server tools and permissions
 
@@ -324,13 +324,14 @@ The MCP integration is bound to your IAM policy: the analyzer tools need the sam
 > - <sub>[dtctl CLI (DT docs)](https://docs.dynatrace.com/latest/adopt/dtctl) — *"enables agent mode automatically when it detects a known agent environment"*</sub>
 > - <sub>[dtwiz CLI (DT docs)](https://docs.dynatrace.com/latest/ingest/dtwiz) — *"Your platform token never goes into the chat."*</sub>
 > - <sub>[Dynatrace for AI (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-for-ai)</sub>
+> - <sub>[Discover and install plugins (Claude Code docs)](https://code.claude.com/docs/en/discover-plugins) — *"Open the **Installed** tab in `/plugin`, which lists the plugin with its scope."*; *"In your shell, run `claude plugin list`, which prints the same list"*</sub>
 > - <sub>[Anomaly Detection (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app) — *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings."*</sub>
 > - <sub>[IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)</sub>
 
 <a id="agentic"></a>
 ## 6. Agentic Patterns: AutomationEngine and Approval-Based Remediation
 
-Agentic workflows are an emerging area in 2026. The intent: detect a problem (Causal AI), propose a remediation (Generative AI), execute under policy guardrails (workflow + AutomationEngine), surface the human approval / post-action audit.
+Agentic workflows are an emerging area. The intent: detect a problem (Causal AI), propose a remediation (Generative AI), execute under policy guardrails (workflow + AutomationEngine), surface the human approval / post-action audit.
 
 > **Two platform moves in this space (SaaS 1.344 and 1.346).** An **SRE Agent workflow template** ships with 1.344 (rollout from 07/29/2026): production problems trigger automated root-cause analysis and impact annotations. It is a worked instance of exactly the pattern below — detect, analyse, annotate — and lands on the *suggest* side of the line, annotating rather than acting, which is why it is a reasonable first agentic workflow to adopt. Separately, **Dynatrace Assist gains an agentic mode** in 1.346 (rollout from 08/25/2026), where embedded conversation starters perform live environment analysis rather than answering from documentation; 1.344 added role, expertise-level, language, and tone personalisation. Assist moving from answering to analysing puts it inside the guardrail model below — the Scope, Policy and Audit questions now apply to it, not just to workflows you author. The suggest-mode posture below is unchanged by either.
 >
@@ -354,7 +355,7 @@ Agentic workflows are an emerging area in 2026. The intent: detect a problem (Ca
 2. **Policy** — what action types are allowed without human approval (read-only / limited write / restart) vs. require approval (config change, scaling)?
 3. **Audit** — where is the agent's reasoning logged? Audit must capture the prompt, the data the agent saw, and the action taken.
 
-**Practical 2026 posture:** keep agentic remediation in **suggest mode** for the first 60–90 days. The agent posts the proposed remediation as a Slack / Teams / ticket comment — a human approves, a workflow executes. Move to fully automated only once the suggested-action quality is consistently high in your environment.
+**Practical posture:** keep agentic remediation in **suggest mode** for the first 60–90 days. The agent posts the proposed remediation as a Slack / Teams / ticket comment — a human approves, a workflow executes. Move to fully automated only once the suggested-action quality is consistently high in your environment.
 
 <a id="cross"></a>
 ## 7. Cross-Series Pointers

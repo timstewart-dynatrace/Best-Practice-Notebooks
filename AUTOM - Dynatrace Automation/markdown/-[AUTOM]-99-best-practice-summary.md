@@ -1,6 +1,6 @@
 # AUTOM-99: Best Practice Summary
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 01/02/2027
 
 This notebook consolidates every actionable best practice from the AUTOM series (notebooks 01-09) into a single reference of recommended starting settings. Each practice gives a concrete setting to start from; adjust it to your environment.
 
@@ -47,7 +47,7 @@ Use this as a checklist when designing, implementing, or auditing Dynatrace conf
 | Prefer Platform Tokens over classic Access Tokens | Platform Tokens scope to the user's existing permissions and simplify token management. | Recommended |
 | Authenticate pipelines as a service user | Issue a platform token for a service user (AUTOM-96), or create an OAuth client whose subject user is that service user — never a person's own credentials. Account IAM resources need an OAuth client: platform tokens can't be used for IAM (Account Management). | Recommended |
 
-> <sub>**Sources:** [OAuth clients (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/oauth-clients) — *"This needs to be an active user, and either a service user or any user with the View and manage users and groups permission."*; [Platform tokens (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens) — *"They can be assigned to the user creating them or to a service user that the creating user has access to."*; [Settings API POST objects (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-post) — *"you need an access token with settings.write scope"*, and for a platform token or OAuth client the required scope is `settings:objects:write`; [Upgrade from classic access tokens (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-from-access-tokens-classic) — *"Latest environment Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available."*; [Provider configuration (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md) — *"Platform tokens can't be used for IAM (Account Management) or classic resources."*</sub>
+> <sub>**Sources:** [OAuth clients (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/oauth-clients) — *"This needs to be an active user, and either a service user or any user with the View and manage users and groups permission."*; [Platform tokens (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens) — *"They can be assigned to the user creating them or to a service user that the creating user has access to."*; [Settings API POST objects (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-post) — *"you need an access token with settings.write scope"*; [Platform Settings API create object (DT docs)](https://docs.dynatrace.com/latest/reference/platform-services/platform-settings-v1/objects-post) — *"To execute this request, you need a platform token or OAuth access token with settings:objects:write scope."*; [Upgrade from classic access tokens (DT docs)](https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-from-access-tokens-classic) — *"Latest environment Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available."*; [Provider configuration (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md) — *"Platform tokens can't be used for IAM (Account Management) or classic resources."*</sub>
 
 ---
 
@@ -75,7 +75,7 @@ Use this as a checklist when designing, implementing, or auditing Dynatrace conf
 |----------|----------------|----------|
 | Always run `monaco deploy --dry-run` before deploy | Monaco has no `validate` command. `monaco deploy manifest.yaml --dry-run` parses YAML, checks template JSON and resolves references **without contacting the tenant** — it cannot catch payload errors, so a deploy can still fail with HTTP 400 after a clean dry-run. | Critical |
 | Use environment variables for auth | Set `DT_TENANT_URL` and `DT_API_TOKEN` as env vars. In `manifest.yaml`, `auth.token.name` holds the **variable name**, never the token. | Critical |
-| Use meaningful config IDs | IDs should describe the config purpose (e.g., `production-segment`, `web-app-problem-routing`). These IDs are how Monaco tracks objects. | Critical |
+| Use meaningful config IDs | IDs should describe the config purpose (e.g., `production-segment`, `web-app-problem-routing`). Together with project and type, the ID is how Monaco finds the object on redeploy; classic `api` configs are matched by name, and a downloaded `originObjectId` is used when present. | Critical |
 | Use `manifest.yaml` for multi-environment setup | Define all environments in `environmentGroups` with separate URL/token env vars per environment. | Recommended |
 | Use environment-specific overrides | Add `environmentOverrides` (or `groupOverrides`) at the config level, sibling of `config:`, to vary values (e.g., `delay_minutes: 1` for prod, `5` for staging). | Recommended |
 | Use `skip` with overrides for env-specific configs | `skip` is a boolean on `config:`; set a default and flip it per environment or environment group in `environmentOverrides` / `groupOverrides`. | Recommended |
@@ -247,7 +247,7 @@ Key GitHub repositories organized by tool, providing starter templates, working 
 |------------|-------------|
 | [dynatrace-configuration-as-code](https://github.com/Dynatrace/dynatrace-configuration-as-code) | Official Monaco CLI (v2.30.0, released 09/23/2026, at time of writing) |
 | [community-examples — configuration-as-code](https://github.com/Dynatrace/community-examples/tree/main/configuration-as-code) | Monaco samples, e.g. `basic-templates-monaco`, pipeline-observability and access-control configs. Replaces the archived `dynatrace-configuration-as-code-samples` repo |
-| [easytrade](https://github.com/Dynatrace/easytrade) | Real-world Monaco project structure (manifest.yaml, detection rules, workflows) |
+| [easytrade](https://github.com/Dynatrace/easytrade) | Real-world Monaco project structure (manifest.yaml, business-event capture rules, business flows, OneAgent features, URL-based sampling) |
 | [Dynatrace-Config-Manager](https://github.com/Dynatrace/Dynatrace-Config-Manager) | **Archived, no longer maintained** — former GUI tool for tenant-to-tenant config migration; historical reference only |
 | [monaco-self-paced-exercises](https://github.com/dynatrace-ace/monaco-self-paced-exercises) | 6 structured hands-on exercises |
 

@@ -1,6 +1,6 @@
 # MZ2POL-02: Understanding the New Access Control Model
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 3 of 17 | **Created:** December 2025 | **Last Updated:** 12/29/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 3 of 17 | **Created:** December 2025 | **Last Updated:** 01/02/2027
 
 ## Overview
 
@@ -28,6 +28,7 @@ This notebook provides a deep dive into the **ABAC (Attribute-Based Access Contr
 
 - Completed MZ2POL-01: Introduction
 - Access to Dynatrace Account Management
+- Permissions to run the DQL cells: `storage:entities:read` (`dt.entity.*`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements))
 - Understanding of current Management Zone configuration
 
 ## Learning Objectives

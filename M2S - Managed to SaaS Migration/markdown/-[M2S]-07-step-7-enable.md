@@ -1,6 +1,6 @@
 # M2S-07: Step 7 — Enable: User Enablement and Communication
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 7 of 9 | **Phase:** Run | **Step:** Enable | **Created:** March 2026 | **Last Updated:** 12/30/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 7 of 9 | **Phase:** Run | **Step:** Enable | **Created:** March 2026 | **Last Updated:** 01/02/2027
 
 A successful migration is measured not by the technical cutover but by whether every team in the organization can use the new platform effectively. Step 7 focuses on communication, training, documentation, and establishing the support structures that ensure adoption. Without deliberate enablement, teams will struggle with new URLs, unfamiliar interfaces, and unanswered questions — undermining the value of the migration.
 
@@ -35,6 +35,7 @@ A successful migration is measured not by the technical cutover but by whether e
 | **IAM Configured** | User accounts, groups, and policies set up in SaaS |
 | **Stakeholder List** | Complete inventory of Dynatrace users by role and team |
 | **Communication Channels** | Access to organizational email, Slack/Teams, intranet |
+| **Grail read permissions** | To run the DQL cells: `storage:logs:read`, `storage:spans:read`, `storage:user.sessions:read`, `storage:events:read` (`dt.davis.problems`), `storage:metrics:read` (`timeseries`), `storage:system:read` (`dt.system.events`), `storage:entities:read` (`dt.entity.*`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 
 <a id="communication-plan"></a>
 

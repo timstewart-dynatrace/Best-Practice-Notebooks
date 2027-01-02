@@ -1,6 +1,6 @@
 # FINOPS-01: DPS Capability Units and Querying Consumption with DQL
 
-> **Series:** FINOPS — Cost Management & FinOps | **Reference:** 01 — DPS Capability Units and Querying Consumption with DQL | **Created:** May 2026 | **Last Updated:** 12/26/2026
+> **Series:** FINOPS — Cost Management & FinOps | **Reference:** 01 — DPS Capability Units and Querying Consumption with DQL | **Created:** May 2026 | **Last Updated:** 01/02/2027
 
 ## Overview
 
@@ -54,7 +54,7 @@
 | Where does consumption data live? | Per-record: `fetch dt.system.events \| filter event.kind == "BILLING_USAGE_EVENT"`. Pre-aggregated: `timeseries <metric>(dt.billing.<capability>.usage)`. |
 | What's the unit field? | Per capability — no single unit field. `billed_gibibyte_hours`, `billed_host_hours`, `billed_container_hours`, `billed_pod_hours`, `billed_bytes`, `ingested_bytes` (Traces-Ingest only), `data_points` (Metrics), `billed_synthetic_action_count`, `billed_http_request_count`, `billed_sessions`, `billed_invocations`, or record-count (Workflows). |
 | What's the canonical filter pattern? | `event.kind == "BILLING_USAGE_EVENT"` then `dedup event.id` before any aggregation. |
-| How do I attribute cost to a team or product? | Use the pre-aggregated `dt.billing.*_by_costcenter` / `_by_product` metric series (Logs and Traces only), or `expand dt.cost.costcenter` / `expand dt.cost.product` on the per-record events. Other capabilities attribute via `usage.bucket`, `dt.entity.host` (moving to `dt.smartscape.host` with SaaS 1.347), or `dt.entity.application`. |
+| How do I attribute cost to a team or product? | Use the pre-aggregated `dt.billing.*_by_costcenter` / `_by_product` metric series (Logs and Traces only), or `expand dt.cost.costcenter` / `expand dt.cost.product` on the per-record events. Other capabilities attribute via `usage.bucket`, `dt.entity.host` (moving to `dt.smartscape.host` with SaaS 1.347), or `dt.entity.application` (deprecated; use `dt.smartscape.frontend`, see § 7). |
 | How fresh is the data? | Most capabilities update every 15 minutes (`usage.start` / `usage.end`). Metrics - Ingest lags by ~4 hours, so query timeframes shorter than 4 hours are incomplete. Automation Workflow uses 1-hour windows. |
 | What's the account-level equivalent? | Account Management portal → Subscription → Cost Overview (billable totals), Budget Alerts (commit tracking), Cost Monitors (anomaly detection). The portal applies subscription-currency conversion + reconciliation logic that DQL does not. |
 | When does DQL disagree with the portal? | Three typical causes: (a) portal converts raw units to subscription currency, DQL does not; (b) portal includes pending reconciliations; (c) time-zone or time-window alignment. See §12. |
@@ -69,10 +69,10 @@
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Category | Capabilities | Unit |
 |----------|-------------|------|
-| Host Monitoring | Full-Stack · Infrastructure · Foundation · Code · Kubernetes | GiB-hours · host-hours · pod-hours |
+| Application & Infrastructure Observability | Full-Stack · Infrastructure · Foundation · Code · Kubernetes | GiB-hours · host-hours · pod-hours |
 | Application Security | RVA · RAP | GiB-hours |
 | Security Posture Management | Kubernetes-scoped audit | Host-hours |
-| Logs powered by Grail | Ingest · Retain · Retain w/ Included Queries · Query | Bytes |
+| Log Analytics | Ingest · Retain · Retain w/ Included Queries · Query | Bytes |
 | Events powered by Grail | Ingest · Retain · Query | Bytes |
 | Metrics powered by Grail | Ingest (with included-quota math) · Retain | data_points · Bytes |
 | Traces powered by Grail | Ingest (ingested_bytes!) · Retain · Query | Bytes |
@@ -83,14 +83,14 @@
 Units are NOT commensurable — aggregate within one capability first.
 -->
 
-DPS bills along **capabilities** — discrete units of platform functionality, each with its own unit of measure and a price defined in the customer's rate card. Capabilities group into categories that match the official documentation taxonomy:
+DPS bills along **capabilities** — discrete units of platform functionality, each with its own unit of measure and a price defined in the customer's rate card. Capabilities group into the categories below. The grouping follows the layout of the DPS Usage Details DEMO dashboard, with the two categories the docs renamed on 11/04/2025 under their current names:
 
 | Category | Capabilities | Unit |
 |----------|-------------|------|
-| **Host Monitoring** | Full-Stack Monitoring, Infrastructure Monitoring, Foundation & Discovery, Code Monitoring, Kubernetes Platform Monitoring | GiB-hours / host-hours / container-hours / pod-hours |
+| **Application & Infrastructure Observability** | Full-Stack Monitoring, Infrastructure Monitoring, Foundation & Discovery, Code Monitoring, Kubernetes Platform Monitoring | GiB-hours / host-hours / container-hours / pod-hours |
 | **Application Security** | Runtime Vulnerability Analytics (RVA), Runtime Application Protection (RAP) | GiB-hours |
 | **Security Posture Management** | Security Posture Management (Kubernetes-scoped) | Host-hours (one record per scanned node per hour) |
-| **Logs powered by Grail** | Ingest & Process, Retain, Retain with Included Queries, Query | Bytes |
+| **Log Analytics** | Ingest & Process, Retain, Retain with Included Queries, Query | Bytes |
 | **Events powered by Grail** | Ingest & Process, Retain, Query | Bytes |
 | **Metrics powered by Grail** | Ingest & Process (with included-quota subtraction), Retain | Data points / Bytes |
 | **Traces powered by Grail** | Ingest & Process, Retain, Query | Bytes (`ingested_bytes` for Ingest, `billed_bytes` for Retain/Query) |
@@ -107,7 +107,7 @@ A common analysis mistake is summing across capabilities — e.g., `total = sum(
 
 The conversion factors (units → subscription currency) are in the rate card attached to the customer's DPS agreement and are also surfaced in the Account Management portal's Cost Overview. The billing records you query with DQL carry raw consumption, not currency. If your account activates estimated costs (an account-wide setting), *"Dynatrace copies your rate card to your environments, so users can see cost estimates alongside usage data without leaving Dynatrace or needing access to Account Management."* Those estimates *"aren't financial-grade figures. For billed costs, always refer to Account Management, which is the source of truth for billing."*
 
-> <sub>**Sources:** [Dynatrace Platform Subscription (DT docs)](https://docs.dynatrace.com/docs/shortlink/dynatrace-platform-subscription), [Estimated costs (DT docs)](https://docs.dynatrace.com/latest/administer/manage-your-costs/view/estimated-costs), [DPS Hosts (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-hosts), [DPS Application Security (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-appsec), [Security Posture Management (DT docs)](https://docs.dynatrace.com/latest/administer/license/application-security/security-posture-management) — *"Security Posture Management consumption is measured in host-hours"*, [DPS Log Management (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-log-management), [Metrics consumption (DPS) (DT docs)](https://docs.dynatrace.com/latest/administer/license/telemetry/metrics), [DPS Traces (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-traces), [DPS Automation (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-automation), [DPS AppEngine Functions (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-appfunctions). The per-capability category taxonomy follows the layout of the DPS Usage Details DEMO dashboard, which the docs no longer link (§13).</sub>
+> <sub>**Sources:** [Dynatrace Platform Subscription (DT docs)](https://docs.dynatrace.com/docs/shortlink/dynatrace-platform-subscription), [Estimated costs (DT docs)](https://docs.dynatrace.com/latest/administer/manage-your-costs/view/estimated-costs), [DPS Hosts (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-hosts), [DPS Application Security (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-appsec), [Security Posture Management (DT docs)](https://docs.dynatrace.com/latest/administer/license/application-security/security-posture-management) — *"Security Posture Management consumption is measured in host-hours"*, [DPS Log Management (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-log-management), [Metrics consumption (DPS) (DT docs)](https://docs.dynatrace.com/latest/administer/license/telemetry/metrics), [DPS Traces (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-traces), [DPS Automation (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-automation), [DPS AppEngine Functions (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-appfunctions), [Application & Infrastructure Observability (DT docs)](https://docs.dynatrace.com/latest/administer/license/app-infra-observability) — *"2025-11-04 Rename "Host Monitoring" to "Application & Infrastructure Observability""*, [Log Analytics (DT docs)](https://docs.dynatrace.com/latest/administer/license/log-analytics) — *"2025-11-04 Renamed "Logs powered by Grail" to "Log Analytics"."*. The per-capability category taxonomy follows the layout of the DPS Usage Details DEMO dashboard, which the docs no longer link (§13).</sub>
 
 <a id="data-surfaces"></a>
 ## 3. Two Data Surfaces — `dt.system.events` and `dt.billing.*`
@@ -208,12 +208,13 @@ Host-based capabilities are the easiest to query because of the pre-aggregated `
 **Worked example — Full-Stack Monitoring hourly usage:**
 
 ```dql
-// Full-Stack Monitoring — hourly GiB-hours over the last 24 hours
+// Full-Stack Monitoring — hourly GiB-hours over the last 24 complete hours
+// Snapped to the hour (@h) so the first and last bins are whole hours, not partial ones
 timeseries hourlyUsage = sum(dt.billing.full_stack_monitoring.usage, rate:1h),
-  from:-24h, interval:1h
+  from:-24h@h, to:@h, interval:1h
 ```
 
-The `rate:1h` parameter normalizes the metric to hourly rate regardless of the underlying ingestion interval. This hourly-trend pattern was originally adapted from the DPS Usage Details DEMO dashboard, which the docs no longer link (§13).
+The `rate:1h` parameter normalizes the metric to hourly rate regardless of the underlying ingestion interval. This hourly-trend pattern was originally adapted from the DPS Usage Details DEMO dashboard, which the docs no longer link (§13). The window is snapped to whole hours (`@h`) so the first and last points are not partial hours that read as a drop. On the validation tenant (01/02/2027) the most recent hour still read low for several minutes after it closed, while its last 15-minute points arrived; verify the lag on your own tenant before reading the final point.
 
 **Worked example — all host categories combined for a single hourly comparison:**
 
@@ -226,7 +227,7 @@ timeseries {
   code = sum(dt.billing.code_monitoring.usage, rate:1h),
   k8s = sum(dt.billing.kubernetes_monitoring.usage, rate:1h)
   },
-  from:-7d, interval:1h
+  from:-7d@h, to:@h, interval:1h
 ```
 
 **Worked example — per-host attribution for Full-Stack (which hosts are driving cost):**
@@ -346,6 +347,10 @@ Synthetic, RUM, AppEngine, and Automation Workflow bill on counts rather than by
 | Real User Monitoring Property | `billed_property_sessions` | `coalesce(dt.entity.application, dt.entity.device_application)` |
 | AppEngine Functions - Small | `billed_invocations` | `user.email`, `caller.app.id` |
 | Automation Workflow | (record count — 1 per standard workflow per hour of existence) | `workflow.title`, `workflow.owner`, `workflow.trigger_type` |
+
+> **The synthetic and RUM attribution fields are moving to Smartscape IDs.** The semantic dictionary marks `dt.entity.synthetic_test`, `dt.entity.http_check`, `dt.entity.application` and `dt.entity.device_application` as `deprecated`, and `dt.smartscape.browser_monitor`, `dt.smartscape.http_monitor` and `dt.smartscape.frontend` as `stable`. For the RUM billing records the reference page says: *"This field is deprecated and will be removed in the future. Use dt.smartscape.frontend instead."* On the validation tenant (01/02/2027), every Browser Monitor and HTTP Monitor billing record over 7 days carried both the `dt.entity.*` field and its `dt.smartscape.*` counterpart, so the queries in this section still return rows. The two fields format the ID differently (`SYNTHETIC_TEST-…` and `BROWSER_MONITOR-…`, `HTTP_CHECK-…` and `HTTP_MONITOR-…`). A breakdown by either field groups the same monitors, but an ID from one does not match a filter, lookup or join keyed on the other.
+>
+> <sub>**Sources:** [dt.system.events query (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/dt-system-events/query). **Dictionary:** `dt.entity.synthetic_test`, `dt.entity.http_check`, `dt.entity.application`, `dt.entity.device_application` (`deprecated`); `dt.smartscape.browser_monitor`, `dt.smartscape.http_monitor`, `dt.smartscape.frontend` (`stable`), read 01/02/2027.</sub>
 
 **Automation Workflow records are workflow-hours, not executions.** A deployed standard workflow is billed for every hour it exists, whether it runs once a month or every minute, so execution frequency does not change this capability. Executions are billed elsewhere: each task run is a Standard Function Call invocation, and any DQL a task runs bills the query capability it reads. Simple and draft-only workflows consume no workflow-hours.
 
@@ -491,15 +496,17 @@ fetch dt.system.events, from:-30d
 
 ```dql
 // Hourly log-query bytes scanned — bucketed by query_start (NOT timestamp)
-fetch dt.system.events, from:-7d
+fetch dt.system.events, from:-7d@h, to:@h
 | filter event.kind == "BILLING_USAGE_EVENT"
 | filter event.type == "Log Management & Analytics - Query"
+// Queries that started before the window would add a partial first hour
+| filter query_start >= bin(now(), 1h) - 7d
 | dedup event.id
 | summarize { data_read_bytes = sum(billed_bytes) }, by:{ startHour = bin(query_start, 1h) }
 | sort startHour asc
 ```
 
-The query above already covers Events; add Traces with `event.type == "Traces - Query"`. Two schema differences matter when you read the result. An **Events - Query** record is one query × one bucket — on the validation tenant one service user had 408 records for 204 queries over 30 days — so count `countDistinctExact(query_id)`, not records. **Log Management & Analytics - Query** records carry no bucket at all.
+The query above covers Log Management & Analytics only; add Events with `event.type == "Events - Query"` and Traces with `event.type == "Traces - Query"`. Two schema differences matter when you read the result. An **Events - Query** record is one query × one bucket — on the validation tenant one service user had 408 records for 204 queries over 30 days — so count `countDistinctExact(query_id)`, not records. **Log Management & Analytics - Query** records carry no bucket at all.
 
 **`client.source` vs `client.application_context`.** `client.application_context` is documented on the billing event model but may be empty: on the validation tenant (10/05/2026) it was null on every one of 19,156 Log, Events and Digital Experience Monitoring query billing records in 30 days, and populated only on `QUERY_EXECUTION_EVENT` records (in reverse-DNS form such as `dynatrace.dashboards`). `client.source` carried the attribution on 10,277 of 10,280 Log Query and 8,460 of 8,871 Events Query records — there, one static-threshold anomaly detector accounted for 534 GiB of the 535 GiB of log-query scan. The billing event model defines `client.source` as the *"Dynatrace application that executed the query."* A **null** `client.source` is not an error: it marks a query with no recorded source context. Check what was running at that time before attributing it.
 
@@ -525,7 +532,7 @@ Three attribution surfaces exist, in increasing order of attribution power:
 ```dql
 // Pre-aggregated log ingest by cost center — fast chargeback view
 timeseries logs_by_cc = sum(dt.billing.logs.ingest.usage_by_costcenter),
-  from:-7d, interval:1h, by:{ dt.cost.costcenter }
+  from:-7d@h, to:@h, interval:1h, by:{ dt.cost.costcenter }
 ```
 
 **Worked example — manual cost-center attribution via `expand`:**

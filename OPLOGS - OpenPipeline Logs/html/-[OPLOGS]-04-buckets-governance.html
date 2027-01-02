@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-04: Buckets &amp; Data Governance</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/30/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 01/02/2027</p>
 </blockquote>
 <h2>Strategic Storage Management for OpenPipeline Logs</h2>
 <p>This notebook covers Grail bucket architecture, retention policies, routing configuration, access control, and cost optimization strategies.</p>
@@ -606,7 +606,8 @@ fetch dt.system.events, from: now() - 24h
 </code></pre>
 <pre><code class="language-dql">// Bucket-aware dashboarding: hourly ingest volume by bucket
 // Billing usage events again, so a refreshing tile does not re-scan 24 h of logs
-fetch dt.system.events, from: now() - 24h
+// Snapped to the hour so the first and last bins are whole hours, not partial ones
+fetch dt.system.events, from: -24h@h, to: @h
 | filter event.kind == &quot;BILLING_USAGE_EVENT&quot; and event.type == &quot;Log Management &amp; Analytics - Ingest &amp; Process&quot;
 | dedup event.id
 | makeTimeseries {ingested_bytes = sum(billed_bytes, default: 0)}, by: {usage.bucket}, interval: 1h

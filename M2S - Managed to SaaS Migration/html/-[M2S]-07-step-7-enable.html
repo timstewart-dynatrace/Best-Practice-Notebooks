@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-07: Step 7 — Enable: User Enablement and Communication</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 7 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Enable | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/30/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 7 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Enable | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 01/02/2027</p>
 </blockquote>
 <p>A successful migration is measured not by the technical cutover but by whether every team in the organization can use the new platform effectively. Step 7 focuses on communication, training, documentation, and establishing the support structures that ensure adoption. Without deliberate enablement, teams will struggle with new URLs, unfamiliar interfaces, and unanswered questions — undermining the value of the migration.</p>
 <blockquote>
@@ -197,6 +197,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td><strong>Communication Channels</strong></td>
 <td>Access to organizational email, Slack/Teams, intranet</td>
+</tr>
+<tr>
+<td><strong>Grail read permissions</strong></td>
+<td>To run the DQL cells: <code>storage:logs:read</code>, <code>storage:spans:read</code>, <code>storage:user.sessions:read</code>, <code>storage:events:read</code> (<code>dt.davis.problems</code>), <code>storage:metrics:read</code> (<code>timeseries</code>), <code>storage:system:read</code> (<code>dt.system.events</code>), <code>storage:entities:read</code> (<code>dt.entity.*</code>) and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
 </tr>
 </tbody>
 </table>
