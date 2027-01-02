@@ -1,6 +1,6 @@
 # SL2DT-05: Monitor & Alert Conversion
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 5 of 11 | **Created:** April 2026 | **Last Updated:** 12/28/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 5 of 11 | **Created:** April 2026 | **Last Updated:** 01/02/2027
 
 ## Overview
 
@@ -62,7 +62,7 @@ For each Sumo monitor, pick one of three targets:
 | Multi-condition (X AND Y but not Z) | **Workflow** | Multiple DQL tasks + branching |
 | SLO-backed alert | **SLO burn-rate alert** (if Dynatrace SLO) | Native SLO product |
 
-> **Monitors that fire on any match.** When a Sumo monitor fires on any occurrence of a log pattern, with no count to tune, consider a Davis event extracted from logs before you build a Workflow. Dynatrace's guidance: *"For simple alerting scenarios where setting thresholds is not necessary, use Davis events extracted from logs."* It adds: *"This method is not typically recommended as the primary alerting strategy."* Keep it for sparse, specific patterns.
+> **Monitors that fire on any match.** When a Sumo monitor fires on any occurrence of a log pattern, with no count to tune, consider a Davis event extracted from logs before you build a Workflow. Dynatrace's guidance: *"For simple alerting scenarios where setting thresholds is not necessary, use Davis events extracted from logs."* It adds that the method is *"ideal in cases of very sparse occurrences of log pattern (once a week, once per month) when metrics wouldn't be useful."* Keep it for sparse, specific patterns.
 >
 > <sub>**Sources:** [Log alerts (DT docs)](https://docs.dynatrace.com/latest/observe/logs/alerting-on-logs). **Derived:** mapping an any-match Sumo monitor to the page's "thresholds not necessary" case.</sub>
 

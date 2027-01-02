@@ -1,6 +1,6 @@
 # NR2DT-04: Step 4 — Translate
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 4 of 10 | **Created:** April 2026 | **Last Updated:** 12/24/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 4 of 10 | **Created:** April 2026 | **Last Updated:** 01/02/2027
 
 ## Overview
 
@@ -125,7 +125,7 @@ Run each query in the target tenant, in a notebook or with `dtctl verify query`,
 - **Notifications:** a query can succeed and still carry a warning, for example about an entity type that was not found. Treat it as a failure.
 - **Empty results:** no rows can mean a wrong field name, a missing permission or no data. Prove the data object with a query you know returns rows before you accept a zero.
 
-**Tier 2 tenant validation** (referenced metrics/entities/buckets exist) runs in Step 8 before each component imports.
+**Tier 2 tenant validation** (referenced metrics/entities/buckets exist) runs in Step 8, across every migrated artifact, before cutover.
 
 <a id="gate"></a>
 ## 6. Step Exit Criteria

@@ -1,6 +1,6 @@
 # NR2DT-05: Step 5 — Migrate Dashboards & Alerts
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 5 of 10 | **Created:** April 2026 | **Last Updated:** 12/28/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 5 of 10 | **Created:** April 2026 | **Last Updated:** 01/02/2027
 
 ## Overview
 
@@ -93,9 +93,9 @@ Document any dashboard with > 5% delta in `wave1-issues.md` for follow-up.
 
 Create the service user first (NR2DT-00 §2.3) and use it as the actor of every custom alert.
 
-For each NR alert condition, create a custom alert from its Step 4 DQL, and carry over the threshold, the window and the direction (above or below) from the inventory. Work in the app, or create settings objects of schema `builtin:davis.anomaly-detectors` through the Settings API, Monaco or Terraform. Then create one Workflow per NR notification route. Add each object to `created-objects.csv`.
+For each NR alert condition, create a custom alert from its Step 4 DQL, and carry over the threshold, the window and the direction (above or below) from the inventory. Work in **Settings** (the Anomaly Detection app is deprecated), or create settings objects of schema `builtin:davis.anomaly-detectors` through the Settings API, Monaco or Terraform. Then create one Workflow per NR notification route. Add each object to `created-objects.csv`.
 
-A log condition that fires on any match, with no threshold to carry over, can instead become a Davis event extracted from logs. The docs say *"For simple alerting scenarios where setting thresholds is not necessary, use Davis events extracted from logs."*, but also *"This method is not typically recommended as the primary alerting strategy."* ([Log alerts (DT docs)](https://docs.dynatrace.com/latest/observe/logs/alerting-on-logs)). Keep it for sparse, specific patterns.
+A log condition that fires on any match, with no threshold to carry over, can instead become a Davis event extracted from logs. The docs say *"For simple alerting scenarios where setting thresholds is not necessary, use Davis events extracted from logs."* and call it *"ideal in cases of very sparse occurrences of log pattern (once a week, once per month) when metrics wouldn't be useful."* ([Log alerts (DT docs)](https://docs.dynatrace.com/latest/observe/logs/alerting-on-logs)). Keep it for sparse, specific patterns.
 
 APM conditions have no query to translate: decide per condition whether Dynatrace Intelligence baselining already covers it (NR2DT-02 §3).
 
@@ -126,7 +126,7 @@ DT problem count should match NR alert count within ±10% per condition. Investi
 
 Don't batch — sequential cutover lets you reverse one policy without affecting others.
 
-> <sub>**Sources:** [Create, edit, or find an alert policy (New Relic docs)](https://docs.newrelic.com/docs/alerts/organize-alerts/create-edit-or-find-alert-policy/), read 10/05/2026; [Anomaly Detection app (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app), [Automate alerts with API (DT docs)](https://docs.dynatrace.com/latest/intelligence/set-up-anomaly-detectors-via-api), read 12/23/2026.</sub>
+> <sub>**Sources:** [Create, edit, or find an alert policy (New Relic docs)](https://docs.newrelic.com/docs/alerts/organize-alerts/create-edit-or-find-alert-policy/), read 10/05/2026; [Anomaly Detection app (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app) — *"Because Anomaly Detection is deprecated, we highly recommend that you use Settings to access your existing configurations and create new ones."*, read 01/02/2027; [Automate alerts with API (DT docs)](https://docs.dynatrace.com/latest/intelligence/set-up-anomaly-detectors-via-api), read 12/23/2026.</sub>
 
 
 ![Dual-Alert Window Pattern](images/05-dual-alert-window_930x500.png)

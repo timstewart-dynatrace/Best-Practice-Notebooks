@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-04: Policy Authoring and Management</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 4 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/28/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 4 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 01/02/2027</p>
 </blockquote>
 <h2>Mastering Dynatrace Policy Syntax</h2>
 <p>Policies are the heart of Dynatrace Gen3 IAM. They define what actions users can perform. This notebook provides a comprehensive guide to policy authoring, from basic syntax to advanced patterns.</p>
@@ -182,6 +182,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td><strong>Permissions</strong></td>
 <td><code>account-user-management</code> to create/modify policies</td>
+</tr>
+<tr>
+<td><strong>Grail read permissions</strong></td>
+<td>To run the DQL cells: <code>storage:system:read</code> (<code>dt.system.events</code>) and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
 </tr>
 <tr>
 <td><strong>Prior Knowledge</strong></td>

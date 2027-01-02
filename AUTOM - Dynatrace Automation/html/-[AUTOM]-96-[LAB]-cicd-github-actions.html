@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-96 LAB: GitHub Actions CI/CD for Dynatrace Terraform</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Reference:</strong> 96 — GitHub Actions CI/CD LAB | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Reference:</strong> 96 — GitHub Actions CI/CD LAB | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 01/02/2027</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Hands-on lab that takes the GitHub Actions material from <strong>AUTOM-07: CI/CD Integration</strong> §3 and the credential-handling pattern from <strong>AUTOM-04: Terraform Provider</strong> §3 and walks through them end-to-end. By the end of this lab you have a working pipeline that:</p>
@@ -388,7 +388,7 @@ resource &quot;dynatrace_generic_setting&quot; &quot;lab_team&quot; {
 <li>Sign in to <code>https://&lt;your-tenant&gt;.apps.dynatrace.com</code> as an account administrator.</li>
 <li>Open the <strong>Account Management</strong> console (the user-icon menu in the top right) -&gt; <strong>Identity &amp; access management</strong> -&gt; <strong>Service users</strong>.</li>
 <li>Create or select the service user that will own this token (e.g. <code>svc-terraform-lab</code>).</li>
-<li>Confirm the service user is in a group whose IAM policy grants the permissions that match the token scopes in step 7 — <code>settings:objects:read</code> and <code>settings:objects:write</code> (plus <code>settings:schemas:read</code> if you add that scope). For a platform token the Settings API requires the scope <code>settings:objects:write</code> (<a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-post">Create an object (DT docs)</a>), and <em>&quot;a selected scope is only granting access if that user has the respective permissions&quot;</em> (<a href="https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens">Platform tokens (DT docs)</a>).</li>
+<li>Confirm the service user is in a group whose IAM policy grants the permissions that match the token scopes in step 7 — <code>settings:objects:read</code> and <code>settings:objects:write</code> (plus <code>settings:schemas:read</code> if you add that scope). For a platform token the Settings API requires the scope <code>settings:objects:write</code> (<a href="https://docs.dynatrace.com/latest/reference/platform-services/platform-settings-v1/objects-post">Create an object — platform Settings API (DT docs)</a> — <em>&quot;To execute this request, you need a platform token or OAuth access token with settings:objects:write scope.&quot;</em>), and <em>&quot;a selected scope is only granting access if that user has the respective permissions&quot;</em> (<a href="https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens">Platform tokens (DT docs)</a>).</li>
 <li>Switch to <strong>Platform tokens</strong> (myaccount.dynatrace.com -&gt; Platform tokens) and select <strong>Platform token</strong>.</li>
 <li><strong>On behalf of:</strong> select the <code>svc-terraform-lab</code> service user.</li>
 <li><strong>Scopes:</strong> select <code>settings:objects:read</code> and <code>settings:objects:write</code>. (Add <code>settings:schemas:read</code> if your tenant requires it for schema discovery.)</li>

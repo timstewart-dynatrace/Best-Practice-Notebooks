@@ -1,6 +1,6 @@
 # AIOPS-99: Series Summary
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 8 of 8 | **Created:** May 2026 | **Last Updated:** 12/28/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 8 of 8 | **Created:** May 2026 | **Last Updated:** 01/02/2027
 
 ## Overview
 
@@ -176,7 +176,7 @@ Three high-value next initiatives most teams should consider:
 
 Last verified: **09/24/2026** (all DQL executed; citations checked).
 
-Areas that are evolving fast in 2026 — re-check before relying on screenshots or specific UI flows:
+Areas that are evolving fast — re-check before relying on screenshots or specific UI flows:
 - Dynatrace Assist surfaces (UI placement, conversation starters, action-suggesting features)
 - Davis CoPilot agentic features (preview features change naming and scope frequently)
 - Workflow AI task templates (new templates ship monthly)

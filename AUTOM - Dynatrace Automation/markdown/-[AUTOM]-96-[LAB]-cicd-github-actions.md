@@ -1,6 +1,6 @@
 # AUTOM-96 LAB: GitHub Actions CI/CD for Dynatrace Terraform
 
-> **Series:** AUTOM — Dynatrace Automation | **Reference:** 96 — GitHub Actions CI/CD LAB | **Created:** May 2026 | **Last Updated:** 12/22/2026
+> **Series:** AUTOM — Dynatrace Automation | **Reference:** 96 — GitHub Actions CI/CD LAB | **Created:** May 2026 | **Last Updated:** 01/02/2027
 
 ## Overview
 
@@ -210,7 +210,7 @@ This step happens **once**, in the Dynatrace UI, by a human admin. It is deliber
 1. Sign in to `https://<your-tenant>.apps.dynatrace.com` as an account administrator.
 2. Open the **Account Management** console (the user-icon menu in the top right) -> **Identity & access management** -> **Service users**.
 3. Create or select the service user that will own this token (e.g. `svc-terraform-lab`).
-4. Confirm the service user is in a group whose IAM policy grants the permissions that match the token scopes in step 7 — `settings:objects:read` and `settings:objects:write` (plus `settings:schemas:read` if you add that scope). For a platform token the Settings API requires the scope `settings:objects:write` ([Create an object (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-post)), and *"a selected scope is only granting access if that user has the respective permissions"* ([Platform tokens (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens)).
+4. Confirm the service user is in a group whose IAM policy grants the permissions that match the token scopes in step 7 — `settings:objects:read` and `settings:objects:write` (plus `settings:schemas:read` if you add that scope). For a platform token the Settings API requires the scope `settings:objects:write` ([Create an object — platform Settings API (DT docs)](https://docs.dynatrace.com/latest/reference/platform-services/platform-settings-v1/objects-post) — *"To execute this request, you need a platform token or OAuth access token with settings:objects:write scope."*), and *"a selected scope is only granting access if that user has the respective permissions"* ([Platform tokens (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens)).
 5. Switch to **Platform tokens** (myaccount.dynatrace.com -> Platform tokens) and select **Platform token**.
 6. **On behalf of:** select the `svc-terraform-lab` service user.
 7. **Scopes:** select `settings:objects:read` and `settings:objects:write`. (Add `settings:schemas:read` if your tenant requires it for schema discovery.)

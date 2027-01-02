@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 01/02/2027</p>
 </blockquote>
 <p>This notebook consolidates every actionable best practice from the AUTOM series (notebooks 01-09) into a single reference of recommended starting settings. Each practice gives a concrete setting to start from; adjust it to your environment.</p>
 <p>Use this as a checklist when designing, implementing, or auditing Dynatrace configuration automation.</p>
@@ -241,7 +241,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/oauth-clients">OAuth clients (DT docs)</a> — <em>&quot;This needs to be an active user, and either a service user or any user with the View and manage users and groups permission.&quot;</em>; <a href="https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens">Platform tokens (DT docs)</a> — <em>&quot;They can be assigned to the user creating them or to a service user that the creating user has access to.&quot;</em>; <a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-post">Settings API POST objects (DT docs)</a> — <em>&quot;you need an access token with settings.write scope&quot;</em>, and for a platform token or OAuth client the required scope is <code>settings:objects:write</code>; <a href="https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-from-access-tokens-classic">Upgrade from classic access tokens (DT docs)</a> — <em>&quot;Latest environment Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available.&quot;</em>; <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md">Provider configuration (Dynatrace GitHub)</a> — <em>&quot;Platform tokens can't be used for IAM (Account Management) or classic resources.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/oauth-clients">OAuth clients (DT docs)</a> — <em>&quot;This needs to be an active user, and either a service user or any user with the View and manage users and groups permission.&quot;</em>; <a href="https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens">Platform tokens (DT docs)</a> — <em>&quot;They can be assigned to the user creating them or to a service user that the creating user has access to.&quot;</em>; <a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-post">Settings API POST objects (DT docs)</a> — <em>&quot;you need an access token with settings.write scope&quot;</em>; <a href="https://docs.dynatrace.com/latest/reference/platform-services/platform-settings-v1/objects-post">Platform Settings API create object (DT docs)</a> — <em>&quot;To execute this request, you need a platform token or OAuth access token with settings:objects:write scope.&quot;</em>; <a href="https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-from-access-tokens-classic">Upgrade from classic access tokens (DT docs)</a> — <em>&quot;Latest environment Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available.&quot;</em>; <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md">Provider configuration (Dynatrace GitHub)</a> — <em>&quot;Platform tokens can't be used for IAM (Account Management) or classic resources.&quot;</em></sub></p>
 </blockquote>
 <hr />
 <p><a id="settings-api"></a></p>
@@ -319,7 +319,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Use meaningful config IDs</td>
-<td>IDs should describe the config purpose (e.g., <code>production-segment</code>, <code>web-app-problem-routing</code>). These IDs are how Monaco tracks objects.</td>
+<td>IDs should describe the config purpose (e.g., <code>production-segment</code>, <code>web-app-problem-routing</code>). Together with project and type, the ID is how Monaco finds the object on redeploy; classic <code>api</code> configs are matched by name, and a downloaded <code>originObjectId</code> is used when present.</td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -909,7 +909,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><a href="https://github.com/Dynatrace/easytrade">easytrade</a></td>
-<td>Real-world Monaco project structure (manifest.yaml, detection rules, workflows)</td>
+<td>Real-world Monaco project structure (manifest.yaml, business-event capture rules, business flows, OneAgent features, URL-based sampling)</td>
 </tr>
 <tr>
 <td><a href="https://github.com/Dynatrace/Dynatrace-Config-Manager">Dynatrace-Config-Manager</a></td>

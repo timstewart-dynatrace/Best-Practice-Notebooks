@@ -1,6 +1,6 @@
 # S2D-99: Best Practice Summary
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/28/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 01/02/2027
 
 ## Overview
 
@@ -98,7 +98,7 @@ This notebook consolidates every actionable best practice from the S2D (Splunk t
 | 38 | If alert timeframe exceeds 60 minutes, use a records-based custom alert (lookback in `from:`, threshold as a final `filter`; **S2D-04**, Step 1) or Workflows | Anomaly Detectors max sliding window = 60 minutes; `arrayMovingSum` only sums within it | Critical | Alerting |
 | 39 | Use the data-driven strategy when historical data is available | Analyze per-minute samples (24 h or less per query at 1-minute resolution; repeat for several days) | Recommended | Alerting |
 | 40 | Validate the alert query before configuring | Run the query in a notebook first: a Timeseries alert needs `makeTimeseries` output; a Records alert must return no rows when nothing breaches (threshold as a final `filter`, **S2D-04** Step 1) | Critical | Validation |
-| 92 | For a Splunk alert that fires on any match, with no threshold to tune, consider a Davis event extracted from logs | Suits sparse, specific log patterns; not a primary alerting strategy. **S2D-04** *Migration Decision Tree* covers when to choose it | Recommended | Alerting |
+| 92 | For a Splunk alert that fires on any match, with no threshold to tune, consider a Davis event extracted from logs | Suits sparse, specific log patterns (once a week, once a month) where a metric would not help. **S2D-04** *Migration Decision Tree* covers when to choose it | Recommended | Alerting |
 
 <a id="alert-migration-workflows"></a>
 ## 5. Alert Migration - Workflows

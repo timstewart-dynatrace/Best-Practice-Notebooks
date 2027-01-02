@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-04: Policies and Boundaries</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 5 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/29/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 5 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 01/02/2027</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook provides a comprehensive guide to <strong>IAM Policies</strong> and <strong>Policy Boundaries</strong> - the two components that together replace Management Zone access control. Policies define <strong>WHAT</strong> users can do, while boundaries define <strong>WHERE</strong> those permissions apply.</p>
@@ -175,6 +175,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li>Completed MZ2POL-01 through MZ2POL-03</li>
 <li>Access to Dynatrace Account Management</li>
 <li>Policy Management permissions</li>
+<li>Permissions to run the DQL cells: <code>storage:entities:read</code> (<code>dt.entity.service</code>) and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements">IAM policy statements (DT docs)</a>)</li>
 </ul>
 <h2>Learning Objectives</h2>
 <p>By the end of this notebook, you will:</p>

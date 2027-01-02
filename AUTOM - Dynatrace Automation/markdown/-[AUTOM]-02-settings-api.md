@@ -1,6 +1,6 @@
 # AUTOM-02: Settings API
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 2 of 9 | **Created:** January 2026 | **Last Updated:** 12/31/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 2 of 9 | **Created:** January 2026 | **Last Updated:** 01/02/2027
 
 The Settings API (also called Settings 2.0) is Dynatrace's modern REST API for configuration management. It provides a unified way to manage all Dynatrace settings through JSON objects with schema validation.
 
@@ -123,7 +123,7 @@ curl "https://{tenant}.live.dynatrace.com/api/v2/settings/schemas" \
 
 ### The Platform Settings API
 
-Dynatrace also documents a Settings API on the platform API surface, at `https://{your-environment-id}.apps.dynatrace.com/platform/settings/v1/…` (published 10/13/2026). It covers the same object life cycle — *"create, update, list, and delete objects, and check effective values, history, and permissions"* — and adds endpoints for an object's ownership and per-user and per-group permissions. It takes only platform tokens and OAuth clients: *"Platform API endpoints use Platform token and OAuth client authentication."* Creating an object needs `settings:objects:write`.
+Dynatrace also documents a Settings API on the platform API surface, at `https://{your-environment-id}.apps.dynatrace.com/platform/settings/v1/…` (published 11/13/2026). It covers the same object life cycle — *"create, update, list, and delete objects, and check effective values, history, and permissions"* — and adds endpoints for an object's ownership and per-user and per-group permissions. It takes only platform tokens and OAuth clients: *"Platform API endpoints use Platform token and OAuth client authentication."* Creating an object needs `settings:objects:write`.
 
 It is not a drop-in replacement for the `/api/v2/settings` calls in this notebook. `POST /platform/settings/v1/objects` takes **one** object per request, not a list, and its dry-run parameter is spelled `validate-only=true` rather than `validateOnly=true`. The examples here stay on the environment API v2 paths: their reference pages carry no deprecation notice (checked 11/11/2026), so moving existing automation is a choice rather than a deadline. A Dynatrace app should call the `@dynatrace-sdk/client-settings` SDK client rather than either REST API; the platform reference says *"This REST reference is for external and automation use."*
 

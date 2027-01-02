@@ -1,6 +1,6 @@
 # ORGNZ-07: Advanced Permission Patterns
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 7 of 10 | **Created:** January 2026 | **Last Updated:** 12/28/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 7 of 10 | **Created:** January 2026 | **Last Updated:** 01/02/2027
 
 ## Overview
 
@@ -12,6 +12,7 @@ This notebook covers advanced permission patterns including record-level permiss
 |-------------|----------|
 | **Dynatrace Environment** | SaaS environment with Grail enabled |
 | **Permissions** | Account admin or IAM policy management access |
+| **Grail read permissions** | To run the DQL cells: `storage:logs:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)) |
 | **Knowledge** | Completed ORGNZ-06 (Security Context) |
 | **Data** | At least 1 hour of log data |
 

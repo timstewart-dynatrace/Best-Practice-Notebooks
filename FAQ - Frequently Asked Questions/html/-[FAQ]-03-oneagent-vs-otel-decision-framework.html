@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-03: OneAgent and OpenTelemetry — Choosing Per Workload</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 03 — OneAgent and OpenTelemetry — Choosing Per Workload | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/30/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 03 — OneAgent and OpenTelemetry — Choosing Per Workload | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 01/02/2027</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS.</strong> Release-gated capabilities are named with their SaaS version.</p>
@@ -582,7 +582,7 @@ Why Path C (SDK replacement) is impossible for Go, PHP and Ruby: no OneAgent SDK
 </tr>
 <tr>
 <td><strong>Runtime version floor</strong></td>
-<td>Per-runtime; e.g. JVM 8+, .NET Framework 4.6.2+ / .NET Core 3.1+ / .NET 5+ (.NET Framework 4.5–4.6.1 and .NET Core 2.1 / 2.2 / 3.0 reached Dynatrace end of support on 07/31/2026, last OneAgent 1.343; .NET Core 3.1 and .NET 5 / 6 / 7 follow on 12/31/2026, last OneAgent 1.353), Node 20+, PHP 7.1+, Python 3.8+ (Node.js 20, PHP 7.x and Python 3.8 / 3.9 reach Dynatrace end of support on 04/30/2027; the last OneAgent supporting those PHP and Python versions is 1.359) — see Dynatrace supported-technologies matrix for current detail</td>
+<td>Per-runtime; e.g. JVM 8+, .NET Framework 4.6.2+ / .NET Core 3.1+ / .NET 5+ (.NET Framework 4.5–4.6.1 and .NET Core 2.1 / 2.2 / 3.0 reached Dynatrace end of support on 07/31/2026, last OneAgent 1.343; .NET Core 3.1 and .NET 5 / 6 / 7 followed on 12/31/2026, last OneAgent 1.353), Node 20+, PHP 7.1+, Python 3.8+ (Node.js 20, PHP 7.x and Python 3.8 / 3.9 reach Dynatrace end of support on 04/30/2027; the last OneAgent supporting those PHP and Python versions is 1.359) — see Dynatrace supported-technologies matrix for current detail</td>
 <td>Per-runtime, and the floors move: Java 8+; all supported .NET and .NET Framework versions except .NET Framework 3.5; Node.js Active/Maintenance LTS (22 / 24 / 26); Python 3.10+; the two newest Go releases (1.26 / 1.27); PHP 8.2+ (read 11/30/2026); Ruby 3.3+ — read 10/02/2026, re-check each project before relying on a floor</td>
 </tr>
 <tr>
@@ -1280,7 +1280,7 @@ Fragmenting cells are where tracing breaks unless you switch to a runtime-aware 
 | | OneAgent on Windows | OpenTelemetry on Windows |
 |---|---------------------|--------------------------|
 | Install | MSI installer; runs as SYSTEM service; Server Core via headless-mode | Collector MSI registers a "OpenTelemetry Collector" Windows service; logs to Event Log |
-| App instrumentation | Auto-injects IIS application pools (w3wp.exe); classic .NET Framework 4.6.2–4.8 + 3.5 SP1; modern .NET 5–10 + .NET Core 3.1 (.NET Framework 4.5–4.6.1 and .NET Core 2.1–3.0 reached Dynatrace end of support on 07/31/2026 — last supported OneAgent **1.343**; .NET Core 3.1 and .NET 5 / 6 / 7 reach Dynatrace end of support on 12/31/2026 — last supported OneAgent **1.353**) | .NET auto-instrumentation injector; per-IIS-app-pool env vars; strong for ASP.NET Core, narrower for .NET Framework |
+| App instrumentation | Auto-injects IIS application pools (w3wp.exe); classic .NET Framework 4.6.2–4.8 + 3.5 SP1; modern .NET 5–10 + .NET Core 3.1 (.NET Framework 4.5–4.6.1 and .NET Core 2.1–3.0 reached Dynatrace end of support on 07/31/2026 — last supported OneAgent **1.343**; .NET Core 3.1 and .NET 5 / 6 / 7 reached Dynatrace end of support on 12/31/2026 — last supported OneAgent **1.353**) | .NET auto-instrumentation injector; per-IIS-app-pool env vars; strong for ASP.NET Core, narrower for .NET Framework |
 | Signals | Logs (Event Log + IIS/text), traces (PurePath), metrics, **Smartscape dependency map** — automatic | Logs (`windowseventlog` + `filelog` receivers), OTLP traces, metrics (`hostmetrics` receiver) — **service topology from spans; host and process entities need the Host Monitoring extension** |
 | Best fit | Lowest-effort deep monitoring on a .NET Framework / IIS estate | Custom spans + open-standard instrumentation; layer alongside OneAgent |
 | Decisive factor | Classic ASP.NET / WCF / MSMQ on IIS → OneAgent auto-instruments | OTel .NET coverage of .NET Framework is narrower and more manual |
@@ -1292,7 +1292,7 @@ For environments where SVG doesn't render
 <h3>The decisive Windows factor — .NET Framework and IIS</h3>
 <p>This is the one place where &quot;which OS&quot; materially changes the recommendation, because the classic, Windows-only <strong>.NET Framework</strong> stack lives here.</p>
 <ul>
-<li><strong>OneAgent auto-instruments classic .NET Framework</strong> (4.6.2–4.8 and 3.5 SP1; 4.5–4.6.1 reached Dynatrace end of support on 07/31/2026) <strong>and modern .NET</strong> (.NET 5–10 and .NET Core 3.1; .NET Core 2.1–3.0 reached end of support on the same date), including <strong>ASP.NET Framework, ASP.NET Core, WCF, .NET Remoting, gRPC, and the MSMQ client</strong>. IIS application pools have built-in instrumentation rules — OneAgent injects into the <code>w3wp.exe</code> worker processes automatically.</li>
+<li><strong>OneAgent auto-instruments classic .NET Framework</strong> (4.6.2–4.8 and 3.5 SP1; 4.5–4.6.1 reached Dynatrace end of support on 07/31/2026) <strong>and modern .NET</strong> (.NET 5–10 and .NET Core 3.1; .NET Core 2.1–3.0 reached end of support on the same date, and .NET Core 3.1 and .NET 5–7 on 12/31/2026 — last OneAgent 1.353), including <strong>ASP.NET Framework, ASP.NET Core, WCF, .NET Remoting, gRPC, and the MSMQ client</strong>. IIS application pools have built-in instrumentation rules — OneAgent injects into the <code>w3wp.exe</code> worker processes automatically.</li>
 <li><strong>OTel's .NET auto-instrumentation is strongest for ASP.NET Core</strong> and is narrower, more manual, and version-sensitive for classic ASP.NET Framework. On IIS it requires per-application-pool environment-variable wiring.</li>
 </ul>
 <p>The practical consequence: <strong>on an estate that is predominantly legacy .NET Framework + IIS, OneAgent is the decisive low-effort path to deep coverage</strong> — it instruments the classic stack that OTel covers least well, with no code change and no per-app-pool wiring. OpenTelemetry remains the right layer for <em>custom business spans</em> and for <em>open-standard instrumentation</em>; layer it alongside OneAgent (per §8), do not rip it out. For modern ASP.NET Core workloads the coverage gap closes and the choice reverts to the general framework in §9.</p>

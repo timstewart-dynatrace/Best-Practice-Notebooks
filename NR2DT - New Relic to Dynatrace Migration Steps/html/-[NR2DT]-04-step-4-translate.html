@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NR2DT-04: Step 4 — Translate</h1>
 <blockquote>
-<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/24/2026</p>
+<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 01/02/2027</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> convert every NRQL query in the inventory to DQL. Translate the direct queries, check the constructs that commonly go wrong, and redesign what has no equivalent. Resolve every gap before any artifact migrates.</p>
@@ -329,7 +329,7 @@ fetch spans, from:-1h
 <li><strong>Notifications:</strong> a query can succeed and still carry a warning, for example about an entity type that was not found. Treat it as a failure.</li>
 <li><strong>Empty results:</strong> no rows can mean a wrong field name, a missing permission or no data. Prove the data object with a query you know returns rows before you accept a zero.</li>
 </ul>
-<p><strong>Tier 2 tenant validation</strong> (referenced metrics/entities/buckets exist) runs in Step 8 before each component imports.</p>
+<p><strong>Tier 2 tenant validation</strong> (referenced metrics/entities/buckets exist) runs in Step 8, across every migrated artifact, before cutover.</p>
 <p><a id="gate"></a></p>
 <h2>6. Step Exit Criteria</h2>
 <p><strong>S4 — Translation Complete</strong></p>
